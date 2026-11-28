@@ -86,6 +86,9 @@
      "satellites", "jetons", "idees", "tickets", "panneaux", "bulles", "loupe", "glisse"].forEach((nom) => {
       calques[nom] = el("g", { class: "calque-" + nom }, svg);
     });
+    // Les parties du plateau que la démo cache au départ, puis fait apparaître (data-partie).
+    ["orbite", "stations", "files"].forEach((nom) => calques[nom].setAttribute("data-partie", "orbite"));
+    calques.soleil.setAttribute("data-partie", "pilotage");
 
     dessinerCiel();
     dessinerOrbite();
@@ -100,15 +103,38 @@
   }
 
   // Le Backlog est un zoom : ouvert, on voit les Idées et le Backlog à gauche ; fermé, le plateau seul.
-  let zonesOuvertes = true;
+  // Au départ, le Backlog est fermé : l'écran d'accueil reste simple.
+  let zonesOuvertes = false, zoomEnCours = 0;
+  function cadreVoulu() {
+    return zonesOuvertes ? [-345, 48, G.largeur + 325, G.hauteur - 58] : [40, 48, G.largeur - 60, G.hauteur - 58];
+  }
   function cadrer() {
-    svg.setAttribute("viewBox", zonesOuvertes ? `-345 48 ${G.largeur + 325} ${G.hauteur - 58}` : `40 48 ${G.largeur - 60} ${G.hauteur - 58}`);
+    zoomEnCours++;
+    svg.setAttribute("viewBox", cadreVoulu().join(" "));
     svg.classList.toggle("zones-fermees", !zonesOuvertes);
   }
-  function basculerZones(ouvrir) {
+  // Le zoom glisse doucement d'un cadre à l'autre (ms : sa durée, à la vitesse ×1).
+  // Renvoie une promesse, résolue quand le zoom est fini.
+  function basculerZones(ouvrir, ms) {
+    const avant = zonesOuvertes;
     zonesOuvertes = ouvrir === undefined ? !zonesOuvertes : ouvrir;
-    cadrer();
-    return zonesOuvertes;
+    if (!ms || avant === zonesOuvertes || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cadrer();
+      return Promise.resolve(zonesOuvertes);
+    }
+    const de = svg.getAttribute("viewBox").split(/\s+/).map(Number), vers = cadreVoulu();
+    const duree = ms / ((window.Anim && Anim.vitesse) || 1), debut = performance.now(), moi = ++zoomEnCours;
+    svg.classList.toggle("zones-fermees", !zonesOuvertes);
+    return new Promise((ok) => {
+      function image(maintenant) {
+        if (moi !== zoomEnCours) return ok(zonesOuvertes);
+        const k = Math.min(1, (maintenant - debut) / duree), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+        svg.setAttribute("viewBox", de.map((v, i) => v + (vers[i] - v) * e).join(" "));
+        // Un minuteur plutôt que requestAnimationFrame : le zoom finit même si l'onglet est caché.
+        if (k < 1) setTimeout(() => image(performance.now()), 16); else ok(zonesOuvertes);
+      }
+      image(debut);
+    });
   }
 
   // --- Les pioches (paquets de cartes à tirer) -------------------------------
@@ -132,7 +158,7 @@
     if (D.titre) el("text", { x: D.titre.x, y: D.titre.y, class: "pioches-titre", "text-anchor": "middle", texte: t("pioche.titre") }, calques.pioches);
     ["evenement", "feedback", "test"].forEach((type) => {
       const [x, y] = D.pioches[type];
-      const g = el("g", { class: "pioche pioche-" + type, "data-pioche": type, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, calques.pioches);
+      const g = el("g", { class: "pioche pioche-" + type, "data-pioche": type, "data-partie": "pioche-" + type, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, calques.pioches);
       // Trois dos décalés : on voit l'épaisseur du paquet.
       [3, 0].forEach((d, i) => {
         el("rect", { x: -DOS.l / 2 + d, y: -DOS.h / 2 + d, width: DOS.l, height: DOS.h, rx: 7, class: "dos-carte" + (i ? " dessus" : " dessous") }, g);
@@ -181,7 +207,7 @@
 
   // La légende de l'effort : relie les tickets aux heures et aux tokens du tableau de bord.
   function dessinerLegende() {
-    const g = el("g", { class: "legende", transform: "translate(850,940)" }, calques.liens);
+    const g = el("g", { class: "legende", transform: "translate(850,940)", "data-partie": "pioche-test" }, calques.liens);
     const fond = el("rect", { x: -16, y: -30, width: 500, height: 100, rx: 14, class: "legende-fond" }, g);
     el("text", { x: 0, y: -6, class: "legende-titre", texte: t("legende.titre") }, g);
     [["humain", "legende.humain"], ["agent", "legende.agent"], ["", "legende.afaire"]].forEach(([qui, cle], i) => {
@@ -409,7 +435,7 @@
   function dessinerPlanetes() {
     // Nebulous Publishing, l'éditeur, en haut à gauche : il donne la mission, le brief
     // et le cadre, qui arrivent au Backlog. Les idées de l'équipe y arrivent aussi.
-    const neb = el("g", { class: "planete planete-editeur", "data-planete": "nebulous" }, calques.planetes);
+    const neb = el("g", { class: "planete planete-editeur", "data-planete": "nebulous", "data-partie": "vera" }, calques.planetes);
     const n = { x: 150, y: 112 };
     el("ellipse", { cx: n.x, cy: n.y, rx: 70, ry: 15, class: "planete-anneau", transform: `rotate(-14 ${n.x} ${n.y})` }, neb);
     el("circle", { cx: n.x, cy: n.y, r: 44, class: "planete-disque" }, neb);
@@ -430,14 +456,15 @@
     fleche(`M${ff.x - 36},${ff.y + 96} Q${ff.x - 120},${ZONES.cachees.y + 30} ${zi.x + zi.l + 4},${ZONES.cachees.y + 20}`, t("fleche.idees.gamers"), 150, ZONES.cachees.y - 6, "middle", "fleche-equipe", lz);
 
     // La communauté, en bas à gauche : reçoit les releases, renvoie le feedback.
-    const com = el("g", { class: "planete planete-communaute", "data-planete": "communaute" }, calques.planetes);
+    const com = el("g", { class: "planete planete-communaute", "data-planete": "communaute", "data-partie": "communaute" }, calques.planetes);
     const c = { x: 205, y: 905 };
     el("circle", { cx: c.x, cy: c.y, r: 58, class: "planete-disque" }, com);
     el("path", { d: "M-22,10 a22,22 0 0,1 44,0 M-11,-12 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0", class: "planete-icone", transform: `translate(${c.x},${c.y + 4})` }, com);
     el("text", { x: c.x, y: c.y + 88, class: "planete-nom", "text-anchor": "middle", texte: t("planete.communaute") }, com);
     const r = posStation("release"), f = posStation("feedback");
-    fleche(`M${r.x - 64},${r.y + 22} Q${r.x - 170},${c.y + 10} ${c.x + 80},${c.y + 4}`, t("fleche.release"), 560, 935);
-    fleche(`M${c.x + 6},${c.y - 66} Q${c.x + 20},${f.y + 40} ${f.x - 58},${f.y + 26}`, t("fleche.retours"), 186, 780);
+    const lc = el("g", { class: "liens-communaute", "data-partie": "communaute" }, calques.liens);
+    fleche(`M${r.x - 64},${r.y + 22} Q${r.x - 170},${c.y + 10} ${c.x + 80},${c.y + 4}`, t("fleche.release"), 560, 935, "middle", "", lc);
+    fleche(`M${c.x + 6},${c.y - 66} Q${c.x + 20},${f.y + 40} ${f.x - 58},${f.y + 26}`, t("fleche.retours"), 186, 780, "middle", "", lc);
   }
 
   function dessinerSatellites() {
@@ -450,9 +477,11 @@
       const p = places[a.id];
       const s = posStation(a.station);
       const verrou = a.verrouJusquAuCycle !== undefined;
-      el("line", { x1: s.x, y1: s.y, x2: p.x, y2: p.y, class: "attache" + (verrou ? " verrou" : "") }, calques.liens);
+      // ARTY apparaît avec PIX (ils sont tous les deux sur Build).
+      const partie = a.id === "arty" ? "pix" : a.id;
+      el("line", { x1: s.x, y1: s.y, x2: p.x, y2: p.y, class: "attache" + (verrou ? " verrou" : ""), "data-partie": partie }, calques.liens);
 
-      const g = el("g", { class: "satellite" + (verrou ? " verrouille" : ""), "data-agent": a.id }, calques.satellites);
+      const g = el("g", { class: "satellite" + (verrou ? " verrouille" : ""), "data-agent": a.id, "data-partie": partie }, calques.satellites);
       el("circle", { cx: p.x, cy: p.y, r: p.r + 12, class: "satellite-anneau" }, g);
       if (a.image) {
         portrait(g, a.image, p.x, p.y, p.r, "agent");
@@ -868,6 +897,13 @@
       }
       el("text", { x: 36, y: 16, class: "verif-texte", texte: t("verif." + id) }, r);
     });
+    // Le panneau s'élargit si un texte est plus long que prévu (selon la langue).
+    let large = l;
+    g.querySelectorAll(".verif-texte").forEach((e) => { large = Math.max(large, 36 + e.getComputedTextLength() + 14); });
+    if (large > l) {
+      g.querySelector(".verifs-fond").setAttribute("width", large);
+      g.querySelectorAll(".verif-fond").forEach((e) => e.setAttribute("width", large - 12));
+    }
   }
 
   // La flèche rouge de la petite boucle : le ticket recule (du Test au Build), entre le couloir et l'orbite.

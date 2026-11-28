@@ -25,9 +25,9 @@ RANG = {"none": 0, "pasfun": 1, "bugM": 2, "bugB": 3}
 
 # ------------------------------------------------------------------ règles
 REGLES = dict(
-    cycles=5,             # cycles 0 à 4
-    humain_max=4, humain_c0=4, pix_cap=3,   # GDD 0.23 : plus de plafond d'efforts humains (le coût de 2 heures suffit)
-    humain_c4=4,
+    cycles=5,             # cycles 1 à 5
+    humain_max=4, humain_c1=4, pix_cap=3,   # GDD 0.23 : plus de plafond d'efforts humains (le coût de 2 heures suffit)
+    humain_c5=4,
     feedback_prod=True,
     review_par_P=True,    # GDD 0.22 : la code review revient au programmeur (garant du code), pas au responsable
     heures=4,             # GDD 0.23 : 4 heures par joueur et par cycle, toutes égales
@@ -44,7 +44,7 @@ REGLES = dict(
 IDEES_GAMERS = {f["id"] for f in K.feats if f.get("idee_gamer")}
 
 # Durées (minutes) d'une action sur papier, pour des débutants : hypothèses à caler pendant la partie test.
-DUREES = dict(vera=2, decouverte_c0=8, planif=4, tri=0.7, brief=1.0, bloc_pix=0.6, bloc_humain=0.3,
+DUREES = dict(vera=2, decouverte_c1=8, planif=4, tri=0.7, brief=1.0, bloc_pix=0.6, bloc_humain=0.3,
               scan=0.5, relecture=0.6, playtest=1.5, correction=0.5, release=2, par_fonct=0.5,
               par_defaut=0.5, comptage=2.5, pioche=0.3, retro=2, erreur=1.0)
 
@@ -83,7 +83,7 @@ class Partie:
         self.credits, self.note, self.pioches, self.maxj, self.bonus_e1 = 20, regles["note_depart"], 0, 0, 0
         self.t, self.mauvais, self.tires = [], 0, 0
         self.log = Counter()
-        # les fonctionnalités que l'équipe croit être les Must au cycle 0
+        # les fonctionnalités que l'équipe croit être les Must au cycle 1
         self.cru_must = set()
         autres = [x["id"] for x in FEATS if not x["must"] and self.f[x["id"]]["visible"]]
         for x in FEATS:
@@ -151,12 +151,12 @@ class Partie:
 
     def cycle(self, c):
         p, R, D = self.p, self.R, DUREES
-        self.temps = D["vera"] + D["planif"] + (D["decouverte_c0"] if c == 0 else 0) + D["retro"]
+        self.temps = D["vera"] + D["planif"] + (D["decouverte_c1"] if c == 1 else 0) + D["retro"]
         pa = {"CP": R["heures"], "D": R["heures"], "P": R["heures"]}
-        pixcap = 4 if c == 2 else R["pix_cap"]
-        hmax = R["humain_c0"] if c == 0 else (R["humain_c4"] if c == 4 else R["humain_max"])
+        pixcap = 4 if c == 3 else R["pix_cap"]
+        hmax = R["humain_c1"] if c == 1 else (R["humain_c5"] if c == 5 else R["humain_max"])
         faits = {"D": 0, "P": 0}
-        cout = 0 if c == 0 else 1
+        cout = 0 if c == 1 else 1
         # 1. tri du feedback
         while self.file and pa["CP"] > (1 if len(self.file) <= 2 else 0) and self.r.random() < p["tri"]:
             ok = self.agit(pa, "CP")
@@ -190,10 +190,10 @@ class Partie:
                     f["travail"] -= 1; self.temps += D["bloc_humain"]
                     if f.get("bonus_att"):
                         f["bonus"] += f["bonus_att"]; f["bonus_att"] = 0
-        res = {"P": 1 if p["relire"] > 0.5 and c > 0 else 0, "D": 1 if p["playtest"] > 0.5 and c > 0 else 0}
+        res = {"P": 1 if p["relire"] > 0.5 and c > 1 else 0, "D": 1 if p["playtest"] > 0.5 and c > 1 else 0}
         ordre = self.ordre()
         en_pix = {x["id"] for x in self.pix_file}
-        # 3a. les humains produisent (1 bloc, 2 au cycle 0) sur leurs fonctionnalités
+        # 3a. les humains produisent (1 bloc, 2 au cycle 1) sur leurs fonctionnalités
         for f in ordre:
             while (not self.done(f) and f["id"] not in en_pix and faits[f["resp"]] < hmax
                    and pa[f["resp"]] - res[f["resp"]] >= R["effort_humain"]):
@@ -209,7 +209,7 @@ class Partie:
             vise_must = not self.jouable() and f["id"] in self.cru_must
             if f["id"] in en_pix or self.done(f) or (not vise_must and self.r.random() > p["pix"]):
                 continue
-            detail = c > 0 and self.r.random() < p["detail"]
+            detail = c > 1 and self.r.random() < p["detail"]
             cb = 2 if detail else 1
             qui = "CP" if pa["CP"] >= cb else ("D" if pa["D"] - res["D"] >= cb else None)
             if not qui:
@@ -221,13 +221,13 @@ class Partie:
         prod = 0
         for f in list(self.pix_file):
             while not self.done(f) and prod < pixcap and self.credits >= cout:
-                carte = "none" if c == 0 else self.defaut(f.get("detail"))
+                carte = "none" if c == 1 else self.defaut(f.get("detail"))
                 f["blocks"].append(dict(by="PIX", c=carte, k=False, s=False))
                 self.credits -= cout; prod += 1; self.temps += D["bloc_pix"]; self.log["blocs_pix"] += 1
             if self.done(f):
                 self.pix_file.remove(f)
         # 4. vérification
-        if c > 0:
+        if c > 1:
             prets = [f for f in self.f.values() if not f["rel"] and self.done(f)]
             tests = 0
             for f in prets:
@@ -264,8 +264,8 @@ class Partie:
                     b["k"] = True; reveles += 1
                 if b["c"] in BUGS:
                     bugs += 1
-                    self.note -= 1.0 if c == 4 else 0.5
-                    if c == 3 and f["must"]:
+                    self.note -= 1.0 if c == 5 else 0.5
+                    if c == 4 and f["must"]:
                         self.note -= 0.5
         self.temps += D["release"] + D["par_fonct"] * sortis + D["par_defaut"] * reveles + D["comptage"]
         self.log["bugs_publies"] += bugs
@@ -277,8 +277,8 @@ class Partie:
             self.note -= 0.5; self.log["communaute_ignoree"] += 1
         self.note = max(R["note_min"], min(R["note_max"], self.note))
         j = self.gamers()
-        if c == 0:
-            self.log["jouable_c0"] += int(self.jouable())
+        if c == 1:
+            self.log["jouable_c1"] += int(self.jouable())
         # l'équipe apprend de ses erreurs
         if j == 0 and self.r.random() < 0.85:
             self.cru_must = {x["id"] for x in FEATS if x["must"]}
@@ -286,9 +286,9 @@ class Partie:
             p["scan"] = min(1, p["scan"] + 0.3); p["garder_bug"] = 1
         if restantes > 4 and self.r.random() < p["apprend"]:
             p["tri"] = min(1, p["tri"] + 0.4)
-        # feedback pour le cycle suivant (E1 : +2 cartes au cycle 1, si le jeu a des gamers)
+        # feedback pour le cycle suivant (E1 : +2 cartes au cycle 2, si le jeu a des gamers)
         self.maxj = max(self.maxj, j)
-        if c == 0 and (j > 0 or not R["e1_si_gamers"]):
+        if c == 1 and (j > 0 or not R["e1_si_gamers"]):
             self.bonus_e1 = 2
         while self.pioches < self.maxj // 100 + self.bonus_e1 and self.fbdeck:
             self.file.append(self.fbdeck.pop()); self.pioches += 1; self.temps += D["pioche"]
@@ -297,7 +297,7 @@ class Partie:
 
     def jouer(self):
         j = 0
-        for c in range(self.R["cycles"]):
+        for c in range(1, self.R["cycles"] + 1):
             j = self.cycle(c)
         return dict(score=round(j * self.note), gamers=j, note=self.note, credits=self.credits,
                     chance=(self.mauvais / self.tires) if self.tires else 0.0, temps=self.t, log=self.log)
@@ -316,7 +316,7 @@ def etude(n=3000, graine=1):
         out[nom] = dict(
             moyen=st.mean(sc), p10=pct(sc, .1), med=st.median(sc), p90=pct(sc, .9), mini=min(sc), maxi=max(sc),
             zero=sum(s == 0 for s in sc) / n, gamers=st.mean(r["gamers"] for r in res),
-            note=st.mean(r["note"] for r in res), jouable_c0=sum(r["log"]["jouable_c0"] for r in res) / n,
+            note=st.mean(r["note"] for r in res), jouable_c1=sum(r["log"]["jouable_c1"] for r in res) / n,
             bugs=st.mean(r["log"]["bugs_publies"] for r in res), credits=st.mean(r["credits"] for r in res),
             temps=[st.mean(r["temps"][c] for r in res) for c in range(REGLES["cycles"])], res=res)
     return out
@@ -360,11 +360,11 @@ def meilleur_score(n=20000, graine=3):
 if __name__ == "__main__":
     rapide = "--rapide" in sys.argv
     etu = etude(600 if rapide else 3000)
-    print("| Profil | Score moyen | 10 % pires | Médiane | 10 % meilleurs | Min | Max | Parties à 0 | Gamers | Note | Jouable au cycle 0 | Bugs publiés | Crédits restants |")
+    print("| Profil | Score moyen | 10 % pires | Médiane | 10 % meilleurs | Min | Max | Parties à 0 | Gamers | Note | Jouable au cycle 1 | Bugs publiés | Crédits restants |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for nom, e in etu.items():
         print(f"| {nom} | {e['moyen']:.0f} | {e['p10']} | {e['med']:.0f} | {e['p90']} | {e['mini']} | {e['maxi']} | "
-              f"{100 * e['zero']:.0f} % | {e['gamers']:.0f} | {e['note']:.2f} | {100 * e['jouable_c0']:.0f} % | {e['bugs']:.1f} | {e['credits']:.1f} |")
+              f"{100 * e['zero']:.0f} % | {e['gamers']:.0f} | {e['note']:.2f} | {100 * e['jouable_c1']:.0f} % | {e['bugs']:.1f} | {e['credits']:.1f} |")
     print("\nCHANCE")
     for nom in PROFILS:
         print(nom, {k: round(v, 2) for k, v in chance(etu[nom]["res"]).items()})

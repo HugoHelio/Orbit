@@ -1,4 +1,4 @@
-// Le script de la démo animée (v2, règles du GDD 0.23) : 2 boucles (cycle 0, puis cycle 1), sans règles derrière.
+// Le script de la démo animée (v2, règles du GDD 0.23) : 2 boucles (cycle 1, puis cycle 2), sans règles derrière.
 // C'est un fichier de données : on peut changer l'ordre, les durées, les chiffres et les cartes
 // sans toucher au code. Les textes affichés sont des clés du fichier du scénario (fr et en).
 // Le récit complet, avec les chiffres justifiés par les règles : docs/jeu/spec-prototype-plateau.md, section 4.
@@ -16,18 +16,26 @@
 //   heure      : un jeton Heure vole du pilotage vers une station
 //   avancer    : des tickets passent à la station suivante (ensemble)
 //   effort     : un effort se remplit (qui: "humain" = 2 heures du responsable, "pix" = 1 token et une carte Test ;
-//                sansCarte: true au cycle 0) ; carte : la carte Test tirée (pour que la démo soit toujours la même)
-//   evenement, feedback : une carte sort de sa pioche ; trier : la cheffe de projet trie la plus ancienne carte Feedback
+//                sansCarte: true au cycle 1) ; carte : la carte Test tirée (pour que la démo soit toujours la même)
+//   evenement, feedback : une carte sort de sa pioche ; trier : le chef de projet trie la plus ancienne carte Feedback
 //   verifs     : le panneau des trois vérifications du Test (actif: false pour le cacher)
 //   scanner, codeReview, playtest : les trois vérifications ; corriger : la petite boucle (retour au Build)
 //   file       : remplit une file d'attente ; publier : des tickets partent vers la communauté
-//   tableau    : gamers, note, score, MVP ; boucle : les anneaux de boucles ; rappel : les jetons reviennent
+//   montrer    : fait apparaître des parties cachées au départ (parties : voir depart.cache)
+//   projecteur : attire le regard sur une chose (cible : "k6", "role:chef", "temps:brief", "partie:cycles" ; null l'éteint)
+//   zoom       : ouvre (backlog: true) ou ferme le zoom sur les Idées et le Backlog
+//   tableau    : gamers, note, score, MVP ; boucle : les anneaux des cycles terminés ; rappel : les jetons reviennent
 
 window.DEMO_SCRIPT = {
-  // L'état du plateau au début de la démo : cycle 0, rien n'est encore fait.
+  // L'état du plateau au début de la démo : cycle 1, rien n'est encore fait.
   depart: {
-    cycle: 0,
-    temps: "brief",
+    cycle: 1,
+    temps: null,
+    guide: "guide.intro.depart",
+    projecteur: "k6",
+    // Au départ, l'écran est presque vide : chaque partie apparaît quand on en parle.
+    cache: ["phases", "cycles", "pilotage", "orbite", "vera", "communaute", "tableau", "pix", "scan",
+            "pioche-evenement", "pioche-feedback", "pioche-test"],
     stationActive: null,
     heuresPosees: {},
     tickets: [],
@@ -48,16 +56,57 @@ window.DEMO_SCRIPT = {
   },
 
   etapes: [
-    // --- Boucle 1 : le cycle 0, « le pitch » (4 heures chacun) ---------------------------------
-    { faire: "temps", cycle: 0, temps: "brief", station: null, guide: "guide.c0.brief" },
-    { faire: "vera", texte: "vera.V0" },
-    { faire: "attendre", ms: 4500 },
-    { faire: "vera", texte: null },
-    { faire: "guide", texte: "guide.c0.jetons", ms: 6000 },
+    // --- L'accueil : K6, les cycles, les six temps, l'équipe ---------------------------------
+    { faire: "projecteur", cible: "k6" },
+    { faire: "guide", texte: "guide.intro.k6" },
+    { faire: "projecteur", cible: null },
+    { faire: "montrer", parties: ["cycles"] },
+    { faire: "projecteur", cible: "partie:cycles" },
+    { faire: "guide", texte: "guide.intro.cycles" },
+    { faire: "projecteur", cible: null },
+    { faire: "montrer", parties: ["phases"] },
+    { faire: "guide", texte: "guide.intro.temps" },
+    { faire: "projecteur", cible: "temps:brief" },
+    { faire: "guide", texte: "guide.intro.temps.brief" },
+    { faire: "projecteur", cible: "temps:planning" },
+    { faire: "guide", texte: "guide.intro.temps.planning" },
+    { faire: "projecteur", cible: "temps:build" },
+    { faire: "guide", texte: "guide.intro.temps.build" },
+    { faire: "projecteur", cible: "temps:test" },
+    { faire: "guide", texte: "guide.intro.temps.test" },
+    { faire: "projecteur", cible: "temps:release" },
+    { faire: "guide", texte: "guide.intro.temps.release" },
+    { faire: "projecteur", cible: "temps:review" },
+    { faire: "guide", texte: "guide.intro.temps.review" },
+    { faire: "projecteur", cible: null },
+    { faire: "montrer", parties: ["pilotage"] },
+    { faire: "guide", texte: "guide.intro.equipe" },
+    { faire: "projecteur", cible: "role:chef" },
+    { faire: "guide", texte: "guide.intro.chef" },
+    { faire: "projecteur", cible: "role:designer" },
+    { faire: "guide", texte: "guide.intro.designer" },
+    { faire: "projecteur", cible: "role:programmeur" },
+    { faire: "guide", texte: "guide.intro.programmeur" },
+    { faire: "projecteur", cible: null },
+    { faire: "guide", texte: "guide.c1.jetons" },
+    { faire: "montrer", parties: ["orbite"] },
+    { faire: "guide", texte: "guide.intro.orbite" },
 
-    { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c0.planning" },
+    // --- Cycle 1, « le pitch » (4 heures chacun) ---------------------------------
+    { faire: "temps", cycle: 1, temps: "brief", station: null, guide: "guide.c1.brief" },
+    { faire: "montrer", parties: ["vera"] },
+    { faire: "vera", texte: "vera.V1" },
+    { faire: "attendre", ms: 6500 },
+    { faire: "vera", texte: null },
+
+    { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c1.planning" },
+    { faire: "zoom", backlog: true },
     { faire: "auBacklog", f: ["F02", "F07", "F09", "F06", "F13"] },
-    { faire: "guide", texte: "guide.c0.aiguillage", ms: 3500 },
+    { faire: "montrer", parties: ["pix"] },
+    { faire: "projecteur", cible: "partie:pix" },
+    { faire: "guide", texte: "guide.intro.pix" },
+    { faire: "projecteur", cible: null },
+    { faire: "guide", texte: "guide.c1.aiguillage", ms: 3500 },
     { faire: "aiguiller", sortie: "backlog", lignes: [
       { f: "F02", choix: "resp" },
       { f: "F07", choix: "resp" },
@@ -65,65 +114,76 @@ window.DEMO_SCRIPT = {
       { f: "F06", choix: "resp" },
       { f: "F13", choix: "pix" }
     ] },
-    { faire: "guide", texte: "guide.c0.voies", ms: 5000 },
+    { faire: "guide", texte: "guide.c1.voies", ms: 5000 },
 
-    { faire: "temps", temps: "build", station: "prompt", guide: "guide.c0.build" },
+    { faire: "zoom", backlog: false },
+    { faire: "temps", temps: "build", station: "prompt", guide: "guide.c1.build" },
     { faire: "heure", role: "chef", station: "prompt" },
     { faire: "heure", role: "chef", station: "prompt" },
     { faire: "station", id: "build" },
     { faire: "avancer", f: ["F09", "F13"] },
-    { faire: "guide", texte: "guide.c0.pix", ms: 1500 },
+    { faire: "guide", texte: "guide.c1.pix", ms: 1500 },
     { faire: "effort", f: "F09", qui: "pix", sansCarte: true },
     { faire: "effort", f: "F13", qui: "pix", sansCarte: true },
     { faire: "effort", f: "F13", qui: "pix", sansCarte: true },
-    { faire: "guide", texte: "guide.c0.prod", ms: 1500 },
+    { faire: "guide", texte: "guide.c1.prod", ms: 1500 },
     { faire: "effort", f: "F02", qui: "humain" },
     { faire: "effort", f: "F07", qui: "humain" },
     { faire: "effort", f: "F06", qui: "humain" },
 
-    { faire: "temps", temps: "test", station: "test", guide: "guide.c0.test" },
+    { faire: "temps", temps: "test", station: "test", guide: "guide.c1.test" },
     { faire: "avancer", f: ["F02", "F07", "F06", "F09", "F13"] },
     { faire: "attendre", ms: 800 },
 
-    { faire: "temps", temps: "release", station: "release", guide: "guide.c0.release" },
+    { faire: "temps", temps: "release", station: "release", guide: "guide.c1.release" },
     { faire: "avancer", f: ["F02", "F07", "F06", "F09", "F13"] },
+    { faire: "montrer", parties: ["communaute"] },
     { faire: "publier", f: ["F02", "F07", "F06", "F09", "F13"] },
+    { faire: "montrer", parties: ["tableau"] },
+    { faire: "projecteur", cible: "partie:tableau" },
+    { faire: "guide", texte: "guide.intro.tableau" },
+    { faire: "projecteur", cible: null },
     { faire: "tableau", mvp: true },
 
-    { faire: "temps", temps: "review", station: "feedback", guide: "guide.c0.review" },
+    { faire: "temps", temps: "review", station: "feedback", guide: "guide.c1.review" },
     { faire: "tableau", gamers: 250, note: 3, score: 750 },
     { faire: "boucle", faites: 1 },
     { faire: "attendre", ms: 2500 },
     { faire: "rappel" },
 
-    // --- Boucle 2 : le cycle 1, « l'accès anticipé » (4 heures chacun) ------------------------
-    { faire: "temps", cycle: 1, temps: "brief", station: null, guide: "guide.c1.brief" },
+    // --- Cycle 2, « l'accès anticipé » (4 heures chacun) ------------------------
+    { faire: "temps", cycle: 2, temps: "brief", station: null, guide: "guide.c2.brief" },
     { faire: "attendre", ms: 2500 },
-    { faire: "vera", texte: "vera.V1" },
-    { faire: "attendre", ms: 2500 },
+    { faire: "vera", texte: "vera.V2" },
+    { faire: "attendre", ms: 4500 },
+    { faire: "montrer", parties: ["pioche-evenement"] },
     { faire: "evenement", id: "E1" },
     { faire: "vera", texte: null },
 
-    { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c1.planning" },
+    { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c2.planning" },
+    { faire: "zoom", backlog: true },
+    { faire: "montrer", parties: ["pioche-feedback"] },
     { faire: "feedback", id: ["FB18", "FB19", "FB02", "FB16"] },
     { faire: "heure", role: "chef", station: "feedback" },
     { faire: "trier" },
     { faire: "trier" },
     { faire: "heure", role: "chef", station: "feedback" },
     { faire: "trier" },
-    { faire: "guide", texte: "guide.c1.correctif", ms: 6000 },
+    { faire: "guide", texte: "guide.c2.correctif", ms: 6000 },
     { faire: "trier" },
     { faire: "auBacklog", f: ["F17", "F18", "F10"] },
-    { faire: "guide", texte: "guide.c1.aiguillage", ms: 3500 },
+    { faire: "guide", texte: "guide.c2.aiguillage", ms: 3500 },
     { faire: "aiguiller", sortie: "backlog", lignes: [
       { f: "F17", choix: "pix" },
       { f: "F18", choix: "resp" },
       { f: "F10", choix: "resp" },
       { f: "F06-c", choix: null, detail: "aig.detail.garde", grises: { pix: "aig.raison.pixplein" } }
     ] },
-    { faire: "guide", texte: "guide.c1.attente", ms: 4500 },
+    { faire: "guide", texte: "guide.c2.attente", ms: 4500 },
 
-    { faire: "temps", temps: "build", station: "prompt", guide: "guide.c1.build" },
+    { faire: "zoom", backlog: false },
+    { faire: "temps", temps: "build", station: "prompt", guide: "guide.c2.build" },
+    { faire: "montrer", parties: ["pioche-test"] },
     { faire: "heure", role: "chef", station: "prompt" },
     { faire: "station", id: "build" },
     { faire: "avancer", f: ["F17"] },
@@ -132,35 +192,36 @@ window.DEMO_SCRIPT = {
     { faire: "effort", f: "F17", qui: "pix", carte: "T18" },
     { faire: "effort", f: "F18", qui: "humain" },
     { faire: "effort", f: "F10", qui: "humain" },
-    { faire: "guide", texte: "guide.c1.lent", ms: 4500 },
+    { faire: "guide", texte: "guide.c2.lent", ms: 4500 },
 
-    { faire: "temps", temps: "test", station: "test", guide: "guide.c1.test" },
+    { faire: "temps", temps: "test", station: "test", guide: "guide.c2.test" },
     { faire: "avancer", f: ["F17", "F18"] },
     { faire: "verifs", ms: 3500 },
-    { faire: "guide", texte: "guide.c1.scan", ms: 1200 },
+    { faire: "montrer", parties: ["scan"] },
+    { faire: "guide", texte: "guide.c2.scan", ms: 1200 },
     { faire: "scanner", f: "F17", carte: "T03" },
-    { faire: "guide", texte: "guide.c1.codereview", ms: 1500 },
+    { faire: "guide", texte: "guide.c2.codereview", ms: 1500 },
     { faire: "codeReview", f: "F17", carte: "T13" },
-    { faire: "guide", texte: "guide.c1.playtest", ms: 2000 },
+    { faire: "guide", texte: "guide.c2.playtest", ms: 2000 },
     { faire: "playtest", f: "F17", carte: "T18" },
     { faire: "verifs", actif: null },
-    { faire: "guide", texte: "guide.c1.sortie", ms: 2500 },
+    { faire: "guide", texte: "guide.c2.sortie", ms: 2500 },
     { faire: "aiguiller", sortie: "test", lignes: [
       { f: "F17", detail: "aig.detail.bloquant", choix: "corriger" }
     ] },
-    { faire: "guide", texte: "guide.c1.corriger", ms: 500 },
+    { faire: "guide", texte: "guide.c2.corriger", ms: 500 },
     { faire: "corriger", f: "F17", carte: "T13" },
-    { faire: "guide", texte: "guide.c1.publier", ms: 2500 },
+    { faire: "guide", texte: "guide.c2.publier", ms: 2500 },
     { faire: "aiguiller", sortie: "test", lignes: [
       { f: "F17", detail: "aig.detail.pasfun", choix: "publier", grises: { corriger: "aig.raison.heure" } }
     ] },
     { faire: "verifs", actif: false },
 
-    { faire: "temps", temps: "release", station: "release", guide: "guide.c1.release" },
+    { faire: "temps", temps: "release", station: "release", guide: "guide.c2.release" },
     { faire: "avancer", f: ["F17", "F18"] },
     { faire: "publier", f: ["F17", "F18"] },
 
-    { faire: "temps", temps: "review", station: "feedback", guide: "guide.c1.review" },
+    { faire: "temps", temps: "review", station: "feedback", guide: "guide.c2.review" },
     { faire: "tableau", gamers: 375, note: 4, score: 1500 },
     { faire: "boucle", faites: 2 },
     { faire: "attendre", ms: 3000 },

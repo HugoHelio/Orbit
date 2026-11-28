@@ -426,7 +426,7 @@ def plateau_svg(vb="0 0 594 420", w="594mm", h="420mm"):
         s.append(T(x_ + 4.7, 116, f"{n:g}".replace(".", ","), 2.8, 700, "middle"))
     s.append(T(26, 125, "Départ sur la case ambre (3) · bug publié (bloquant ou mineur) −0,5 · feedback publié +0,5", 2.7, 500, fill=MUTED))
     s.append(T(26, 140, "CYCLE", 3.2, 800, ls=.4))
-    for i, lab in enumerate(("0", "1", "2", "3", "4", "Fin")):
+    for i, lab in enumerate(("1", "2", "3", "4", "5", "Fin")):
         x_ = 26 + i * 15
         s.append(f'<rect x="{x_}" y="143" width="13" height="10" rx="2" fill="{TEAL if i == 0 else "#fff"}" stroke="{NAVY}" stroke-width=".8"/>')
         s.append(T(x_ + 6.5, 149.6, lab, 3.4, 800, "middle"))
@@ -498,13 +498,13 @@ def livret():
 <div style="display:flex;gap:4mm;align-items:flex-start"><div style="width:11mm;height:11mm;border:.6mm solid {NAVY};border-radius:1.6mm;background:{SAGE};flex:none"></div>
 <div class="txt"><b>15 pions Effort</b> : le travail fait. Une fonctionnalité demande 1 à 3 efforts (les cases grises sur sa carte). Chaque effort fait, par un humain ou par PIX, se marque d'un pion sur une case. Carte pleine = fonctionnalité prête pour la release. Après la release, les pions reviennent dans la réserve.</div></div>
 <div style="display:flex;gap:4mm;align-items:flex-start"><div style="width:11mm;height:11mm;border-radius:50%;border:.6mm solid {NAVY};background:{NAVY};flex:none"></div>
-<div class="txt"><b>3 marqueurs</b> pour les pistes du plateau : les tokens IA (départ 20, on recule d'une case par action d'agent), la note (départ 3) et le cycle (départ 0).</div></div>
+<div class="txt"><b>3 marqueurs</b> pour les pistes du plateau : les tokens IA (départ 20, on recule d'une case par action d'agent), la note (départ 3) et le cycle (départ 1).</div></div>
 <div class="txt" style="border:.6mm solid {NAVY};border-radius:2mm;padding:3mm;background:{BG}"><b>Les efforts de PIX :</b> quand PIX fait un effort, posez le pion Effort <b>et</b> glissez une carte Test face cachée sous la carte Fonctionnalité. On ne la regarde qu'en relisant, en testant ou à la release.</div>
 </div><div class="txt" style="margin-top:4mm;font-size:8.5pt;color:{MUTED}">Des cubes, des pions ou des pièces de récupération font très bien l'affaire.</div></div>"""
     page_fiches = f'<div class="feuille">{fiche(refs[0])}{fiche(refs[1])}</div><div class="feuille">{fiche(refs[2])}{jet_expl}</div>'
 
-    lignes = "".join(f"<tr><td class='c'><b>{c}</b></td><td></td><td class='c'>oui · non</td><td></td><td></td><td></td><td></td><td></td></tr>" for c in ("0", "1", "2", "3", "4"))
-    risques = "".join(f"<tr><td class='c'><b>{c}</b></td><td></td><td></td><td class='c'>oui · non</td></tr>" for c in ("0", "1", "2", "3", "4"))
+    lignes = "".join(f"<tr><td class='c'><b>{c}</b></td><td></td><td class='c'>oui · non</td><td></td><td></td><td></td><td></td><td></td></tr>" for c in ("1", "2", "3", "4", "5"))
+    risques = "".join(f"<tr><td class='c'><b>{c}</b></td><td></td><td></td><td class='c'>oui · non</td></tr>" for c in ("1", "2", "3", "4", "5"))
     score = f"""<div class="feuille" style="padding:14mm">
 <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="t" style="font-size:24pt">Feuille de score</div><div class="lab">Helioso Orbit · Orbit : Studio</div></div>
 <div style="display:flex;gap:6mm;margin:5mm 0">{''.join(f'<div style="flex:1;border:.6mm solid {NAVY};border-radius:2mm;padding:2mm 3mm;height:16mm"><div class="lab">{l}</div></div>' for l in ('Nom du studio', 'Chef(fe) de projet', 'Designer', 'Programmeur(se)'))}</div>
@@ -520,10 +520,10 @@ def livret():
     leader = f"""<div class="feuille" style="padding:14mm">
 <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="t" style="font-size:24pt">Leaderboard de l'animateur</div><div class="lab">Helioso Orbit</div></div>
 <div class="txt" style="margin:3mm 0 5mm">À recopier au tableau, ou dans la page de leaderboard, après chaque release. Score = gamers × note. Une équipe sans MVP est à 0 : faites-le remarquer.</div>
-<table class="tab big"><tr><th>#</th><th>Studio</th><th>Cycle 0</th><th>Cycle 1</th><th>Cycle 2</th><th>Cycle 3</th><th>Cycle 4</th><th>Final</th></tr>{equipes}</table>
+<table class="tab big"><tr><th>#</th><th>Studio</th><th>Cycle 1</th><th>Cycle 2</th><th>Cycle 3</th><th>Cycle 4</th><th>Cycle 5</th><th>Final</th></tr>{equipes}</table>
 <div class="t" style="font-size:14pt;margin:8mm 0 3mm">Déroulé de l'animateur</div>
 <table class="tab">{''.join(f"<tr><td class='c'><b>{v['id']}</b></td><td>{v['moment']}</td><td>{re.sub(r'[*]', '', v['msg'])}</td></tr>" for v in veras)}</table>
-<div class="txt" style="margin-top:3mm;font-size:8.5pt"><b>La solution du MVP (à garder pour vous) :</b> {", ".join(f["id"] + " " + f["nom"] for f in MUSTS)}.<br>Événements : E1 au cycle 1, E2 au cycle 2, E3 au cycle 3, E4 au cycle 4. E5 et E6 servent à varier les parties suivantes.</div></div>"""
+<div class="txt" style="margin-top:3mm;font-size:8.5pt"><b>La solution du MVP (à garder pour vous) :</b> {", ".join(f["id"] + " " + f["nom"] for f in MUSTS)}.<br>Événements : E1 au cycle 2, E2 au cycle 3, E3 au cycle 4, E4 au cycle 5. E5 et E6 servent à varier les parties suivantes.</div></div>"""
 
     def jeton_rond(c, txt, r=13):
         return f'<div style="width:{r}mm;height:{r}mm;border-radius:50%;border:.6mm solid {NAVY};background:{c};display:flex;align-items:center;justify-content:center;font-size:6.5pt;font-weight:800">{txt}</div>'

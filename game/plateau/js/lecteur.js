@@ -9,6 +9,28 @@
 
   function pause(ms) { return Anim.pause(ms); }
 
+  // Le temps de lire un message de K6, à la vitesse ×1 : une seconde pour le trouver,
+  // puis environ 22 caractères par seconde. Un message long reste donc plus longtemps.
+  function tempsDeLecture(cle) { return 1000 + 45 * t(cle).length; }
+
+  // Le projecteur : il attire le regard sur une chose à la fois (null l'éteint).
+  // cible : "k6", "role:chef", "temps:brief" ou "partie:cycles".
+  function projecteur(cible) {
+    document.querySelectorAll(".projecteur").forEach((e) => e.classList.remove("projecteur"));
+    document.querySelectorAll(".avec-projecteur").forEach((e) => e.classList.remove("avec-projecteur"));
+    if (!cible) return;
+    const [genre, id] = cible.split(":");
+    let e = null;
+    if (genre === "k6") e = document.querySelector(".guide");
+    else if (genre === "role") e = document.querySelector(`.soleil .role[data-role="${id}"]`);
+    else if (genre === "temps") e = document.querySelector(`.temps-frise li[data-temps="${id}"]`);
+    else if (genre === "partie") e = document.querySelector(`[data-partie="${id}"]:not(line)`);
+    if (!e) return;
+    e.classList.add("projecteur");
+    // Autour de la cible, le reste s'efface un peu.
+    if (e.parentElement) e.parentElement.classList.add("avec-projecteur");
+  }
+
   // K6 change de message : sa bulle s'anime, pour qu'on la regarde.
   function guide(cle) {
     const e = document.getElementById("guide-texte");
@@ -27,7 +49,7 @@
       if (e.guide) guide(e.guide);
       if (e.station === null) Plateau.illuminerStation(null);
       else if (e.station) await Actions.station(e.station);
-      await pause(700);
+      await pause(e.guide ? Math.max(700, tempsDeLecture(e.guide)) : 700);
     },
 
     async vera(e) {
@@ -40,8 +62,19 @@
     // K6 explique un geste, la première fois qu'il arrive (ms : le temps de lire).
     async guide(e) {
       guide(e.texte);
-      await pause(e.ms || 3500);
+      await pause(Math.max(e.ms || 0, tempsDeLecture(e.texte)));
     },
+
+    // Faire apparaître des parties du plateau, cachées au départ (voir depart.cache dans le script).
+    async montrer(e) {
+      Demo.montrer(e.parties);
+      await pause(e.ms || 900);
+    },
+
+    async projecteur(e) { projecteur(e.cible); await pause(e.ms || 300); },
+
+    // Le zoom sur les Idées et le Backlog : ouvert au Planning, fermé le reste du temps.
+    async zoom(e) { await Plateau.basculerZones(e.backlog, 1000); await pause(200); },
 
     async station(e) { await Actions.station(e.id); },
 
@@ -139,25 +172,54 @@
   };
 
   // --- La lecture ---------------------------------------------------------------------
+  //
+  // La démo est découpée en « moments » : un moment commence quand K6 change de message
+  // (avec les petits gestes qui le préparent : projecteur, apparition, zoom, station).
+  // « Pas à pas » joue le moment suivant puis s'arrête ; « Retour » revient au moment précédent.
+  // Le compteur « Moment 12 / 60 » sert à noter un passage précis.
+
+  let debuts = [];          // l'indice de l'étape qui commence chaque moment
+  let arret = null;         // le lecteur s'arrête quand il atteint cette étape (pas à pas)
+  let saut = false;         // vrai pendant un retour en arrière (la démo se rejoue en silence)
+
+  const PREPARE = ["projecteur", "montrer", "zoom", "station"];
+  function calculerMoments() {
+    debuts = [];
+    etapes.forEach((e, k) => {
+      if (e.faire !== "guide" && !(e.faire === "temps" && e.guide)) return;
+      let d = k;
+      while (d > 0 && PREPARE.includes(etapes[d - 1].faire) && !debuts.includes(d - 1)) d--;
+      if (!debuts.length || d > debuts[debuts.length - 1]) debuts.push(d);
+    });
+    if (debuts[0] !== 0) debuts.unshift(0);
+  }
+  // Le moment en cours : le dernier moment commencé (0 avant le premier).
+  function momentCourant() { return debuts.filter((d) => d < i).length; }
+  function debutSuivant() { return debuts.find((d) => d > i) ?? etapes.length; }
+
+  async function executer(k) {
+    const e = etapes[k];
+    const action = FAIRE[e.faire];
+    enCours = action ? Promise.resolve(action(e)) : Promise.resolve();
+    try { await enCours; } catch (err) { console.error("Étape " + k, e, err); }
+    enCours = null;
+  }
 
   async function jouer() {
     while (enLecture && i < etapes.length) {
-      const e = etapes[i];
-      const action = FAIRE[e.faire];
-      enCours = action ? Promise.resolve(action(e)) : Promise.resolve();
-      try { await enCours; } catch (err) { console.error("Étape " + i, e, err); }
-      enCours = null;
+      await executer(i);
       i++;
+      if (arret !== null && i >= arret) { arret = null; enLecture = false; }
       majBarre();
-      if (unPas) { unPas = false; enLecture = false; }
     }
     if (i >= etapes.length) enLecture = false;
     majBarre();
   }
 
   function lire() {
-    if (enLecture || enCours) return;
+    if (saut || enLecture || enCours) return;
     if (i >= etapes.length) return recommencer().then(lire);
+    arret = null;
     enLecture = true;
     majBarre();
     jouer();
@@ -165,19 +227,48 @@
 
   function mettreEnPause() {
     enLecture = false; // l'étape en cours se termine, puis le lecteur s'arrête
+    arret = null;
     majBarre();
   }
 
+  // Joue le moment suivant, puis s'arrête.
   function pasAPas() {
-    if (enLecture || enCours || i >= etapes.length) return;
-    unPas = true;
+    if (saut || enLecture || enCours || i >= etapes.length) return;
+    arret = debutSuivant();
     enLecture = true;
     majBarre();
     jouer();
   }
 
-  async function recommencer() {
+  // Revient à la fin du moment précédent : la démo se rejoue en silence jusque-là, puis s'arrête.
+  // On revoit alors le message de K6 de ce moment ; « Pas à pas » rejoue le moment suivant.
+  async function retour() {
+    if (saut) return;
+    const m = momentCourant();                 // 1 = le premier moment
+    await allerA(m > 0 ? debuts[m - 1] : 0);
+  }
+
+  async function allerA(j) {
+    saut = true;
     enLecture = false;
+    arret = null;
+    if (enCours) await enCours;
+    const v = Anim.vitesse;
+    document.body.classList.add("saut");
+    Demo.redessiner();                         // remet i à 0
+    Anim.vitesse = 10000;                      // les animations deviennent instantanées
+    Pioches.modeAuto(true);                    // les cartes et les panneaux n'attendent pas de clic
+    while (i < j) { await executer(i); i++; }
+    Anim.vitesse = v;
+    document.body.classList.remove("saut");
+    saut = false;
+    majBarre();
+  }
+
+  async function recommencer() {
+    if (saut) return;
+    enLecture = false;
+    arret = null;
     if (enCours) await enCours;
     Demo.redessiner();
   }
@@ -197,6 +288,8 @@
     lireB.title = t(joue ? "lecture.pause" : "lecture.lire");
     lireB.setAttribute("aria-label", lireB.title);
     document.getElementById("lecture-pas").disabled = joue;
+    const m = document.getElementById("lecture-moment");
+    if (m) m.textContent = t("lecture.moment").replace("{k}", momentCourant()).replace("{n}", debuts.length);
     const r = document.getElementById("lecture-piste");
     if (r) r.style.width = (etapes.length ? (100 * i) / etapes.length : 0) + "%";
     // Pendant la lecture, le banc d'essai attend : un seul chef d'orchestre à la fois.
@@ -211,14 +304,17 @@
     document.getElementById("lecture-lire").addEventListener("click", () => (enLecture ? mettreEnPause() : lire()));
     document.getElementById("lecture-pas").addEventListener("click", pasAPas);
     document.getElementById("lecture-recommencer").addEventListener("click", () => recommencer());
+    document.getElementById("lecture-retour").addEventListener("click", retour);
     document.querySelectorAll(".vitesses .bouton").forEach((b) =>
       b.addEventListener("click", () => vitesse(+b.dataset.vitesse)));
-    // Raccourci clavier : la barre d'espace lance ou met en pause.
+    // Raccourcis clavier : la barre d'espace lance ou met en pause ; les flèches reculent ou avancent d'un moment.
     document.addEventListener("keydown", (e) => {
-      if (e.key === " " && !e.target.closest("button, [role=button], input")) {
+      if (e.target.closest("input")) return;
+      if (e.key === " " && !e.target.closest("button, [role=button]")) {
         e.preventDefault();
         enLecture ? mettreEnPause() : lire();
-      }
+      } else if (e.key === "ArrowLeft") { e.preventDefault(); retour(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); if (enLecture) mettreEnPause(); else pasAPas(); }
     });
   }
 
@@ -232,10 +328,12 @@
     enLecture = false;
     enCours = null;
     unPas = false;
+    arret = null;
+    calculerMoments();
     brancher();
     vitesse(Anim.vitesse || 1);
     majBarre();
   }
 
-  window.Lecteur = { init, lire, pause: mettreEnPause, pasAPas, recommencer, vitesse };
+  window.Lecteur = { init, lire, pause: mettreEnPause, pasAPas, retour, recommencer, vitesse };
 })();

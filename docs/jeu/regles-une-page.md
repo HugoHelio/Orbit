@@ -87,8 +87,8 @@ L'équipe choisit les fonctionnalités prêtes qu'elle publie. Les cartes Test e
 
 ### Les règles particulières
 
-- **Cycle 0 :** pas de carte Test, pas de token dépensé, pas d'événement, pas de feedback.
-- **Le chrono :** chaque cycle est chronométré, **25 minutes au cycle 0, puis 20 minutes**. À la sonnerie, on passe à la release avec ce qui est prêt.
+- **Cycle 1 :** pas de carte Test, pas de token dépensé, pas d'événement, pas de feedback.
+- **Le chrono :** chaque cycle est chronométré, **25 minutes au cycle 1, puis 20 minutes**. À la sonnerie, on passe à la release avec ce qui est prêt.
 - **Les rôles :** le programmeur est responsable des fonctionnalités « Prog », le designer des fonctionnalités « Design » et « Art ». Le chef de projet trie, écrit les prompts et décide des actions des agents.
 - **Pioche Test vide :** on mélange la défausse pour la reformer.
 

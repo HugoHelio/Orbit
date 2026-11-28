@@ -83,7 +83,7 @@
     for (let i = 0; i < S.tokensIA; i++) h("span", "token", undefined, grille);
     h("div", "bloc-aide", "", tokens).id = "valeur-tokens";
 
-    // Les boucles s'affichent dans la barre du haut, bien en vue.
+    // Les cycles s'affichent dans la barre du haut, bien en vue (un anneau s'allume à chaque cycle terminé).
     const boucles = document.getElementById("boucles-entete");
     boucles.innerHTML = "";
     h("span", "boucles-titre", t("tableau.boucles"), boucles);
@@ -159,7 +159,7 @@
   function afficherBoucles(faites, enCours) {
     document.querySelectorAll("#anneaux .anneau").forEach((a, i) => {
       a.classList.toggle("allume", i < faites);
-      a.classList.toggle("en-cours", i === enCours);
+      a.classList.toggle("en-cours", i === S.cycles.indexOf(enCours));
     });
   }
 

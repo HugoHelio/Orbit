@@ -138,15 +138,17 @@ html, body {
 .temps-cycle-titre::before { content: " · "; }
 .temps-grand {
   font-family: "Bricolage Grotesque", "Inter", sans-serif; font-weight: 800;
-  font-size: 40px; line-height: 1; color: var(--text);
+  font-size: 40px; line-height: 1; min-height: 1em; color: var(--text);
 }
 [data-theme="sombre"] .temps-grand {
   font-family: "Inter", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em;
   color: var(--agent); text-shadow: 0 0 18px var(--halo-agent);
 }
-.temps-frise { display: flex; gap: 6px; list-style: none; margin: 4px 0 0; padding: 0; }
+/* Les six temps ont tous la même largeur : ce sont des étapes de durée à peu près égale. */
+.temps-frise { display: grid; grid-template-columns: repeat(6, 76px); gap: 6px; list-style: none; margin: 4px 0 0; padding: 0; }
 .temps-frise li {
-  font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  text-align: center; transition: transform 0.3s, background 0.3s, opacity 0.3s;
+  font-size: 11px; font-weight: 600; padding: 3px 0; border-radius: 999px;
   color: var(--text-muted); background: var(--surface); box-shadow: var(--ombre);
 }
 .temps-frise li.fait { color: var(--accent-text); }
@@ -697,6 +699,9 @@ html, body {
 .vitesses .actif { outline: 2px solid var(--accent); }
 .piste { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .piste-remplie { width: 0; height: 100%; background: var(--accent); }
+.lecture-moment { font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+/* Pendant un retour en arrière, la démo se rejoue en silence : pas de transitions. */
+.saut *, .saut *::before, .saut *::after { transition: none !important; animation-duration: 0s !important; }
 .lecture-note { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 
 /* K6, le maître de jeu, dans la barre du bas */
@@ -941,3 +946,34 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* --- L'accueil de la démo : parties cachées, apparitions, projecteur --- */
+
+/* Une partie du plateau encore cachée : elle apparaîtra au fil du script (data-partie). */
+.partie-cachee { opacity: 0 !important; pointer-events: none !important; }
+.apparait { animation: apparait 0.9s ease-out; }
+@keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+
+/* Le projecteur : K6, qui se présente. Il grandit et appelle le regard. */
+.guide-k6 { transition: transform 0.5s ease; transform-origin: left bottom; }
+.guide-bulle { transition: margin-left 0.5s ease; }
+.guide.projecteur .guide-k6 { transform: scale(2.3); animation: k6-appel 1.1s ease-in-out infinite alternate; }
+.guide.projecteur .guide-bulle { margin-left: 46px; outline: 3px solid var(--accent); }
+.guide.projecteur .guide-texte { font-size: 16px; }
+@keyframes k6-appel {
+  from { filter: drop-shadow(0 0 0 transparent); }
+  to { filter: drop-shadow(0 0 10px var(--accent)); }
+}
+
+/* Le projecteur sur un temps du cycle : il grossit, les autres s'effacent. */
+.temps-frise li.projecteur { transform: scale(1.18); background: var(--accent); color: var(--sur-accent); font-weight: 800; }
+.temps-frise.avec-projecteur li:not(.projecteur) { opacity: 0.45; }
+
+/* Le projecteur sur un rôle du pilotage. */
+.soleil .role { transition: opacity 0.3s; }
+.soleil.avec-projecteur .role:not(.projecteur) { opacity: 0.3; }
+.soleil .role.projecteur .portrait-cadre { stroke: var(--accent); stroke-width: 4; }
+
+/* Le projecteur sur une partie (par exemple le compteur des cycles). */
+.boucles-entete.projecteur, .tableau.projecteur { outline: 3px solid var(--accent); outline-offset: 3px; }
+g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }

@@ -70,7 +70,7 @@ Classes principales (Alpha) : `Player`, `Projectile`, `Invader`, `InvaderProject
 
 ## 4. Autres contenus réutilisables (à explorer)
 
-- Mindmap des fonctionnalités (`SP-C8`, `SP-PP4`) : pour le cycle 0 (le pitch).
+- Mindmap des fonctionnalités (`SP-C8`, `SP-PP4`) : pour le cycle 1 (le pitch).
 - Dépendances entre fonctionnalités (`SP-PP8`, `SP-PP9`) : pour une règle simple « cette fonctionnalité demande celle-là ».
 - Gestion des risques (`SP-PP16`) et du budget (`SP-PP17` à `SP-PP19`) : pour des cartes événements.
 - Plan de test (`SP-PR11`) et rapport de tests (`SP-PR15`) : pour le rôle de SCAN.
@@ -88,7 +88,7 @@ Classes principales (Alpha) : `Player`, `Projectile`, `Invader`, `InvaderProject
 | **Frise des phases et des versions** (Proto, PoC, α, β, avec « première version publiable », « fonctionnalités complètes ») | 27-29, 62-66, 87-93 | Piste du temps du plateau et choix de la version de SpacePlan jouée à chaque release |
 | **K6**, le personnage guide de SpacePlan | 55-56, 155, 436 | Piste : un guide pour l'animateur ou le mode solo (à ne pas confondre avec Vera) |
 | **Cartes insights « retro gaming »** (besoins : compétence, autonomie, relation ; motivations : se défouler, se divertir, accomplir ; profil 30 ans et plus) et **persona « Retro Gamer »** | 70-77 | Enrichir les profils de Max, Sam et Nora ; matière pour le cycle 0 (le pitch) |
-| **Fiche mandat (ID card)** : projet, studio, équipe, budget, mesures de succès, pitch | 79-82 | Modèle de la **fiche mission de Vera** remise au cycle 0 |
+| **Fiche mandat (ID card)** : projet, studio, équipe, budget, mesures de succès, pitch | 79-82 | Modèle de la **fiche mission de Vera** remise au cycle 1 |
 | **Kanban, Gantt, block plan, burndown** avec les rôles P / A / D | 102-123, 211-245, 352-384 | Visuels du plateau numérique ; **burndown** affiché au débrief |
 | **Débriefs de playtest** (bulles « Challenge », analyse des boîtes de collision avec options A, B, C) | 125-131, 313-315, 321 | Cartes Feedback et futures cartes « problème de design » à arbitrer |
 | **Gestion des risques** (top 5, impact × probabilité, risques personnels : « Luke a un examen de maths au jour 4 ») | 247-258, 394 | Module Événements : des risques humains, pas seulement techniques |

@@ -1,5 +1,7 @@
 # Étude du jeu par simulation — Orbit : Studio
 
+*Note du 28 novembre 2026 (GDD 0.24) : les cycles se comptent désormais de 1 à 5. Les études ci-dessous datent d'avant et gardent l'ancienne numérotation (cycle 0 = le cycle 1 actuel, cycle 4 = le cycle 5 actuel). Le simulateur, lui, compte de 1 à 5 ; ses résultats sont identiques.*
+
 *Version 2 du 26 novembre 2026. Script : `prototype-papier/outil/simuler.py`, qui lit les cartes dans `docs/jeu/cartes-orbit-studio.md`. 3 000 parties par profil. Relancer : `python prototype-papier/outil/simuler.py` (ou `--rapide`).*
 
 ## En bref

@@ -74,7 +74,7 @@
       return Pioches.piocher("test", idCarte, f);
     },
 
-    // Au cycle 0, PIX travaille sans carte Test ni token.
+    // Au cycle 1, PIX travaille sans carte Test ni token.
     async effortPixSansCarte(f) {
       Plateau.activerAgent("pix", true);
       Plateau.afficherBulle("pix", false);

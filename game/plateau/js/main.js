@@ -57,6 +57,8 @@
     // Une copie fraîche : les pioches et le lecteur la font évoluer pendant la démo.
     const V = JSON.parse(JSON.stringify(modeVitrine ? window.VITRINE : window.DEMO_SCRIPT.depart));
     Plateau.init(document.getElementById("plateau"), S, t);
+    // Le Backlog est fermé au départ de la démo ; la vitrine (banc d'essai) le montre ouvert.
+    Plateau.basculerZones(modeVitrine);
     TableauDeBord.init(document.getElementById("tableau"), S, t);
 
     // Les pioches : on mélange, puis on donne une vraie carte à chaque carte Test de la vitrine.
@@ -99,7 +101,15 @@
 
     TableauDeBord.afficherTemps(document.getElementById("temps"), V.cycle, V.temps);
     // K6, le maître de jeu, explique le temps en cours.
-    document.getElementById("guide-texte").textContent = t("guide." + V.temps);
+    document.getElementById("guide-texte").textContent = t(V.guide || "guide." + V.temps);
+    // Ce que la démo cache au départ (les parties apparaissent au fil du script).
+    document.querySelectorAll(".projecteur, .avec-projecteur").forEach((e) => e.classList.remove("projecteur", "avec-projecteur"));
+    document.querySelectorAll("[data-partie]").forEach((e) => {
+      e.classList.remove("apparait");
+      e.classList.toggle("partie-cachee", (V.cache || []).includes(e.dataset.partie));
+    });
+    // Au départ, K6 est sous le projecteur : c'est lui qu'on regarde en premier.
+    if (V.projecteur === "k6") document.querySelector(".guide").classList.add("projecteur");
     TableauDeBord.afficherGamers(V.gamers);
     TableauDeBord.afficherNote(V.note);
     TableauDeBord.afficherScore(V.score);
@@ -114,8 +124,11 @@
     // Le banc d'essai : avec la vitrine, ou sur demande (index.html?banc=1). La démo reste propre.
     if (modeVitrine || url.get("banc") === "1") Banc.init({ scenario: S, traduire: t, etat: V, cadre: document.querySelector(".plateau-cadre") });
     // Le lecteur de la démo et sa barre de lecture.
+    // (Dans la vitrine, la barre de lecture est inactive.)
     if (!modeVitrine) Lecteur.init({ scenario: S, traduire: t, etat: V });
     else document.querySelectorAll(".lecture-controles button").forEach((b) => (b.disabled = true));
+    // Pour les essais : index.html?lire=1 lance la démo tout de suite.
+    if (!modeVitrine && url.get("lire") === "1" && !dessiner.dejaLance) { dessiner.dejaLance = true; Lecteur.lire(); }
   }
 
   function toutAfficher() {
@@ -142,7 +155,16 @@
   });
 
   // Pour le banc d'essai (bouton « Remettre le plateau ») et, plus tard, le lecteur de la démo.
-  window.Demo = { redessiner: dessiner };
+  // montrer : fait apparaître des parties cachées du plateau, en fondu.
+  function montrer(parties) {
+    [].concat(parties).forEach((p) => document.querySelectorAll(`[data-partie="${p}"]`).forEach((e) => {
+      if (!e.classList.contains("partie-cachee")) return;
+      e.classList.remove("partie-cachee");
+      e.classList.add("apparait");
+      e.addEventListener("animationend", () => e.classList.remove("apparait"), { once: true });
+    }));
+  }
+  window.Demo = { redessiner: dessiner, montrer };
 
   toutAfficher();
 })();

@@ -1,9 +1,9 @@
 // État figé du plateau pour l'étape 1 (« vitrine ») : des données inventées,
-// pour juger le plateau tel qu'il sera en pleine partie (cycle 1, temps Build).
+// pour juger le plateau tel qu'il sera en pleine partie (cycle 2, temps Build).
 // À l'étape 3, le lecteur du script remplacera cet état pas à pas.
 
 window.VITRINE = {
-  cycle: 1,
+  cycle: 2,
   temps: "build",
   stationActive: "build",
 
@@ -22,7 +22,7 @@ window.VITRINE = {
   ],
 
   // Les fonctionnalités hors du cycle (GDD 0.19) :
-  // publiées au cycle 0 (le MVP), choisies dans le Backlog, encore à choisir dans les Idées,
+  // publiées au cycle 1 (le MVP), choisies dans le Backlog, encore à choisir dans les Idées,
   // et les idées de gamers encore cachées (elles apparaissent quand un feedback trié les cite).
   publiees: ["F02", "F06", "F07", "F09", "F13"],
   backlog: ["F05", "F12", "F03"],

@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Version** | 0.23 — 27 novembre 2026 |
-| **Statut** | Règles validées par simulation ; kit papier prêt pour un brouillon de test (`prototype-papier/`) |
+| **Version** | 0.24 — 28 novembre 2026 |
+| **Statut** | Règles validées par simulation ; démo animée du plateau en cours d'itération (`game/plateau/`). Le kit papier est abandonné (29 nov. 2026) |
 | **Plateau de travail** | Whiteboard « Helioso Orbit — plateau de l'orbite d'itération » : https://claude.ai/artifact/6uS1vcS3rbC3wgpG6S7YHn (sauvegarde : `docs/whiteboard/plateau-orbite.json`) |
 | **Documents liés** | `docs/jeu/regles-une-page.md` (les règles pour les joueurs), `docs/jeu/simulation-equilibrage.md` (la simulation), `docs/jeu/cartes-orbit-studio.md` (toutes les cartes), `docs/jeu/direction-artistique.md` (palette, thèmes, typographie), `docs/jeu/reprise-spaceplan.md` (ce qu'on reprend de SpacePlan), `docs/jeu/builds-spaceplan.md` (les builds jouables de SpacePlan, fonctionnalité par fonctionnalité), `docs/offre/scenarios-business-game.md` (les autres scénarios), `docs/pilotage/plan-sprints-2027.md` (le calendrier) |
 
@@ -31,8 +31,9 @@
 - **0.19** — **12 fonctionnalités au départ, 8 idées de gamers.** Les 8 fonctionnalités que les feedbacks demandent (F08 Réglage de la difficulté, F11 Grille jusqu'aux bords, F12 Nouvelles vagues, F14 Système de score, F15 Types de missiles, F16 Victoire et récompense, F17 Explosions, F18 Fond spatial) sont cachées au départ ; une carte Feedback triée qui en cite une la fait apparaître. Sur le plateau, trois zones pour les fonctionnalités : **Idées** (pas encore choisies), **Backlog** (choisies, par priorité) et le **couloir du cycle** autour du soleil. Simulation : scores 10 à 15 % plus bas, même classement, et la leçon « trier le feedback » est plus nette.
 - **0.20** — **Vera ne demande qu'un jeu en pixel art dans l'esprit de Space Invaders** (message V0 neutre). Le jeu et sa première liste de fonctionnalités viennent de l'équipe ; on donne cette liste (les 12 de départ) aux joueurs pour simplifier le cycle 0. Les 5 Must se déduisent du genre : qu'est-ce qui rend ce jeu jouable ?
 - **0.21** — **Les boucles de retour et les décisions visibles.** Jeton **Prod** (1 des 3 jetons de chaque joueur, le seul qui produit un effort ; 2 au cycle 0, « l'élan du lancement », et au cycle 4, « le sprint final »). **Deux aiguillages** sur l'orbite : à la sortie du Backlog (qui produit : PIX ou le responsable) et à la sortie du Test (un problème trouvé : corriger, et le ticket recule au Build, ou publier quand même). **Ticket correctif** : une carte Feedback sur une fonctionnalité live renvoie un ticket de la Communauté au Backlog ; la fonctionnalité reste live en attendant. **Deux sortes de bugs** : bloquant (0 étoile, MVP cassé sur un Must) et mineur (la note baisse, les étoiles restent). « Relire » devient **code review**. Simulation : scores 3 à 8 % plus hauts, même classement.
-- **0.22** — **La code review revient au programmeur, garant du code**, comme le playtest revient au designer, garant du fun. Les rôles sont plus nets : la cheffe de projet décide, le designer juge le fun, le programmeur vérifie le code. Simulation : scores à 0 à +1,5 %, classement inchangé.
+- **0.22** — **La code review revient au programmeur, garant du code**, comme le playtest revient au designer, garant du fun. Les rôles sont plus nets : le chef de projet décide, le designer juge le fun, le programmeur vérifie le code. Simulation : scores à 0 à +1,5 %, classement inchangé.
 - **0.23** — **Le jeton Prod disparaît : tous les jetons sont égaux.** Chaque joueur a **4 heures par cycle** (20 sur la partie) ; **coder un effort soi-même prend 2 heures**, toute autre action 1 heure. Plus d'exception au cycle 0 (« l'élan du lancement ») ni au cycle 4 (« le sprint final ») : 2 efforts par humain et 3 de PIX suffisent pour les 6 efforts des Must au cycle 0. Raison : le marteau et « une seule action de production » risquaient de ne pas être compris. Simulation (étude v4) : scores +1 à +16 %, même classement, PIX fait toujours la moitié des efforts ; une équipe sans IA perd 20 % face à l'équipe experte. 3 jetons égaux sans coût double avaient été écartés : les humains devenaient aussi rapides que PIX et la leçon disparaissait.
+- **0.24** — **Les cycles se comptent de 1 à 5** (et non plus de 0 à 4) : le premier cycle, le pitch, est le cycle 1 ; le festival, le cycle 5. Les messages de Vera vont de V1 à V6 ; les événements E1 à E4 tombent aux cycles 2 à 5 ; ARTY se débloque au cycle 3 ; le chapitre gratuit couvre les cycles 1 et 2. Sur le plateau numérique, on ne parle plus de « boucles » mais de **cycles** (un seul mot). Les règles ne changent pas (simulateur : résultats identiques). Les entrées plus anciennes des journaux gardent l'ancienne numérotation.
 
 *Tous les chiffres sont des valeurs de départ, à régler pendant les tests.*
 
@@ -44,7 +45,7 @@ Le jeu se construit comme un jeu de société : des **règles de base**, simples
 
 | Élément | Règles de base | Modules pour plus tard |
 |---|---|---|
-| **Fonctionnalités** | Les **20 fonctionnalités de SpacePlan** (master feature list). **12 sont visibles au départ** (la première liste de l'équipe, donnée aux joueurs pour simplifier le cycle 0) ; **8 sont des idées de gamers**, cachées jusqu'à ce qu'une carte Feedback triée les cite. Taille : *Low* = 1 effort, *Medium* = 2, *High* = 3. **La priorité n'est pas imprimée** : Vera ne demande qu'un jeu en pixel art dans l'esprit de Space Invaders ; les équipes retrouvent les 5 *Must* en se demandant ce qui rend ce jeu jouable | Dépendances entre fonctionnalités ; demandes de gamers (classement, combat de boss…) |
+| **Fonctionnalités** | Les **20 fonctionnalités de SpacePlan** (master feature list). **12 sont visibles au départ** (la première liste de l'équipe, donnée aux joueurs pour simplifier le cycle 1) ; **8 sont des idées de gamers**, cachées jusqu'à ce qu'une carte Feedback triée les cite. Taille : *Low* = 1 effort, *Medium* = 2, *High* = 3. **La priorité n'est pas imprimée** : Vera ne demande qu'un jeu en pixel art dans l'esprit de Space Invaders ; les équipes retrouvent les 5 *Must* en se demandant ce qui rend ce jeu jouable | Dépendances entre fonctionnalités ; demandes de gamers (classement, combat de boss…) |
 | **MVP** (premier jouable) | **Tant que les 5 *Must* ne sont pas tous livrés sans bug bloquant, le jeu a 0 gamer.** Les étoiles des autres fonctionnalités livrées attendent et comptent dès que le MVP est atteint. Un bug bloquant révélé plus tard sur un *Must* recasse le jouable, jusqu'à la publication de son ticket correctif | — |
 | **Valeur** | *Must* = 2 étoiles, *Should* = 3, *Could* = 2. **Une étoile livrée = 25 gamers** | Fun variable par carte |
 | **Équipe** | Chef de projet, designer, programmeur : **4 jetons Heure chacun par cycle (20 sur la partie)**, tous égaux, et une **fiche de rôle** A5 chacun. **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure** (trier, prompt simple, code review, playtest, corriger). Un humain code donc au plus 2 efforts par cycle, et 1 s'il veut aussi vérifier. 20 tokens IA pour la partie | 4e rôle |
@@ -54,9 +55,9 @@ Le jeu se construit comme un jeu de société : des **règles de base**, simples
 | **Cartes Test** | **Un seul paquet de 20 cartes** : 12 OK, **2 Bug bloquants, 3 Bug mineurs**, 3 Pas fun. Prompt simple = 1 carte ; prompt détaillé = **2 cartes, on garde la meilleure**. Trois vérifications : **SCAN** (1 token, trouve les Bug), **code review** du programmeur, garant du code (1 heure, trouve tout), **playtest** du designer (1 heure, trouve les Pas fun). Bug bloquant publié : 0 étoile et −0,5 de note ; bug mineur publié : −0,5 de note ; Pas fun publié : −1 étoile. **Corriger** : 1 heure du responsable, jamais PIX ; le ticket recule au Build | Crash, dette technique, faille de sécurité ; renvoi à PIX |
 | **Feedback** | 24 cartes tirées des **vrais playtests de SpacePlan**, anonymes (la voix de la communauté) ; 1 carte à chaque nouveau palier de 100 gamers ; à trier par le chef de projet. **Une seule règle** : la carte va sur la fonctionnalité citée ; si elle est déjà live, un **ticket correctif** (1 effort) part de la Communauté vers le Backlog et refait le chemin, la fonctionnalité restant live ; livrée, **la note monte de 0,5**. Plus de 4 cartes non triées à la release : −0,5 | Agent de tri |
 | **Événements** | Un par cycle, ordre fixe (E1 à E4), sans choix de résolution. E1 n'apporte du feedback que si le jeu a des gamers | Résolutions et bonus ; **se préparer à l'événement annoncé** (1 heure, annule son effet), à tester au simulateur |
-| **Cycle 0** | Libre : les équipes choisissent quoi produire, **sans carte Test ni coût en tokens**, sans événement ni feedback | — |
+| **Cycle 1** | Libre : les équipes choisissent quoi produire, **sans carte Test ni coût en tokens**, sans événement ni feedback | — |
 | **Score** | **Gamers × note.** Gamers = étoiles publiées × 25, recalculés à chaque release. Note sur 5, départ à 3, **entre 1 et 5** : −0,5 par bug publié et si le feedback s'accumule, +0,5 par carte Feedback livrée. 0 gamer = 0 point | Bonus d'étapes et d'événements, pénalités |
-| **Temps** | Cycles chronométrés : **25 min au cycle 0** (on y apprend les règles en jouant), **puis 20 min**. À la sonnerie, release avec ce qui est prêt | — |
+| **Temps** | Cycles chronométrés : **25 min au cycle 1** (on y apprend les règles en jouant), **puis 20 min**. À la sonnerie, release avec ce qui est prêt | — |
 | **Vocabulaire** | Les mots du métier sont en anglais, exprès, et expliqués dans les règles : **Brief, Planning, Build, Test, Release, Review** (les 6 temps du cycle), **prompt**, **bug** (bloquant ou mineur), **feedback**, **backlog**, **MVP**, **code review**, **playtest**, **ticket** (une fonctionnalité en route sur l'orbite), **ticket correctif**. Les unités sont en français et concrètes : **effort** (le travail d'une fonctionnalité), **heure** (le temps d'un joueur), **token IA** (le budget des agents), **étoile** (25 gamers), **gamer** (un joueur du jeu vidéo Star Squadron ; les étudiants sont les joueurs d'Helioso Orbit) | Glossaire bilingue dans le jeu numérique |
 | **Release** | L'équipe joue vraiment à son jeu : la version de SpacePlan qui correspond à ce qu'elle a livré (voir section 12) | Activation fine fonctionnalité par fonctionnalité |
 
@@ -144,10 +145,10 @@ Trois amis, **Nora, Sam et Max**, viennent de fonder **Orbital Studio** dans un 
 **Les agents IA (ils ont une personnalité)**
 - **PIX, l'agent codeur.** Rapide, enthousiaste, toujours sûr d'avoir réussi (« Terminé ! Tout fonctionne parfaitement. »), même quand ce n'est pas vrai.
 - **SCAN, l'agent testeur.** Méthodique et pointilleux. Il signale les bugs avec précision, mais il ne comprend pas ce qu'est le fun (« Aucun défaut détecté. Le gamer meurt en 4 secondes, conformément au code. »).
-- **ARTY, l'agent artiste** (débloqué au cycle 2). Il produit des visuels superbes, mais pas toujours dans le même style.
+- **ARTY, l'agent artiste** (débloqué au cycle 3). Il produit des visuels superbes, mais pas toujours dans le même style.
 
 **L'équipe du studio (les visages des rôles joués par les étudiants)**
-- **Nora, la cheffe de projet** : elle tient le Backlog, écrit les prompts et trie le feedback.
+- **Nora, le chef de projet** : elle tient le Backlog, écrit les prompts et trie le feedback.
 - **Sam, le designer** : il veut que le jeu soit compris en 10 secondes et amusant tout de suite.
 - **Max, le programmeur** : il veut que ça marche, et il repère chaque bug.
 
@@ -162,7 +163,7 @@ Les personnages ont un portrait en pixel art (fichiers dans `assets/personnages/
 | Personnage | Portrait | Origine |
 |---|---|---|
 | **Vera** | Kira | Portraits de HLC (SpacePlan), générés par IA |
-| **Nora** (cheffe de projet) | Jessica | idem |
+| **Nora** (chef de projet) | Jessica | idem |
 | **Sam** (designer) | Luke | idem |
 | **Max** (programmeur) | Ben | idem |
 | **PIX** | Robot K6, orange, avec des lunettes de geek et `</>` sur le ventre | Redessiné à partir de K6, créé par Hugo pour SpacePlan : droits acquis |
@@ -175,11 +176,11 @@ Les personnages ont un portrait en pixel art (fichiers dans `assets/personnages/
 
 | Acte | Cycle | Message de Vera (début du cycle) | Ce qui se joue |
 |---|---|---|---|
-| **1. Le pitch** | 0 | « Je cherche un jeu en pixel art, dans l'esprit de Space Invaders. Le reste, c'est votre jeu. Avant de signer, montrez-moi un premier jouable. » | Retrouver les 5 *Must* parmi les 12 idées de départ (ce qui rend ce jeu jouable) : sans eux, 0 gamer |
-| **2. L'accès anticipé** | 1 | « Les premiers gamers arrivent. Écoutez-les. » | Le premier feedback, la première release |
-| | 2 | « Bonne nouvelle : vous pouvez recruter ARTY. À vous de voir. » | Faut-il un agent de plus ? |
-| | 3 | « Changement de plan : je veux un mode 2 joueurs pour le festival. » (ou une crise technique) | La crise |
-| **3. Le festival** | 4 | « Une streameuse célèbre va jouer à votre jeu en direct. Pas de crash. » | La dernière release, sous pression |
+| **1. Le pitch** | 1 | « Pour notre catalogue, nous voulons un jeu en pixel art, dans l'esprit de Space Invaders. Nous sélectionnerons l'équipe qui livrera la meilleure démo jouable pendant le festival. Avant tout, montrez-moi un premier jouable. » | Retrouver les 5 *Must* parmi les 12 idées de départ (ce qui rend ce jeu jouable) : sans eux, 0 gamer |
+| **2. L'accès anticipé** | 2 | « Les premiers gamers commencent à jouer. Observez et écoutez-les… mais pas tous ! » | Le premier feedback, la première release |
+| | 3 | « Bonne nouvelle : vous pouvez recruter ARTY. À vous de voir. » | Faut-il un agent de plus ? |
+| | 4 | « Changement de plan : je veux un mode 2 joueurs pour le festival. » (ou une crise technique) | La crise |
+| **3. Le festival** | 5 | « Une streameuse célèbre va jouer à votre jeu en direct. Pas de crash. » | La dernière release, sous pression |
 | **4. Le post-mortem** | — | Vera annonce le studio retenu | Le débrief |
 
 ### Les fins possibles (lues par l'animateur)
@@ -202,7 +203,7 @@ Chaque carte porte une phrase d'ambiance courte, qui fait sourire et rappelle la
 
 Exemples :
 - *Carte Test « Bug » :* « Le vaisseau traverse les aliens. Comme un fantôme. »
-- *Carte Test « Pas fun » :* « Tout fonctionne. Le gamer ferme le jeu au bout de 30 secondes. »
+- *Carte Test « Pas fun » :* « Tout fonctionne. Cependant, le gamer n'aime pas le jeu et arrête de jouer au bout de 30 secondes. »
 - *Carte défaut « Faille de sécurité » :* « Une clé d'API traîne dans le code publié. Quelqu'un l'a déjà trouvée. »
 - *Carte feedback :* « "Le boss est trop facile. Vous l'avez testé ?" »
 
@@ -226,7 +227,7 @@ Exemples :
 |---|---|---|
 | **PIX, agent codeur** | Produit 3 blocs de code par cycle (un humain en produit 1). Coûte 1 token IA par bloc. | Chaque bloc cache une **carte défaut** tirée face cachée. Plus le brief est mauvais, plus le risque est élevé. Au-delà de 3 blocs par cycle, les briefs **attendent**. |
 | **SCAN, agent testeur** | Teste 4 blocs par cycle et révèle les défauts techniques (bug, crash). Coûte 1 token par test. | **Ne détecte jamais un défaut « pas fun »** ni la dette technique. Rate parfois une faille. |
-| **ARTY, agent artiste** *(débloqué au cycle 2)* | Produit graphismes et sons (2 blocs par cycle). | Visuels génériques (défaut « style incohérent »), risque de droits sur les assets. |
+| **ARTY, agent artiste** *(débloqué au cycle 3)* | Produit graphismes et sons (2 blocs par cycle). | Visuels génériques (défaut « style incohérent »), risque de droits sur les assets. |
 
 **Principe clé :** les agents ne jouent pas seuls, ils **consomment de l'attention humaine** : un brief (1 ou 2 PA) avant, une relecture (1 PA par bloc) après.
 
@@ -243,9 +244,9 @@ Exemples :
 1. **L'orbite d'itération.** Six stations en boucle : **Backlog → Prompt → Build → Test → Release → Feedback**, puis retour au Backlog. Les cartes Fonctionnalité (des tickets) vivent dans **trois zones** : les **Idées** (à gauche, hors de l'orbite : pas encore choisies, en petites tuiles ; les idées de gamers y apparaissent, avec un **talon ambre**), le **Backlog** (une colonne à côté de la station Backlog : choisies, par ordre de priorité, **5 places au plus**, ce qui force l'équipe à prioriser ; c'est le **zoom de la planète Backlog** : même contour, et un cône qui s'ouvre de la planète vers la boîte ; **un clic sur la planète ouvre ou ferme** les Idées et le Backlog, pour alléger le plateau) et le **couloir du cycle** (un anneau entre l'orbite et le soleil, où les tickets compacts avancent de station en station). On passe d'une zone à l'autre par **glisser-déposer** : Idées ↔ Backlog dans les deux sens (on peut changer d'avis et réordonner le Backlog), puis Backlog → cycle, sans retour possible. Leur **barre d'effort** a une case de taille fixe par effort : 1 effort = 1 unité de travail, payée **1 heure** par un humain (case ambre) ou **1 token** par PIX (case cyan). Le talon du ticket porte la **lettre du responsable** (P pour Prog, D pour Design et Art) : c'est lui qui la produit, relit le travail de PIX et corrige. À ne pas confondre avec les 6 **temps** du cycle (Brief, Planning, Build, Test, Release, Review) : la station active s'illumine pendant le temps qui lui correspond.
    **Deux aiguillages et deux boucles de retour** (GDD 0.21) : à la sortie du Backlog, le couloir se sépare en deux voies (par le Prompt pour PIX ; directement au Build pour le responsable). À la sortie du Test, un ticket avec un problème trouvé recule au Build par une flèche rouge, ou part à la Release « quand même ». Une carte Feedback sur une fonctionnalité live renvoie un **ticket correctif** de la Communauté vers le Backlog, et la fonctionnalité est marquée dans « Fonctionnalités live » (« bug signalé » ou « amélioration demandée »). Chaque ticket montre ce qu'il attend : la lettre de son responsable (un humain qui code, 2 heures par effort), PIX (`</>`), ou une loupe (une vérification).
 2. **Le poste de pilotage (au centre).** Les 3 humains (chef de projet, designer, programmeur), chacun avec son visage et ses 4 jetons Heure, tous égaux. Un jeton utilisé se pose sur la station où l'on agit, **avec la lettre de son propriétaire** (**CP** chef de projet, **D** designer, **P** programmeur, comme dans SpacePlan) : on voit où chacun passe son temps, et qui sature. Les heures restent **personnelles** (pas de temps commun) et **de la même couleur pour tous** (ambre) : c'est la lettre qui dit à qui elles sont. Au pilotage et au tableau de bord, chaque visage porte sa lettre. **L'équipe nourrit le Backlog** : une flèche « Idées » part du pilotage vers le Backlog.
-3. **Les satellites.** Les agents IA, posés sur la station où ils travaillent : PIX et ARTY sur Build (ARTY reste verrouillé jusqu'au cycle 2), SCAN sur Test.
+3. **Les satellites.** Les agents IA, posés sur la station où ils travaillent : PIX et ARTY sur Build (ARTY reste verrouillé jusqu'au cycle 3), SCAN sur Test.
 4. **Les planètes extérieures.** **Nebulous Publishing**, l'éditeur (Vera), **commande un jeu pour le festival** : il ne dit ni quel jeu faire, ni quelles fonctionnalités. **Le jeu et ses idées viennent de l'équipe** (pas de flèche de l'éditeur vers les Idées). Vera intervient par ses messages et les cartes Événement. **La communauté** reçoit les releases et renvoie le feedback.
-5. **Les pistes autour du plateau.** Le temps (cycles 0 à 4, puis le festival), le carburant (tokens IA), le score et la note.
+5. **Les pistes autour du plateau.** Le temps (cycles 1 à 5, puis le festival), le carburant (tokens IA), le score et la note.
 
 ### Les trois goulots (les files d'attente orange)
 
@@ -273,7 +274,7 @@ Détail complet dans `docs/jeu/direction-artistique.md`.
 
 ## 7. La boucle de jeu : un cycle (environ 20 à 30 minutes)
 
-1. **Message de Vera et événement (3 min).** L'animateur lit le message de Vera, tire la carte événement (dont le type était annoncé) et annonce le type du prochain.
+1. **Message de Vera et événement (3 min).** L'animateur lit le message de Vera, tire la carte événement (dont le type était annoncé) et annonce le type du prochain, par une phrase de Vera (« Préparez-vous : au prochain cycle, il y aura du changement côté technique. »). K6 explique : « Vera annonce le type du prochain événement, sans dire lequel : à vous d'anticiper le risque. »
 2. **Arrivée et tri du feedback (4 min).** Des cartes feedback arrivent dans la file Feedback → Backlog : **1 carte pour 100 gamers**. Le chef de projet trie (1 PA pour 2 cartes) : chaque carte triée devient une tâche du Backlog ou est écartée. **Un feedback ignoré trop longtemps fait baisser la note** (« la communauté se sent ignorée »).
 3. **Planification (4 min).** Le chef de projet choisit les tâches du cycle dans le Backlog. L'équipe décide qui fait quoi : humain ou agent.
 4. **Briefs (4 min).** Pour chaque tâche donnée à un agent : un brief simple (1 PA) ou détaillé (2 PA). Les briefs au-delà de la capacité de PIX attendent dans la file Brief → Production.
@@ -302,7 +303,7 @@ Détail complet dans `docs/jeu/direction-artistique.md`.
 **Les grandes décisions stratégiques de la partie :**
 - Quelles fonctionnalités prendre, et dans quel ordre (Fun élevé mais grosses, ou petites et sûres) ?
 - Qui fait quoi : humain ou agent ?
-- Recruter ARTY au cycle 2, ou pas ?
+- Recruter ARTY au cycle 3, ou pas ?
 - Quel feedback traiter, lequel écarter ?
 - Quoi publier à chaque release, et quoi garder pour le cycle suivant ?
 - Comment dépenser les 20 tokens IA sur 4 cycles ?
@@ -323,7 +324,7 @@ Toutes les équipes jouent le même scénario en parallèle, **sans interaction 
 |---|---|
 | **Gamers** | Somme des valeurs Fun livrées × 25 à chaque release, cumulée sur la partie |
 | **Note** (sur 5, départ à 3) | × 100 au score. +0,5 pour une release sans aucun défaut visible, −0,5 par crash visible, −0,5 si plus de 4 cartes feedback attendent depuis plus d'un cycle |
-| **Bonus d'étape : premier jouable** | +50 si les 3 fonctionnalités du cycle 0 sont livrées sans crash |
+| **Bonus d'étape : premier jouable** | +50 si les 3 fonctionnalités du cycle 1 sont livrées sans crash |
 | **Bonus d'étape : événement bien résolu** | +30 à +80 selon la carte événement (chaque carte indique sa meilleure résolution) |
 | **Bonus d'étape : objectif du festival** | +200 si 500 gamers et une note d'au moins 4 sont atteints |
 | **Bonus de gestion** | +5 par token IA restant à la fin |
@@ -335,7 +336,7 @@ Toutes les équipes jouent le même scénario en parallèle, **sans interaction 
 Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doit devenir un vrai moment de jeu**, moderne et gamifié :
 - un **score global** bien visible, avec son évolution cycle par cycle ;
 - de l'**XP** gagnée par les bonnes pratiques (un brief détaillé, une relecture, un feedback trié, une release sans défaut), qui fait monter le **niveau du studio** ;
-- des **badges** liés aux leçons du jeu (par exemple « Premier jouable au cycle 0 », « Zéro bug au festival », « Inbox zéro » pour le feedback), en lien avec les badges et l'arbre de compétences de SpacePlan ;
+- des **badges** liés aux leçons du jeu (par exemple « Premier jouable au cycle 1 », « Zéro bug au festival », « Inbox zéro » pour le feedback), en lien avec les badges et l'arbre de compétences de SpacePlan ;
 - au débrief, un récapitulatif par équipe qui sert de support à la discussion.
 
 **Point de vigilance (à surveiller pendant les tests) :** une équipe ne doit pas pouvoir gagner en déléguant tout aux agents sans rien relire, ni en ignorant le feedback. Le barème doit rendre ces stratégies perdantes. Le leaderboard reste à affiner après les premières parties.
@@ -343,6 +344,8 @@ Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doi
 ---
 
 ## 10. Le matériel (prototype papier)
+
+*(Abandonné le 29 nov. 2026 : Orbit est une expérience numérique ; le kit papier n'est plus maintenu.)*
 
 - **Le plateau A2 de l'orbite d'itération**, un par équipe, avec les trois zones de files d'attente marquées.
 - **12 cartes fonctionnalités**, chacune avec une valeur **Fun** (1 à 5) et une **taille** en blocs (1 à 4). Par exemple : vaisseau qui se déplace, tir, vague d'ennemis, collisions et score, écran titre, sons, bonus, boss, niveaux 2 et 3, classement en ligne, mode 2 joueurs, options d'accessibilité.
@@ -361,19 +364,19 @@ Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doi
 |---|---|---|
 | **0:00 – 0:15** | Accueil et récit | Message de Vera, objectif du festival, constitution des studios concurrents |
 | **0:15 – 0:30** | Règles et matériel | Rôles, plateau de l'orbite, cartes, exemple d'un tour |
-| **0:30 – 0:50** | **Acte 1 : cycle 0, le pitch** | Message de Vera ; les équipes retrouvent les 5 *Must* parmi les 12 cartes de départ et les produisent. Sans défauts, sans tokens, sans événement |
-| **0:50 – 1:20** | **Cycle 1** (30 min) | Premiers gamers, premier feedback. Premier leaderboard |
-| **1:20 – 1:45** | **Cycle 2** (25 min) | ARTY peut être recruté. Événement : mise à jour du modèle de PIX (+1 bloc, mais ses défauts changent) |
+| **0:30 – 0:50** | **Acte 1 : cycle 1, le pitch** | Message de Vera ; les équipes retrouvent les 5 *Must* parmi les 12 cartes de départ et les produisent. Sans défauts, sans tokens, sans événement |
+| **0:50 – 1:20** | **Cycle 2** (30 min) | Premiers gamers, premier feedback. Premier leaderboard |
+| **1:20 – 1:45** | **Cycle 3** (25 min) | ARTY peut être recruté. Événement : mise à jour du modèle de PIX (+1 bloc, mais ses défauts changent) |
 | **1:45 – 1:55** | Pause | |
-| **1:55 – 2:15** | **Cycle 3, la crise** (20 min) | Vera exige un mode 2 joueurs, ou une clé d'API se retrouve dans le code publié |
-| **2:15 – 2:30** | **Acte 3 : cycle 4, le festival** (15 min) | Une streameuse célèbre joue en direct : chaque crash compte double. Leaderboard final et annonce du studio retenu |
+| **1:55 – 2:15** | **Cycle 4, la crise** (20 min) | Vera exige un mode 2 joueurs, ou une clé d'API se retrouve dans le code publié |
+| **2:15 – 2:30** | **Acte 3 : cycle 5, le festival** (15 min) | Une streameuse célèbre joue en direct : chaque crash compte double. Leaderboard final et annonce du studio retenu |
 | **2:30 – 3:00** | **Acte 4 : post-mortem** (30 min) | Le débrief |
 
 **Le rythme est voulu :** les cycles raccourcissent (30, 25, 20, puis 15 minutes) pendant que les événements se durcissent et que le feedback s'accumule.
 
 ### Le débrief en 4 temps (30 min)
 
-1. **Ressenti (5 min) :** « En un mot, comment vous êtes-vous senti au cycle 3 ? »
+1. **Ressenti (5 min) :** « En un mot, comment vous êtes-vous senti au cycle 4 ? »
 2. **Ce qui s'est passé (10 min) :** on regarde les plateaux et le leaderboard. Quelle file d'attente a le plus grossi ? En principe, Feedback → Backlog, puis Build → Test.
 3. **Les leçons (10 min) :** les équipes formulent les leçons à partir de leurs propres décisions, et classent leurs décisions dans les **4 réponses au risque** (éviter, réduire, détecter, accepter). On relit les « risques du cycle » : lesquels étaient vus venir ?
 4. **Transfert au réel (5 min) :** « Dans votre prochain projet, quelle règle allez-vous appliquer ? »
@@ -398,7 +401,7 @@ Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doi
 Une session ne doit **jamais** s'arrêter à cause du réseau.
 1. **En ligne (N2)** : tout est synchronisé.
 2. **Réseau coupé** : chaque poste d'équipe continue seul (le jeu est chargé à l'avance et garde son état en local). L'animateur passe en saisie manuelle du leaderboard. La synchronisation reprend au retour du réseau.
-3. **Plus de matériel** : on termine la partie sur le plateau papier. Le kit papier est **toujours** dans le sac de l'animateur.
+3. **Plus de matériel** : on termine la partie sur le plateau papier. Le kit papier est **toujours** dans le sac de l'animateur. *(À revoir : le kit papier est abandonné le 29 nov. 2026 ; ce repli doit être repensé, voir les questions ouvertes.)*
 
 ### Les niveaux d'architecture
 
@@ -416,13 +419,13 @@ Une session ne doit **jamais** s'arrêter à cause du réseau.
 
 ### Le jeu SpacePlan joué à chaque release
 
-Le code du mini-jeu SpacePlan (prototype, PoC, alpha, bêta) est repris dans `game/spaceplan-builds/`. À chaque release, l'animateur lance la version la plus proche de ce que l'équipe a livré : prototype après le cycle 0, puis des versions de plus en plus complètes. Le jeu numérique activera plus tard les fonctionnalités une par une, selon les cartes livrées (et montrera les défauts laissés passer).
+Le code du mini-jeu SpacePlan (prototype, PoC, alpha, bêta) est repris dans `game/spaceplan-builds/`. À chaque release, l'animateur lance la version la plus proche de ce que l'équipe a livré : prototype après le cycle 1, puis des versions de plus en plus complètes. Le jeu numérique activera plus tard les fonctionnalités une par une, selon les cartes livrées (et montrera les défauts laissés passer).
 
 ### Chapitre gratuit et licence
 
 Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `LICENSE.md`).
-- **Chapitre gratuit :** le cycle 0 et le cycle 1, jouables seul, sans code. C'est aussi la démo de prospection.
-- **Cadenas (dès le N1) :** la suite du jeu (cycles 2 à 4, événements, leaderboard, écran animateur) se débloque avec un **code de licence** délivré après paiement (facture et bon de commande pour les établissements, Stripe pour les indépendants). Un système simple, comme dans SpacePlan.
+- **Chapitre gratuit :** le cycle 1 et le cycle 2, jouables seul, sans code. C'est aussi la démo de prospection.
+- **Cadenas (dès le N1) :** la suite du jeu (cycles 3 à 5, événements, leaderboard, écran animateur) se débloque avec un **code de licence** délivré après paiement (facture et bon de commande pour les établissements, Stripe pour les indépendants). Un système simple, comme dans SpacePlan.
 - **Open core (avec le N2) :** les contenus payants (scénarios complets, cartes, événements, écran animateur synchronisé) ne sont **pas dans le dépôt public** ; ils sont livrés depuis Firebase aux seules licences valides.
 
 ---
@@ -435,10 +438,10 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 |---|---|---|---|
 | **1. Règles v0** | Fait (26 nov. 2026) | Ce GDD, la liste complète des cartes, les règles sur une page, le simulateur, le kit papier v1 | Les règles tiennent sur une page recto-verso et la simulation récompense la bonne stratégie |
 | **2. Démo animée du plateau** | Début déc. 2026 (en cours) | Scénario scripté de 2 boucles, sans règles (`docs/jeu/spec-prototype-plateau.md`) | Comprend-on le flux sans explication ? A-t-on envie de jouer ? |
-| **3. Mini-test papier** | Début déc. 2026 | Cycles 0 et 1 avec 1 ou 2 personnes | Les règles se comprennent-elles ? |
-| **4. Moteur de règles (N1, une équipe)** | S1 (4 – 17 janv.) | Les règles de la section 0, mêmes calculs que le simulateur, branchées sur les animations de la démo. Première partie test (cycles 0 et 1) avec 2 ou 3 proches | Le jeu tourne sans calculs à la main |
+| **3. Mini-test papier** *(abandonné le 29 nov. 2026)* | — | Cycles 1 et 2 avec 1 ou 2 personnes | Les règles se comprennent-elles ? |
+| **4. Moteur de règles (N1, une équipe)** | S1 (4 – 17 janv.) | Les règles de la section 0, mêmes calculs que le simulateur, branchées sur les animations de la démo. Première partie test (cycles 1 et 2) avec 2 ou 3 proches | Le jeu tourne sans calculs à la main |
 | **5. Builds SpacePlan** | S2 (18 – 31 janv.) | Builds PoC et Proto, page de lancement « Jouer à votre jeu » (`docs/jeu/builds-spaceplan.md`) | L'équipe joue vraiment au jeu qu'elle a livré |
-| **6. Jeu complet** | S3 (1er – 14 févr.) | Cycles 0 à 4, build Alpha, feuille de score gamifiée | Une partie complète tient dans la session de 3 h |
+| **6. Jeu complet** | S3 (1er – 14 févr.) | Cycles 1 à 5, build Alpha, feuille de score gamifiée | Une partie complète tient dans la session de 3 h |
 | **7. Démo de prospection** | S4 (15 – 28 févr.) | Plusieurs équipes et leaderboard (N1), vidéo de 2 min | Un enseignant comprend l'intérêt en 2 minutes |
 | **8. Multijoueur (N2)** | Été 2027 | Parties avec code, écran animateur synchronisé, repli hors ligne | Une classe de 30 joue sans incident, même avec une coupure réseau |
 
@@ -513,6 +516,12 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 | 27 nov. 2026 | **GDD 0.22 : la code review revient au programmeur** (garant du code), plus au responsable de la fonctionnalité. Rôles plus nets ; le programmeur a du travail même quand PIX produit. Simulation neutre (0 à +1,5 %). |
 | 27 nov. 2026 | **Le plateau numérique montre les règles 0.22** (démo, script v2) : deux repères « Aiguillage » sur l'orbite (sortie du Backlog, sortie du Test) qui ouvrent un panneau de décision (une ligne par ticket, ce que coûte chaque choix, les choix impossibles grisés avec leur raison) ; jetons ⚒ Prod corail avec un petit marteau ; badge de ce qu'attend un ticket (`</>` PIX, ⚒ jeton Prod, loupe = vérification) ; panneau des trois vérifications près de la station Test ; flèche rouge de la petite boucle ; ticket correctif à talon rouge et marque « bug signalé » dans les fonctionnalités live. |
 | 27 nov. 2026 | **GDD 0.23 : tous les jetons sont égaux.** 4 heures par joueur et par cycle ; coder un effort = 2 heures ; tout le reste = 1 heure. Le jeton Prod, l'élan du lancement et le sprint final disparaissent (étude v4 : 3 jetons égaux sans coût double cassaient la leçon ; 4 heures et un effort à 2 heures la gardent). |
+
+| 28 nov. 2026 | **GDD 0.24 : les cycles se comptent de 1 à 5.** Commencer à 0 n'avait pas de sens pour les joueurs ; « boucle » et « cycle » désignaient la même chose. Un seul mot, **cycle**, numéroté de 1 (le pitch) à 5 (le festival). Tout est renuméroté : GDD, règles, cartes (V1 à V6, E1 à E4 aux cycles 2 à 5), simulateur (résultats identiques), kit papier, démo. Les entrées antérieures du journal gardent l'ancienne numérotation. |
+| 28 nov. 2026 | **Accueil de la démo** : l'écran de départ est presque vide ; K6, le maître du jeu, se présente sous un projecteur, puis présente les cycles, les six temps (de largeur égale sur le bandeau, car de durée à peu près égale), l'équipe (Nora, Sam, Max) et l'orbite. Le reste du plateau (Vera, PIX, SCAN, pioches, communauté, tableau de bord) apparaît quand il entre en jeu. Le Backlog est fermé hors du Planning. |
+| 29 nov. 2026 | **Le kit papier est abandonné** : Orbit est une expérience numérique, le papier n'a pas de sens pour elle. Il n'est plus maintenu (le mini-test papier est supprimé). Le simulateur reste : il lit les cartes de `docs/jeu/cartes-orbit-studio.md` grâce à `prototype-papier/outil/generer_kit.py`. Le repli hors ligne « sans matériel » (section 12) est à repenser. |
+| 29 nov. 2026 | **Vera annonce le prochain événement par une phrase d'éditrice** (« Préparez-vous : au prochain cycle, il y aura du changement côté technique. »), et non plus par « Prochain événement : Technique », jugé obscur ; K6 explique qu'il faut anticiper ce risque. La démo, qui s'arrête au cycle 2, ne montre pas l'annonce. |
+| 29 nov. 2026 | **Textes de la démo réécrits par l'utilisateur** : « gamers » reste le mot du jeu, mais les textes varient avec « les joueurs de Star Squadron » ou « les joueurs de la version », plus naturels ; les tokens IA ne se rechargent pas, mais PIX et SCAN retrouvent leur capacité à chaque cycle ; la code review trouve les problèmes sans les corriger. |
 
 ---
 

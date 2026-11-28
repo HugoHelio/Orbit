@@ -25,10 +25,10 @@
         <span class="marque-nom" data-texte="jeu.titre"></span>
       </div>
 
-      <div class="temps" id="temps" aria-live="polite"></div>
+      <div class="temps" id="temps" data-partie="phases" aria-live="polite"></div>
 
       <div class="boutons">
-        <div class="boucles-entete" id="boucles-entete"></div>
+        <div class="boucles-entete" id="boucles-entete" data-partie="cycles"></div>
         <button class="bouton bouton-texte" id="bouton-langue" data-texte="bouton.langue"></button>
         <button class="bouton" id="bouton-son">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -54,7 +54,7 @@
         <svg id="plateau" class="plateau" role="img" aria-label="Plateau de l'orbite d'itération"></svg>
         <div id="couche-cartes" class="couche-cartes"></div>
       </div>
-      <aside class="tableau" id="tableau"></aside>
+      <aside class="tableau" id="tableau" data-partie="tableau"></aside>
     </main>
 
     <footer class="barre-lecture">
@@ -67,9 +67,13 @@
         </div>
       </div>
       <div class="lecture-controles">
+        <span class="lecture-moment" id="lecture-moment"></span>
         <div class="piste" aria-hidden="true"><div class="piste-remplie" id="lecture-piste"></div></div>
         <button class="bouton" id="lecture-recommencer" data-titre="lecture.recommencer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icone-trait" d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>
+        </button>
+        <button class="bouton" id="lecture-retour" data-titre="lecture.retour">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icone-plein" d="M18 5l-9 7 9 7z"/><path class="icone-trait" d="M6 5v14"/></svg>
         </button>
         <button class="bouton bouton-lire" id="lecture-lire" data-titre="lecture.lire">
           <svg viewBox="0 0 24 24" aria-hidden="true">

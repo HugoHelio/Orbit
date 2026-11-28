@@ -107,7 +107,7 @@
       couche.insertBefore(fond, couche.firstChild);
       requestAnimationFrame(() => fond.classList.add("visible"));
       fond.addEventListener("click", finir, { once: true });
-      if (auto) setTimeout(finir, d(2200));
+      if (auto) setTimeout(finir, d(3500));
     });
   }
 

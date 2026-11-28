@@ -1,6 +1,6 @@
 # Cartes d'Orbit : Studio — règles de base, version 7
 
-*Cartes du prototype papier — version 12 du 27 novembre 2026 : **tous les jetons sont égaux** (4 heures par joueur et par cycle ; coder un effort = 2 heures ; plus de jeton Prod). Version 11 du 27 novembre 2026 : la **code review** revient au programmeur, garant du code. Version 10 du 27 novembre 2026 : **jeton Prod** (1 par cycle, 2 au cycle 0 et au cycle 4), **code review** (au lieu de « relire »), **deux sortes de bugs** (bloquant, mineur), **ticket correctif** pour une fonctionnalité live, **deux aiguillages** (qui produit ; corriger ou publier quand même). Version 9 du 27 novembre 2026 : **12 fonctionnalités au départ, 8 idées de gamers** révélées par le feedback trié (colonne « Origine »). Version 8 : les joueurs de Star Squadron s'appellent **gamers** (les étudiants sont les joueurs d'Helioso Orbit) ; la catégorie « Joueur » devient « Vaisseau ». Version 7 : les cartes Feedback sont **anonymes** (la voix de la communauté) et toutes valent +0,5 de note ; Max, Sam et Nora sont les fondateurs du studio. Version 6 du 26 novembre 2026 : passe sur le vocabulaire (bloc → effort, point d'action → heure, carte Défaut → carte Test avec OK / Bug / Pas fun, brief à PIX → prompt, premier jouable → MVP, cycle Brief, Planning, Build, Test, Release, Review). Version 5 : simplifications issues de l'étude v2 (le feedback livré fait monter la note, un Pas fun coûte 1 étoile, file d'attente sans suivi d'âge, E1 seulement si le jeu a des joueurs). Version 4 : réglages issus de la simulation (un effort humain par cycle, 2 efforts humains au cycle 0, plus de bonus « release sans problème », note entre 1 et 5) et les 8 précisions de règles. Version 3 : fiches de rôle à la place des cartes personnage, jetons simplifiés, portraits (version 2 : règle du MVP, priorités non imprimées, score = joueurs × note). Conforme aux règles de base du GDD (version 0.14, section 0) et aux règles sur une page (`docs/jeu/regles-une-page.md`). Sources : la master feature list et les insights de playtest de SpacePlan (`docs/jeu/reprise-spaceplan.md`).*
+*Cartes du prototype papier — version 13 du 28 novembre 2026 : **les cycles se comptent de 1 à 5** (GDD 0.24) ; messages de Vera V1 à V6, événements E1 à E4 aux cycles 2 à 5 (les versions plus anciennes ci-après gardent l'ancienne numérotation). Version 12 du 27 novembre 2026 : **tous les jetons sont égaux** (4 heures par joueur et par cycle ; coder un effort = 2 heures ; plus de jeton Prod). Version 11 du 27 novembre 2026 : la **code review** revient au programmeur, garant du code. Version 10 du 27 novembre 2026 : **jeton Prod** (1 par cycle, 2 au cycle 0 et au cycle 4), **code review** (au lieu de « relire »), **deux sortes de bugs** (bloquant, mineur), **ticket correctif** pour une fonctionnalité live, **deux aiguillages** (qui produit ; corriger ou publier quand même). Version 9 du 27 novembre 2026 : **12 fonctionnalités au départ, 8 idées de gamers** révélées par le feedback trié (colonne « Origine »). Version 8 : les joueurs de Star Squadron s'appellent **gamers** (les étudiants sont les joueurs d'Helioso Orbit) ; la catégorie « Joueur » devient « Vaisseau ». Version 7 : les cartes Feedback sont **anonymes** (la voix de la communauté) et toutes valent +0,5 de note ; Max, Sam et Nora sont les fondateurs du studio. Version 6 du 26 novembre 2026 : passe sur le vocabulaire (bloc → effort, point d'action → heure, carte Défaut → carte Test avec OK / Bug / Pas fun, brief à PIX → prompt, premier jouable → MVP, cycle Brief, Planning, Build, Test, Release, Review). Version 5 : simplifications issues de l'étude v2 (le feedback livré fait monter la note, un Pas fun coûte 1 étoile, file d'attente sans suivi d'âge, E1 seulement si le jeu a des joueurs). Version 4 : réglages issus de la simulation (un effort humain par cycle, 2 efforts humains au cycle 0, plus de bonus « release sans problème », note entre 1 et 5) et les 8 précisions de règles. Version 3 : fiches de rôle à la place des cartes personnage, jetons simplifiés, portraits (version 2 : règle du MVP, priorités non imprimées, score = joueurs × note). Conforme aux règles de base du GDD (version 0.14, section 0) et aux règles sur une page (`docs/jeu/regles-une-page.md`). Sources : la master feature list et les insights de playtest de SpacePlan (`docs/jeu/reprise-spaceplan.md`).*
 
 *Chaque carte a un identifiant (F01, T01, FB01, E01, V0…) : c'est sa clé pour la traduction anglaise et pour le jeu numérique.*
 
@@ -57,7 +57,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 |---|---|---|
 | **Jeton Heure** | 12 (4 par joueur) | Au début du cycle, chaque joueur pose ses 4 jetons Heure sur son emplacement du poste de pilotage. Pour agir, il prend un jeton (2 pour coder un effort) et le pose sur la station où il agit (Prompt, Build, Test…). En fin de cycle, tous les jetons reviennent au poste de pilotage. Au débrief, on voit où l'équipe a passé son temps. |
 | **Pion Effort** | 15 | Un effort, c'est une part du travail d'une fonctionnalité. On pose un pion Effort sur une case grise de la carte Fonctionnalité dès que cet effort est fait (par un humain ou par PIX). Quand toutes les cases sont couvertes, la fonctionnalité est prête pour la release. Après sa release, ses pions reviennent dans la réserve. |
-| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 20), note (départ 3) et cycle (départ 0). |
+| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 20), note (départ 3) et cycle (départ 1). |
 
 ---
 
@@ -70,7 +70,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 - **Tant que les 5 fonctionnalités Must ne sont pas toutes livrées, et sans bug bloquant révélé, le jeu ne rapporte aucun gamer.** Un jeu où l'on ne peut ni bouger, ni tirer, ni toucher un alien n'a pas de gamers, même avec de superbes explosions.
 - Les étoiles des autres fonctionnalités déjà livrées sont **en attente** : elles comptent dès que le MVP est atteint.
 - Si un bug bloquant est révélé plus tard sur une fonctionnalité Must, le MVP est **cassé** : le jeu retombe à 0 gamer jusqu'à la publication de son ticket correctif. Un bug mineur, lui, ne casse pas le MVP.
-- **La priorité (Must, Should, Could) n'est pas imprimée sur les cartes.** Vera ne demande qu'un jeu en pixel art dans l'esprit de Space Invaders (V0) : les équipes doivent retrouver elles-mêmes les 5 Must, en se demandant **ce qui rend un jeu de ce genre jouable**. C'est le premier exercice de priorisation. Les Should valent plus d'étoiles que les Must : c'est un piège voulu (la valeur n'est pas la nécessité).
+- **La priorité (Must, Should, Could) n'est pas imprimée sur les cartes.** Vera ne demande qu'un jeu en pixel art dans l'esprit de Space Invaders (V1) : les équipes doivent retrouver elles-mêmes les 5 Must, en se demandant **ce qui rend un jeu de ce genre jouable**. C'est le premier exercice de priorisation. Les Should valent plus d'étoiles que les Must : c'est un piège voulu (la valeur n'est pas la nécessité).
 - Les numéros suivent les catégories, pas les priorités : on ne peut pas deviner les Must à leur numéro.
 
 | Id | Fonctionnalité | Catégorie | Efforts | Étoiles | Responsable | Priorité (non imprimée) | Phrase d'ambiance | Origine |
@@ -98,7 +98,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 
 ### Les idées de l'équipe et les idées de gamers
 
-- **Au départ, 12 fonctionnalités sont visibles** : la première liste assemblée par l'équipe pour son jeu, Star Squadron (on la donne aux joueurs pour simplifier le cycle 0 ; Vera n'a demandé qu'un jeu en pixel art dans l'esprit de Space Invaders). Elles sont posées, face visible, dans la zone **Idées** du plateau. Pendant le Planning, l'équipe choisit celles qu'elle veut faire et les range dans le **Backlog**, par ordre de priorité.
+- **Au départ, 12 fonctionnalités sont visibles** : la première liste assemblée par l'équipe pour son jeu, Star Squadron (on la donne aux joueurs pour simplifier le cycle 1 ; Vera n'a demandé qu'un jeu en pixel art dans l'esprit de Space Invaders). Elles sont posées, face visible, dans la zone **Idées** du plateau. Pendant le Planning, l'équipe choisit celles qu'elle veut faire et les range dans le **Backlog**, par ordre de priorité.
 - **Les 8 autres sont des idées de gamers** (colonne « Origine ») : F08 Réglage de la difficulté, F11 Grille jusqu'aux bords, F12 Nouvelles vagues, F14 Système de score, F15 Types de missiles, F16 Victoire et récompense, F17 Explosions, F18 Fond étoilé défilant. Elles restent **cachées** (pile face cachée) tant qu'un gamer ne les demande pas.
 - **Quand le chef de projet trie une carte Feedback qui cite une idée de gamer encore cachée, cette fonctionnalité apparaît** : elle rejoint la zone Idées, face visible, et la carte Feedback se pose dessus (la note montera quand elle sera publiée). Plus le jeu a de gamers, plus il y a d'idées… et plus il y a à trier.
 - Le piège de la priorisation reste entier : parmi les 12 de départ, F05, F10 et F20 valent 3 étoiles, mais ne sont pas essentielles.
@@ -123,10 +123,10 @@ Pour chaque effort produit par PIX, une carte Test est glissée **face cachée**
 **Corriger un problème révélé** coûte 1 heure au responsable de la fonctionnalité (jamais PIX) : le ticket recule au Build, l'effort fautif est refait, puis la carte Test est défaussée et le ticket revient au Test. Une fonctionnalité déjà publiée avec son défaut se corrige par un **ticket correctif** (voir la section 5).
 
 **Phrases d'ambiance** *(neutres : aucun personnage ne parle sur une carte Test, car elle peut être révélée par SCAN, par un humain ou par les gamers ; elle décrit ce qu'on voit à l'écran)*
-- *OK :* « Ça marche. Vraiment. » / « Propre. Suspect, mais propre. » / « Rien à signaler. On peut publier. »
+- *OK :* « Ça marche. Vraiment. » / « Propre. Ça fonctionne bien. » / « Rien à signaler. On peut publier. »
 - *Bug bloquant :* « Le jeu plante au deuxième niveau. » / « Le jeu se fige quand on tire trop vite. »
 - *Bug mineur :* « Le score se fige, puis repart n'importe comment. » / « L'alien touché met une seconde à disparaître. » / « Le vaisseau traverse parfois les aliens. Comme un fantôme. »
-- *Pas fun :* « Tout fonctionne. Le gamer ferme le jeu au bout de 30 secondes. » / « Techniquement parfait. Humainement ennuyeux. » / « On gagne en 13 secondes. »
+- *Pas fun :* « Tout fonctionne. Cependant, le gamer n'aime pas le jeu et arrête de jouer au bout de 30 secondes. » / « Techniquement, nickel. Mais pas fun… » / « On gagne en 13 secondes. »
 
 *Probabilités pour l'équilibrage : un effort a 40 % de risque de problème avec un prompt simple, environ 16 % avec un prompt détaillé.*
 
@@ -148,11 +148,11 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | Id | Type | Citation | Fonctionnalité citée |
 |---|---|---|---|
 | FB01 | Bug | « La boîte de collision de mon vaisseau est trop large : je suis touché alors que le tir ne me touche pas ! » | F06 |
-| FB02 | Bug | « J'ai touché l'alien et il n'a pas disparu. » | F06 |
-| FB03 | Idée | « Si j'appuie sans arrêt sur espace, je tue tous les aliens. Trop facile. » | F08 |
+| FB02 | Bug | « J'ai touché l'alien et il n'a pas disparu. Sa boîte de collision est trop petite. » | F06 |
+| FB03 | Idée | « Si j'appuie continuellement sur espace, je tue tous les aliens. Trop facile. » | F08 |
 | FB04 | Idée | « Il nous faut des ennemis plus petits et plus nombreux. » | F12 |
-| FB05 | Idée | « Quand je tire sur les côtés, les aliens restants restent au milieu. » | F11 |
-| FB06 | Idée | « Mes missiles pourraient détruire ceux des aliens ? » | F15 |
+| FB05 | Idée | « Quand je tire sur les côtés de l'écran, les aliens restants restent au milieu. » | F11 |
+| FB06 | Idée | « Mes missiles pourraient-ils détruire ceux des aliens ? » | F15 |
 | FB07 | Pas fun | « Le meilleur score est plafonné, il ne départage personne. » | F14 |
 | FB08 | Pas fun | « Pourquoi un vaisseau avec plus de canons aurait aussi plus de boucliers ? » | F04 |
 | FB09 | Compliment | « Le jeu est stable. Bravo, rien n'a planté. » | Hors liste |
@@ -162,13 +162,13 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | FB13 | Idée | « On pourrait avoir un bouton pause ? » | Hors liste |
 | FB14 | Pas fun | « L'icône "Shield S", j'ai cru que c'était un 5. » | F20 |
 | FB15 | Pas fun | « C'est dur au début, puis trop facile. Ça n'a pas de sens. » | F08 |
-| FB16 | Compliment | « Les graphismes sont vraiment cool ! » | Hors liste |
+| FB16 | Compliment | « Les graphismes sont cool ! Il y a du potentiel. » | Hors liste |
 | FB17 | Idée | « On pourrait avoir différents types d'aliens ? » | Hors liste |
 | FB18 | Pas fun | « Quand je touche ou que je suis touchée, il ne se passe rien. Il faut des explosions ! » | F17 |
 | FB19 | Pas fun | « L'espace paraît un peu statique. » | F18 |
 | FB20 | Idée | « Dommage qu'il n'y ait pas de son… » | Hors liste |
 | FB21 | Compliment | « La sensation de puissance du vaisseau est géniale ! » | Hors liste |
-| FB22 | Pas fun | « Finir le jeu avec le meilleur vaisseau, ce n'est pas gratifiant. » | F16 |
+| FB22 | Pas fun | « Finir le jeu avec le meilleur vaisseau, ce n'est pas vraiment gratifiant. Il est trop puissant. » | F16 |
 | FB23 | Idée | « Un classement en ligne, et je fais un live tous les soirs ! » | Hors liste (une idée pour plus tard) |
 | FB24 | Idée | « Un combat de boss pour finir en beauté ? » | Hors liste (une idée pour plus tard) |
 
@@ -176,14 +176,14 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 
 ## 6. Les cartes Événement (règles de base : un événement par cycle, sans choix)
 
-**Le recto** montre le type, que Vera annonce un cycle à l'avance. **Le verso** décrit l'effet.
+**Le recto** montre le type, que Vera annonce un cycle à l'avance par une phrase (« Préparez-vous : au prochain cycle, il y aura du changement côté technique. ») ; K6 explique ensuite qu'il faut anticiper ce risque. La démo animée ne montre pas cette annonce (elle s'arrête au cycle 2). **Le verso** décrit l'effet.
 
 | Id | Type (recto) | Cycle | Événement (verso) | Effet |
 |---|---|---|---|---|
-| E1 | Communauté | 1 | **Les premiers gamers arrivent.** Les forums s'animent. | Si votre jeu a des gamers, piochez 2 cartes Feedback de plus ce cycle |
-| E2 | Technique | 2 | **Mise à jour du modèle de PIX.** Plus rapide, toujours aussi sûr de lui. | Ce cycle, PIX peut produire 4 efforts au lieu de 3 |
-| E3 | Éditeur | 3 | **Vera veut une démo pour ses investisseurs.** | À la release de ce cycle, si une fonctionnalité du MVP a un bug, la note baisse de 0,5 de plus |
-| E4 | Communauté | 4 | **Une streameuse célèbre joue en direct au festival.** Des milliers de spectateurs. | Ce cycle, chaque bug publié fait baisser la note de 1 au lieu de 0,5 |
+| E1 | Communauté | 2 | **Les premiers gamers commencent à jouer.** Les forums s'animent. | Si votre jeu a des gamers, piochez 2 cartes Feedback de plus ce cycle |
+| E2 | Technique | 3 | **Mise à jour du modèle IA de PIX.** Plus rapide, toujours aussi sûr de lui. | Ce cycle, PIX peut produire 4 efforts au lieu de 3 |
+| E3 | Éditeur | 4 | **Vera veut une démo pour ses investisseurs.** | À la release de ce cycle, si une fonctionnalité du MVP a un bug, la note baisse de 0,5 de plus |
+| E4 | Communauté | 5 | **Une streameuse célèbre joue en direct au festival.** Des milliers de spectateurs la suivent. | Ce cycle, chaque bug publié fait baisser la note de 1 au lieu de 0,5 |
 | E5 | Technique | Rechange | **SCAN est en maintenance.** | Ce cycle, SCAN ne peut faire aucun test |
 | E6 | Éditeur | Rechange | **Les tokens IA augmentent.** | Ce cycle, chaque action d'un agent coûte 2 tokens |
 
@@ -195,23 +195,23 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 
 | Id | Moment | Message |
 |---|---|---|
-| V0 | Cycle 0 | « Bienvenue chez Nebulous Publishing. Je cherche un jeu en pixel art, dans l'esprit de Space Invaders. C'est tout ce que je demande : le reste, c'est votre jeu. Avant de signer, montrez-moi un premier jouable. Tant que ce n'est pas jouable, personne n'y jouera. » |
-| V1 | Cycle 1 | « Les premiers gamers arrivent. Écoutez-les… mais pas tous. Prochain événement : Technique. » |
-| V2 | Cycle 2 | « PIX a été mis à jour. Plus vite, ce n'est pas forcément mieux. Prochain événement : Éditeur. » |
-| V3 | Cycle 3 | « Mes investisseurs veulent une démo. Pas de bug sur l'essentiel, s'il vous plaît. Prochain événement : Communauté. » |
-| V4 | Cycle 4 | « C'est le festival. Une streameuse célèbre joue en direct. Je compte sur vous. » |
-| V5 | Fin | « Merci à tous les studios. Nebulous Publishing signe avec… » *(l'animateur annonce le studio en tête du leaderboard)* |
+| V1 | Cycle 1 | « Bienvenue chez Nebulous Publishing. Pour notre catalogue, nous voulons un jeu en pixel art, dans l'esprit de Space Invaders. Le reste, c'est votre jeu. Nous sélectionnerons l'équipe qui livrera la meilleure démo jouable pendant le festival. Avant tout, montrez-moi un premier jouable : tant que ce n'est pas jouable, personne n'y jouera. » |
+| V2 | Cycle 2 | « Les premiers gamers commencent à jouer. Observez et écoutez-les… mais pas tous ! Préparez-vous : au prochain cycle, il y aura du changement côté technique. » |
+| V3 | Cycle 3 | « PIX a été mis à jour. Plus vite, ce n'est pas forcément mieux. Préparez-vous : au prochain cycle, j'aurai une demande à vous faire. » |
+| V4 | Cycle 4 | « Mes investisseurs veulent une démo. Pas de bug sur l'essentiel, s'il vous plaît. Préparez-vous : au prochain cycle, la communauté va faire parler d'elle. » |
+| V5 | Cycle 5 | « C'est le festival. Une streameuse célèbre joue en direct. Je compte sur vous. » |
+| V6 | Fin | « Merci à tous les studios. Nebulous Publishing signe avec… » *(l'animateur annonce le studio en tête du leaderboard)* |
 
 ---
 
-## 8. Le cycle 0 (libre, sans carte Test)
+## 8. Le cycle 1 (libre, sans carte Test)
 
 - Les **12 cartes Fonctionnalité de départ** sont posées dans la zone Idées, **mélangées**, sans indication de priorité. Les 8 idées de gamers restent cachées.
-- L'animateur lit le message de Vera (V0) : un jeu en pixel art dans l'esprit de Space Invaders, rien de plus. L'équipe reçoit sa **première liste de fonctionnalités** (les 12 de départ) : dans le récit, c'est elle qui l'a assemblée ; on la lui donne pour simplifier le cycle 0. Elle doit en déduire les 5 Must : qu'est-ce qui rend ce jeu jouable ?
+- L'animateur lit le message de Vera (V1) : un jeu en pixel art dans l'esprit de Space Invaders, rien de plus. L'équipe reçoit sa **première liste de fonctionnalités** (les 12 de départ) : dans le récit, c'est elle qui l'a assemblée ; on la lui donne pour simplifier le cycle 1. Elle doit en déduire les 5 Must : qu'est-ce qui rend ce jeu jouable ?
 - Les actions sont les actions normales (heures, prompts, PIX), avec deux exceptions pour ce cycle : **aucune carte Test** et **aucun coût en tokens IA**. Pas d'événement ni de feedback.
-- Capacité du cycle 0 : PIX produit jusqu'à 3 efforts (si le chef de projet écrit les prompts) et, comme il n'y a rien à tester ni à trier, **chaque humain peut produire 2 efforts** sur ses fonctionnalités. Soit 7 efforts pour les 6 efforts des Must : ils tiennent, **à condition de ne pas se disperser**.
+- Capacité du cycle 1 : PIX produit jusqu'à 3 efforts (si le chef de projet écrit les prompts) et, comme il n'y a rien à tester ni à trier, **chaque humain peut produire 2 efforts** sur ses fonctionnalités. Soit 7 efforts pour les 6 efforts des Must : ils tiennent, **à condition de ne pas se disperser**.
 - Release : si les 5 Must sont livrés, 10 étoiles = **250 gamers**, et le score du cycle vaut 250 × 3 (la note de départ) = 750. Sinon : **0 gamer et 0 point**, et l'animateur le fait remarquer au leaderboard.
-- Au cycle 1, une équipe à 250 gamers pioche **2 cartes Feedback**, plus 2 avec l'événement E1. Une équipe à 0 gamer ne pioche rien : personne ne parle d'un jeu qui n'existe pas.
+- Au cycle 2, une équipe à 250 gamers pioche **2 cartes Feedback**, plus 2 avec l'événement E1. Une équipe à 0 gamer ne pioche rien : personne ne parle d'un jeu qui n'existe pas.
 
 ---
 
@@ -228,4 +228,4 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | Pions Effort | 15 |
 | Marqueurs (tokens, note, cycle) | 3 |
 | Feuille de score | 1 |
-| **Pour l'animateur :** cartes Événement (E1 à E6) et messages de Vera (V0 à V5) | 1 jeu |
+| **Pour l'animateur :** cartes Événement (E1 à E6) et messages de Vera (V1 à V6) | 1 jeu |

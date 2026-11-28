@@ -24,7 +24,7 @@ La force du jeu est dans l'**interactivité** : le plateau qui s'anime, qui mont
 
 - **Le plateau passe en premier**, avant les builds SpacePlan : c'est le plus gros risque (l'expérience), alors que les builds sont un risque connu (elles existent dans SpacePlan).
 - **D'abord une démo animée et scriptée, sans règles** (1 ou 2 boucles) : voit-on où regarder, comprend-on le flux, est-ce attirant et gratifiant ? Le moteur de règles ne se construit que si la démo convainc, et il réutilise ses animations.
-- **Le papier devient une vérification légère** : relire les règles, une partie courte (cycles 0 et 1) avec 1 ou 2 personnes. Question posée : « les règles se comprennent-elles ? ». Le kit papier reste le **repli hors ligne** obligatoire.
+- *(29 nov. 2026 : le kit papier et le mini-test papier sont abandonnés ; Orbit est une expérience numérique. Le point suivant est conservé pour l'historique.)* **Le papier devient une vérification légère** : relire les règles, une partie courte (cycles 1 et 2) avec 1 ou 2 personnes. Question posée : « les règles se comprennent-elles ? ». Le kit papier reste le **repli hors ligne** obligatoire.
 - **Le vrai test, c'est le prototype numérique.** Les critères de réussite du GDD (envie de rejouer, leçons formulées par les joueurs, durée du cycle) s'appliquent à la partie numérique.
 - **Parades contre le risque de coder des règles bancales :** toutes les règles et tous les chiffres dans le **fichier de scénario** (pas dans le code) ; les mêmes règles que le simulateur ; un test avec des proches dès que les cycles 0 et 1 sont jouables.
 - **L'avance sert aussi la prospection :** le plateau animé (et plus tard les builds) servent de démo dès les premiers rendez-vous.
@@ -63,7 +63,7 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 |---|---|
 | Démo, étapes 1 à 4 : plateau joli, briques animées, script des 2 boucles, gamification | La démo se joue en 2 à 3 minutes et donne envie de voir la boucle suivante |
 | Démo, étape 5 : la montrer à 3 ou 4 personnes sans rien expliquer, puis retoucher | 3 personnes sur 4 racontent le flux sans aide et notent l'envie de jouer à 4 sur 5 ou plus |
-| Relecture des règles + **mini-test papier** (cycles 0 et 1, 1 ou 2 personnes, 1 h) | Liste des points incompris, corrections dans le GDD |
+| Relecture des règles + ~~mini-test papier~~ *(abandonné le 29 nov.)* | Liste des points incompris, corrections dans le GDD |
 
 **Fin décembre (fêtes, peu de temps), des tâches courtes, qu'on peut sauter :**
 - Cartographie du réseau (avancée de S1) : qui enseigne, qui connaît qui.
@@ -73,9 +73,9 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 
 | Sprint | Dates | Objectif | Production (≈ 12 h) | Prospection (≈ 6 h) |
 |---|---|---|---|---|
-| **S1** | 4 – 17 janv. | Plateau jouable | **Moteur de règles** (GDD section 0, mêmes calculs que le simulateur) branché sur les animations de la démo ; **première partie test** (cycles 0 et 1) avec 2 ou 3 proches | Premier message à l'ancienne école et à l'IUT proche |
+| **S1** | 4 – 17 janv. | Plateau jouable | **Moteur de règles** (GDD section 0, mêmes calculs que le simulateur) branché sur les animations de la démo ; **première partie test** (cycles 1 et 2) avec 2 ou 3 proches | Premier message à l'ancienne école et à l'IUT proche |
 | **S2** | 18 – 31 janv. | Builds SpacePlan | Corrections après le test ; builds **PoC** (3 interrupteurs) et **Proto** ; README des builds ; page de lancement branchée sur « Jouer à votre jeu » | Guide d'entretien ; 2 messages vers le réseau indirect |
-| **S3** | 1er – 14 févr. | Jeu complet | Build **Alpha** à interrupteurs ; partie test complète (cycles 0 à 4) ; feuille de score gamifiée | 2 ou 3 rendez-vous découverte, démo en main |
+| **S3** | 1er – 14 févr. | Jeu complet | Build **Alpha** à interrupteurs ; partie test complète (cycles 1 à 5) ; feuille de score gamifiée | 2 ou 3 rendez-vous découverte, démo en main |
 | **S4** | 15 – 28 févr. | Montrer | Corrections ; plusieurs équipes et leaderboard (N1) ; vidéo de démo de 2 min | 2 ou 3 rendez-vous de plus |
 | **S5** | 1er – 14 mars | Porte d'entrée | Kit D v0 : 3 activités pour les profs | 2 rendez-vous de plus ; repérer l'école la plus chaude |
 | **S6** | 15 – 28 mars | Préparer le pilote | Déroulé de la séance pilote ; supports ; **choix du scénario du pilote** (« Média local » à avancer si le pilote est en GEA, TC ou MMI) | Caler la date du pilote (gratuit ou petit prix) |
@@ -99,14 +99,14 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Corriger le script de la boucle 2 de la démo (il ne suit plus les règles 0.19 et 0.20) | Début de l'étape 3 | Fait (27 nov.) |
 | Remettre les sections 5 à 11 du GDD au vocabulaire de la section 0 (PA, blocs, carte défaut, brief…) | Avant le moteur de règles | À faire |
 | Moteur de règles numérique, qui pilote les animations de la démo | Décembre → S1, si la démo convainc | À faire |
-| **Mini-test papier** : cycles 0 et 1, 1 ou 2 personnes | Début décembre | À organiser |
+| ~~Mini-test papier~~ | — | Abandonné (29 nov.) |
 | Builds PoC et Proto + README + page de lancement | S2 | À faire |
 | Build Alpha à interrupteurs | S3 | À faire |
 | Build Beta à interrupteurs | Après le pilote | Optionnel |
 | Interrupteur « bug » par fonctionnalité (jouer une fonctionnalité publiée avec une carte Bug) | Après S3 | Idée |
 | **Retouche des portraits en pixel art** (Vera, Max, Sam, Nora, et la réserve Bill) pour qu'ils soient uniques et issus de nos propres générations d'IA | Avant toute diffusion publique (S4, vidéo de démo) | À faire |
 | Feuille de score gamifiée du jeu numérique : score global, XP, niveau du studio, badges | S3 | Idée notée dans le GDD ; premier compteur dans le plateau |
-| Impression finale du kit papier (A2, 250 g) | Avant le pilote (S6) | À faire |
+| ~~Impression finale du kit papier~~ | — | Abandonné (29 nov.) |
 | Relecture de la licence par un juriste | Avant la première vente | À faire |
 
 ## Critères de décision, fin juin 2027

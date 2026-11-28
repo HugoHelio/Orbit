@@ -21,7 +21,7 @@
   function tween(ms, chaque, courbe) {
     const d = duree(ms);
     return new Promise((ok) => {
-      if (!d) { chaque(1); ok(); return; }
+      if (d < 5) { chaque(1); ok(); return; }   // instantané (retour en arrière, mouvements réduits)
       const t0 = performance.now();
       function image(maintenant) {
         const p = Math.min(1, (maintenant - t0) / d);

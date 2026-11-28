@@ -107,7 +107,7 @@
       const finir = () => { if (!fini) { fini = true; ok(); } };
       if (presse && Pioches.estAuto()) return finir();
       fond.addEventListener("click", finir, { once: true });
-      if (Pioches.estAuto()) Anim.pause(2600).then(finir);
+      if (Pioches.estAuto()) Anim.pause(4500).then(finir);
     });
     fond.classList.remove("visible");
     await Anim.pause(250);
