@@ -68,6 +68,7 @@
     });
     Aiguillage.init({ scenario: S, traduire: t, couche: document.getElementById("couche-cartes") });
     FicheTicket.init({ traduire: t });
+    AnnonceCycle.init({ traduire: t });
     // Les cartes Feedback de la file sont de vraies cartes : on les retire de la pioche.
     V.fileFeedback.forEach((id) => Pioches.tirerSilencieux("feedback", null, id));
     V.files["feedback-backlog"] = V.fileFeedback.length;
@@ -136,9 +137,11 @@
     // Le lecteur de la démo et sa barre de lecture.
     // (Dans la vitrine, la barre de lecture est inactive.)
     if (!modeVitrine) Lecteur.init({ scenario: S, traduire: t, etat: V });
-    else document.querySelectorAll(".lecture-controles button").forEach((b) => (b.disabled = true));
+    else document.querySelectorAll(".lecture-controles button, .lecture-controles input").forEach((b) => (b.disabled = true));
     // Pour les essais : index.html?lire=1 lance la démo tout de suite.
     if (!modeVitrine && url.get("lire") === "1" && !dessiner.dejaLance) { dessiner.dejaLance = true; Lecteur.lire(); }
+    // Pour les essais : index.html?moment=33 va directement au moment 33 et le joue.
+    if (!modeVitrine && url.get("moment") && !dessiner.dejaLance) { dessiner.dejaLance = true; Lecteur.allerAuMoment(+url.get("moment")); }
   }
 
   function toutAfficher() {

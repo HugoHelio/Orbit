@@ -196,7 +196,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | Id | Moment | Message |
 |---|---|---|
 | V1 | Cycle 1 | « Bienvenue chez Nebulous Publishing. Pour notre catalogue, nous voulons un jeu en pixel art, dans l'esprit de Space Invaders. Le reste, c'est votre jeu. Nous sélectionnerons l'équipe qui livrera la meilleure démo jouable au Nebulous Festival, le festival que nous organisons. Avant tout, montrez-moi un premier jouable : tant que ce n'est pas jouable, personne n'y jouera. » |
-| V2 | Cycle 2 | « Les premiers gamers commencent à jouer. Observez et écoutez-les… mais pas tous ! Préparez-vous : au prochain cycle, il y aura du changement côté technique. » |
+| V2 | Cycle 2 | « Les premiers gamers jouent et donnent leur avis. Écoutez-les, mais prenez leur feedback avec des pincettes : tous les retours ne se valent pas. Préparez-vous : au prochain cycle, il y aura du changement côté technique. » |
 | V3 | Cycle 3 | « PIX a été mis à jour. Plus vite, ce n'est pas forcément mieux. Préparez-vous : au prochain cycle, j'aurai une demande à vous faire. » |
 | V4 | Cycle 4 | « Mes investisseurs veulent une démo. Pas de bug sur l'essentiel, s'il vous plaît. Préparez-vous : au prochain cycle, la communauté va faire parler d'elle. » |
 | V5 | Cycle 5 | « C'est le Nebulous Festival. Une streameuse célèbre joue en direct. Je compte sur vous. » |

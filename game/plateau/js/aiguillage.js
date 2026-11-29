@@ -1,6 +1,7 @@
 // Les aiguillages (GDD 0.21) : les moments où l'équipe décide, rendus visibles.
 // - À la sortie du Backlog : qui produit chaque ticket ? PIX (par le Prompt) ou son responsable (2 heures par effort).
 // - À la sortie du Test : un problème est trouvé. Corriger, ou publier quand même ?
+// - Au Planning, des Idées au Backlog : quelles idées l'équipe fait-elle entrer au Backlog pour ce cycle ?
 // Un panneau s'ouvre au-dessus du plateau : une ligne par ticket, une colonne par choix,
 // avec ce que coûte chaque choix. Un choix impossible est grisé, avec sa raison.
 // Dans la démo, le choix vient du script ; le moteur de règles laissera cliquer les joueurs.
@@ -16,7 +17,7 @@
     return e;
   }
 
-  const COLONNES = { backlog: ["pix", "resp"], test: ["corriger", "publier"] };
+  const COLONNES = { backlog: ["pix", "resp"], test: ["corriger", "publier"], idees: ["backlog", "idees"] };
 
   function init(options) {
     S = options.scenario;
@@ -41,13 +42,13 @@
   // Renvoie une promesse, résolue quand le panneau se ferme.
   async function montrer(o) {
     const cols = COLONNES[o.sortie];
-    Plateau.activerAiguillage(o.sortie, true);
+    Plateau.activerAiguillage(o.sortie, true);   // (le choix des idées n'a pas de repère sur l'orbite)
 
     const fond = h("div", "couche-fond aig-fond aig-fond-" + o.sortie);
     couche.insertBefore(fond, couche.firstChild);
     const panneau = h("div", "aiguillage aig-" + o.sortie, undefined, fond);
     const entete = h("div", "aig-entete", undefined, panneau);
-    h("span", "aig-icone", "⑂", entete);
+    h("span", "aig-icone", o.sortie === "idees" ? "✓" : "⑂", entete);
     h("span", "aig-titre", t("aig." + o.sortie + ".titre"), entete);
     h("div", "aig-question", t("aig." + o.sortie + ".question"), panneau);
 
@@ -93,14 +94,16 @@
     aide.addEventListener("click", () => (presse = true), { once: true });
     await Anim.pause(900);
     for (const r of rangs) {
+      // Au choix des idées, celles qu'on garde pour plus tard se décident vite (la liste est longue).
+      const vite = presse || (o.sortie === "idees" && r.l.choix === "idees");
       r.ticket.classList.add("en-cours");
-      await Anim.pause(presse ? 80 : 700);
+      await Anim.pause(vite ? 120 : 700);
       if (r.l.choix) r.boutons[r.l.choix].classList.add("choisi");
       else {
         r.ticket.classList.add("attend");
         h("div", "aig-attend", t("aig.attend"), r.ticket);
       }
-      await Anim.pause(presse ? 80 : 900);
+      await Anim.pause(vite ? 120 : 900);
       r.ticket.classList.remove("en-cours");
     }
 

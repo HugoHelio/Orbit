@@ -89,7 +89,10 @@
       </div>
       <div class="lecture-controles">
         <span class="lecture-moment" id="lecture-moment"></span>
-        <div class="piste" aria-hidden="true"><div class="piste-remplie" id="lecture-piste"></div></div>
+        <div class="piste-zone">
+          <div class="piste" aria-hidden="true"><div class="piste-remplie" id="lecture-piste"></div></div>
+          <input type="range" class="piste-curseur" id="lecture-curseur" min="1" max="1" step="1" value="1" data-titre="lecture.aller">
+        </div>
         <button class="bouton" id="lecture-recommencer" data-titre="lecture.recommencer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icone-trait" d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>
         </button>
@@ -127,6 +130,7 @@
   <script src="js/banc.js"></script>
   <script src="js/aiguillage.js"></script>
   <script src="js/fiche-ticket.js"></script>
+  <script src="js/annonce-cycle.js"></script>
   <script src="js/script-demo.js"></script>
   <script src="js/lecteur.js"></script>
   <script src="js/main.js"></script>

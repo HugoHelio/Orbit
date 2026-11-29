@@ -30,6 +30,8 @@
     else if (genre === "partie") e = document.querySelector(`[data-partie="${id}"]:not(line)`);
     if (!e) return;
     e.classList.add("projecteur");
+    // Une pioche qui grossit passe au premier plan du plateau (au-dessus des files d'attente).
+    if (e.classList.contains("pioche") && e.parentNode && e.parentNode.parentNode) e.parentNode.parentNode.appendChild(e.parentNode);
     // Autour de la cible, le reste s'efface un peu.
     if (e.parentElement) e.parentElement.classList.add("avec-projecteur");
   }
@@ -55,6 +57,8 @@
       if (e.station === null) Plateau.illuminerStation(null);
       else if (e.station) await Actions.station(e.station);
       // ms : un temps plus long, quand il y a aussi une animation à regarder.
+      // sansAttendre : le message s'affiche et l'étape suivante (par exemple une pop-up) s'ouvre aussitôt.
+      if (e.sansAttendre) { await pause(300); return; }
       await pause(e.guide ? Math.max(e.ms || 700, tempsDeLecture(e.guide)) : 700);
     },
 
@@ -113,6 +117,9 @@
     // Sortie du Backlog : "pix" (arrêt au Prompt) ou "resp" (droit au Build) ; sans choix, le ticket attend au Backlog.
     // La fiche « Lire un ticket » : un ticket agrandi et expliqué.
     async fiche(e) { await FicheTicket.montrer(e); },
+
+    // L'annonce d'un nouveau cycle : une grande carte, reliée au rond du cycle en haut à droite.
+    async annonce(e) { await AnnonceCycle.montrer(e); },
 
     async aiguiller(e) {
       await Aiguillage.montrer(e);
@@ -300,6 +307,18 @@
     majBarre();
   }
 
+  // Aller directement au moment k (le curseur de la barre, ou index.html?moment=k) : la démo se rejoue
+  // en silence jusqu'au début de ce moment, puis le joue. Si elle était en pause, elle s'arrête à la fin du moment ;
+  // si elle jouait, elle continue.
+  let glisse = false;
+  async function allerAuMoment(k) {
+    if (saut || !debuts.length) return;
+    k = Math.max(1, Math.min(debuts.length, Math.round(k)));
+    const jouait = enLecture;
+    await allerA(debuts[k - 1]);
+    if (jouait) lire(); else pasAPas();
+  }
+
   async function recommencer() {
     if (saut) return;
     saut = true;
@@ -331,6 +350,9 @@
     document.getElementById("lecture-pas").disabled = joue;
     const m = document.getElementById("lecture-moment");
     if (m) m.textContent = t("lecture.moment").replace("{k}", momentCourant()).replace("{n}", debuts.length);
+    // Le curseur suit le moment en cours (sauf pendant qu'on le fait glisser).
+    const c = document.getElementById("lecture-curseur");
+    if (c && !glisse) { c.max = debuts.length; c.value = Math.max(1, momentCourant()); c.disabled = saut; }
     const r = document.getElementById("lecture-piste");
     if (r) r.style.width = (etapes.length ? (100 * i) / etapes.length : 0) + "%";
     // Pendant la lecture, le banc d'essai attend : un seul chef d'orchestre à la fois.
@@ -348,6 +370,14 @@
     document.getElementById("lecture-retour").addEventListener("click", retour);
     document.querySelectorAll(".vitesses .bouton").forEach((b) =>
       b.addEventListener("click", () => vitesse(+b.dataset.vitesse)));
+    // Le curseur : pendant qu'on le fait glisser, le compteur montre le moment visé ; au lâcher, on y va.
+    const curseur = document.getElementById("lecture-curseur");
+    curseur.addEventListener("input", () => {
+      glisse = true;
+      document.getElementById("lecture-moment").textContent =
+        t("lecture.moment").replace("{k}", curseur.value).replace("{n}", debuts.length);
+    });
+    curseur.addEventListener("change", () => { glisse = false; allerAuMoment(+curseur.value); });
     // Raccourcis clavier : la barre d'espace lance ou met en pause ; les flèches reculent ou avancent d'un moment.
     document.addEventListener("keydown", (e) => {
       if (e.target.closest("input")) return;
@@ -378,5 +408,5 @@
     majBarre();
   }
 
-  window.Lecteur = { init, lire, pause: mettreEnPause, pasAPas, retour, recommencer, vitesse, enLecture: () => enLecture };
+  window.Lecteur = { init, lire, pause: mettreEnPause, pasAPas, retour, allerAuMoment, recommencer, vitesse, enLecture: () => enLecture };
 })();

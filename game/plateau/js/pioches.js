@@ -88,7 +88,8 @@
 
   // En mode automatique (la démo qui se joue toute seule), la carte reste un moment, puis repart ;
   // un clic la fait repartir plus tôt.
-  function attendreClic() {
+  // ms : le temps de lecture à ×1 (3,5 s par défaut ; plus long pour un événement, qui a plus de texte).
+  function attendreClic(ms) {
     return new Promise((ok) => {
       let fini = false;
       const finir = () => {
@@ -109,7 +110,7 @@
       requestAnimationFrame(() => fond.classList.add("visible"));
       // Seul le bouton ferme la carte plus tôt (un clic ailleurs ne fait rien).
       fond.style.cursor = "default";
-      attendre(aide, 3500).then(finir);
+      attendre(aide, ms || 3500).then(finir);
     });
   }
 
@@ -229,7 +230,7 @@
     const depart = centreDe(Plateau.elementPioche(type));
     await voler(el, depart, centreCadre(), 600);
     await retourner(el, true);
-    await attendreClic();
+    await attendreClic(type === "evenement" ? 7000 : 3500);
 
     if (type === "feedback") {
       // La carte rejoint la file Feedback → Backlog, qui grossit.

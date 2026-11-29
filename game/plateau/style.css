@@ -835,7 +835,15 @@ html, body {
 .bouton-lire[data-etat="lecture"] .icone-lire { display: none; }
 .bouton-lire[data-etat="lecture"] .icone-pause { display: inline; }
 /* L'avancement de la démo. */
-.lecture-controles .piste { flex: none; width: 140px; margin-right: 6px; }
+.lecture-controles .piste-zone { flex: none; position: relative; width: 200px; margin-right: 6px; display: flex; align-items: center; }
+.lecture-controles .piste { flex: 1; }
+/* Le curseur pour aller directement à un moment : invisible, posé sur la piste, avec une poignée ronde. */
+.piste-curseur { position: absolute; inset: -8px 0; width: 100%; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.piste-curseur::-webkit-slider-runnable-track { background: transparent; height: 22px; }
+.piste-curseur::-moz-range-track { background: transparent; }
+.piste-curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 1px 3px rgba(13, 35, 41, 0.3); }
+.piste-curseur::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
+.piste-curseur:disabled { cursor: default; }
 .piste-remplie { transition: width 0.4s ease-out; }
 /* Pendant la lecture, le banc d'essai attend. */
 .banc.verrouille .banc-bouton { opacity: 0.45; cursor: not-allowed; }
@@ -1107,3 +1115,52 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
 .bloc-tokens.projecteur { outline: 3px solid var(--accent); outline-offset: 3px; }
 .bloc-tokens.projecteur .token.depense { animation: token-depense 0.7s ease-in-out infinite alternate; }
 @keyframes token-depense { to { transform: scale(1.4); outline: 2px solid var(--accent); } }
+
+/* L'annonce d'un nouveau cycle : une grande carte au centre, reliée au rond du cycle en haut à droite. */
+.annonce-cycle {
+  width: min(520px, 90%); padding: 26px 30px 24px; border-radius: 22px; text-align: center;
+  background: var(--surface); color: var(--text); border: 3px solid var(--accent);
+  box-shadow: 0 18px 40px rgba(13, 35, 41, 0.3); animation: annonce-entree 0.5s cubic-bezier(.2, 1.3, .4, 1);
+}
+@keyframes annonce-entree { from { opacity: 0; transform: scale(0.8); } }
+.annonce-fini { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sun-text); }
+.annonce-numero { font-size: 64px; line-height: 1.05; margin-top: 4px; color: var(--accent); }
+.annonce-titre { font-size: 22px; font-weight: 800; margin-top: 2px; }
+.annonce-texte { font-size: 15px; color: var(--text-muted); margin: 12px 0 0; }
+.annonce-trait { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: visible; }
+.annonce-ligne { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 9 7; stroke-linecap: round; animation: annonce-defile 0.8s linear infinite; }
+.annonce-pointe { fill: var(--accent); }
+@keyframes annonce-defile { to { stroke-dashoffset: -16; } }
+.anneau.annonce .anneau-rond { animation: annonce-rond 0.7s ease-in-out infinite alternate; }
+@keyframes annonce-rond { to { transform: scale(1.5); box-shadow: 0 0 0 6px var(--halo-agent, var(--halo-soleil)); } }
+
+/* Sous le projecteur, un paquet de cartes (une pioche) se présente : il grossit, brille,
+   et ses cartes s'ouvrent un peu en éventail, pour qu'on voie que c'est un paquet. */
+.pioche-corps { transform-box: fill-box; transform-origin: 85% 50%; transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.pioche .dos-carte.dessous { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.6s ease-out; }
+.pioche.projecteur .pioche-corps { transform: scale(2.3); animation: pioche-brille 1.1s ease-in-out infinite alternate; }
+.pioche.projecteur .dos-carte.dessous-1 { transform: rotate(-9deg); }
+.pioche.projecteur .dos-carte.dessous-2 { transform: rotate(-18deg); }
+@keyframes pioche-brille {
+  from { filter: drop-shadow(0 0 4px var(--accent)); }
+  to { filter: drop-shadow(0 0 16px var(--accent)); }
+}
+/* Son nom reste lisible par-dessus le plateau (un contour de la couleur du fond). */
+.pioche.projecteur .pioche-nom, .pioche.projecteur .pioche-compte { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+
+/* Le choix des idées (Planning) : le panneau en bas, sur un fond léger, pour voir les Idées et le Backlog derrière. */
+.couche-fond.aig-fond-idees { justify-content: flex-end; padding-bottom: 14px; background: rgba(13, 35, 41, 0.12); }
+.aig-col-backlog { border-top-color: var(--accent); }
+.aig-col-idees { border-top-color: var(--line-soft); }
+.aig-choix-backlog.choisi { background: var(--accent); color: var(--sur-accent); }
+.aig-choix-idees.choisi { background: var(--surface-2); color: var(--text-muted); }
+/* Six lignes : le panneau du choix des idées est un peu plus compact. */
+.aig-idees .aig-ticket { padding: 4px 10px; }
+.aig-idees .aig-choix { padding: 5px 10px; }
+/* La liste des idées est longue : elle défile (on voit la barre de défilement), les titres des colonnes restent en haut. */
+.aig-idees .aig-grille { max-height: 430px; overflow-y: auto; padding-right: 8px; scrollbar-width: auto; scrollbar-color: var(--accent) var(--surface-2); }
+.aig-idees .aig-coin, .aig-idees .aig-col { position: sticky; top: 0; z-index: 1; }
+.aig-idees .aig-coin { background: var(--surface); }
+.aig-idees .aig-grille::-webkit-scrollbar { width: 10px; }
+.aig-idees .aig-grille::-webkit-scrollbar-track { background: var(--surface-2); border-radius: 999px; }
+.aig-idees .aig-grille::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }

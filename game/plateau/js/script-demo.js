@@ -179,27 +179,30 @@ window.DEMO_SCRIPT = {
     // --- Cycle 2, « premiers retours et première mise à jour » (4 heures chacun) ------------------------
     // Le cycle 2 démarre : on le dit clairement, le compteur des cycles sous le projecteur.
     { faire: "projecteur", cible: "partie:cycles" },
-    { faire: "temps", cycle: 2, temps: "brief", station: null, guide: "guide.c2.debut" },
+    { faire: "temps", cycle: 2, temps: "brief", station: null, guide: "guide.c2.debut", sansAttendre: true },
+    // La grande annonce « Cycle 2 », reliée par un trait au deuxième rond des cycles (Continuer pour passer).
+    { faire: "annonce", cycle: 2, lire: 14000 },
     { faire: "projecteur", cible: null },
     { faire: "guide", texte: "guide.c2.brief" },
     // SCAN rejoint l'équipe : il se présente avant qu'on parle de lui (il grossit sous le projecteur, comme PIX).
     { faire: "montrer", parties: ["scan"] },
     { faire: "projecteur", cible: "partie:scan" },
-    { faire: "guide", texte: "guide.intro.scan" },
+    { faire: "guide", texte: "guide.intro.scan", ms: 11000 },
     { faire: "projecteur", cible: null },
     { faire: "guide", texte: "guide.c2.vera", sansAttendre: true },
     { faire: "vera", texte: "vera.V2" },
     { faire: "attendre", ms: 4500 },
-    // Les cartes Événement apparaissent et sont présentées, puis K6 retourne celle du cycle.
-    { faire: "montrer", parties: ["pioche-evenement"] },
-    { faire: "projecteur", cible: "partie:pioche-evenement" },
-    { faire: "guide", texte: "guide.intro.evenements" },
-    { faire: "projecteur", cible: null },
+    // Les cartes Événement, un nouvel élément du plateau : le paquet apparaît en grand, brille et s'ouvre
+    // en éventail (comme PIX et SCAN qui grossissent quand ils se présentent), puis reprend sa place.
+    { faire: "projecteur", cible: "partie:pioche-evenement", ms: 100 },
+    { faire: "montrer", parties: ["pioche-evenement"], ms: 1200 },
+    { faire: "guide", texte: "guide.intro.evenements", ms: 13000 },
+    { faire: "projecteur", cible: null, ms: 800 },
     { faire: "guide", texte: "guide.c2.evenement", sansAttendre: true },
     { faire: "evenement", id: "E1" },
     { faire: "vera", texte: null },
 
-    { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c2.planning" },
+    { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c2.planning", ms: 8000 },
     { faire: "zoom", backlog: true },
     { faire: "montrer", parties: ["pioche-feedback"] },
     { faire: "feedback", id: ["FB18", "FB19", "FB02", "FB16"] },
@@ -210,6 +213,20 @@ window.DEMO_SCRIPT = {
     { faire: "trier" },
     { faire: "guide", texte: "guide.c2.correctif", ms: 6000 },
     { faire: "trier" },
+    // Le choix de l'équipe : quelles idées entrent au Backlog pour ce cycle ? Un panneau, comme l'assignation.
+    { faire: "guide", texte: "guide.c2.choix", sansAttendre: true },
+    { faire: "aiguiller", sortie: "idees", lire: 14000, lignes: [
+      { f: "F17", choix: "backlog", detail: "aig.detail.gamers" },
+      { f: "F18", choix: "backlog", detail: "aig.detail.gamers" },
+      { f: "F10", choix: "backlog", detail: "aig.detail.equipe" },
+      { f: "F06-c", choix: "backlog", detail: "aig.detail.correctif" },
+      { f: "F05", choix: "idees", detail: "aig.detail.plustard" },
+      { f: "F01", choix: "idees", detail: "aig.detail.plustard" },
+      { f: "F03", choix: "idees", detail: "aig.detail.plustard" },
+      { f: "F04", choix: "idees", detail: "aig.detail.plustard" },
+      { f: "F19", choix: "idees", detail: "aig.detail.plustard" },
+      { f: "F20", choix: "idees", detail: "aig.detail.plustard" }
+    ] },
     { faire: "auBacklog", f: ["F17", "F18", "F10"] },
     { faire: "zoom", backlog: "seul" },
     { faire: "station", id: null },

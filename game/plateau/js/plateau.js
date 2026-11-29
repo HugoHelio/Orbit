@@ -163,19 +163,21 @@
     ["evenement", "feedback", "test"].forEach((type) => {
       const [x, y] = D.pioches[type];
       const g = el("g", { class: "pioche pioche-" + type, "data-pioche": type, "data-partie": "pioche-" + type, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, calques.pioches);
-      // Trois dos décalés : on voit l'épaisseur du paquet.
-      [3, 0].forEach((d, i) => {
-        el("rect", { x: -DOS.l / 2 + d, y: -DOS.h / 2 + d, width: DOS.l, height: DOS.h, rx: 7, class: "dos-carte" + (i ? " dessus" : " dessous") }, g);
+      // Le corps du paquet (ce qui grossit sous le projecteur) : trois dos décalés, on voit que c'est un paquet de cartes.
+      const corps = el("g", { class: "pioche-corps" }, g);
+      [6, 3, 0].forEach((d, i) => {
+        el("rect", { x: -DOS.l / 2 + d, y: -DOS.h / 2 + d, width: DOS.l, height: DOS.h, rx: 7,
+          class: "dos-carte " + ["dessous dessous-2", "dessous dessous-1", "dessus"][i] }, corps);
       });
-      const dessus = el("g", { class: "dos-motif" }, g);
+      const dessus = el("g", { class: "dos-motif" }, corps);
       dessinerMotifDos(dessus, type, 0.55);
       // Le nom et le compteur : sous le paquet, ou à sa gauche quand les pioches sont en colonne.
       if (D.etiquette === "gauche") {
-        el("text", { x: -DOS.l / 2 - 12, y: -2, class: "pioche-nom", "text-anchor": "end", texte: t("pioche." + type) }, g);
-        el("text", { x: -DOS.l / 2 - 12, y: 15, class: "pioche-compte", "text-anchor": "end", texte: "" }, g);
+        el("text", { x: -DOS.l / 2 - 12, y: -2, class: "pioche-nom", "text-anchor": "end", texte: t("pioche." + type) }, corps);
+        el("text", { x: -DOS.l / 2 - 12, y: 15, class: "pioche-compte", "text-anchor": "end", texte: "" }, corps);
       } else {
-        el("text", { x: 0, y: DOS.h / 2 + 20, class: "pioche-nom", "text-anchor": "middle", texte: t("pioche." + type) }, g);
-        el("text", { x: 0, y: DOS.h / 2 + 37, class: "pioche-compte", "text-anchor": "middle", texte: "" }, g);
+        el("text", { x: 0, y: DOS.h / 2 + 20, class: "pioche-nom", "text-anchor": "middle", texte: t("pioche." + type) }, corps);
+        el("text", { x: 0, y: DOS.h / 2 + 37, class: "pioche-compte", "text-anchor": "middle", texte: "" }, corps);
       }
     });
   }
@@ -194,7 +196,7 @@
 
   function majPioche(type, n) {
     const g = svg.querySelector(`.pioche[data-pioche="${type}"]`);
-    g.querySelector(".pioche-compte").textContent = n > 0 ? String(n) : t("pioche.vide");
+    g.querySelector(".pioche-compte").textContent = n > 0 ? t(n > 1 ? "pioche.cartes" : "pioche.carte").replace("{n}", n) : t("pioche.vide");
     g.classList.toggle("vide", n <= 0);
   }
 
