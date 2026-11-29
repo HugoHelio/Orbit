@@ -96,3 +96,7 @@ Le plateau numérique (`game/plateau/style.css`) ajoute quelques variables tiré
 | `--sur-encre` | `#FFFFFF` | `#E6EDF3` | Texte posé sur un aplat bleu nuit (carte Événement) |
 
 **L'écran de jeu des schémas de feedback.** Les cartes Feedback montrent un petit écran de jeu, dans le style des prototypes de SpacePlan. Il est sombre dans les deux thèmes, avec ses propres variables : `--ecran-fond` (`#0A1114`), `--ecran-vaisseau` (rouge corail, le vaisseau en triangle), `--ecran-alien` (`#6DBE4B`, les aliens en cercles), `--ecran-tir` (ambre, les tirs du joueur), `--ecran-tir-alien` (`#FF8A3D`, les tirs des aliens), `--ecran-boite` (cyan, les boîtes de collision et **le souhait du gamer, en pointillés**), `--ecran-texte` (`#E6EDF3`).
+
+## 9. Le logo d'Helioso Orbit
+
+*Décidé le 29 novembre 2026.* Un **soleil ambre** (`--sun`, avec son halo `--halo-soleil`) au centre, une **orbite en ellipse au trait fin**, inclinée de 20°, large et ouverte, et **6 planètes** posées dessus (les 6 stations du cycle). Une planète est allumée en sarcelle (`--accent`), comme la station active sur le plateau. La moitié arrière de l'orbite passe derrière le soleil et elle est plus légère ; les planètes de devant sont plus grosses : on lit la profondeur. Le même logo sert en grand (la carte d'accueil de la démo) et en petit (l'en-tête, à côté du nom). Il est dessiné en SVG par `game/plateau/js/logo-orbit.js`, couleurs par variables CSS. Le plateau, lui, reste à plat : la variante « cercle » (vue de dessus) existe encore dans le code, pour comparaison.

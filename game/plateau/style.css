@@ -120,11 +120,14 @@ html, body {
 /* Le logo d'Helioso Orbit : soleil, orbite au trait fin, 6 planètes (js/logo-orbit.js). */
 .logo-orbit { display: block; }
 .logo-orbit-petit { width: 36px; height: 36px; }
+.logo-orbit-ellipse.logo-orbit-petit { width: 58px; height: 46px; }
 .logo-orbit-halo { fill: var(--halo-soleil); }
 .logo-orbit-soleil { fill: var(--sun); }
 .logo-orbit-trait { fill: none; stroke: var(--line); stroke-width: 1.2; }
 .logo-orbit-planete { fill: var(--surface); stroke: var(--line); stroke-width: 1.4; }
 .logo-orbit-planete.allumee { fill: var(--accent); }
+/* Variante ellipse : la moitié arrière de l'orbite, plus loin, est plus légère. */
+.logo-orbit-trait.arriere, .logo-orbit-planete.arriere { opacity: 0.55; }
 [data-theme="sombre"] .logo-orbit-trait,
 [data-theme="sombre"] .logo-orbit-planete { stroke: var(--text-muted); }
 .marque-nom {
@@ -971,6 +974,7 @@ html, body {
 }
 .accueil-visuel { display: flex; justify-content: center; margin-bottom: 8px; }
 .logo-orbit-accueil { width: 88px; height: 88px; }
+.logo-orbit-ellipse.logo-orbit-accueil { width: 130px; height: 104px; }
 /* Sur l'accueil, les planètes tournent lentement autour du soleil. */
 .logo-orbit-accueil .logo-orbit-planetes { transform-box: view-box; transform-origin: 32px 32px; animation: logo-orbit-tourne 24s linear infinite; }
 @keyframes logo-orbit-tourne { to { transform: rotate(360deg); } }
