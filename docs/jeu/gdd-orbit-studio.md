@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.28 — 29 novembre 2026 |
+| **Version** | 0.29 — 29 novembre 2026 |
 | **Statut** | Règles validées par simulation ; démo animée du plateau en cours d'itération (`game/plateau/`). Le kit papier est abandonné (29 nov. 2026) |
 | **Plateau de travail** | Whiteboard « Helioso Orbit — plateau de l'orbite d'itération » : https://claude.ai/artifact/6uS1vcS3rbC3wgpG6S7YHn (sauvegarde : `docs/whiteboard/plateau-orbite.json`) |
 | **Documents liés** | `docs/jeu/regles-une-page.md` (les règles pour les joueurs), `docs/jeu/simulation-equilibrage.md` (la simulation), `docs/jeu/cartes-orbit-studio.md` (toutes les cartes), `docs/jeu/direction-artistique.md` (palette, thèmes, typographie), `docs/jeu/reprise-spaceplan.md` (ce qu'on reprend de SpacePlan), `docs/jeu/builds-spaceplan.md` (les builds jouables de SpacePlan, fonctionnalité par fonctionnalité), `docs/offre/scenarios-business-game.md` (les autres scénarios), `docs/pilotage/plan-sprints-2027.md` (le calendrier) |
@@ -33,6 +33,7 @@
 - **0.21** — **Les boucles de retour et les décisions visibles.** Jeton **Prod** (1 des 3 jetons de chaque joueur, le seul qui produit un effort ; 2 au cycle 0, « l'élan du lancement », et au cycle 4, « le sprint final »). **Deux aiguillages** sur l'orbite : à la sortie du Backlog (qui produit : PIX ou le responsable) et à la sortie du Test (un problème trouvé : corriger, et le ticket recule au Build, ou publier quand même). **Ticket correctif** : une carte Feedback sur une fonctionnalité live renvoie un ticket de la Communauté au Backlog ; la fonctionnalité reste live en attendant. **Deux sortes de bugs** : bloquant (0 étoile, MVP cassé sur un Must) et mineur (la note baisse, les étoiles restent). « Relire » devient **code review**. Simulation : scores 3 à 8 % plus hauts, même classement.
 - **0.22** — **La code review revient au programmeur, garant du code**, comme le playtest revient au designer, garant du fun. Les rôles sont plus nets : le chef de projet décide, le designer juge le fun, le programmeur vérifie le code. Simulation : scores à 0 à +1,5 %, classement inchangé.
 - **0.23** — **Le jeton Prod disparaît : tous les jetons sont égaux.** Chaque joueur a **4 heures par cycle** (20 sur la partie) ; **coder un effort soi-même prend 2 heures**, toute autre action 1 heure. Plus d'exception au cycle 0 (« l'élan du lancement ») ni au cycle 4 (« le sprint final ») : 2 efforts par humain et 3 de PIX suffisent pour les 6 efforts des Must au cycle 0. Raison : le marteau et « une seule action de production » risquaient de ne pas être compris. Simulation (étude v4) : scores +1 à +16 %, même classement, PIX fait toujours la moitié des efforts ; une équipe sans IA perd 20 % face à l'équipe experte. 3 jetons égaux sans coût double avaient été écartés : les humains devenaient aussi rapides que PIX et la leçon disparaissait.
+- **0.29** — **Les indicateurs de flux au débrief.** Le journal de partie calcule quatre indicateurs (délai de l'idée à la publication, allers-retours, corrections après vérification, taille des releases) et les montre au débrief. Source : un livre blanc sur l'IA dans le développement logiciel, transmis par le réseau de l'utilisateur, qui confirme la grande leçon du jeu.
 - **0.28** — **Les tokens IA se dépensent dès le cycle 1.** Plus de cycle gratuit pour l'IA : chaque effort de PIX coûte 1 token dès le cycle 1 (le cycle 1 reste sans carte Test). Le budget passe de 20 à **23 tokens** pour la partie : PIX dépense au plus 3 tokens au cycle 1, et il en reste au moins 20 pour les cycles 2 à 5, comme avant. Une exception en moins, et le joueur voit tout de suite que l'IA consomme son budget.
 - **0.27** — **La station « Planning et prompt » et l'assignation des tâches.** La station Prompt devient **Planning et prompt** : les specs et les prompts de PIX se font **pendant le Planning** (et non plus au Build), juste après l'aiguillage de sortie du Backlog, qui s'appelle aussi **l'assignation des tâches** (on donne un responsable à chaque tâche : PIX ou un humain). Le Build commence quand on code. Les coûts ne changent pas.
 - **0.26** — **Le prompt commence par les specs.** L'heure de prompt n'est pas seulement le temps d'écrire une consigne : on y clarifie et on y liste les **specs** de la fonctionnalité, qui servent aussi à établir le **plan de test**. « Specs » entre dans le vocabulaire. Les règles et les coûts ne changent pas.
@@ -343,6 +344,19 @@ Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doi
 - des **badges** liés aux leçons du jeu (par exemple « Premier jouable au cycle 1 », « Zéro bug au Nebulous Festival », « Inbox zéro » pour le feedback), en lien avec les badges et l'arbre de compétences de SpacePlan ;
 - au débrief, un récapitulatif par équipe qui sert de support à la discussion.
 
+### Les indicateurs de flux du débrief *(GDD 0.29)*
+
+Le score dit **combien** l'équipe a gagné ; les indicateurs de flux disent **comment le travail a circulé**. Ce sont les indicateurs qu'une entreprise suit pour savoir si l'IA l'aide vraiment à livrer (idée confirmée par un livre blanc sur l'IA dans le développement logiciel). Le jeu numérique les calcule à partir du **journal de partie**, sans rien demander aux joueurs, et les montre au débrief, cycle par cycle :
+
+| Indicateur | Ce qu'on compte dans le jeu | Ce qu'il fait voir |
+|---|---|---|
+| **Délai de l'idée à la publication** | Le nombre de cycles entre l'entrée d'un ticket au Backlog et sa publication (moyenne par équipe) | Le travail qui attend : dans les files, au Backlog, au Test |
+| **Allers-retours** | Les petites boucles (retour au Build) et les grandes boucles (tickets correctifs) | Le coût des specs floues et du travail non vérifié |
+| **Corrections après vérification** | Les défauts trouvés par SCAN, la code review ou le playtest, et ceux trouvés trop tard, par les gamers | Où la vérification a été faite, et où elle a manqué |
+| **Taille des releases** | Le nombre de fonctionnalités publiées à chaque release | Livrer petit et souvent, ou gros et tard (leçon 4) |
+
+À concevoir avec le moteur de règles (N1). Le simulateur pourra les calculer aussi, pour vérifier qu'ils séparent bien les stratégies.
+
 **Point de vigilance (à surveiller pendant les tests) :** une équipe ne doit pas pouvoir gagner en déléguant tout aux agents sans rien relire, ni en ignorant le feedback. Le barème doit rendre ces stratégies perdantes. Le leaderboard reste à affiner après les premières parties.
 
 ---
@@ -381,7 +395,7 @@ Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doi
 ### Le débrief en 4 temps (30 min)
 
 1. **Ressenti (5 min) :** « En un mot, comment vous êtes-vous senti au cycle 4 ? »
-2. **Ce qui s'est passé (10 min) :** on regarde les plateaux et le leaderboard. Quelle file d'attente a le plus grossi ? En principe, Feedback → Backlog, puis Build → Test.
+2. **Ce qui s'est passé (10 min) :** on regarde les plateaux, le leaderboard et les **indicateurs de flux** (section 9). Quelle file d'attente a le plus grossi ? En principe, Feedback → Backlog, puis Build → Test.
 3. **Les leçons (10 min) :** les équipes formulent les leçons à partir de leurs propres décisions, et classent leurs décisions dans les **4 réponses au risque** (éviter, réduire, détecter, accepter). On relit les « risques du cycle » : lesquels étaient vus venir ?
 4. **Transfert au réel (5 min) :** « Dans votre prochain projet, quelle règle allez-vous appliquer ? »
 
@@ -395,7 +409,7 @@ Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doi
 |---|---|
 | **Les équipes avancent au même rythme** | Tour par tour **piloté par l'animateur** : c'est lui qui fait passer tout le monde à la phase suivante. Pas d'action en temps réel. |
 | **Le leaderboard doit être juste** | Les tirages et le calcul du score sont faits **à un seul endroit** (serveur ou écran de l'animateur). |
-| **Le débrief a besoin de l'historique** | Chaque décision est enregistrée dans un **journal de partie**. |
+| **Le débrief a besoin de l'historique** | Chaque décision est enregistrée dans un **journal de partie**, qui sert aussi à calculer les **indicateurs de flux** (section 9) : entrée au Backlog et publication de chaque ticket, boucles, défauts trouvés et par qui. |
 | **Jouable hors ligne (obligatoire)** | Voir ci-dessous. |
 | **Pas de données personnelles** | Des noms de studios, pas de comptes étudiants. |
 | **L'animateur voit tout** | Un écran animateur projeté : phase, chrono, événements, leaderboard, état de chaque équipe. |
@@ -530,6 +544,7 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 | 29 nov. 2026 | **GDD 0.26 : le prompt commence par les specs.** Une heure pour écrire un prompt semblait beaucoup : cette heure sert d'abord à **clarifier et lister les specs** de la fonctionnalité, qui serviront aussi à établir le **plan de test**, puis à écrire le prompt. Reporté dans le vocabulaire, les règles, les cartes (actions, fiches de rôle) et les textes de la démo. Pas de changement de règle ni de coût. |
 | 29 nov. 2026 | **GDD 0.27 : la station « Planning et prompt » et l'assignation des tâches.** Les tickets de PIX s'arrêtent à cette station, juste après l'aiguillage, pour leurs specs et leur prompt ; ceux des humains vont droit au Build. Le nom « Prompt » ne disait pas que c'est encore de la préparation. Les specs et les prompts se font donc **pendant le Planning** (choix de l'utilisateur) : la correspondance des temps et des stations devient Planning → Backlog, puis Planning et prompt ; Build → Build. L'aiguillage de sortie du Backlog s'appelle aussi **l'assignation des tâches**. Dans la démo, à ce moment, c'est l'aiguillage (le Y) qui s'allume, pas la station du Backlog. Pas de changement de coût. |
 | 29 nov. 2026 | **GDD 0.28 : les tokens IA se dépensent dès le cycle 1** (proposition de l'utilisateur). Dans la démo, PIX « travaillait gratuitement » au cycle 1 (le cadeau de lancement) : on montre plutôt les tokens qu'il a consommés, pour apprendre la consommation de l'IA. Le budget passe de **20 à 23 tokens** : PIX en dépense 3 au cycle 1, il en reste 20 pour les cycles 2 à 5, comme avant (rien ne change dans l'équilibre ; le simulateur ne compte pas les tokens). Une exception en moins dans les règles. Reporté dans les règles, les cartes, le glossaire et la démo (« 20 / 23 » sur le tableau de bord, les 3 tokens dépensés clignotent quand K6 les présente). |
+| 29 nov. 2026 | **GDD 0.29 : les indicateurs de flux au débrief** (choix de l'utilisateur, à partir d'un livre blanc sur l'IA dans le développement logiciel transmis par son réseau, qui confirme la grande leçon). Le journal de partie calcule quatre indicateurs : délai de l'idée à la publication, allers-retours (petites et grandes boucles), corrections après vérification, taille des releases. À concevoir avec le moteur de règles. Le message « les gains de l'IA pour chacun ne font pas des gains pour l'équipe » est **mis de côté** (question ouverte 7) : pas de nouvelle leçon pour le moment. |
 | 29 nov. 2026 | **Noms des Must précisés** (par l'utilisateur), pour qu'on comprenne tout de suite ce que fait la fonctionnalité : F02 « Apparition du vaisseau » devient **« Affichage du vaisseau »**, F06 « Collision missile » devient **« Collision missile / alien ou vaisseau »**, F07 « Contrôles » devient **« Contrôles du vaisseau »**. Reporté dans les cartes, les builds SpacePlan et la démo (fr et en). |
 
 ---
@@ -542,3 +557,4 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 4. **Plus tard :** une interaction entre les équipes, par exemple une audience partagée au Nebulous Festival ?
 5. **Plus tard :** un agent de tri du feedback ?
 6. **Plus tard (29 nov. 2026) : les specs et le plan de test.** L'heure de prompt sert d'abord à clarifier et lister les specs, qui servent aussi au plan de test (GDD 0.26). On pourrait un jour en tirer une règle, par exemple qu'une fonctionnalité passée par le Prompt se vérifie plus facilement. Gardé tel quel pour le moment ; à tester au simulateur si on y revient.
+7. **Idée mise de côté (29 nov. 2026) : produit ou livré ?** Un livre blanc sur l'IA dans le développement logiciel note que les gains de l'IA pour chacun ne deviennent pas toujours des gains pour l'équipe. On pourrait le montrer au débrief en mettant côte à côte les efforts produits par les agents et les fonctionnalités livrées sans défaut. **Pas de nouvelle leçon ni de nouvelle règle pour le moment** : l'utilisateur pense au contraire que l'IA va accélérer le développement, et que ce sont surtout les priorités qui changent et évoluent. La leçon 3 (« ajouter des agents n'accélère pas toujours », la loi de Brooks version IA) est donc elle aussi **à revoir** avant d'être enseignée.
