@@ -37,7 +37,7 @@ window.DEMO_SCRIPT = {
     guide: "guide.intro.depart",
     projecteur: "k6",
     // Au départ, l'écran est presque vide : chaque partie apparaît quand on en parle.
-    cache: ["phases", "schema-cycle", "cycles", "pilotage", "orbite", "vera", "communaute", "tableau", "pix", "scan",
+    cache: ["phases", "schema-cycle", "cycles", "pilotage", "orbite", "vera", "communaute", "tableau", "pix", "scan", "arty",
             "pioche-evenement", "pioche-feedback", "pioche-test"],
     stationActive: null,
     heuresPosees: {},
@@ -176,17 +176,26 @@ window.DEMO_SCRIPT = {
     { faire: "attendre", ms: 2500 },
     { faire: "rappel" },
 
-    // --- Cycle 2, « l'accès anticipé » (4 heures chacun) ------------------------
-    { faire: "temps", cycle: 2, temps: "brief", station: null, guide: "guide.c2.brief" },
+    // --- Cycle 2, « premiers retours et première mise à jour » (4 heures chacun) ------------------------
+    // Le cycle 2 démarre : on le dit clairement, le compteur des cycles sous le projecteur.
+    { faire: "projecteur", cible: "partie:cycles" },
+    { faire: "temps", cycle: 2, temps: "brief", station: null, guide: "guide.c2.debut" },
+    { faire: "projecteur", cible: null },
+    { faire: "guide", texte: "guide.c2.brief" },
     // SCAN rejoint l'équipe : il se présente avant qu'on parle de lui (il grossit sous le projecteur, comme PIX).
     { faire: "montrer", parties: ["scan"] },
     { faire: "projecteur", cible: "partie:scan" },
     { faire: "guide", texte: "guide.intro.scan" },
     { faire: "projecteur", cible: null },
-    { faire: "guide", texte: "guide.c2.evenement", sansAttendre: true },
+    { faire: "guide", texte: "guide.c2.vera", sansAttendre: true },
     { faire: "vera", texte: "vera.V2" },
     { faire: "attendre", ms: 4500 },
+    // Les cartes Événement apparaissent et sont présentées, puis K6 retourne celle du cycle.
     { faire: "montrer", parties: ["pioche-evenement"] },
+    { faire: "projecteur", cible: "partie:pioche-evenement" },
+    { faire: "guide", texte: "guide.intro.evenements" },
+    { faire: "projecteur", cible: null },
+    { faire: "guide", texte: "guide.c2.evenement", sansAttendre: true },
     { faire: "evenement", id: "E1" },
     { faire: "vera", texte: null },
 

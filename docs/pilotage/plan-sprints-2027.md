@@ -6,7 +6,7 @@
 
 - **Fait :** GDD 0.20, cartes, règles sur une page, simulateur, kit papier v1, inventaire des builds SpacePlan par chapitre ; démo du plateau, étape 1 (plateau statique dans les deux thèmes, 26 nov.).
 - **En cours : la démo animée du plateau** (`docs/jeu/spec-prototype-plateau.md`) : étapes 1 et 2 faites (plateau, briques animées) ; **étape 3 (script des 2 boucles et barre de lecture) codée, à valider**. Puis l'étape 4 (gamification) et l'étape 5 (test auprès de 3 ou 4 personnes).
-- **Ensuite :** le moteur de règles numérique (qui pilote les mêmes animations), puis les builds SpacePlan (PoC d'abord, puis Proto, page de lancement, Alpha).
+- **Ensuite :** le moteur de règles numérique (qui pilote les mêmes animations), puis les builds SpacePlan (Mise à jour d'abord, puis MVP, page de lancement, Alpha).
 
 ## Cadre
 
@@ -74,7 +74,7 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Sprint | Dates | Objectif | Production (≈ 12 h) | Prospection (≈ 6 h) |
 |---|---|---|---|---|
 | **S1** | 4 – 17 janv. | Plateau jouable | **Moteur de règles** (GDD section 0, mêmes calculs que le simulateur) branché sur les animations de la démo ; **première partie test** (cycles 1 et 2) avec 2 ou 3 proches | Premier message à l'ancienne école et à l'IUT proche |
-| **S2** | 18 – 31 janv. | Builds SpacePlan | Corrections après le test ; builds **PoC** (3 interrupteurs) et **Proto** ; README des builds ; page de lancement branchée sur « Jouer à votre jeu » | Guide d'entretien ; 2 messages vers le réseau indirect |
+| **S2** | 18 – 31 janv. | Builds SpacePlan | Corrections après le test ; builds **Mise à jour** (3 interrupteurs) et **MVP** ; README des builds ; page de lancement branchée sur « Jouer à votre jeu » | Guide d'entretien ; 2 messages vers le réseau indirect |
 | **S3** | 1er – 14 févr. | Jeu complet | Build **Alpha** à interrupteurs ; partie test complète (cycles 1 à 5) ; feuille de score gamifiée | 2 ou 3 rendez-vous découverte, démo en main |
 | **S4** | 15 – 28 févr. | Montrer | Corrections ; plusieurs équipes et leaderboard (N1) ; vidéo de démo de 2 min | 2 ou 3 rendez-vous de plus |
 | **S5** | 1er – 14 mars | Porte d'entrée | Kit D v0 : 3 activités pour les profs | 2 rendez-vous de plus ; repérer l'école la plus chaude |
@@ -100,7 +100,7 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Remettre les sections 5 à 11 du GDD au vocabulaire de la section 0 (PA, blocs, carte défaut, brief…) | Avant le moteur de règles | À faire |
 | Moteur de règles numérique, qui pilote les animations de la démo | Décembre → S1, si la démo convainc | À faire |
 | ~~Mini-test papier~~ | — | Abandonné (29 nov.) |
-| Builds PoC et Proto + README + page de lancement | S2 | À faire |
+| Builds Mise à jour et MVP + README + page de lancement | S2 | À faire |
 | Build Alpha à interrupteurs | S3 | À faire |
 | Build Beta à interrupteurs | Après le pilote | Optionnel |
 | Interrupteur « bug » par fonctionnalité (jouer une fonctionnalité publiée avec une carte Bug) | Après S3 | Idée |

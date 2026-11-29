@@ -8,6 +8,8 @@ Dans SpacePlan, chaque mission « Code », « Dev » ou « Art » contient un **
 
 Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta.
 
+**Les noms dans Orbit (29 nov. 2026) :** les quatre bases s'appellent **MVP, Mise à jour, Alpha et Beta**. Dans SpacePlan, le « Proto » est la plus petite version jouable et le « PoC » vient après : c'est l'inverse de l'usage (une *proof of concept* est plus petite qu'un MVP, et ne se publie pas). Orbit appelle donc **MVP** la base des 5 *Must*, publiée à la fin du cycle 1, et **Mise à jour** la base suivante (F11, F15, F17), comme la première mise à jour du cycle 2. Les noms des dossiers d'origine (`SP-C14-Proto-…`, `SP-PP25-PoC-…`) ne changent pas.
+
 ## Les builds, dans l'ordre
 
 | Build (dossier) | Version | Ce qui est ajouté (tâches du kanban) | Fonctionnalités d'Orbit |
@@ -76,17 +78,17 @@ Bonne nouvelle : **les 20 fonctionnalités d'Orbit ont toutes une build où elle
 
 ### Comment les builds sont vraiment construites (lecture du code de HLC)
 
-- **Entre les chapitres, le code change vraiment.** Proto (38 Ko), PoC (42 Ko) et Alpha (56 à 96 Ko) n'ont pas la même structure : la grille du Proto fait 3 ou 4 colonnes d'aliens de 92 px sur 1 rang, celle de l'Alpha 8 à 11 colonnes de 60 px sur 4 à 6 rangs. Entre PP25 et PR4, environ 2 500 lignes diffèrent. On ne peut donc pas tirer le Proto d'une build Alpha en coupant des interrupteurs : il faut **garder une base par chapitre**.
+- **Entre les chapitres, le code change vraiment.** MVP (38 Ko), Mise à jour (42 Ko) et Alpha (56 à 96 Ko) n'ont pas la même structure : la grille du MVP fait 3 ou 4 colonnes d'aliens de 92 px sur 1 rang, celle de l'Alpha 8 à 11 colonnes de 60 px sur 4 à 6 rangs. Entre PP25 et PR4, environ 2 500 lignes diffèrent. On ne peut donc pas tirer le MVP d'une build Alpha en coupant des interrupteurs : il faut **garder une base par chapitre**.
 - **À l'intérieur de la Production, c'est l'inverse.** PR4 contient déjà le code des vaisseaux, des boucliers, des vagues et du score, mais **désactivé à la main** : blocs en commentaire (« adding stars as particles to the background - in prod », vagues multiples), valeurs neutres (`SHIELD = 0`, `selectedShipType = 0`, intervalle de vague à 8 000 000 pour qu'aucune nouvelle grille n'arrive), affichage du score masqué (`display: none`). Chaque fonctionnalité de ce chapitre est donc déjà un « interrupteur fait à la main ». Les transformer en vrais interrupteurs est simple.
 - **Les boîtes de réglage existantes (ON/OFF, x1/x4) ne sont pas des interrupteurs de fonctionnalité** : ce sont les choix de l'exercice SpacePlan (trouver le bon réglage pour valider). On ne les réutilise pas telles quelles.
-- **Les fonctionnalités du PoC sont faciles à isoler** dans PP25 et dans l'Alpha : F15 = la couleur des missiles (jaune pour le joueur, orange pour les aliens), F17 = les appels à `createParticles`, F11 = le recalcul de la largeur de la grille quand une colonne meurt.
+- **Les fonctionnalités de la Mise à jour sont faciles à isoler** dans PP25 et dans l'Alpha : F15 = la couleur des missiles (jaune pour le joueur, orange pour les aliens), F17 = les appels à `createParticles`, F11 = le recalcul de la largeur de la grille quand une colonne meurt.
 
 ### Les chapitres et leurs fonctionnalités
 
 | Chapitre | Base de code (dans HLC) | Fonctionnalités du chapitre | Nombre |
 |---|---|---|---|
-| 1. Conception | Proto (`SP-C14` / `SP-4-ProtoDemo`) | F02, F06, F07, F09, F13 (les 5 *Must*, le MVP) | 5 |
-| 2. Pré-production | PoC (`SP-PP25` / `SP-6-PoCDemo`) | F11, F15, F17 | 3 |
+| 1. Conception | MVP (`SP-C14` / `SP-4-ProtoDemo`) | F02, F06, F07, F09, F13 (les 5 *Must*, le MVP) | 5 |
+| 2. Pré-production | Mise à jour (`SP-PP25` / `SP-6-PoCDemo`) | F11, F15, F17 | 3 |
 | 3. Production | Alpha (`SP-PR13` / `SP-7-AlphaDemo`) | F10, F05, F14, F18, F12, F16, F01, F04, F03 (+ écran complet de F13) | 9 |
 | 4. Closing | Beta (`SP-CL9` 0.4 / `SP-3-BetaDemo`) | F08, F19, F20 | 3 |
 
@@ -106,17 +108,17 @@ Une fonctionnalité publiée dont la dépendance manque **compte au score mais n
 | Base | Interrupteurs | Combinaisons possibles | Déjà couvertes par une build existante | Solution |
 |---|---|---|---|---|
 | **Aucune** | — | MVP incomplet | — | **Pas de build à montrer** : c'est la règle du jeu (0 gamer) |
-| **Proto** | 0 | 1 (MVP seul) | 1 : C14 / ProtoDemo | Garder tel quel |
-| **PoC** | 3 (F11, F15, F17) | 7 | 2 : PP21 (F11) et PP25 (les 3) | 3 interrupteurs dans PP25 |
-| **Alpha** | 9 du chapitre + 3 du PoC = 12 | environ 2 300 (après dépendances) | 6 : PR4, PR5, PR6, PR7, PR9, PR13 | 12 interrupteurs dans PR13 : impossible en builds séparées, naturel en interrupteurs |
+| **MVP** | 0 | 1 (MVP seul) | 1 : C14 / ProtoDemo | Garder tel quel |
+| **Mise à jour** | 3 (F11, F15, F17) | 7 | 2 : PP21 (F11) et PP25 (les 3) | 3 interrupteurs dans PP25 |
+| **Alpha** | 9 du chapitre + 3 de la Mise à jour = 12 | environ 2 300 (après dépendances) | 6 : PR4, PR5, PR6, PR7, PR9, PR13 | 12 interrupteurs dans PR13 : impossible en builds séparées, naturel en interrupteurs |
 | **Beta** | 3 de plus (F08, F19, F20) | 8 sur une Alpha complète | 5 : CL3, CL4, CL6, CL9, BetaDemo | Optionnel pour le pilote |
 
 ### Quelle base montrer à une release (la règle de la page de lancement)
 
 1. Les 5 *Must* ne sont pas tous publiés sans bug → **pas de build** (« votre jeu n'est pas encore jouable »).
-2. Rien d'autre que le MVP → **Proto**.
-3. Au moins une fonctionnalité du PoC, aucune au-delà → **PoC**, avec ses 3 interrupteurs.
-4. Au moins une fonctionnalité de Production → **Alpha**, avec ses 12 interrupteurs (ceux du PoC compris : une équipe peut faire le score sans les explosions).
+2. Seulement les 5 *Must* → **MVP**.
+3. Au moins une fonctionnalité de la Mise à jour, aucune au-delà → **Mise à jour**, avec ses 3 interrupteurs.
+4. Au moins une fonctionnalité de Production → **Alpha**, avec ses 12 interrupteurs (ceux de la Mise à jour compris : une équipe peut faire le score sans les explosions).
 5. Au moins une fonctionnalité de Closing → **Beta** si sa base à interrupteurs existe ; sinon on reste sur l'Alpha, et F08, F19, F20 ne se voient pas encore.
 
 **Aucune équipe n'est bloquée par l'ordre** : le seul cas sans build est le MVP incomplet. Les interrupteurs sont passés dans l'adresse de la build, par exemple `index.html?f=F11,F17`.
@@ -125,8 +127,8 @@ Une fonctionnalité publiée dont la dépendance manque **compte au score mais n
 
 | Travail | Effort estimé | Sprint |
 |---|---|---|
-| PoC : copier PP25, 3 interrupteurs lus dans l'adresse | une demi-journée | S2 (à faire en premier : valide la méthode) |
-| Proto : copier C14, retirer la boîte de réglage | 1 à 2 h | S2 |
+| Mise à jour : copier PP25, 3 interrupteurs lus dans l'adresse | une demi-journée | S2 (à faire en premier : valide la méthode) |
+| MVP : copier C14, retirer la boîte de réglage | 1 à 2 h | S2 |
 | README de `game/spaceplan-builds/` : le tableau « cartes publiées → build » ci-dessus | 1 h | S2 |
 | Page de lancement, branchée sur le bouton « Jouer à votre jeu » du plateau | une demi-journée | S2 |
 | Alpha : partir de PR13, remplacer les blocs commentés et valeurs neutres par 12 interrupteurs, en s'aidant des différences PR4 → PR13 | 1 à 2 jours | S3 |
@@ -136,9 +138,9 @@ Une fonctionnalité publiée dont la dépendance manque **compte au score mais n
 
 ## Ce que ça change pour Orbit : Studio
 
-1. **Le MVP existe déjà : c'est le prototype (C14 / ProtoDemo).** À la première release qui atteint le MVP, l'équipe joue au prototype de SpacePlan. Très fort pédagogiquement : « voilà votre jeu ».
+1. **Le MVP existe déjà : c'est la base MVP (C14 / ProtoDemo).** À la première release qui atteint le MVP, l'équipe joue à la build MVP de SpacePlan. Très fort pédagogiquement : « voilà votre jeu ».
 2. **Les builds sont linéaires, les équipes d'Orbit ne le sont pas.** D'où une base par chapitre avec des interrupteurs (ci-dessus).
-3. **Pour le prototype papier**, pas besoin de code : l'animateur montre la démo la plus proche (Proto, PoC, Alpha ou Beta) selon la règle « quelle base montrer ».
+3. **Pour le prototype papier**, pas besoin de code : l'animateur montre la démo la plus proche (MVP, Mise à jour, Alpha ou Beta) selon la règle « quelle base montrer ».
 
 ## À décider
 

@@ -484,8 +484,8 @@
       const p = places[a.id];
       const s = posStation(a.station);
       const verrou = a.verrouJusquAuCycle !== undefined;
-      // ARTY apparaît avec PIX (ils sont tous les deux sur Build).
-      const partie = a.id === "arty" ? "pix" : a.id;
+      // Chaque agent est une partie du plateau, qu'on peut cacher (la démo, qui s'arrête au cycle 2, cache toujours ARTY).
+      const partie = a.id;
       el("line", { x1: s.x, y1: s.y, x2: p.x, y2: p.y, class: "attache" + (verrou ? " verrou" : ""), "data-partie": partie }, calques.liens);
 
       const g = el("g", { class: "satellite" + (verrou ? " verrouille" : ""), "data-agent": a.id, "data-partie": partie }, calques.satellites);
