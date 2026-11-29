@@ -708,6 +708,8 @@ html, body {
 .anneau.allume .anneau-rond { border-color: var(--sun); background: var(--sun); box-shadow: 0 0 0 4px var(--halo-soleil); }
 .anneau.en-cours .anneau-rond { border-color: var(--agent); border-style: dashed; animation: tourne 8s linear infinite; }
 .anneau.festival .anneau-rond { border-style: dotted; }
+/* Le nom du festival, sous son rond : centré (il peut passer sur deux lignes). */
+.anneau.festival .anneau-nom { text-align: center; line-height: 1.15; }
 
 /* --- La barre de lecture (inactive à l'étape 1) --------------------------- */
 
@@ -984,6 +986,43 @@ html, body {
 .partie-cachee { opacity: 0 !important; pointer-events: none !important; }
 .apparait { animation: apparait 0.9s ease-out; }
 @keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+
+/* La fiche « Lire un ticket » : un ticket agrandi, des repères numérotés et leur légende (js/fiche-ticket.js). */
+.couche-fond.fiche-fond { justify-content: center; }
+.aiguillage.fiche-ticket { width: min(640px, 92%); }
+.plateau.fiche-ticket-svg { width: 100%; height: auto; margin: 4px 0 10px; overflow: visible; }
+.fiche-repere circle { fill: var(--danger); }
+.fiche-repere text { fill: var(--sur-danger); font-size: 7px; font-weight: 900; }
+.fiche-legende { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fiche-legende li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; line-height: 1.4; }
+.fiche-num {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--danger); color: var(--sur-danger); font-size: 12px; font-weight: 900;
+}
+
+/* Le glossaire : une page par-dessus le plateau, tout le vocabulaire du jeu (js/glossaire.js). */
+.glossaire-fond {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  background: rgba(13, 35, 41, 0.45); opacity: 0; transition: opacity 0.2s;
+}
+.glossaire-fond.visible { opacity: 1; }
+.glossaire {
+  width: min(1040px, 94vw); max-height: 90vh; display: flex; flex-direction: column;
+  border-radius: 22px; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  box-shadow: 0 24px 60px rgba(13, 35, 41, 0.35);
+}
+.glossaire-entete { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 24px 28px 14px; border-bottom: 1px solid var(--line-soft); }
+.glossaire-titre { margin: 0; font-size: 30px; }
+.glossaire-sous { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; max-width: 640px; }
+.glossaire-corps { overflow: auto; padding: 18px 28px 26px; columns: 2 420px; column-gap: 36px; }
+.glossaire-groupe { break-inside: avoid; margin-bottom: 20px; }
+.glossaire-groupe-titre {
+  margin: 0 0 8px; padding-bottom: 4px; border-bottom: 3px solid var(--accent);
+  font-size: 13px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text);
+}
+.glossaire-liste { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+.glossaire-liste dt { font-weight: 800; font-size: 14px; }
+.glossaire-liste dd { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text); }
 
 /* Le schéma du cycle : un grand cercle au centre du plateau, les six temps s'y posent un à un. */
 /* Même cadre que le plateau : les pastilles tombent sur les futures stations. */

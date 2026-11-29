@@ -107,7 +107,9 @@
       fond.appendChild(aide);
       couche.insertBefore(fond, couche.firstChild);
       requestAnimationFrame(() => fond.classList.add("visible"));
-      fond.addEventListener("click", finir, { once: true });
+      // Seul le bouton ferme la carte plus tôt (un clic ailleurs ne fait rien).
+      fond.style.cursor = "default";
+      aide.addEventListener("click", finir, { once: true });
       if (auto) setTimeout(finir, d(3500));
     });
   }

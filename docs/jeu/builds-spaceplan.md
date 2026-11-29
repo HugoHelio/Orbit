@@ -48,12 +48,12 @@ Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta
 | Id | Fonctionnalité | Première build jouable |
 |---|---|---|
 | F01 | 3 types de vaisseaux | PR7 (0.14) |
-| F02 | Apparition du vaisseau | Proto (C14) |
+| F02 | Affichage du vaisseau | Proto (C14) |
 | F03 | Boucliers | PR9 (0.15) |
 | F04 | Puissance de feu | PR7 (0.14) |
 | F05 | Collision alien / vaisseau | PR4 (0.11) |
-| F06 | Collision missile | Proto (C13, C14) |
-| F07 | Contrôles | Proto (C14) |
+| F06 | Collision missile / alien ou vaisseau | Proto (C13, C14) |
+| F07 | Contrôles du vaisseau | Proto (C14) |
 | F08 | Difficulté | CL3 à CL9 (0.30 à 0.4) |
 | F09 | Grille d'aliens | Proto (C14) |
 | F10 | Grille qui descend | PR4 (0.11) |

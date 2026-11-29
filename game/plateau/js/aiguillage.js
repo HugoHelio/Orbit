@@ -82,13 +82,15 @@
       return { l, ticket, boutons };
     });
 
-    // Un bouton « Continuer » : on voit où cliquer (un clic n'importe où marche aussi).
+    // Le bouton « Continuer » : le seul moyen de fermer le panneau plus tôt
+    // (un clic ailleurs ne fait rien, pour ne pas le fermer par mégarde).
     const aide = h("button", "couche-bouton aig-aide", t("pioche.continuer"), fond);
+    fond.style.cursor = "default";
     requestAnimationFrame(() => fond.classList.add("visible"));
 
     // Le choix se fait ligne par ligne : on voit l'équipe décider.
     let presse = false;
-    fond.addEventListener("click", () => (presse = true), { once: true });
+    aide.addEventListener("click", () => (presse = true), { once: true });
     await Anim.pause(900);
     for (const r of rangs) {
       r.ticket.classList.add("en-cours");
@@ -107,13 +109,13 @@
       let fini = false;
       const finir = () => { if (!fini) { fini = true; ok(); } };
       if (presse && Pioches.estAuto()) return finir();
-      fond.addEventListener("click", finir, { once: true });
+      aide.addEventListener("click", finir, { once: true });
       if (Pioches.estAuto()) Anim.pause(o.lire || 4500).then(finir);
     });
     fond.classList.remove("visible");
     await Anim.pause(250);
     fond.remove();
-    Plateau.activerAiguillage(o.sortie, false);
+    // L'aiguillage reste allumé : il s'éteint quand une station s'allume (la suite du cycle).
   }
 
   window.Aiguillage = { init, montrer };

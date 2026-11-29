@@ -76,12 +76,12 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 | Id | Fonctionnalité | Catégorie | Efforts | Étoiles | Responsable | Priorité (non imprimée) | Phrase d'ambiance | Origine |
 |---|---|---|---|---|---|---|---|---|
 | F01 | 3 types de vaisseaux | Vaisseau | 1 | ★★ | Design | Could | « Rapide, solide ou équilibré ? » | Départ |
-| F02 | Apparition du vaisseau | Vaisseau | 1 | ★★ | Prog | Must | « Sans vaisseau, c'est un fond d'écran. » | Départ |
+| F02 | Affichage du vaisseau | Vaisseau | 1 | ★★ | Prog | Must | « Sans vaisseau, c'est un fond d'écran. » | Départ |
 | F03 | Boucliers (vies) | Vaisseau | 2 | ★★ | Prog | Could | « Une deuxième chance, puis une troisième. » | Départ |
 | F04 | Puissance de feu (nombre de canons) | Vaisseau | 2 | ★★ | Design | Could | « Deux canons, c'est deux fois plus de fun. Ou pas. » | Départ |
 | F05 | Collision alien / vaisseau | Gameplay | 3 | ★★★ | Prog | Should | « Le contact rapproché a enfin des conséquences. » | Départ |
-| F06 | Collision missile | Gameplay | 1 | ★★ | Design | Must | « Touché ! Enfin… en théorie. » | Départ |
-| F07 | Contrôles : bouger et tirer | Gameplay | 1 | ★★ | Prog | Must | « Gauche, droite, feu. Le reste, c'est du talent. » | Départ |
+| F06 | Collision missile / alien ou vaisseau | Gameplay | 1 | ★★ | Design | Must | « Touché ! Enfin… en théorie. » | Départ |
+| F07 | Contrôles du vaisseau : bouger et tirer | Gameplay | 1 | ★★ | Prog | Must | « Gauche, droite, feu. Le reste, c'est du talent. » | Départ |
 | F08 | Réglage de la difficulté | Gameplay | 2 | ★★★ | Design | Should | « Ni trop facile, ni impossible. Le plus dur à coder. » | Idée de gamer |
 | F09 | Grille d'aliens : apparition, mouvement, tirs | Aliens | 1 | ★★ | Prog | Must | « Ils arrivent. En rang, et très polis. » | Départ |
 | F10 | Grille qui descend | Aliens | 2 | ★★★ | Prog | Should | « Plus ils descendent, plus on transpire. » | Départ |
@@ -103,7 +103,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 - **Quand le chef de projet trie une carte Feedback qui cite une idée de gamer encore cachée, cette fonctionnalité apparaît** : elle rejoint la zone Idées, face visible, et la carte Feedback se pose dessus (la note montera quand elle sera publiée). Plus le jeu a de gamers, plus il y a d'idées… et plus il y a à trier.
 - Le piège de la priorisation reste entier : parmi les 12 de départ, F05, F10 et F20 valent 3 étoiles, mais ne sont pas essentielles.
 
-**Les 5 Must (la solution, pour l'animateur) :** F02 Apparition du vaisseau, F07 Contrôles, F09 Grille d'aliens, F06 Collision missile, F13 Défaite et redémarrage, soit 6 efforts et 10 étoiles (250 gamers).
+**Les 5 Must (la solution, pour l'animateur) :** F02 Affichage du vaisseau, F07 Contrôles du vaisseau, F09 Grille d'aliens, F06 Collision missile / alien ou vaisseau, F13 Défaite et redémarrage, soit 6 efforts et 10 étoiles (250 gamers).
 
 **Repères pour l'équilibrage :** 37 efforts au total (6 pour les Must, 23 pour les Should, 8 pour les Could) et 51 étoiles au maximum (1 275 gamers). Une équipe ne peut pas tout faire en 4 cycles : **elle doit choisir**.
 

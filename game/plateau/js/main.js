@@ -67,6 +67,7 @@
       cadre: document.querySelector(".plateau-cadre"), couche: document.getElementById("couche-cartes")
     });
     Aiguillage.init({ scenario: S, traduire: t, couche: document.getElementById("couche-cartes") });
+    FicheTicket.init({ traduire: t });
     // Les cartes Feedback de la file sont de vraies cartes : on les retire de la pioche.
     V.fileFeedback.forEach((id) => Pioches.tirerSilencieux("feedback", null, id));
     V.files["feedback-backlog"] = V.fileFeedback.length;
@@ -146,6 +147,10 @@
     appliquerSon();
     dessiner();
   }
+
+  // Le glossaire : tout le vocabulaire du jeu, pendant la démo comme pendant le jeu.
+  Glossaire.init({ scenario: S, traduire: t });
+  document.getElementById("bouton-glossaire").addEventListener("click", () => Glossaire.ouvrir());
 
   document.getElementById("bouton-theme").addEventListener("click", () => {
     prefs.theme = prefs.theme === "clair" ? "sombre" : "clair";

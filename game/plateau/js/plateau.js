@@ -512,6 +512,8 @@
 
   function illuminerStation(id) {
     vu.station = id;
+    // Une station qui s'allume éteint les aiguillages : la décision est prise, le cycle avance.
+    if (id) svg.querySelectorAll(".aiguillage-repere.actif").forEach((g) => g.classList.remove("actif"));
     svg.querySelectorAll(".station").forEach((g) => g.classList.toggle("active", g.dataset.station === id));
   }
 

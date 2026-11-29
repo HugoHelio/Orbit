@@ -11,7 +11,8 @@
 
   // Le temps de lire un message de K6, à la vitesse ×1 : une seconde pour le trouver,
   // puis environ 22 caractères par seconde. Un message long reste donc plus longtemps.
-  function tempsDeLecture(cle) { return 1000 + 45 * t(cle).length; }
+  // Le temps de lire un message de K6 (à ×1) : 1,5 seconde, plus 50 ms par caractère (environ 20 caractères par seconde).
+  function tempsDeLecture(cle) { return 1500 + 50 * t(cle).length; }
 
   // Le projecteur : il attire le regard sur une chose à la fois (null l'éteint).
   // cible : "k6", "role:chef", "temps:brief" ou "partie:cycles".
@@ -51,7 +52,8 @@
       if (e.guide) guide(e.guide);
       if (e.station === null) Plateau.illuminerStation(null);
       else if (e.station) await Actions.station(e.station);
-      await pause(e.guide ? Math.max(700, tempsDeLecture(e.guide)) : 700);
+      // ms : un temps plus long, quand il y a aussi une animation à regarder.
+      await pause(e.guide ? Math.max(e.ms || 700, tempsDeLecture(e.guide)) : 700);
     },
 
     async vera(e) {
@@ -107,6 +109,9 @@
 
     // L'aiguillage : le panneau de décision, puis les tickets partent par la voie choisie.
     // Sortie du Backlog : "pix" (arrêt au Prompt) ou "resp" (droit au Build) ; sans choix, le ticket attend au Backlog.
+    // La fiche « Lire un ticket » : un ticket agrandi et expliqué.
+    async fiche(e) { await FicheTicket.montrer(e); },
+
     async aiguiller(e) {
       await Aiguillage.montrer(e);
       if (e.sortie !== "backlog") return;
@@ -324,6 +329,8 @@
     // Raccourcis clavier : la barre d'espace lance ou met en pause ; les flèches reculent ou avancent d'un moment.
     document.addEventListener("keydown", (e) => {
       if (e.target.closest("input")) return;
+      // Pendant la lecture du glossaire, les raccourcis de la démo sont coupés.
+      if (window.Glossaire && Glossaire.estOuvert()) return;
       if (e.key === " " && !e.target.closest("button, [role=button]")) {
         e.preventDefault();
         enLecture ? mettreEnPause() : lire();
@@ -349,5 +356,5 @@
     majBarre();
   }
 
-  window.Lecteur = { init, lire, pause: mettreEnPause, pasAPas, retour, recommencer, vitesse };
+  window.Lecteur = { init, lire, pause: mettreEnPause, pasAPas, retour, recommencer, vitesse, enLecture: () => enLecture };
 })();

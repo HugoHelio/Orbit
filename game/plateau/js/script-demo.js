@@ -10,6 +10,7 @@
 //   vera       : la bulle de Vera (texte: null pour la fermer)
 //   attendre   : une pause, en millisecondes (à la vitesse ×1)
 //   auBacklog  : des idées passent dans le Backlog
+//   fiche      : la fiche « Lire un ticket » (f : la fonctionnalité, lire : le temps d'ouverture en ms)
 //   aiguiller  : le panneau de décision. sortie "backlog" : choix "pix" (arrêt au Prompt) ou "resp" (droit au Build),
 //                sans choix le ticket attend au Backlog ; sortie "test" : choix "corriger" ou "publier".
 //                grises : les choix impossibles, avec la clé de leur raison ; detail : une ligne sous le ticket
@@ -106,6 +107,9 @@ window.DEMO_SCRIPT = {
     { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c1.planning" },
     { faire: "zoom", backlog: true },
     { faire: "auBacklog", f: ["F02", "F07", "F09", "F06", "F13"] },
+    // Lire un ticket : qui en est responsable (P ou D), ce qu'il rapporte (les étoiles), le travail qu'il demande (les efforts).
+    { faire: "guide", texte: "guide.c1.ticket", sansAttendre: true },
+    { faire: "fiche", f: "F13", lire: 24000 },
     // PIX se présente : le Backlog se ferme et sa station s'éteint, pour que le regard aille vers PIX.
     { faire: "zoom", backlog: false },
     { faire: "station", id: null },
@@ -125,18 +129,22 @@ window.DEMO_SCRIPT = {
       { f: "F06", choix: "resp" },
       { f: "F13", choix: "pix" }
     ] },
-    { faire: "guide", texte: "guide.c1.voies", ms: 5000 },
-
+    // Dès l'assignation faite, la station Planning et prompt s'allume et les heures du chef de projet y volent,
+    // pendant que K6 explique les deux voies.
     { faire: "zoom", backlog: false },
-    // Toujours au Planning : la station Planning et prompt, où le chef de projet écrit les specs et les prompts.
     { faire: "station", id: "prompt" },
+    { faire: "guide", texte: "guide.c1.voies", sansAttendre: true },
+    { faire: "heure", role: "chef", station: "prompt" },
+    { faire: "heure", role: "chef", station: "prompt" },
+    // Le temps de finir de lire le message des deux voies (les heures volent pendant qu'on lit).
+    { faire: "attendre", ms: 9000 },
+    // Toujours au Planning : le chef de projet écrit les specs et les prompts.
     { faire: "guide", texte: "guide.c1.prompt" },
-    { faire: "heure", role: "chef", station: "prompt" },
-    { faire: "heure", role: "chef", station: "prompt" },
 
-    { faire: "temps", temps: "build", station: "build", guide: "guide.c1.build" },
+    // Le Build est un moment important : la comète file vers le Build pendant que K6 parle ; on laisse le temps de lire.
+    { faire: "temps", temps: "build", station: "build", guide: "guide.c1.build", ms: 8500 },
     { faire: "avancer", f: ["F09", "F13"] },
-    { faire: "guide", texte: "guide.c1.pix", ms: 1500 },
+    { faire: "guide", texte: "guide.c1.pix", ms: 6500 },
     { faire: "effort", f: "F09", qui: "pix", sansCarte: true },
     { faire: "effort", f: "F13", qui: "pix", sansCarte: true },
     { faire: "effort", f: "F13", qui: "pix", sansCarte: true },
@@ -199,10 +207,11 @@ window.DEMO_SCRIPT = {
 
     { faire: "zoom", backlog: false },
     { faire: "station", id: "prompt" },
-    { faire: "guide", texte: "guide.c2.prompt" },
+    { faire: "guide", texte: "guide.c2.prompt", sansAttendre: true },
     { faire: "heure", role: "chef", station: "prompt" },
+    { faire: "attendre", ms: 4000 },
 
-    { faire: "temps", temps: "build", station: "build", guide: "guide.c2.build" },
+    { faire: "temps", temps: "build", station: "build", guide: "guide.c2.build", ms: 9000 },
     { faire: "montrer", parties: ["pioche-test"] },
     { faire: "avancer", f: ["F17"] },
     { faire: "effort", f: "F17", qui: "pix", carte: "T03" },
