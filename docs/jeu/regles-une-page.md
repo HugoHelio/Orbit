@@ -4,7 +4,7 @@
 
 ## Le but
 
-Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille avec deux agents IA. En 5 cycles, sortez le meilleur jeu possible pour le festival. Le studio en tête signe avec l'éditeur Nebulous Publishing.
+Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille avec deux agents IA. En 5 cycles, livrez la Beta de votre jeu au Nebulous Festival, organisé par l'éditeur Nebulous Publishing. Le studio en tête signe avec l'éditeur Nebulous Publishing.
 
 **Score = gamers × note.**
 

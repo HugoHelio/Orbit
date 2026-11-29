@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.24 — 28 novembre 2026 |
+| **Version** | 0.25 — 29 novembre 2026 |
 | **Statut** | Règles validées par simulation ; démo animée du plateau en cours d'itération (`game/plateau/`). Le kit papier est abandonné (29 nov. 2026) |
 | **Plateau de travail** | Whiteboard « Helioso Orbit — plateau de l'orbite d'itération » : https://claude.ai/artifact/6uS1vcS3rbC3wgpG6S7YHn (sauvegarde : `docs/whiteboard/plateau-orbite.json`) |
 | **Documents liés** | `docs/jeu/regles-une-page.md` (les règles pour les joueurs), `docs/jeu/simulation-equilibrage.md` (la simulation), `docs/jeu/cartes-orbit-studio.md` (toutes les cartes), `docs/jeu/direction-artistique.md` (palette, thèmes, typographie), `docs/jeu/reprise-spaceplan.md` (ce qu'on reprend de SpacePlan), `docs/jeu/builds-spaceplan.md` (les builds jouables de SpacePlan, fonctionnalité par fonctionnalité), `docs/offre/scenarios-business-game.md` (les autres scénarios), `docs/pilotage/plan-sprints-2027.md` (le calendrier) |
@@ -33,6 +33,7 @@
 - **0.21** — **Les boucles de retour et les décisions visibles.** Jeton **Prod** (1 des 3 jetons de chaque joueur, le seul qui produit un effort ; 2 au cycle 0, « l'élan du lancement », et au cycle 4, « le sprint final »). **Deux aiguillages** sur l'orbite : à la sortie du Backlog (qui produit : PIX ou le responsable) et à la sortie du Test (un problème trouvé : corriger, et le ticket recule au Build, ou publier quand même). **Ticket correctif** : une carte Feedback sur une fonctionnalité live renvoie un ticket de la Communauté au Backlog ; la fonctionnalité reste live en attendant. **Deux sortes de bugs** : bloquant (0 étoile, MVP cassé sur un Must) et mineur (la note baisse, les étoiles restent). « Relire » devient **code review**. Simulation : scores 3 à 8 % plus hauts, même classement.
 - **0.22** — **La code review revient au programmeur, garant du code**, comme le playtest revient au designer, garant du fun. Les rôles sont plus nets : le chef de projet décide, le designer juge le fun, le programmeur vérifie le code. Simulation : scores à 0 à +1,5 %, classement inchangé.
 - **0.23** — **Le jeton Prod disparaît : tous les jetons sont égaux.** Chaque joueur a **4 heures par cycle** (20 sur la partie) ; **coder un effort soi-même prend 2 heures**, toute autre action 1 heure. Plus d'exception au cycle 0 (« l'élan du lancement ») ni au cycle 4 (« le sprint final ») : 2 efforts par humain et 3 de PIX suffisent pour les 6 efforts des Must au cycle 0. Raison : le marteau et « une seule action de production » risquaient de ne pas être compris. Simulation (étude v4) : scores +1 à +16 %, même classement, PIX fait toujours la moitié des efforts ; une équipe sans IA perd 20 % face à l'équipe experte. 3 jetons égaux sans coût double avaient été écartés : les humains devenaient aussi rapides que PIX et la leçon disparaissait.
+- **0.25** — **Le Nebulous Festival et la Beta.** Le festival a un nom : le **Nebulous Festival**, organisé par l'éditeur Nebulous Publishing pour choisir les jeux de son catalogue (on comprend d'où il vient). Au cycle 5, c'est la **Beta** que chaque équipe y livre. Logo d'Helioso Orbit (soleil, orbite au trait fin, 6 planètes) et carte de présentation au début de la démo. Les règles ne changent pas.
 - **0.24** — **Les cycles se comptent de 1 à 5** (et non plus de 0 à 4) : le premier cycle, le pitch, est le cycle 1 ; le festival, le cycle 5. Les messages de Vera vont de V1 à V6 ; les événements E1 à E4 tombent aux cycles 2 à 5 ; ARTY se débloque au cycle 3 ; le chapitre gratuit couvre les cycles 1 et 2. Sur le plateau numérique, on ne parle plus de « boucles » mais de **cycles** (un seul mot). Les règles ne changent pas (simulateur : résultats identiques). Les entrées plus anciennes des journaux gardent l'ancienne numérotation.
 
 *Tous les chiffres sont des valeurs de départ, à régler pendant les tests.*
@@ -58,7 +59,7 @@ Le jeu se construit comme un jeu de société : des **règles de base**, simples
 | **Cycle 1** | Libre : les équipes choisissent quoi produire, **sans carte Test ni coût en tokens**, sans événement ni feedback | — |
 | **Score** | **Gamers × note.** Gamers = étoiles publiées × 25, recalculés à chaque release. Note sur 5, départ à 3, **entre 1 et 5** : −0,5 par bug publié et si le feedback s'accumule, +0,5 par carte Feedback livrée. 0 gamer = 0 point | Bonus d'étapes et d'événements, pénalités |
 | **Temps** | Cycles chronométrés : **25 min au cycle 1** (on y apprend les règles en jouant), **puis 20 min**. À la sonnerie, release avec ce qui est prêt | — |
-| **Vocabulaire** | Les mots du métier sont en anglais, exprès, et expliqués dans les règles : **Brief, Planning, Build, Test, Release, Review** (les 6 temps du cycle), **prompt**, **bug** (bloquant ou mineur), **feedback**, **backlog**, **MVP**, **code review**, **playtest**, **ticket** (une fonctionnalité en route sur l'orbite), **ticket correctif**. Les unités sont en français et concrètes : **effort** (le travail d'une fonctionnalité), **heure** (le temps d'un joueur), **token IA** (le budget des agents), **étoile** (25 gamers), **gamer** (un joueur du jeu vidéo Star Squadron ; les étudiants sont les joueurs d'Helioso Orbit) | Glossaire bilingue dans le jeu numérique |
+| **Vocabulaire** | Les mots du métier sont en anglais, exprès, et expliqués dans les règles : **Brief, Planning, Build, Test, Release, Review** (les 6 temps du cycle), **prompt**, **bug** (bloquant ou mineur), **feedback**, **backlog**, **MVP**, **code review**, **playtest**, **ticket** (une fonctionnalité en route sur l'orbite), **ticket correctif**, **Beta** (la version du jeu livrée au Nebulous Festival, au cycle 5). Les unités sont en français et concrètes : **effort** (le travail d'une fonctionnalité), **heure** (le temps d'un joueur), **token IA** (le budget des agents), **étoile** (25 gamers), **gamer** (un joueur du jeu vidéo Star Squadron ; les étudiants sont les joueurs d'Helioso Orbit) | Glossaire bilingue dans le jeu numérique |
 | **Release** | L'équipe joue vraiment à son jeu : la version de SpacePlan qui correspond à ce qu'elle a livré (voir section 12) | Activation fine fonctionnalité par fonctionnalité |
 
 ---
@@ -67,7 +68,7 @@ Le jeu se construit comme un jeu de société : des **règles de base**, simples
 
 ### Le pitch en une phrase
 
-**Trois étudiants dirigent un petit studio de jeu vidéo qui travaille avec des agents IA, et doivent sortir un jeu au festival avant les studios concurrents. Ils découvrent qu'avec l'IA, la vraie difficulté n'est plus de produire, mais de décider et de vérifier.**
+**Trois étudiants dirigent un petit studio de jeu vidéo qui travaille avec des agents IA, et doivent livrer la Beta de leur jeu au Nebulous Festival, mieux que les studios concurrents. Ils découvrent qu'avec l'IA, la vraie difficulté n'est plus de produire, mais de décider et de vérifier.**
 
 ### L'intention pédagogique
 
@@ -131,11 +132,11 @@ Le jeu se construit comme un jeu de société : des **règles de base**, simples
 
 - **Le cadre :** aujourd'hui, dans un petit studio indépendant. Le spatial est dans le jeu qu'on développe (« Star Squadron ») et dans le plateau (l'orbite), pas dans le monde réel des personnages.
 - **Le ton :** léger et complice, avec de l'humour, sans tomber dans la caricature. Les agents IA sont brillants et un peu trop sûrs d'eux. L'éditeur est exigeant mais pas méchant. La communauté est enthousiaste et impitoyable.
-- **Ce que le récit doit faire ressentir :** l'excitation de livrer, la panique de la release qui crashe, la fierté d'arriver au festival.
+- **Ce que le récit doit faire ressentir :** l'excitation de livrer, la panique de la release qui crashe, la fierté d'arriver au Nebulous Festival.
 
 ### Le pitch narratif
 
-Trois amis, **Nora, Sam et Max**, viennent de fonder **Orbital Studio** dans un petit local. Leur projet : **« Star Squadron »**, un shoot'em up spatial rétro. Un éditeur, **Nebulous Publishing**, a accepté de leur verser une avance. Le studio est équipé de deux agents IA, mais avec un budget de tokens limité. Dans 8 semaines, il y a le **Festival du jeu indépendant**. Nebulous Publishing ne signera le contrat complet qu'avec **un seul studio** : celui qui fera la meilleure impression au festival. Les autres studios de la salle visent le même contrat.
+Trois amis, **Nora, Sam et Max**, viennent de fonder **Orbital Studio** dans un petit local. Leur projet : **« Star Squadron »**, un shoot'em up spatial rétro. Un éditeur, **Nebulous Publishing**, a accepté de leur verser une avance. Le studio est équipé de deux agents IA, mais avec un budget de tokens limité. Dans 8 semaines, Nebulous Publishing organise le **Nebulous Festival**, son festival du jeu indépendant, pour choisir les jeux de son catalogue. Chaque studio y présente la **Beta** de son jeu. Nebulous Publishing ne signera le contrat complet qu'avec **un seul studio** : celui qui fera la meilleure impression au Nebulous Festival. Les autres studios de la salle visent le même contrat.
 
 ### Les personnages non joueurs
 
@@ -176,17 +177,17 @@ Les personnages ont un portrait en pixel art (fichiers dans `assets/personnages/
 
 | Acte | Cycle | Message de Vera (début du cycle) | Ce qui se joue |
 |---|---|---|---|
-| **1. Le pitch** | 1 | « Pour notre catalogue, nous voulons un jeu en pixel art, dans l'esprit de Space Invaders. Nous sélectionnerons l'équipe qui livrera la meilleure démo jouable pendant le festival. Avant tout, montrez-moi un premier jouable. » | Retrouver les 5 *Must* parmi les 12 idées de départ (ce qui rend ce jeu jouable) : sans eux, 0 gamer |
+| **1. Le pitch** | 1 | « Pour notre catalogue, nous voulons un jeu en pixel art, dans l'esprit de Space Invaders. Nous sélectionnerons l'équipe qui livrera la meilleure démo jouable au Nebulous Festival, le festival que nous organisons. Avant tout, montrez-moi un premier jouable. » | Retrouver les 5 *Must* parmi les 12 idées de départ (ce qui rend ce jeu jouable) : sans eux, 0 gamer |
 | **2. L'accès anticipé** | 2 | « Les premiers gamers commencent à jouer. Observez et écoutez-les… mais pas tous ! » | Le premier feedback, la première release |
 | | 3 | « Bonne nouvelle : vous pouvez recruter ARTY. À vous de voir. » | Faut-il un agent de plus ? |
-| | 4 | « Changement de plan : je veux un mode 2 joueurs pour le festival. » (ou une crise technique) | La crise |
-| **3. Le festival** | 5 | « Une streameuse célèbre va jouer à votre jeu en direct. Pas de crash. » | La dernière release, sous pression |
+| | 4 | « Changement de plan : je veux un mode 2 joueurs pour le Nebulous Festival. » (ou une crise technique) | La crise |
+| **3. Le Nebulous Festival** | 5 | « Une streameuse célèbre va jouer à votre jeu en direct. Pas de crash. » | La dernière release, la Beta, sous pression |
 | **4. Le post-mortem** | — | Vera annonce le studio retenu | Le débrief |
 
 ### Les fins possibles (lues par l'animateur)
 
 - **Le contrat :** le studio en tête du leaderboard signe avec Nebulous Publishing.
-- **Le sursis :** les studios qui atteignent l'objectif du festival (500 gamers et une note d'au moins 4) reçoivent une proposition de suivi.
+- **Le sursis :** les studios qui atteignent l'objectif du Nebulous Festival (500 gamers et une note d'au moins 4) reçoivent une proposition de suivi.
 - **La fermeture :** les autres repartent avec un post-mortem, et c'est très bien, car c'est le meilleur moment pour apprendre.
 
 ### La langue des textes
@@ -245,8 +246,8 @@ Exemples :
    **Deux aiguillages et deux boucles de retour** (GDD 0.21) : à la sortie du Backlog, le couloir se sépare en deux voies (par le Prompt pour PIX ; directement au Build pour le responsable). À la sortie du Test, un ticket avec un problème trouvé recule au Build par une flèche rouge, ou part à la Release « quand même ». Une carte Feedback sur une fonctionnalité live renvoie un **ticket correctif** de la Communauté vers le Backlog, et la fonctionnalité est marquée dans « Fonctionnalités live » (« bug signalé » ou « amélioration demandée »). Chaque ticket montre ce qu'il attend : la lettre de son responsable (un humain qui code, 2 heures par effort), PIX (`</>`), ou une loupe (une vérification).
 2. **Le poste de pilotage (au centre).** Les 3 humains (chef de projet, designer, programmeur), chacun avec son visage et ses 4 jetons Heure, tous égaux. Un jeton utilisé se pose sur la station où l'on agit, **avec la lettre de son propriétaire** (**CP** chef de projet, **D** designer, **P** programmeur, comme dans SpacePlan) : on voit où chacun passe son temps, et qui sature. Les heures restent **personnelles** (pas de temps commun) et **de la même couleur pour tous** (ambre) : c'est la lettre qui dit à qui elles sont. Au pilotage et au tableau de bord, chaque visage porte sa lettre. **L'équipe nourrit le Backlog** : une flèche « Idées » part du pilotage vers le Backlog.
 3. **Les satellites.** Les agents IA, posés sur la station où ils travaillent : PIX et ARTY sur Build (ARTY reste verrouillé jusqu'au cycle 3), SCAN sur Test.
-4. **Les planètes extérieures.** **Nebulous Publishing**, l'éditeur (Vera), **commande un jeu pour le festival** : il ne dit ni quel jeu faire, ni quelles fonctionnalités. **Le jeu et ses idées viennent de l'équipe** (pas de flèche de l'éditeur vers les Idées). Vera intervient par ses messages et les cartes Événement. **La communauté** reçoit les releases et renvoie le feedback.
-5. **Les pistes autour du plateau.** Le temps (cycles 1 à 5, puis le festival), le carburant (tokens IA), le score et la note.
+4. **Les planètes extérieures.** **Nebulous Publishing**, l'éditeur (Vera), **commande un jeu pour le Nebulous Festival**, qu'il organise : il ne dit ni quel jeu faire, ni quelles fonctionnalités. **Le jeu et ses idées viennent de l'équipe** (pas de flèche de l'éditeur vers les Idées). Vera intervient par ses messages et les cartes Événement. **La communauté** reçoit les releases et renvoie le feedback.
+5. **Les pistes autour du plateau.** Le temps (cycles 1 à 5, puis le Nebulous Festival), le carburant (tokens IA), le score et la note.
 
 ### Les trois goulots (les files d'attente orange)
 
@@ -326,7 +327,7 @@ Toutes les équipes jouent le même scénario en parallèle, **sans interaction 
 | **Note** (sur 5, départ à 3) | × 100 au score. +0,5 pour une release sans aucun défaut visible, −0,5 par crash visible, −0,5 si plus de 4 cartes feedback attendent depuis plus d'un cycle |
 | **Bonus d'étape : premier jouable** | +50 si les 3 fonctionnalités du cycle 1 sont livrées sans crash |
 | **Bonus d'étape : événement bien résolu** | +30 à +80 selon la carte événement (chaque carte indique sa meilleure résolution) |
-| **Bonus d'étape : objectif du festival** | +200 si 500 gamers et une note d'au moins 4 sont atteints |
+| **Bonus d'étape : objectif du Nebulous Festival** | +200 si 500 gamers et une note d'au moins 4 sont atteints |
 | **Bonus de gestion** | +5 par token IA restant à la fin |
 | **Pénalité : faille de sécurité publiée** | −150 |
 | **Pénalité : dette technique non traitée à la fin** | −20 par carte |
@@ -336,7 +337,7 @@ Toutes les équipes jouent le même scénario en parallèle, **sans interaction 
 Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doit devenir un vrai moment de jeu**, moderne et gamifié :
 - un **score global** bien visible, avec son évolution cycle par cycle ;
 - de l'**XP** gagnée par les bonnes pratiques (un brief détaillé, une relecture, un feedback trié, une release sans défaut), qui fait monter le **niveau du studio** ;
-- des **badges** liés aux leçons du jeu (par exemple « Premier jouable au cycle 1 », « Zéro bug au festival », « Inbox zéro » pour le feedback), en lien avec les badges et l'arbre de compétences de SpacePlan ;
+- des **badges** liés aux leçons du jeu (par exemple « Premier jouable au cycle 1 », « Zéro bug au Nebulous Festival », « Inbox zéro » pour le feedback), en lien avec les badges et l'arbre de compétences de SpacePlan ;
 - au débrief, un récapitulatif par équipe qui sert de support à la discussion.
 
 **Point de vigilance (à surveiller pendant les tests) :** une équipe ne doit pas pouvoir gagner en déléguant tout aux agents sans rien relire, ni en ignorant le feedback. Le barème doit rendre ces stratégies perdantes. Le leaderboard reste à affiner après les premières parties.
@@ -362,14 +363,14 @@ Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doi
 
 | Horaire | Séquence | Contenu |
 |---|---|---|
-| **0:00 – 0:15** | Accueil et récit | Message de Vera, objectif du festival, constitution des studios concurrents |
+| **0:00 – 0:15** | Accueil et récit | Message de Vera, objectif du Nebulous Festival, constitution des studios concurrents |
 | **0:15 – 0:30** | Règles et matériel | Rôles, plateau de l'orbite, cartes, exemple d'un tour |
 | **0:30 – 0:50** | **Acte 1 : cycle 1, le pitch** | Message de Vera ; les équipes retrouvent les 5 *Must* parmi les 12 cartes de départ et les produisent. Sans défauts, sans tokens, sans événement |
 | **0:50 – 1:20** | **Cycle 2** (30 min) | Premiers gamers, premier feedback. Premier leaderboard |
 | **1:20 – 1:45** | **Cycle 3** (25 min) | ARTY peut être recruté. Événement : mise à jour du modèle de PIX (+1 bloc, mais ses défauts changent) |
 | **1:45 – 1:55** | Pause | |
 | **1:55 – 2:15** | **Cycle 4, la crise** (20 min) | Vera exige un mode 2 joueurs, ou une clé d'API se retrouve dans le code publié |
-| **2:15 – 2:30** | **Acte 3 : cycle 5, le festival** (15 min) | Une streameuse célèbre joue en direct : chaque crash compte double. Leaderboard final et annonce du studio retenu |
+| **2:15 – 2:30** | **Acte 3 : cycle 5, le Nebulous Festival** (15 min) | La Beta est livrée. Une streameuse célèbre joue en direct : chaque crash compte double. Leaderboard final et annonce du studio retenu |
 | **2:30 – 3:00** | **Acte 4 : post-mortem** (30 min) | Le débrief |
 
 **Le rythme est voulu :** les cycles raccourcissent (30, 25, 20, puis 15 minutes) pendant que les événements se durcissent et que le feedback s'accumule.
@@ -522,6 +523,7 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 | 29 nov. 2026 | **Le kit papier est abandonné** : Orbit est une expérience numérique, le papier n'a pas de sens pour elle. Il n'est plus maintenu (le mini-test papier est supprimé). Le simulateur reste : il lit les cartes de `docs/jeu/cartes-orbit-studio.md` grâce à `prototype-papier/outil/generer_kit.py`. Le repli hors ligne « sans matériel » (section 12) est à repenser. |
 | 29 nov. 2026 | **Vera annonce le prochain événement par une phrase d'éditrice** (« Préparez-vous : au prochain cycle, il y aura du changement côté technique. »), et non plus par « Prochain événement : Technique », jugé obscur ; K6 explique qu'il faut anticiper ce risque. La démo, qui s'arrête au cycle 2, ne montre pas l'annonce. |
 | 29 nov. 2026 | **Textes de la démo réécrits par l'utilisateur** : « gamers » reste le mot du jeu, mais les textes varient avec « les joueurs de Star Squadron » ou « les joueurs de la version », plus naturels ; les tokens IA ne se rechargent pas, mais PIX et SCAN retrouvent leur capacité à chaque cycle ; la code review trouve les problèmes sans les corriger. |
+| 29 nov. 2026 | **GDD 0.25 : le Nebulous Festival et la Beta.** « Le festival » ne disait pas d'où il venait : il s'appelle désormais le **Nebulous Festival**, organisé par l'éditeur Nebulous Publishing pour choisir les jeux de son catalogue (partout : GDD, règles, cartes, démo). Au cycle 5, les équipes y livrent la **Beta** de leur jeu (ajoutée au vocabulaire). La démo s'ouvre sur une **carte de présentation** (titre « Helioso présente : Orbit », accroche, 3 h, 3 joueurs par équipe, 5 cycles jusqu'à la Beta, 2 agents IA, histoire, but, ce qu'on apprend) avec le **logo d'Helioso Orbit** : un soleil, une orbite au trait fin et 6 planètes (les 6 stations), qui remplace aussi le petit soleil de l'en-tête. |
 
 ---
 
@@ -530,5 +532,5 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 1. ~~Le ton du narratif~~ **Décidé :** humour léger, personnages validés.
 2. ~~La langue~~ **Décidé :** français pour le pilote, conçu pour l'anglais.
 3. **L'évaluation :** les enseignants voudront-ils noter les étudiants à partir du jeu ? Si oui, il faudra une grille.
-4. **Plus tard :** une interaction entre les équipes, par exemple une audience partagée au festival ?
+4. **Plus tard :** une interaction entre les équipes, par exemple une audience partagée au Nebulous Festival ?
 5. **Plus tard :** un agent de tri du feedback ?

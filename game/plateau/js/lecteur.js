@@ -71,6 +71,12 @@
       await pause(e.ms || 900);
     },
 
+    // Faire disparaître des parties (par exemple la carte d'accueil, quand K6 commence).
+    async cacher(e) {
+      [].concat(e.parties).forEach((p) => document.querySelectorAll(`[data-partie="${p}"]`).forEach((el) => el.classList.add("partie-cachee")));
+      await pause(e.ms || 600);
+    },
+
     async projecteur(e) { projecteur(e.cible); await pause(e.ms || 300); },
 
     // Le zoom sur les Idées et le Backlog : ouvert au Planning, fermé le reste du temps.
@@ -182,7 +188,7 @@
   let arret = null;         // le lecteur s'arrête quand il atteint cette étape (pas à pas)
   let saut = false;         // vrai pendant un retour en arrière (la démo se rejoue en silence)
 
-  const PREPARE = ["projecteur", "montrer", "zoom", "station"];
+  const PREPARE = ["projecteur", "montrer", "cacher", "zoom", "station"];
   function calculerMoments() {
     debuts = [];
     etapes.forEach((e, k) => {

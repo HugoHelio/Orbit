@@ -108,6 +108,12 @@
       e.classList.remove("apparait");
       e.classList.toggle("partie-cachee", (V.cache || []).includes(e.dataset.partie));
     });
+    // Le logo d'Helioso Orbit : dans l'en-tête, et en plus grand sur la carte d'accueil.
+    document.getElementById("marque-logo").replaceChildren(logoOrbit("logo-orbit-petit"));
+    const visuel = document.getElementById("accueil-visuel");
+    if (visuel) visuel.replaceChildren(logoOrbit("logo-orbit-accueil", t("jeu.titre")));
+    // La carte d'accueil ne sert qu'à la démo (pas dans la vitrine ni le banc d'essai).
+    if (modeVitrine || url.get("banc") === "1") document.querySelectorAll('[data-partie="accueil"]').forEach((e) => e.classList.add("partie-cachee"));
     // Au départ, K6 est sous le projecteur : c'est lui qu'on regarde en premier.
     if (V.projecteur === "k6") document.querySelector(".guide").classList.add("projecteur");
     TableauDeBord.afficherGamers(V.gamers);

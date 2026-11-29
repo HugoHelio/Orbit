@@ -183,7 +183,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | E1 | Communauté | 2 | **Les premiers gamers commencent à jouer.** Les forums s'animent. | Si votre jeu a des gamers, piochez 2 cartes Feedback de plus ce cycle |
 | E2 | Technique | 3 | **Mise à jour du modèle IA de PIX.** Plus rapide, toujours aussi sûr de lui. | Ce cycle, PIX peut produire 4 efforts au lieu de 3 |
 | E3 | Éditeur | 4 | **Vera veut une démo pour ses investisseurs.** | À la release de ce cycle, si une fonctionnalité du MVP a un bug, la note baisse de 0,5 de plus |
-| E4 | Communauté | 5 | **Une streameuse célèbre joue en direct au festival.** Des milliers de spectateurs la suivent. | Ce cycle, chaque bug publié fait baisser la note de 1 au lieu de 0,5 |
+| E4 | Communauté | 5 | **Une streameuse célèbre joue en direct au Nebulous Festival.** Des milliers de spectateurs la suivent. | Ce cycle, chaque bug publié fait baisser la note de 1 au lieu de 0,5 |
 | E5 | Technique | Rechange | **SCAN est en maintenance.** | Ce cycle, SCAN ne peut faire aucun test |
 | E6 | Éditeur | Rechange | **Les tokens IA augmentent.** | Ce cycle, chaque action d'un agent coûte 2 tokens |
 
@@ -195,11 +195,11 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 
 | Id | Moment | Message |
 |---|---|---|
-| V1 | Cycle 1 | « Bienvenue chez Nebulous Publishing. Pour notre catalogue, nous voulons un jeu en pixel art, dans l'esprit de Space Invaders. Le reste, c'est votre jeu. Nous sélectionnerons l'équipe qui livrera la meilleure démo jouable pendant le festival. Avant tout, montrez-moi un premier jouable : tant que ce n'est pas jouable, personne n'y jouera. » |
+| V1 | Cycle 1 | « Bienvenue chez Nebulous Publishing. Pour notre catalogue, nous voulons un jeu en pixel art, dans l'esprit de Space Invaders. Le reste, c'est votre jeu. Nous sélectionnerons l'équipe qui livrera la meilleure démo jouable au Nebulous Festival, le festival que nous organisons. Avant tout, montrez-moi un premier jouable : tant que ce n'est pas jouable, personne n'y jouera. » |
 | V2 | Cycle 2 | « Les premiers gamers commencent à jouer. Observez et écoutez-les… mais pas tous ! Préparez-vous : au prochain cycle, il y aura du changement côté technique. » |
 | V3 | Cycle 3 | « PIX a été mis à jour. Plus vite, ce n'est pas forcément mieux. Préparez-vous : au prochain cycle, j'aurai une demande à vous faire. » |
 | V4 | Cycle 4 | « Mes investisseurs veulent une démo. Pas de bug sur l'essentiel, s'il vous plaît. Préparez-vous : au prochain cycle, la communauté va faire parler d'elle. » |
-| V5 | Cycle 5 | « C'est le festival. Une streameuse célèbre joue en direct. Je compte sur vous. » |
+| V5 | Cycle 5 | « C'est le Nebulous Festival. Une streameuse célèbre joue en direct. Je compte sur vous. » |
 | V6 | Fin | « Merci à tous les studios. Nebulous Publishing signe avec… » *(l'animateur annonce le studio en tête du leaderboard)* |
 
 ---

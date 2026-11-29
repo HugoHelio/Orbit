@@ -443,7 +443,7 @@
     el("text", { x: n.x + 66, y: n.y - 10, class: "planete-nom", "text-anchor": "start", texte: t("planete.nebulous") }, neb);
     el("text", { x: n.x + 66, y: n.y + 10, class: "planete-aide", "text-anchor": "start", texte: t("planete.nebulous.aide") }, neb);
     el("text", { x: n.x + 66, y: n.y + 30, class: "planete-personne", "text-anchor": "start", texte: t("nom.vera") }, neb);
-    // Vera commande un jeu pour le festival : elle ne choisit ni le jeu ni ses fonctionnalités.
+    // Vera commande un jeu pour le Nebulous Festival : elle ne choisit ni le jeu ni ses fonctionnalités.
     // Les idées viennent de l'équipe (pas de flèche vers les Idées).
     // L'équipe choisit dans les Idées et range dans le Backlog.
     const zi = ZONES.idees, zb = ZONES.backlog;

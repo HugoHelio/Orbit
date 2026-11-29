@@ -22,6 +22,7 @@
 //   scanner, codeReview, playtest : les trois vérifications ; corriger : la petite boucle (retour au Build)
 //   file       : remplit une file d'attente ; publier : des tickets partent vers la communauté
 //   montrer    : fait apparaître des parties cachées au départ (parties : voir depart.cache)
+//   cacher     : fait disparaître des parties (par exemple "accueil", la carte de présentation du jeu)
 //   projecteur : attire le regard sur une chose (cible : "k6", "role:chef", "temps:brief", "partie:cycles" ; null l'éteint)
 //   zoom       : ouvre (backlog: true) ou ferme le zoom sur les Idées et le Backlog
 //   tableau    : gamers, note, score, MVP ; boucle : les anneaux des cycles terminés ; rappel : les jetons reviennent
@@ -56,7 +57,8 @@ window.DEMO_SCRIPT = {
   },
 
   etapes: [
-    // --- L'accueil : K6, les cycles, les six temps, l'équipe ---------------------------------
+    // --- L'accueil : la carte du jeu s'efface, puis K6, les cycles, les six temps, l'équipe -----
+    { faire: "cacher", parties: ["accueil"] },
     { faire: "projecteur", cible: "k6" },
     { faire: "guide", texte: "guide.intro.k6" },
     { faire: "projecteur", cible: null },

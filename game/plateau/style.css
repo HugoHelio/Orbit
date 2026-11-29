@@ -115,11 +115,18 @@ html, body {
 }
 
 .marque { display: flex; align-items: center; gap: 10px; }
-.marque-soleil {
-  width: 26px; height: 26px; border-radius: 50%;
-  background: var(--sun);
-  box-shadow: 0 0 0 4px var(--halo-soleil);
-}
+.marque-logo { display: flex; }
+
+/* Le logo d'Helioso Orbit : soleil, orbite au trait fin, 6 planètes (js/logo-orbit.js). */
+.logo-orbit { display: block; }
+.logo-orbit-petit { width: 36px; height: 36px; }
+.logo-orbit-halo { fill: var(--halo-soleil); }
+.logo-orbit-soleil { fill: var(--sun); }
+.logo-orbit-trait { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.logo-orbit-planete { fill: var(--surface); stroke: var(--line); stroke-width: 1.4; }
+.logo-orbit-planete.allumee { fill: var(--accent); }
+[data-theme="sombre"] .logo-orbit-trait,
+[data-theme="sombre"] .logo-orbit-planete { stroke: var(--text-muted); }
 .marque-nom {
   font-family: "Bricolage Grotesque", "Inter", sans-serif; font-weight: 800; font-size: 22px;
 }
@@ -953,6 +960,36 @@ html, body {
 .partie-cachee { opacity: 0 !important; pointer-events: none !important; }
 .apparait { animation: apparait 0.9s ease-out; }
 @keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+
+/* La carte d'accueil : ce qu'est le jeu, au centre du plateau encore vide. */
+.accueil {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(720px, 88%); max-height: 92%; overflow: auto;
+  padding: 30px 36px 26px; border-radius: 22px;
+  background: var(--surface); color: var(--text); box-shadow: var(--ombre); border: 1px solid var(--border);
+  text-align: center; transition: opacity 0.6s ease;
+}
+.accueil-visuel { display: flex; justify-content: center; margin-bottom: 8px; }
+.logo-orbit-accueil { width: 88px; height: 88px; }
+/* Sur l'accueil, les planètes tournent lentement autour du soleil. */
+.logo-orbit-accueil .logo-orbit-planetes { transform-box: view-box; transform-origin: 32px 32px; animation: logo-orbit-tourne 24s linear infinite; }
+@keyframes logo-orbit-tourne { to { transform: rotate(360deg); } }
+.accueil-etiquette {
+  display: inline-block; padding: 3px 12px; border-radius: 999px;
+  background: var(--sun); color: var(--ink);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.accueil-titre { margin: 10px 0 4px; font-size: 38px; line-height: 1.1; }
+.accueil-accroche { margin: 0 0 18px; font-size: 18px; font-weight: 600; color: var(--accent-text); }
+.accueil-chiffres {
+  list-style: none; margin: 0 0 18px; padding: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.accueil-chiffres li { padding: 10px 6px; border-radius: 14px; background: var(--surface-2); display: grid; gap: 2px; }
+.accueil-chiffres strong { font-size: 20px; font-weight: 900; }
+.accueil-chiffres span { font-size: 12px; color: var(--text-muted); }
+.accueil-texte { margin: 0 0 10px; font-size: 15px; line-height: 1.5; text-align: left; }
+.accueil-demo { margin: 16px 0 0; font-size: 14px; font-weight: 600; color: var(--text-muted); }
 
 /* Le projecteur : K6, qui se présente. Il grandit et appelle le regard. */
 .guide-k6 { transition: transform 0.5s ease; transform-origin: left bottom; }
