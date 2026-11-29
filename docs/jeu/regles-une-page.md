@@ -26,7 +26,7 @@ Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille ave
 
 1. **Brief** : Vera, l'éditrice (jouée par l'animateur), donne les nouvelles du cycle.
 2. **Planning** : trier le feedback, choisir les fonctionnalités, noter le risque du cycle.
-3. **Build** : écrire un prompt pour PIX, faire soi-même les efforts.
+3. **Build** : clarifier les specs et écrire un prompt pour PIX, faire soi-même les efforts.
 4. **Test** : vérifier (SCAN, code review, playtest), puis corriger ou publier quand même.
 5. **Release** : on publie. Les cartes Test encore cachées se révèlent.
 6. **Review** : on compte les gamers, la note et le score.
@@ -49,7 +49,7 @@ L'animateur lit le message de Vera et retourne la carte Événement du cycle. So
 
 ### 3. Build
 
-- **Écrire un prompt pour PIX** (le chef de projet ou le designer) : un prompt couvre une fonctionnalité entière. Il coûte 1 heure s'il est simple, 2 heures s'il est détaillé.
+- **Écrire un prompt pour PIX** (le chef de projet ou le designer) : un prompt couvre une fonctionnalité entière. Il coûte 1 heure s'il est simple, 2 heures s'il est détaillé. Cette heure sert d'abord à clarifier et lister les **specs** de la fonctionnalité (ce qu'elle doit faire), qui servent aussi à établir le plan de test ; puis à écrire le prompt.
 - **PIX fait jusqu'à 3 efforts par cycle**, pour 1 token chacun. Pour chaque effort, glissez une carte Test face cachée sous la carte Fonctionnalité. Prompt simple : on tire 1 carte. Prompt détaillé : on en tire 2 et on garde la meilleure. Les efforts en trop attendent le cycle suivant.
 - **Un humain code un effort en 2 heures**, et seulement sur ses fonctionnalités : 2 efforts par cycle au plus, 1 s'il veut aussi vérifier. Son travail n'a jamais de problème : pas de carte Test.
 - Une carte Fonctionnalité dont toutes les cases portent un pion Effort est **prête pour la release**.
@@ -89,7 +89,7 @@ L'équipe choisit les fonctionnalités prêtes qu'elle publie. Les cartes Test e
 
 - **Cycle 1 :** pas de carte Test, pas de token dépensé, pas d'événement, pas de feedback.
 - **Le chrono :** chaque cycle est chronométré, **25 minutes au cycle 1, puis 20 minutes**. À la sonnerie, on passe à la release avec ce qui est prêt.
-- **Les rôles :** le programmeur est responsable des fonctionnalités « Prog », le designer des fonctionnalités « Design » et « Art ». Le chef de projet trie, écrit les prompts et décide des actions des agents.
+- **Les rôles :** le programmeur est responsable des fonctionnalités « Prog », le designer des fonctionnalités « Design » et « Art ». Le chef de projet trie, clarifie les specs, écrit les prompts et décide des actions des agents.
 - **Pioche Test vide :** on mélange la défausse pour la reformer.
 
 ### Les mots du métier
@@ -100,6 +100,7 @@ L'équipe choisit les fonctionnalités prêtes qu'elle publie. Les cartes Test e
 | **Planning** | Le moment où l'on décide quoi faire | **Release** | La sortie d'une nouvelle version du jeu |
 | **Build** | Fabriquer le jeu : faire les efforts | **Review** | Le bilan de fin de cycle |
 | **Prompt** | La consigne écrite que l'on donne à une IA | **Feedback** | Ce que les gamers disent du jeu |
+| **Specs** | Ce qu'une fonctionnalité doit faire, clarifié et listé avant le prompt ; elles servent aussi au plan de test | | |
 | **Gamer** | Un joueur de votre jeu vidéo, Star Squadron (à ne pas confondre avec vous, les joueurs d'Helioso Orbit) | | |
 | **Backlog** | La liste des fonctionnalités à faire | **MVP** | La plus petite version du jeu qui mérite des gamers |
 | **Code review** | Le programmeur relit le travail de PIX | **Playtest** | Un humain joue pour juger si c'est fun |

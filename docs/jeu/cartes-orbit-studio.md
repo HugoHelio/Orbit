@@ -15,8 +15,8 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 | Action | Coût | Qui |
 |---|---|---|
 | Trier 2 cartes Feedback | 1 heure | Chef de projet |
-| Écrire un prompt **simple** pour une fonctionnalité entière (1 carte Test tirée par effort de PIX) | 1 heure | Chef de projet ou designer |
-| Écrire un prompt **détaillé** pour une fonctionnalité entière (2 cartes Test tirées par effort, on garde la meilleure) | 2 heures | Chef de projet ou designer |
+| Clarifier et lister les specs, puis écrire un prompt **simple** pour une fonctionnalité entière (1 carte Test tirée par effort de PIX ; les specs servent aussi au plan de test) | 1 heure | Chef de projet ou designer |
+| Clarifier et lister les specs, puis écrire un prompt **détaillé** pour une fonctionnalité entière (2 cartes Test tirées par effort, on garde la meilleure) | 2 heures | Chef de projet ou designer |
 | Coder 1 effort soi-même (aucune carte Test) | **2 heures** | Le responsable de la fonctionnalité |
 | Faire la **code review** d'1 effort produit par PIX (révèle sa carte Test, quelle qu'elle soit) | 1 heure | Le programmeur (garant du code) |
 | Faire un playtest d'une fonctionnalité (révèle un « Pas fun » sur tous ses efforts) | 1 heure | Designer |
@@ -40,8 +40,8 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 
 | Id | Fiche | Mission | Ses actions | Phrase |
 |---|---|---|---|---|
-| R1 | **Chef(fe) de projet** | Choisit les tâches, gère les tokens IA, décide de la release | Trier le feedback ; écrire les prompts ; décider des actions de PIX et de SCAN | « Tout le monde a une idée. Moi, j'ai un planning. » |
-| R2 | **Designer** | Responsable des fonctionnalités Design et Art ; garant du fun | Écrire les prompts ; produire ses fonctionnalités et les corriger ; faire les playtests (seul à pouvoir le faire) | « Ça marche, d'accord. Mais est-ce que c'est fun ? » |
+| R1 | **Chef(fe) de projet** | Choisit les tâches, gère les tokens IA, décide de la release | Trier le feedback ; clarifier les specs et écrire les prompts ; décider des actions de PIX et de SCAN | « Tout le monde a une idée. Moi, j'ai un planning. » |
+| R2 | **Designer** | Responsable des fonctionnalités Design et Art ; garant du fun | Clarifier les specs et écrire les prompts ; produire ses fonctionnalités et les corriger ; faire les playtests (seul à pouvoir le faire) | « Ça marche, d'accord. Mais est-ce que c'est fun ? » |
 | R3 | **Programmeur(se)** | Responsable des fonctionnalités Prog ; garant du code | Produire ses fonctionnalités et les corriger ; faire les code reviews (seul à pouvoir le faire) | « Qui a écrit ça ? Ah. PIX. » |
 
 **Les agents IA ne sont pas des cartes** : leurs règles sont imprimées sur le plateau, avec leur portrait.
