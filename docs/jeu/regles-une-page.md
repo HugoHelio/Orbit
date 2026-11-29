@@ -17,7 +17,7 @@ Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille ave
 | ⭐ | **Étoile** | La valeur d'une fonctionnalité pour les gamers (les joueurs de votre jeu vidéo). **1 étoile = 25 gamers.** |
 | 🟩 | **Effort** | La quantité de travail d'une fonctionnalité : 1 à 3 cases grises sur sa carte. Quand un effort est fait, on pose un **pion Effort** sur une case. |
 | 🟠 | **Heure** | Le temps d'un joueur : **4 jetons par joueur et par cycle**, soit **20 sur la partie** (5 cycles). **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** On pose ses jetons sur la station où l'on agit. Les heures non utilisées sont perdues. |
-| 🔷 | **Token IA** | Le budget IA du studio, comme les tokens que l'on paie pour utiliser une IA : **20 pour toute la partie**. Chaque effort fait par PIX et chaque test de SCAN coûte 1 token. On le suit avec un marqueur sur la piste. |
+| 🔷 | **Token IA** | Le budget IA du studio, comme les tokens que l'on paie pour utiliser une IA : **23 pour toute la partie**, qui ne se rechargent pas. Chaque effort fait par PIX et chaque test de SCAN coûte 1 token, dès le cycle 1. On le suit avec un marqueur sur la piste. |
 | 🟥 | **Carte Test** | Cachée sous chaque effort fait par PIX : elle dit ce que cache son travail, *OK*, *Bug bloquant*, *Bug mineur* ou *Pas fun*. Personne ne la regarde avant de tester. |
 | 🟨 | **Carte Feedback** | Ce que dit la communauté des gamers, de façon anonyme, à trier. |
 | 📈 | **Note** | La qualité du jeu aux yeux des gamers, de 1 à 5. Elle commence à 3. |
@@ -87,7 +87,7 @@ L'équipe choisit les fonctionnalités prêtes qu'elle publie. Les cartes Test e
 
 ### Les règles particulières
 
-- **Cycle 1 :** pas de carte Test, pas de token dépensé, pas d'événement, pas de feedback.
+- **Cycle 1 :** pas de carte Test, pas d'événement, pas de feedback. Les efforts de PIX coûtent déjà 1 token (au plus 3 : il en reste au moins 20 pour la suite).
 - **Le chrono :** chaque cycle est chronométré, **25 minutes au cycle 1, puis 20 minutes**. À la sonnerie, on passe à la release avec ce qui est prêt.
 - **Les rôles :** le programmeur est responsable des fonctionnalités « Prog », le designer des fonctionnalités « Design » et « Art ». Le chef de projet trie, clarifie les specs, écrit les prompts et décide des actions des agents.
 - **Pioche Test vide :** on mélange la défausse pour la reformer.

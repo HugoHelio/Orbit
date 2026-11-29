@@ -78,6 +78,7 @@
     h("div", "bloc-aide", "", heures).id = "valeur-heures";
 
     const tokens = bloc(t("tableau.tokens"), "bloc-tokens");
+    tokens.dataset.partie = "tokens";          // la cible du projecteur de la démo
     const grille = h("div", "tokens-grille", undefined, tokens);
     grille.id = "tokens-grille";
     for (let i = 0; i < S.tokensIA; i++) h("span", "token", undefined, grille);

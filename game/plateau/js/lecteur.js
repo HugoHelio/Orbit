@@ -45,6 +45,8 @@
 
   const FAIRE = {
     async temps(e) {
+      // Un nouveau cycle commence : les bulles des agents du cycle d'avant disparaissent.
+      if (e.cycle !== undefined && e.cycle !== etat.cycle) ["pix", "scan"].forEach((a) => Plateau.afficherBulle(a, false));
       if (e.cycle !== undefined) etat.cycle = e.cycle;
       if (e.temps) etat.temps = e.temps;
       TableauDeBord.afficherTemps(document.getElementById("temps"), etat.cycle, etat.temps);
@@ -235,8 +237,11 @@
     majBarre();
   }
 
+  // Si une étape est encore en cours (une pop-up ouverte pendant la pause), la lecture reprend
+  // simplement : la boucle de lecture, qui attend cette étape, continue ensuite toute seule.
   function lire() {
-    if (saut || enLecture || enCours) return;
+    if (saut || enLecture) return;
+    if (enCours) { arret = null; enLecture = true; majBarre(); return; }
     if (i >= etapes.length) return recommencer().then(lire);
     arret = null;
     enLecture = true;
@@ -252,11 +257,24 @@
 
   // Joue le moment suivant, puis s'arrête.
   function pasAPas() {
-    if (saut || enLecture || enCours || i >= etapes.length) return;
+    if (saut || enLecture || i >= etapes.length) return;
     arret = debutSuivant();
     enLecture = true;
     majBarre();
-    jouer();
+    if (!enCours) jouer();
+  }
+
+  // Arrête net l'étape en cours (avant un retour en arrière ou un « recommencer ») :
+  // les animations deviennent instantanées et les pop-up ouvertes se ferment sans attendre de clic.
+  async function couper() {
+    enLecture = false;
+    arret = null;
+    if (!enCours) return;
+    Anim.vitesse = 10000;
+    document.body.classList.add("saut");
+    Pioches.modeAuto(true);
+    Pioches.interrompre();
+    await enCours;
   }
 
   // Revient à la fin du moment précédent : la démo se rejoue en silence jusque-là, puis s'arrête.
@@ -269,16 +287,14 @@
 
   async function allerA(j) {
     saut = true;
-    enLecture = false;
-    arret = null;
-    if (enCours) await enCours;
-    const v = Anim.vitesse;
+    const v = vitesseChoisie;
+    await couper();
     document.body.classList.add("saut");
     Demo.redessiner();                         // remet i à 0
     Anim.vitesse = 10000;                      // les animations deviennent instantanées
     Pioches.modeAuto(true);                    // les cartes et les panneaux n'attendent pas de clic
     while (i < j) { await executer(i); i++; }
-    Anim.vitesse = v;
+    vitesse(v);
     document.body.classList.remove("saut");
     saut = false;
     majBarre();
@@ -286,14 +302,20 @@
 
   async function recommencer() {
     if (saut) return;
-    enLecture = false;
-    arret = null;
-    if (enCours) await enCours;
+    saut = true;
+    const v = vitesseChoisie;
+    await couper();
     Demo.redessiner();
+    vitesse(v);
+    document.body.classList.remove("saut");
+    saut = false;
+    majBarre();
   }
 
+  let vitesseChoisie = 1;                     // la vitesse de la barre (×1 ou ×2), à retrouver après un saut
   function vitesse(v) {
     Anim.vitesse = v;
+    if (v < 100) vitesseChoisie = v;
     document.querySelectorAll(".vitesses .bouton").forEach((b) => b.classList.toggle("actif", +b.dataset.vitesse === v));
   }
 

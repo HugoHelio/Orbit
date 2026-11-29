@@ -109,8 +109,7 @@
       requestAnimationFrame(() => fond.classList.add("visible"));
       // Seul le bouton ferme la carte plus tôt (un clic ailleurs ne fait rien).
       fond.style.cursor = "default";
-      aide.addEventListener("click", finir, { once: true });
-      if (auto) setTimeout(finir, d(3500));
+      attendre(aide, 3500).then(finir);
     });
   }
 
@@ -483,8 +482,30 @@
     });
   }
 
-  // Le mode automatique : la démo se joue toute seule, les cartes n'attendent pas de clic.
-  function modeAuto(oui) { auto = oui; }
+  // Les pop-up (cartes, panneau d'aiguillage, fiche d'un ticket) attendent toutes de la même façon :
+  // un clic sur « Continuer », ou, quand la démo se joue toute seule, la fin d'un temps de lecture (ms, à ×1).
+  // Si la démo est en pause, la pop-up attend ; quand la lecture reprend, le temps de lecture démarre.
+  // Un retour en arrière ou un « recommencer » ferme aussitôt toutes les pop-up ouvertes (interrompre).
+  const attentes = new Set();
+  function attendre(bouton, ms) {
+    return new Promise((ok) => {
+      let fini = false, minuterie = false;
+      const a = {
+        finir() { if (fini) return; fini = true; attentes.delete(a); ok(); },
+        lancer() { if (minuterie || fini) return; minuterie = true; Anim.pause(ms).then(a.finir); }
+      };
+      attentes.add(a);
+      if (bouton) bouton.addEventListener("click", a.finir, { once: true });
+      if (auto) a.lancer();
+    });
+  }
+  function interrompre() { [...attentes].forEach((a) => a.finir()); }
 
-  window.Pioches = { avis, init, modeAuto, estAuto: () => auto, tirerSilencieux, piocher, reveler, deplacer, trier };
+  // Le mode automatique : la démo se joue toute seule, les cartes n'attendent pas de clic.
+  function modeAuto(oui) {
+    auto = oui;
+    if (oui) attentes.forEach((a) => a.lancer());
+  }
+
+  window.Pioches = { avis, init, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, reveler, deplacer, trier };
 })();

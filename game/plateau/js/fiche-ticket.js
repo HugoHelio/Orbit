@@ -76,12 +76,7 @@
 
     const bouton = h("button", "couche-bouton aig-aide", t("pioche.continuer"), fond);
     requestAnimationFrame(() => fond.classList.add("visible"));
-    await new Promise((ok) => {
-      let fini = false;
-      const finir = () => { if (!fini) { fini = true; ok(); } };
-      bouton.addEventListener("click", finir, { once: true });
-      if (Pioches.estAuto()) Anim.pause(o.lire || 12000).then(finir);
-    });
+    await Pioches.attendre(bouton, o.lire || 12000);
     fond.classList.remove("visible");
     await Anim.pause(250);
     fond.remove();

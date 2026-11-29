@@ -53,7 +53,7 @@ window.DEMO_SCRIPT = {
     gamers: 0,
     note: 3,
     score: 0,
-    tokensRestants: 20,
+    tokensRestants: 23,
     mvp: false,
     bouclesFaites: 0
   },
@@ -164,6 +164,9 @@ window.DEMO_SCRIPT = {
     { faire: "montrer", parties: ["tableau"] },
     { faire: "projecteur", cible: "partie:tableau" },
     { faire: "guide", texte: "guide.intro.tableau" },
+    // Les tokens dépensés par PIX au cycle 1 : 3 cases vides qui clignotent, il en reste 20.
+    { faire: "projecteur", cible: "partie:tokens" },
+    { faire: "guide", texte: "guide.c1.tokens" },
     { faire: "projecteur", cible: null },
     { faire: "tableau", mvp: true },
 
@@ -175,7 +178,12 @@ window.DEMO_SCRIPT = {
 
     // --- Cycle 2, « l'accès anticipé » (4 heures chacun) ------------------------
     { faire: "temps", cycle: 2, temps: "brief", station: null, guide: "guide.c2.brief" },
-    { faire: "attendre", ms: 2500 },
+    // SCAN rejoint l'équipe : il se présente avant qu'on parle de lui (il grossit sous le projecteur, comme PIX).
+    { faire: "montrer", parties: ["scan"] },
+    { faire: "projecteur", cible: "partie:scan" },
+    { faire: "guide", texte: "guide.intro.scan" },
+    { faire: "projecteur", cible: null },
+    { faire: "guide", texte: "guide.c2.evenement", sansAttendre: true },
     { faire: "vera", texte: "vera.V2" },
     { faire: "attendre", ms: 4500 },
     { faire: "montrer", parties: ["pioche-evenement"] },

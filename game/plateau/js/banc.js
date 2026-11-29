@@ -74,8 +74,10 @@
       return Pioches.piocher("test", idCarte, f);
     },
 
-    // Au cycle 1, PIX travaille sans carte Test ni token.
+    // Au cycle 1, PIX travaille sans carte Test, mais chaque effort coûte déjà 1 token.
     async effortPixSansCarte(f) {
+      etat.tokensRestants = Math.max(0, etat.tokensRestants - 1);
+      majTokens();
       Plateau.activerAgent("pix", true);
       Plateau.afficherBulle("pix", false);
       const arreter = Anim.travailler("pix", f);

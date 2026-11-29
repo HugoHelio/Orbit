@@ -105,13 +105,7 @@
     }
 
     // On laisse le temps de lire, puis le panneau se ferme (un clic le ferme plus tôt).
-    await new Promise((ok) => {
-      let fini = false;
-      const finir = () => { if (!fini) { fini = true; ok(); } };
-      if (presse && Pioches.estAuto()) return finir();
-      aide.addEventListener("click", finir, { once: true });
-      if (Pioches.estAuto()) Anim.pause(o.lire || 4500).then(finir);
-    });
+    if (!(presse && Pioches.estAuto())) await Pioches.attendre(aide, o.lire || 4500);
     fond.classList.remove("visible");
     await Anim.pause(250);
     fond.remove();

@@ -727,6 +727,7 @@ html, body {
 .lecture-moment { font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
 /* Pendant un retour en arrière, la démo se rejoue en silence : pas de transitions. */
 .saut *, .saut *::before, .saut *::after { transition: none !important; animation-duration: 0s !important; }
+.saut #couche-cartes { visibility: hidden; }   /* pendant un retour en arrière, les pop-up rejouées en silence ne se voient pas */
 .lecture-note { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 
 /* K6, le maître de jeu, dans la barre du bas */
@@ -1101,3 +1102,8 @@ html, body {
 /* Le projecteur sur une partie (par exemple le compteur des cycles). */
 .boucles-entete.projecteur, .tableau.projecteur { outline: 3px solid var(--accent); outline-offset: 3px; }
 g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
+
+/* Le projecteur sur les tokens IA : le bloc s'encadre, et les tokens déjà dépensés clignotent. */
+.bloc-tokens.projecteur { outline: 3px solid var(--accent); outline-offset: 3px; }
+.bloc-tokens.projecteur .token.depense { animation: token-depense 0.7s ease-in-out infinite alternate; }
+@keyframes token-depense { to { transform: scale(1.4); outline: 2px solid var(--accent); } }

@@ -8,7 +8,7 @@
 
 ## 1. Les actions (reprises sur les fiches de rôle)
 
-Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la partie), tous égaux. **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** L'équipe a **20 tokens IA pour toute la partie**.
+Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la partie), tous égaux. **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** L'équipe a **23 tokens IA pour toute la partie**, dépensés dès le cycle 1.
 
 *Pourquoi 2 heures : coder soi-même demande une longue plage de concentration. Un humain code donc au plus 2 efforts par cycle, et 1 s'il veut aussi vérifier. PIX, lui, produit jusqu'à 3 efforts par cycle.*
 
@@ -57,7 +57,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 |---|---|---|
 | **Jeton Heure** | 12 (4 par joueur) | Au début du cycle, chaque joueur pose ses 4 jetons Heure sur son emplacement du poste de pilotage. Pour agir, il prend un jeton (2 pour coder un effort) et le pose sur la station où il agit (Prompt, Build, Test…). En fin de cycle, tous les jetons reviennent au poste de pilotage. Au débrief, on voit où l'équipe a passé son temps. |
 | **Pion Effort** | 15 | Un effort, c'est une part du travail d'une fonctionnalité. On pose un pion Effort sur une case grise de la carte Fonctionnalité dès que cet effort est fait (par un humain ou par PIX). Quand toutes les cases sont couvertes, la fonctionnalité est prête pour la release. Après sa release, ses pions reviennent dans la réserve. |
-| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 20), note (départ 3) et cycle (départ 1). |
+| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 23), note (départ 3) et cycle (départ 1). |
 
 ---
 
@@ -208,7 +208,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 
 - Les **12 cartes Fonctionnalité de départ** sont posées dans la zone Idées, **mélangées**, sans indication de priorité. Les 8 idées de gamers restent cachées.
 - L'animateur lit le message de Vera (V1) : un jeu en pixel art dans l'esprit de Space Invaders, rien de plus. L'équipe reçoit sa **première liste de fonctionnalités** (les 12 de départ) : dans le récit, c'est elle qui l'a assemblée ; on la lui donne pour simplifier le cycle 1. Elle doit en déduire les 5 Must : qu'est-ce qui rend ce jeu jouable ?
-- Les actions sont les actions normales (heures, prompts, PIX), avec deux exceptions pour ce cycle : **aucune carte Test** et **aucun coût en tokens IA**. Pas d'événement ni de feedback.
+- Les actions sont les actions normales (heures, prompts, PIX), avec une exception pour ce cycle : **aucune carte Test**. Les efforts de PIX coûtent déjà 1 token chacun (au plus 3 : il en reste au moins 20 pour les cycles 2 à 5). Pas d'événement ni de feedback.
 - Capacité du cycle 1 : PIX produit jusqu'à 3 efforts (si le chef de projet écrit les prompts) et, comme il n'y a rien à tester ni à trier, **chaque humain peut produire 2 efforts** sur ses fonctionnalités. Soit 7 efforts pour les 6 efforts des Must : ils tiennent, **à condition de ne pas se disperser**.
 - Release : si les 5 Must sont livrés, 10 étoiles = **250 gamers**, et le score du cycle vaut 250 × 3 (la note de départ) = 750. Sinon : **0 gamer et 0 point**, et l'animateur le fait remarquer au leaderboard.
 - Au cycle 2, une équipe à 250 gamers pioche **2 cartes Feedback**, plus 2 avec l'événement E1. Une équipe à 0 gamer ne pioche rien : personne ne parle d'un jeu qui n'existe pas.
