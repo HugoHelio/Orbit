@@ -53,6 +53,8 @@
       <div class="plateau-cadre">
         <svg id="plateau" class="plateau" role="img" aria-label="Plateau de l'orbite d'itération"></svg>
         <div id="couche-cartes" class="couche-cartes"></div>
+        <!-- Le schéma du cycle : les six temps apparaissent un à un quand K6 les présente (js/schema-cycle.js). -->
+        <div class="schema-cycle" id="schema-cycle" data-partie="schema-cycle"></div>
         <!-- L'accueil de la démo : ce qu'est le jeu, avant que K6 commence. Il s'efface au premier moment. -->
         <section class="accueil" data-partie="accueil">
           <!-- Le visuel : le logo d'Helioso Orbit (dessiné par js/logo-orbit.js, posé par main.js). -->
@@ -117,6 +119,7 @@
   <script src="js/pioches.js"></script>
   <script src="js/logo-star-squadron.js"></script>
   <script src="js/logo-orbit.js"></script>
+  <script src="js/schema-cycle.js"></script>
   <script src="js/tableau-de-bord.js"></script>
   <script src="js/animations.js"></script>
   <script src="js/banc.js"></script>

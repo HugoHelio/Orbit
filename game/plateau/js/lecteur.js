@@ -18,6 +18,8 @@
   function projecteur(cible) {
     document.querySelectorAll(".projecteur").forEach((e) => e.classList.remove("projecteur"));
     document.querySelectorAll(".avec-projecteur").forEach((e) => e.classList.remove("avec-projecteur"));
+    // Quand un temps du bandeau est éclairé, il apparaît aussi sur le schéma du cycle, au centre du plateau.
+    SchemaCycle.montrer(cible && cible.startsWith("temps:") ? cible.slice(6) : null);
     if (!cible) return;
     const [genre, id] = cible.split(":");
     let e = null;

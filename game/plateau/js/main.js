@@ -112,8 +112,10 @@
     document.getElementById("marque-logo").replaceChildren(logoOrbit("logo-orbit-petit"));
     const visuel = document.getElementById("accueil-visuel");
     if (visuel) visuel.replaceChildren(logoOrbit("logo-orbit-accueil", t("jeu.titre")));
-    // La carte d'accueil ne sert qu'à la démo (pas dans la vitrine ni le banc d'essai).
-    if (modeVitrine || url.get("banc") === "1") document.querySelectorAll('[data-partie="accueil"]').forEach((e) => e.classList.add("partie-cachee"));
+    // Le schéma du cycle (les six temps apparaissent quand K6 les présente).
+    SchemaCycle.dessiner(document.getElementById("schema-cycle"), S, t);
+    // La carte d'accueil et le schéma du cycle ne servent qu'à la démo (pas dans la vitrine ni le banc d'essai).
+    if (modeVitrine || url.get("banc") === "1") document.querySelectorAll('[data-partie="accueil"], [data-partie="schema-cycle"]').forEach((e) => e.classList.add("partie-cachee"));
     // Au départ, K6 est sous le projecteur : c'est lui qu'on regarde en premier.
     if (V.projecteur === "k6") document.querySelector(".guide").classList.add("projecteur");
     TableauDeBord.afficherGamers(V.gamers);
