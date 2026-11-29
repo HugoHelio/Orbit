@@ -536,3 +536,4 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 3. **L'évaluation :** les enseignants voudront-ils noter les étudiants à partir du jeu ? Si oui, il faudra une grille.
 4. **Plus tard :** une interaction entre les équipes, par exemple une audience partagée au Nebulous Festival ?
 5. **Plus tard :** un agent de tri du feedback ?
+6. **Plus tard (29 nov. 2026) : les specs et le plan de test.** L'heure de prompt sert d'abord à clarifier et lister les specs, qui servent aussi au plan de test (GDD 0.26). On pourrait un jour en tirer une règle, par exemple qu'une fonctionnalité passée par le Prompt se vérifie plus facilement. Gardé tel quel pour le moment ; à tester au simulateur si on y revient.

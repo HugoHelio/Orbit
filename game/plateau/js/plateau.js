@@ -332,11 +332,11 @@
         const y = p.y + total / 2 - h - i * (h + ecart);
         el("rect", { x: p.x - l / 2, y, width: l, height: h, rx: 4, class: "case-file", "data-index": i }, g);
       }
+      // Seulement le titre : le concept des files d'attente sera expliqué plus tard dans la démo
+      // (les textes « file.principale » et « file.trier » sont gardés pour ce moment-là).
       if (file.principale) {
         const tx = p.x + l / 2 + 20;
-        el("text", { x: tx, y: p.y - 14, class: "etiquette-file forte", texte: t("file.titre") }, g);
-        el("text", { x: tx, y: p.y + 4, class: "etiquette-file", texte: t("file.principale") }, g);
-        el("text", { x: tx, y: p.y + 21, class: "etiquette-file aide", texte: t("file.trier") }, g);
+        el("text", { x: tx, y: p.y + 4, class: "etiquette-file forte", texte: t("file.titre") }, g);
       }
     });
   }

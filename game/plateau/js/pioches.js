@@ -460,7 +460,8 @@
       // Un clic sur un ticket du couloir choisit cette fonctionnalité (un autre clic la libère).
       const tk = e.target.closest(".ticket.compact");
       if (tk) return Plateau.choisir(tk.dataset.f);
-      if (e.target.closest('.file[data-file="feedback-backlog"]')) return trier();
+      // Trier en cliquant sur la file : seulement dans le banc d'essai (dans la démo, rien ne se passe).
+      if (document.body.classList.contains("mode-banc") && e.target.closest('.file[data-file="feedback-backlog"]')) return trier();
       if (e.target.closest('.station[data-station="backlog"]')) return Plateau.basculerZones();
     };
     svg.addEventListener("click", agir);

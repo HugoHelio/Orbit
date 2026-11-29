@@ -130,6 +130,7 @@
     Actions.init({ scenario: S, traduire: t, etat: V });
     // Le banc d'essai de l'étape 2 : un bouton par brique animée.
     // Le banc d'essai : avec la vitrine, ou sur demande (index.html?banc=1). La démo reste propre.
+    document.body.classList.toggle("mode-banc", modeVitrine || url.get("banc") === "1");
     if (modeVitrine || url.get("banc") === "1") Banc.init({ scenario: S, traduire: t, etat: V, cadre: document.querySelector(".plateau-cadre") });
     // Le lecteur de la démo et sa barre de lecture.
     // (Dans la vitrine, la barre de lecture est inactive.)
