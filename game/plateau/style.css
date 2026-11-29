@@ -983,7 +983,7 @@ html, body {
   background: var(--sun); color: var(--ink);
   font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
 }
-.accueil-titre { margin: 10px 0 4px; font-size: 38px; line-height: 1.1; }
+.accueil-titre { margin: 10px 0 4px; font-size: 30px; line-height: 1.1; }
 .accueil-accroche { margin: 0 0 18px; font-size: 18px; font-weight: 600; color: var(--accent-text); }
 .accueil-chiffres {
   list-style: none; margin: 0 0 18px; padding: 0;
