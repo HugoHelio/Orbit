@@ -100,9 +100,10 @@
       };
       const fond = document.createElement("div");
       fond.className = "couche-fond";
-      const aide = document.createElement("div");
-      aide.className = "couche-aide";
-      aide.textContent = t(auto ? "pioche.continuer.auto" : "pioche.continuer");
+      // Un bouton « Continuer » : on voit où cliquer (un clic n'importe où marche aussi).
+      const aide = document.createElement("button");
+      aide.className = "couche-bouton";
+      aide.textContent = t("pioche.continuer");
       fond.appendChild(aide);
       couche.insertBefore(fond, couche.firstChild);
       requestAnimationFrame(() => fond.classList.add("visible"));

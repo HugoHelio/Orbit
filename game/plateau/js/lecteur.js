@@ -62,8 +62,10 @@
     attendre(e) { return pause(e.ms); },
 
     // K6 explique un geste, la première fois qu'il arrive (ms : le temps de lire).
+    // sansAttendre : le message s'affiche et l'étape suivante (par exemple un panneau) s'ouvre aussitôt.
     async guide(e) {
       guide(e.texte);
+      if (e.sansAttendre) { await pause(300); return; }
       await pause(Math.max(e.ms || 0, tempsDeLecture(e.texte)));
     },
 
@@ -84,7 +86,11 @@
     // Le zoom sur les Idées et le Backlog : ouvert au Planning, fermé le reste du temps.
     async zoom(e) { await Plateau.basculerZones(e.backlog, 1000); await pause(200); },
 
-    async station(e) { await Actions.station(e.id); },
+    // Allume une station ; id: null les éteint toutes (pour que le regard aille ailleurs).
+    async station(e) {
+      if (!e.id) { Plateau.illuminerStation(null); await pause(200); return; }
+      await Actions.station(e.id);
+    },
 
     async heure(e) { await Actions.heure(e.role, e.station); },
 

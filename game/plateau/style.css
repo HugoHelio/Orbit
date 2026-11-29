@@ -329,6 +329,9 @@ html, body {
 .satellite-vide { fill: none; stroke: var(--line-soft); stroke-width: 2.5; stroke-dasharray: 5 5; }
 .satellite.verrouille .satellite-anneau { stroke: var(--line-soft); }
 .satellite.verrouille .satellite-nom { fill: var(--text-muted); font-size: 14px; }
+/* Sous le projecteur (quand il se présente), un agent grossit un moment. */
+.satellite { transform-box: fill-box; transform-origin: center; transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.satellite.projecteur { transform: scale(1.7); }
 .cadenas { fill: none; stroke: var(--text-muted); stroke-width: 2.5; stroke-linejoin: round; }
 
 /* Les bulles de personnalité */
@@ -382,6 +385,8 @@ html, body {
 .station[data-station="backlog"]:hover .station-planete { stroke: var(--agent); }
 /* Zones fermées : le plateau seul, plus grand. */
 .plateau.zones-fermees .calque-zones, .plateau.zones-fermees .calque-idees, .plateau.zones-fermees .liens-zones { display: none; }
+/* Le Backlog seul (pour l'aiguillage) : les Idées de l'équipe et leurs flèches sont cachées. */
+.plateau.zones-backlog-seul .zone-idees, .plateau.zones-backlog-seul .tuile-idee, .plateau.zones-backlog-seul .liens-zones { display: none; }
 .plateau .zone-titre { font-size: 15px; font-weight: 800; }
 .plateau .zone-titre.petit { font-size: 13px; }
 .plateau .zone-aide { font-size: 11.5px; fill: var(--text-muted); }
@@ -475,6 +480,13 @@ html, body {
   margin-bottom: 18px; padding: 6px 14px; border-radius: 999px;
   background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; box-shadow: var(--ombre);
 }
+/* Le bouton « Continuer » des pop-up : on voit clairement où cliquer. */
+.couche-bouton {
+  margin-bottom: 18px; padding: 8px 18px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--accent); color: var(--sur-accent); font: 800 14px "Inter", sans-serif; box-shadow: var(--ombre);
+}
+.couche-bouton:hover { filter: brightness(1.08); }
+.couche-bouton.aig-aide { margin-bottom: 0; }
 .avis {
   position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
   padding: 9px 18px; border-radius: 999px; background: var(--ink); color: var(--sur-encre);
@@ -861,6 +873,11 @@ html, body {
 .aiguillage-repere { cursor: help; }
 .aiguillage-repere.actif .aiguillage-rond { fill: var(--accent); animation: attente-clignote 0.9s ease-in-out infinite; }
 .aiguillage-repere.actif .aiguillage-icone { stroke: var(--sur-accent); }
+/* Actif, l'aiguillage grossit et s'entoure d'un halo : c'est lui qu'on regarde (pas la station voisine). */
+.aiguillage-halo { fill: var(--halo-agent); opacity: 0; }
+.aiguillage-corps { transform-box: fill-box; transform-origin: center; transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.aiguillage-repere.actif .aiguillage-corps { transform: scale(1.6); }
+.aiguillage-repere.actif .aiguillage-halo { opacity: 1; animation: attente-clignote 0.9s ease-in-out infinite; }
 
 /* Le panneau de décision de l'aiguillage (HTML, au-dessus du plateau) */
 .couche-fond.aig-fond { flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
@@ -910,6 +927,9 @@ html, body {
 .aig-choix.grise { opacity: 0.5; border-style: dashed; text-decoration: line-through; }
 .aig-raison { font-size: 11px; font-weight: 700; text-align: center; color: var(--danger); }
 .couche-aide.aig-aide { margin-bottom: 0; }
+/* L'aiguillage de sortie du Backlog : le panneau descend en bas du plateau, et le fond est plus léger,
+   pour qu'on voie encore l'aiguillage (en haut à gauche de l'orbite) et le Backlog derrière. */
+.couche-fond.aig-fond-backlog { justify-content: flex-end; padding-bottom: 14px; background: rgba(13, 35, 41, 0.12); }
 
 /* Les trois vérifications du Test */
 .verifs { filter: drop-shadow(0 4px 10px rgba(13, 35, 41, 0.18)); animation: fondu 0.4s ease-out; }

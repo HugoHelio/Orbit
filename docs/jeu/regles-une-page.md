@@ -25,8 +25,8 @@ Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille ave
 ## Un cycle en 6 temps
 
 1. **Brief** : Vera, l'éditrice (jouée par l'animateur), donne les nouvelles du cycle.
-2. **Planning** : trier le feedback, choisir les fonctionnalités, noter le risque du cycle.
-3. **Build** : clarifier les specs et écrire un prompt pour PIX, faire soi-même les efforts.
+2. **Planning** : trier le feedback, choisir les fonctionnalités, assigner chaque tâche (PIX ou son responsable), clarifier les specs et écrire les prompts de PIX, noter le risque du cycle.
+3. **Build** : PIX code ses efforts, les humains font eux-mêmes les leurs.
 4. **Test** : vérifier (SCAN, code review, playtest), puis corriger ou publier quand même.
 5. **Release** : on publie. Les cartes Test encore cachées se révèlent.
 6. **Review** : on compte les gamers, la note et le score.
@@ -42,8 +42,8 @@ L'animateur lit le message de Vera et retourne la carte Événement du cycle. So
 - **Trier le feedback** (le chef de projet, 1 heure pour 2 cartes). Une carte Bug, Idée ou Pas fun se pose sur la fonctionnalité qu'elle cite. Si cette fonctionnalité est **déjà live**, un **ticket correctif** (1 effort) part de la Communauté vers le Backlog et refait tout le chemin ; la fonctionnalité reste live en attendant. Quand ce travail est publié, **la note monte de 0,5**. Les cartes Hors liste et Compliment s'écartent.
 - **Choisir** les fonctionnalités : au départ, 12 idées sont visibles : la première liste de votre équipe. Rangez celles que vous voulez faire dans le Backlog, par priorité, puis choisissez celles du cycle.
 - **Qui produit ? (l'aiguillage à la sortie du Backlog)** Pour chaque fonctionnalité qui part dans le cycle, choisissez :
-  - **PIX** : le ticket s'arrête à la station Prompt. Vite (jusqu'à 3 efforts par cycle), pour 1 token par effort, mais avec un risque : une carte Test cachée sous chaque effort.
-  - **Le responsable** (le programmeur pour « Prog », le designer pour « Design » et « Art ») : le ticket saute le Prompt et va au Build. Lent (2 heures par effort), mais sans risque.
+  - **PIX** : le ticket s'arrête à la station Planning et prompt (specs et prompt, pendant le Planning). Vite (jusqu'à 3 efforts par cycle), pour 1 token par effort, mais avec un risque : une carte Test cachée sous chaque effort.
+  - **Le responsable** (le programmeur pour « Prog », le designer pour « Design » et « Art ») : le ticket va droit au Build. Lent (2 heures par effort), mais sans risque.
 - **Idées de gamers :** 8 autres fonctionnalités sont cachées. Quand vous triez une carte Feedback qui cite l'une d'elles, elle apparaît et rejoint vos idées.
 - **Noter le risque du cycle** sur la feuille de score, en une phrase : ce qui pourrait mal tourner, et ce que vous faites contre. Après la release, cochez s'il est arrivé.
 
@@ -100,6 +100,7 @@ L'équipe choisit les fonctionnalités prêtes qu'elle publie. Les cartes Test e
 | **Planning** | Le moment où l'on décide quoi faire | **Release** | La sortie d'une nouvelle version du jeu |
 | **Build** | Fabriquer le jeu : faire les efforts | **Review** | Le bilan de fin de cycle |
 | **Prompt** | La consigne écrite que l'on donne à une IA | **Feedback** | Ce que les gamers disent du jeu |
+| **Assignation** | Donner un responsable à chaque tâche : PIX ou un humain (l'aiguillage de sortie du Backlog) | | |
 | **Specs** | Ce qu'une fonctionnalité doit faire, clarifié et listé avant le prompt ; elles servent aussi au plan de test | | |
 | **Gamer** | Un joueur de votre jeu vidéo, Star Squadron (à ne pas confondre avec vous, les joueurs d'Helioso Orbit) | | |
 | **Backlog** | La liste des fonctionnalités à faire | **MVP** | La plus petite version du jeu qui mérite des gamers |

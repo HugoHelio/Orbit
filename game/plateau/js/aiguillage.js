@@ -36,13 +36,14 @@
     return t(cle).replace("{nom}", t("nom." + S.equipe[resp]));
   }
 
-  // o : { sortie: "backlog" | "test", lignes: [{ f, choix, grises: { colonne: cléDeLaRaison }, detail: clé }] }
+  // o : { sortie: "backlog" | "test", lignes: [{ f, choix, grises: { colonne: cléDeLaRaison }, detail: clé }],
+  //       lire: le temps (ms, à ×1) pendant lequel le panneau reste ouvert une fois les choix faits (4500 par défaut) }
   // Renvoie une promesse, résolue quand le panneau se ferme.
   async function montrer(o) {
     const cols = COLONNES[o.sortie];
     Plateau.activerAiguillage(o.sortie, true);
 
-    const fond = h("div", "couche-fond aig-fond");
+    const fond = h("div", "couche-fond aig-fond aig-fond-" + o.sortie);
     couche.insertBefore(fond, couche.firstChild);
     const panneau = h("div", "aiguillage aig-" + o.sortie, undefined, fond);
     const entete = h("div", "aig-entete", undefined, panneau);
@@ -81,8 +82,8 @@
       return { l, ticket, boutons };
     });
 
-    const aide = h("div", "couche-aide", t(Pioches.estAuto() ? "pioche.continuer.auto" : "pioche.continuer"), fond);
-    aide.classList.add("aig-aide");
+    // Un bouton « Continuer » : on voit où cliquer (un clic n'importe où marche aussi).
+    const aide = h("button", "couche-bouton aig-aide", t("pioche.continuer"), fond);
     requestAnimationFrame(() => fond.classList.add("visible"));
 
     // Le choix se fait ligne par ligne : on voit l'équipe décider.
@@ -91,13 +92,13 @@
     await Anim.pause(900);
     for (const r of rangs) {
       r.ticket.classList.add("en-cours");
-      await Anim.pause(presse ? 80 : 500);
+      await Anim.pause(presse ? 80 : 700);
       if (r.l.choix) r.boutons[r.l.choix].classList.add("choisi");
       else {
         r.ticket.classList.add("attend");
         h("div", "aig-attend", t("aig.attend"), r.ticket);
       }
-      await Anim.pause(presse ? 80 : 700);
+      await Anim.pause(presse ? 80 : 900);
       r.ticket.classList.remove("en-cours");
     }
 
@@ -107,7 +108,7 @@
       const finir = () => { if (!fini) { fini = true; ok(); } };
       if (presse && Pioches.estAuto()) return finir();
       fond.addEventListener("click", finir, { once: true });
-      if (Pioches.estAuto()) Anim.pause(4500).then(finir);
+      if (Pioches.estAuto()) Anim.pause(o.lire || 4500).then(finir);
     });
     fond.classList.remove("visible");
     await Anim.pause(250);

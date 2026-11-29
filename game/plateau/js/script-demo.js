@@ -5,14 +5,15 @@
 //
 // Les étapes (champ « faire ») :
 //   temps      : change le temps du cycle (et le cycle : les jetons changent), allume une station, change le message de K6
-//   guide      : K6 explique un geste (texte : la clé ; ms : le temps de lire, à la vitesse ×1)
+//   guide      : K6 explique un geste (texte : la clé ; ms : le temps de lire, à la vitesse ×1 ;
+//                sansAttendre : true, l'étape suivante commence aussitôt)
 //   vera       : la bulle de Vera (texte: null pour la fermer)
 //   attendre   : une pause, en millisecondes (à la vitesse ×1)
 //   auBacklog  : des idées passent dans le Backlog
 //   aiguiller  : le panneau de décision. sortie "backlog" : choix "pix" (arrêt au Prompt) ou "resp" (droit au Build),
 //                sans choix le ticket attend au Backlog ; sortie "test" : choix "corriger" ou "publier".
 //                grises : les choix impossibles, avec la clé de leur raison ; detail : une ligne sous le ticket
-//   station    : allume une station
+//   station    : allume une station (id: null les éteint toutes)
 //   heure      : un jeton Heure vole du pilotage vers une station
 //   avancer    : des tickets passent à la station suivante (ensemble)
 //   effort     : un effort se remplit (qui: "humain" = 2 heures du responsable, "pix" = 1 token et une carte Test ;
@@ -24,7 +25,7 @@
 //   montrer    : fait apparaître des parties cachées au départ (parties : voir depart.cache)
 //   cacher     : fait disparaître des parties (par exemple "accueil", la carte de présentation du jeu)
 //   projecteur : attire le regard sur une chose (cible : "k6", "role:chef", "temps:brief", "partie:cycles" ; null l'éteint)
-//   zoom       : ouvre (backlog: true) ou ferme le zoom sur les Idées et le Backlog
+//   zoom       : ouvre (backlog: true) ou ferme le zoom sur les Idées et le Backlog ; backlog: "seul" ouvre le Backlog sans les Idées
 //   tableau    : gamers, note, score, MVP ; boucle : les anneaux des cycles terminés ; rappel : les jetons reviennent
 
 window.DEMO_SCRIPT = {
@@ -105,12 +106,19 @@ window.DEMO_SCRIPT = {
     { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c1.planning" },
     { faire: "zoom", backlog: true },
     { faire: "auBacklog", f: ["F02", "F07", "F09", "F06", "F13"] },
+    // PIX se présente : le Backlog se ferme et sa station s'éteint, pour que le regard aille vers PIX.
+    { faire: "zoom", backlog: false },
+    { faire: "station", id: null },
     { faire: "montrer", parties: ["pix"] },
     { faire: "projecteur", cible: "partie:pix" },
     { faire: "guide", texte: "guide.intro.pix" },
     { faire: "projecteur", cible: null },
-    { faire: "guide", texte: "guide.c1.aiguillage", ms: 3500 },
-    { faire: "aiguiller", sortie: "backlog", lignes: [
+    // Puis le Backlog se rouvre pour l'aiguillage, seul (sans les Idées) : les tickets en partent.
+    // Sa station reste éteinte : c'est l'aiguillage (le Y) qui s'allume. Le panneau s'ouvre avec le message de K6.
+    { faire: "zoom", backlog: "seul" },
+    { faire: "guide", texte: "guide.c1.aiguillage", sansAttendre: true },
+    // lire : le panneau reste ouvert longtemps, le temps de lire le message de K6 et le panneau.
+    { faire: "aiguiller", sortie: "backlog", lire: 15000, lignes: [
       { f: "F02", choix: "resp" },
       { f: "F07", choix: "resp" },
       { f: "F09", choix: "pix" },
@@ -120,10 +128,13 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.c1.voies", ms: 5000 },
 
     { faire: "zoom", backlog: false },
-    { faire: "temps", temps: "build", station: "prompt", guide: "guide.c1.build" },
+    // Toujours au Planning : la station Planning et prompt, où le chef de projet écrit les specs et les prompts.
+    { faire: "station", id: "prompt" },
+    { faire: "guide", texte: "guide.c1.prompt" },
     { faire: "heure", role: "chef", station: "prompt" },
     { faire: "heure", role: "chef", station: "prompt" },
-    { faire: "station", id: "build" },
+
+    { faire: "temps", temps: "build", station: "build", guide: "guide.c1.build" },
     { faire: "avancer", f: ["F09", "F13"] },
     { faire: "guide", texte: "guide.c1.pix", ms: 1500 },
     { faire: "effort", f: "F09", qui: "pix", sansCarte: true },
@@ -175,8 +186,10 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.c2.correctif", ms: 6000 },
     { faire: "trier" },
     { faire: "auBacklog", f: ["F17", "F18", "F10"] },
-    { faire: "guide", texte: "guide.c2.aiguillage", ms: 3500 },
-    { faire: "aiguiller", sortie: "backlog", lignes: [
+    { faire: "zoom", backlog: "seul" },
+    { faire: "station", id: null },
+    { faire: "guide", texte: "guide.c2.aiguillage", sansAttendre: true },
+    { faire: "aiguiller", sortie: "backlog", lire: 11000, lignes: [
       { f: "F17", choix: "pix" },
       { f: "F18", choix: "resp" },
       { f: "F10", choix: "resp" },
@@ -185,10 +198,12 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.c2.attente", ms: 4500 },
 
     { faire: "zoom", backlog: false },
-    { faire: "temps", temps: "build", station: "prompt", guide: "guide.c2.build" },
-    { faire: "montrer", parties: ["pioche-test"] },
+    { faire: "station", id: "prompt" },
+    { faire: "guide", texte: "guide.c2.prompt" },
     { faire: "heure", role: "chef", station: "prompt" },
-    { faire: "station", id: "build" },
+
+    { faire: "temps", temps: "build", station: "build", guide: "guide.c2.build" },
+    { faire: "montrer", parties: ["pioche-test"] },
     { faire: "avancer", f: ["F17"] },
     { faire: "effort", f: "F17", qui: "pix", carte: "T03" },
     { faire: "effort", f: "F17", qui: "pix", carte: "T13" },

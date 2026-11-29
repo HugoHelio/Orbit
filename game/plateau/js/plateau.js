@@ -104,14 +104,17 @@
 
   // Le Backlog est un zoom : ouvert, on voit les Idées et le Backlog à gauche ; fermé, le plateau seul.
   // Au départ, le Backlog est fermé : l'écran d'accueil reste simple.
+  // Le zoom : false (zones fermées), true (Idées et Backlog) ou "seul" (le Backlog seul, sans les Idées :
+  // pour l'aiguillage, le regard reste sur le Backlog).
   let zonesOuvertes = false, zoomEnCours = 0;
   function cadreVoulu() {
-    return zonesOuvertes ? [-345, 48, G.largeur + 325, G.hauteur - 58] : [40, 48, G.largeur - 60, G.hauteur - 58];
+    return zonesOuvertes === true ? [-345, 48, G.largeur + 325, G.hauteur - 58] : [40, 48, G.largeur - 60, G.hauteur - 58];
   }
   function cadrer() {
     zoomEnCours++;
     svg.setAttribute("viewBox", cadreVoulu().join(" "));
     svg.classList.toggle("zones-fermees", !zonesOuvertes);
+    svg.classList.toggle("zones-backlog-seul", zonesOuvertes === "seul");
   }
   // Le zoom glisse doucement d'un cadre à l'autre (ms : sa durée, à la vitesse ×1).
   // Renvoie une promesse, résolue quand le zoom est fini.
@@ -125,6 +128,7 @@
     const de = svg.getAttribute("viewBox").split(/\s+/).map(Number), vers = cadreVoulu();
     const duree = ms / ((window.Anim && Anim.vitesse) || 1), debut = performance.now(), moi = ++zoomEnCours;
     svg.classList.toggle("zones-fermees", !zonesOuvertes);
+    svg.classList.toggle("zones-backlog-seul", zonesOuvertes === "seul");
     return new Promise((ok) => {
       function image(maintenant) {
         if (moi !== zoomEnCours) return ok(zonesOuvertes);
@@ -290,9 +294,12 @@
     AIGUILLAGES.forEach((a) => {
       const p = surOrbite(a.angle);
       const ga = el("g", { class: "aiguillage-repere", "data-aiguillage": a.id, transform: `translate(${p.x},${p.y})` }, g);
-      el("circle", { r: 17, class: "aiguillage-rond" }, ga);
-      el("path", { d: "M0,10 V1 M0,1 L-7,-8 M0,1 L7,-8", class: "aiguillage-icone" }, ga);
-      el("text", { x: a.x, y: a.y, class: "aiguillage-nom", "text-anchor": a.ancre, texte: t("aiguillage.repere") }, ga);
+      // Le corps (halo, rond et Y) grossit et brille quand l'aiguillage est actif : c'est là que l'équipe décide.
+      const corps = el("g", { class: "aiguillage-corps" }, ga);
+      el("circle", { r: 30, class: "aiguillage-halo" }, corps);
+      el("circle", { r: 17, class: "aiguillage-rond" }, corps);
+      el("path", { d: "M0,10 V1 M0,1 L-7,-8 M0,1 L7,-8", class: "aiguillage-icone" }, corps);
+      el("text", { x: a.x, y: a.y, class: "aiguillage-nom", "text-anchor": a.ancre, texte: t("aiguillage.repere." + a.id) }, ga);
       el("title", { texte: t("aiguillage." + a.id + ".aide") }, ga);
     });
 
@@ -616,7 +623,8 @@
 
   function dessinerZones() {
     const zi = ZONES.idees, zb = ZONES.backlog;
-    const g = calques.zones;
+    // Les Idées sont dans leur propre groupe : on peut les cacher et ne garder que le Backlog.
+    const g = el("g", { class: "zone-idees" }, calques.zones);
     el("rect", { x: zi.x, y: zi.y, width: zi.l, height: zi.h, rx: 16, class: "zone-fond" }, g);
     el("text", { x: zi.x + 14, y: zi.y + 26, class: "zone-titre", texte: t("zone.idees.titre") }, g);
     el("text", { x: zi.x + 14, y: zi.y + 44, class: "zone-aide", texte: t("zone.idees.aide") }, g);
@@ -631,19 +639,20 @@
     el("text", { x: 38, y: 12, class: "zone-aide compte-cachees", texte: "" }, p);
 
     const hb = 46 + zb.places * TUILE.pas;
+    const gb = calques.zones;
     const pb = posStation("backlog"), r = G.rStation;
     const haut = { x: pb.x + r * Math.cos((232 * Math.PI) / 180), y: pb.y + r * Math.sin((232 * Math.PI) / 180) };
     const bas = { x: pb.x + r * Math.cos((136 * Math.PI) / 180), y: pb.y + r * Math.sin((136 * Math.PI) / 180) };
     const coin1 = { x: zb.x + zb.l, y: zb.y + 8 }, coin2 = { x: zb.x + zb.l, y: zb.y + hb - 90 };
-    el("path", { d: `M${haut.x},${haut.y} L${coin1.x},${coin1.y} L${coin2.x},${coin2.y} L${bas.x},${bas.y} Z`, class: "zoom-cone" }, g);
-    el("path", { d: `M${haut.x},${haut.y} L${coin1.x},${coin1.y} M${bas.x},${bas.y} L${coin2.x},${coin2.y}`, class: "zoom-trait" }, g);
-    el("rect", { x: zb.x, y: zb.y, width: zb.l, height: hb, rx: 14, class: "zone-fond backlog" }, g);
-    el("text", { x: zb.x + 12, y: zb.y + 24, class: "zone-titre", texte: t("zone.backlog.titre") }, g);
-    el("text", { x: zb.x + 12, y: zb.y + 40, class: "zone-aide", texte: t("zone.backlog.aide") }, g);
+    el("path", { d: `M${haut.x},${haut.y} L${coin1.x},${coin1.y} L${coin2.x},${coin2.y} L${bas.x},${bas.y} Z`, class: "zoom-cone" }, gb);
+    el("path", { d: `M${haut.x},${haut.y} L${coin1.x},${coin1.y} M${bas.x},${bas.y} L${coin2.x},${coin2.y}`, class: "zoom-trait" }, gb);
+    el("rect", { x: zb.x, y: zb.y, width: zb.l, height: hb, rx: 14, class: "zone-fond backlog" }, gb);
+    el("text", { x: zb.x + 12, y: zb.y + 24, class: "zone-titre", texte: t("zone.backlog.titre") }, gb);
+    el("text", { x: zb.x + 12, y: zb.y + 40, class: "zone-aide", texte: t("zone.backlog.aide") }, gb);
     for (let i = 0; i < zb.places; i++) {
       const y = zb.y + 50 + i * TUILE.pas;
-      el("rect", { x: zb.x + 26, y, width: zb.l - 34, height: TUILE.h, rx: 8, class: "place-vide" }, g);
-      el("text", { x: zb.x + 14, y: y + 25, class: "place-rang", "text-anchor": "middle", texte: String(i + 1) }, g);
+      el("rect", { x: zb.x + 26, y, width: zb.l - 34, height: TUILE.h, rx: 8, class: "place-vide" }, gb);
+      el("text", { x: zb.x + 14, y: y + 25, class: "place-rang", "text-anchor": "middle", texte: String(i + 1) }, gb);
     }
   }
 
@@ -996,7 +1005,7 @@
     const h = 22 + lignes.length * 21;
     const g = el("g", { class: "bulle bulle-vera" }, calques.bulles);
     let x, y, l = 430, forme;
-    if (zonesOuvertes) {
+    if (zonesOuvertes === true) {
       x = 88 - l; y = 112 - h / 2;
       const ym = 112;
       forme = `M${x + 12},${y} H${x + l - 12} Q${x + l},${y} ${x + l},${y + 12} V${ym - 9} L${x + l + 16},${ym} L${x + l},${ym + 9}

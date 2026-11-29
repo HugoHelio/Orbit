@@ -27,7 +27,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 **Le responsable** d'une fonctionnalité est indiqué sur sa carte : **Prog** = le programmeur ; **Design** et **Art** = le designer.
 
 **Les deux aiguillages** (deux décisions de pilotage sur l'orbite) :
-- **À la sortie du Backlog : qui produit ?** « PIX » : le ticket va à la station Prompt, où l'on écrit son prompt, puis PIX produit. « Le responsable » : le ticket saute le Prompt et va au Build, où le responsable le code (2 heures par effort).
+- **À la sortie du Backlog : qui produit ?** C'est l'assignation des tâches. « PIX » : le ticket va à la station Planning et prompt, où l'on écrit ses specs et son prompt pendant le Planning, puis PIX produit au Build. « Le responsable » : le ticket va droit au Build, où le responsable le code (2 heures par effort).
 - **À la sortie du Test, si un problème est trouvé : corriger ou publier ?** « Corriger » : 1 heure du responsable, le ticket recule au Build, l'effort fautif est refait, puis il revient au Test ; sans heure libre, il attend au Build le cycle suivant. « Publier quand même » : il part à la Release avec son défaut, et l'effet s'applique.
 
 **La note et le score.** La note du jeu est **sur 5** et commence à **3**. Elle baisse de 0,5 par bug publié (bloquant ou mineur), et quand la communauté se sent ignorée. Elle monte quand l'équipe **livre ce que les gamers demandent** : +0,5 par carte Feedback traitée. **Elle reste entre 1 et 5.** **Gamers = étoiles du jeu publié × 25**, recalculés à chaque release. **Score = gamers × note.** Sans MVP, il n'y a pas de gamers : le score vaut 0.
@@ -137,7 +137,7 @@ Pour chaque effort produit par PIX, une carte Test est glissée **face cachée**
 Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque palier de 100 gamers atteint pour la première fois** (une équipe à 250 gamers en a pioché 2 en tout), placée dans la file **Feedback → Backlog**. Le chef de projet les trie (1 heure pour 2 cartes).
 
 **Effet du tri (une seule règle pour Bug, Idée et Pas fun) :** on pose la carte sur la fonctionnalité citée.
-- Si la fonctionnalité est **déjà publiée**, un **ticket correctif** (1 effort, avec la carte Feedback) part de la Communauté vers le Backlog et refait tout le chemin : aiguillage, Prompt ou non, Build, Test, Release. La fonctionnalité **reste live** pendant ce temps (les gamers jouent à l'ancienne version), marquée « bug signalé » ou « amélioration demandée ». Quand le correctif est publié, **la note monte de 0,5**.
+- Si la fonctionnalité est **déjà publiée**, un **ticket correctif** (1 effort, avec la carte Feedback) part de la Communauté vers le Backlog et refait tout le chemin : aiguillage, Planning et prompt ou non, Build, Test, Release. La fonctionnalité **reste live** pendant ce temps (les gamers jouent à l'ancienne version), marquée « bug signalé » ou « amélioration demandée ». Quand le correctif est publié, **la note monte de 0,5**.
 - Si la fonctionnalité **n'est pas encore publiée**, la carte attend : la note monte quand la fonctionnalité est publiée.
 - **Hors liste / Compliment :** on l'écarte. Savoir dire non, c'est aussi du pilotage.
 
