@@ -13,7 +13,7 @@ Il fait partie de l'activité **Helioso** en préparation (lancement mi/fin 2027
 
 ## Où on en est et prochaine étape
 
-*À lire en premier à chaque session. Mis à jour à chaque décision (dernière mise à jour : 29 novembre 2026).*
+*À lire en premier à chaque session. Mis à jour à chaque décision (dernière mise à jour : 30 novembre 2026).*
 
 - L'utilisateur prépare le projet aussi en discussion avec Claude (chat), que Claude Code ne voit pas : **les décisions sont toujours reportées dans les documents du dépôt**. Si une demande contredit un document, le signaler et demander laquelle des deux fait foi.
 - **Fait :** GDD 0.29 (indicateurs de flux au débrief), GDD 0.28 (tokens IA dès le cycle 1, 23 pour la partie), cycle 2 renommé « Premiers retours et première mise à jour », builds SpacePlan renommées MVP, Mise à jour, Alpha, Beta, GDD 0.27 (station « Planning et prompt » : specs et prompts pendant le Planning ; l'aiguillage de sortie du Backlog est l'assignation des tâches), GDD 0.26 (l'heure de prompt sert d'abord à clarifier et lister les specs, qui servent aussi au plan de test), GDD 0.25 (le Nebulous Festival, organisé par l'éditeur, où l'on livre la Beta au cycle 5 ; logo d'Helioso Orbit et carte de présentation de la démo), GDD 0.24 (les cycles se comptent de 1 à 5), GDD 0.23 (4 heures égales par joueur et par cycle, coder un effort = 2 heures ; deux aiguillages, ticket correctif, bugs bloquants et mineurs, code review par le programmeur), étape 1 de la démo du plateau (`game/plateau/index.html`, plateau statique dans les deux thèmes), cartes, règles sur une page, simulateur, kit papier v1 (**abandonné le 29 nov. : Orbit est une expérience numérique, le papier n'est plus maintenu** ; le simulateur reste), inventaire des builds SpacePlan.
