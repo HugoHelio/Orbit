@@ -36,11 +36,30 @@
     if (e.parentElement) e.parentElement.classList.add("avec-projecteur");
   }
 
-  // K6 change de message : sa bulle s'anime, pour qu'on la regarde.
+  // K6 change de message : sa bulle s'anime, pour qu'on la regarde, et il le dit à voix haute.
+  // Renvoie une promesse qui se résout quand K6 a fini de parler.
   function guide(cle) {
     const e = document.getElementById("guide-texte");
     e.textContent = t(cle);
     Anim.rejouer(e.closest(".guide-bulle"), "nouveau");
+    return Voix.dire(t(cle), document.documentElement.lang);
+  }
+
+  // Le message reste au moins le temps de le lire, et au moins le temps que K6 finisse de parler.
+  function lireEtEcouter(ms, parole) { return Promise.all([pause(ms), parole]); }
+
+  // Le signal sonore du projecteur : chaque personnage a le sien ; un nouvel élément, un carillon ;
+  // les six temps, une note qui monte.
+  const TEMPS = ["brief", "planning", "build", "test", "release", "review"];
+  const EQUIPE = ["chef", "designer", "programmeur"];
+  function sonDuProjecteur(cible) {
+    if (!cible) return;
+    const [genre, id] = cible.split(":");
+    if (genre === "k6") Sons.jouer("k6");
+    else if (genre === "temps") Sons.jouer("temps", TEMPS.indexOf(id));
+    else if (genre === "role") Sons.jouer("equipe", EQUIPE.indexOf(id));
+    else if (id === "pix" || id === "scan" || id === "vera") Sons.jouer(id);
+    else Sons.jouer("nouveau");
   }
 
   // --- Ce que fait chaque étape --------------------------------------------------
@@ -53,16 +72,17 @@
       if (e.temps) etat.temps = e.temps;
       TableauDeBord.afficherTemps(document.getElementById("temps"), etat.cycle, etat.temps);
       TableauDeBord.afficherBoucles(etat.bouclesFaites, etat.cycle);
-      if (e.guide) guide(e.guide);
+      const parole = e.guide ? guide(e.guide) : null;
       if (e.station === null) Plateau.illuminerStation(null);
       else if (e.station) await Actions.station(e.station);
       // ms : un temps plus long, quand il y a aussi une animation à regarder.
       // sansAttendre : le message s'affiche et l'étape suivante (par exemple une pop-up) s'ouvre aussitôt.
       if (e.sansAttendre) { await pause(300); return; }
-      await pause(e.guide ? Math.max(e.ms || 700, tempsDeLecture(e.guide)) : 700);
+      await lireEtEcouter(e.guide ? Math.max(e.ms || 700, tempsDeLecture(e.guide)) : 700, parole);
     },
 
     async vera(e) {
+      if (e.texte) Sons.jouer("vera");
       Plateau.bulleVera(e.texte);
       if (e.texte) await pause(400);
     },
@@ -72,9 +92,9 @@
     // K6 explique un geste, la première fois qu'il arrive (ms : le temps de lire).
     // sansAttendre : le message s'affiche et l'étape suivante (par exemple un panneau) s'ouvre aussitôt.
     async guide(e) {
-      guide(e.texte);
+      const parole = guide(e.texte);
       if (e.sansAttendre) { await pause(300); return; }
-      await pause(Math.max(e.ms || 0, tempsDeLecture(e.texte)));
+      await lireEtEcouter(Math.max(e.ms || 0, tempsDeLecture(e.texte)), parole);
     },
 
     // Faire apparaître des parties du plateau, cachées au départ (voir depart.cache dans le script).
@@ -89,7 +109,7 @@
       await pause(e.ms || 600);
     },
 
-    async projecteur(e) { projecteur(e.cible); await pause(e.ms || 300); },
+    async projecteur(e) { projecteur(e.cible); sonDuProjecteur(e.cible); await pause(e.ms || 300); },
 
     // Le zoom sur les Idées et le Backlog : ouvert au Planning, fermé le reste du temps.
     async zoom(e) { await Plateau.basculerZones(e.backlog, 1000); await pause(200); },
@@ -119,7 +139,7 @@
     async fiche(e) { await FicheTicket.montrer(e); },
 
     // L'annonce d'un nouveau cycle : une grande carte, reliée au rond du cycle en haut à droite.
-    async annonce(e) { await AnnonceCycle.montrer(e); },
+    async annonce(e) { Sons.jouer("cycle"); await AnnonceCycle.montrer(e); },
 
     async aiguiller(e) {
       await Aiguillage.montrer(e);
@@ -257,6 +277,7 @@
   }
 
   function mettreEnPause() {
+    Voix.couper();     // K6 se tait
     enLecture = false; // l'étape en cours se termine, puis le lecteur s'arrête
     arret = null;
     majBarre();
@@ -274,6 +295,7 @@
   // Arrête net l'étape en cours (avant un retour en arrière ou un « recommencer ») :
   // les animations deviennent instantanées et les pop-up ouvertes se ferment sans attendre de clic.
   async function couper() {
+    Voix.couper();
     enLecture = false;
     arret = null;
     if (!enCours) return;

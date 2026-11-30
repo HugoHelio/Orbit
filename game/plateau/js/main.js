@@ -5,12 +5,22 @@
   const MEMOIRE = "helioso-orbit-plateau";
 
   // --- Préférences gardées en local (thème, son, langue) ---
-  const prefs = Object.assign({ theme: "clair", son: false, langue: "fr" },
+  // Le son (signaux et voix de K6) est activé par défaut dans la démo (30 nov. 2026).
+  // (« audio » remplace l'ancienne préférence « son », qui était coupée par défaut.)
+  const prefs = Object.assign({ theme: "clair", audio: true, langue: "fr" },
     JSON.parse(localStorage.getItem(MEMOIRE) || "{}"));
   // Raccourci de test : index.html?theme=sombre ou ?langue=en
   const url = new URLSearchParams(location.search);
   if (url.get("theme")) prefs.theme = url.get("theme");
   if (url.get("langue")) prefs.langue = url.get("langue");
+  // L'apparence de K6 (choisie le 30 nov. 2026) : le robot à visière ;
+  // index.html?k6=classique (le K6 de SpacePlan, avec son antenne) ou ?k6=prof (avec le chapeau), pour comparer.
+  const K6 = { visiere: "k6-visiere-tete.png", classique: "k6-classique-tete.png", prof: "k6-maitre-tete.png" };
+  const k6 = K6[url.get("k6")] ? url.get("k6") : "visiere";
+  const imageK6 = document.getElementById("guide-k6");
+  imageK6.src = "../../assets/personnages/" + K6[k6];
+  imageK6.closest(".guide").dataset.k6 = k6;
+
   function sauver() { localStorage.setItem(MEMOIRE, JSON.stringify(prefs)); }
 
   // --- Les textes : une clé, une version par langue ---
@@ -44,8 +54,9 @@
 
   function appliquerSon() {
     const b = document.getElementById("bouton-son");
-    b.dataset.etat = prefs.son ? "on" : "off";
-    b.title = t(prefs.son ? "bouton.son.on" : "bouton.son.off");
+    b.dataset.etat = prefs.audio ? "on" : "off";
+    b.title = t(prefs.audio ? "bouton.son.on" : "bouton.son.off");
+    Sons.activer(prefs.audio);
     b.setAttribute("aria-label", b.title);
   }
 
@@ -161,7 +172,7 @@
     appliquerTheme();
   });
   document.getElementById("bouton-son").addEventListener("click", () => {
-    prefs.son = !prefs.son;
+    prefs.audio = !prefs.audio;
     sauver();
     appliquerSon();
   });

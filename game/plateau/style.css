@@ -1092,6 +1092,9 @@ html, body {
 .guide-bulle { transition: margin-left 0.5s ease; }
 .guide.projecteur .guide-k6 { transform: scale(2.3); animation: k6-appel 1.1s ease-in-out infinite alternate; }
 .guide.projecteur .guide-bulle { margin-left: 46px; outline: 3px solid var(--accent); }
+/* Le K6 robot à visière a une tête plus large : un peu moins haute, et la bulle se pousse davantage sous le projecteur. */
+.guide[data-k6="visiere"] .guide-k6 { height: 32px; }
+.guide[data-k6="visiere"].projecteur .guide-bulle { margin-left: 66px; }
 .guide.projecteur .guide-texte { font-size: 16px; }
 @keyframes k6-appel {
   from { filter: drop-shadow(0 0 0 transparent); }

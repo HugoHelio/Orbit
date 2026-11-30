@@ -78,6 +78,7 @@
   }
 
   function retourner(carteEl, versLeRecto) {
+    Sons.jouer("carte");
     const interieur = carteEl.querySelector(".carte-interieur");
     const a = interieur.animate([
       { transform: `rotateY(${versLeRecto ? 0 : 180}deg)` },

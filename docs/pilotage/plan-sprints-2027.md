@@ -108,6 +108,10 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Feuille de score gamifiée du jeu numérique : score global, XP, niveau du studio, badges | S3 | Idée notée dans le GDD ; premier compteur dans le plateau |
 | ~~Impression finale du kit papier~~ | — | Abandonné (29 nov.) |
 | Relecture de la licence par un juriste | Avant la première vente | À faire |
+| **Personnaliser l'équipe au départ (jeu, pas la démo)** : à l'inscription, l'équipe choisit **le nom de son studio** (à la place d'Orbital Studio) | Avec le moteur de règles ou N1 | Idée (30 nov.) |
+| **Personnaliser le nom du jeu (jeu, pas la démo)** : l'équipe édite **le nom de son jeu** (à la place de Star Squadron). Le logo garde le même vaisseau pour tous ; seul le nom change, écrit en texte (pas en image). Le nom choisi s'affiche sur le plateau et **dans les builds SpacePlan** lancées pendant la partie (écran titre), à côté du vaisseau du logo | Avec les builds SpacePlan | Idée (30 nov.) |
+| Voix de K6 en fichiers : Paul enregistré hors ligne avec l'effet « robot métallique » (essai n° 5 du 30 nov.), quand le récit sera stable ; vérifier la licence des voix Windows | Après la démo | Idée (30 nov.) |
+| K6 en robot à visière : peaufiner l'image et revoir PIX et SCAN, qui étaient de la famille du K6 classique | Avant toute diffusion publique | À faire |
 
 ## Critères de décision, fin juin 2027
 
