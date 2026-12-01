@@ -154,23 +154,29 @@
       const attente = finDuSon + ECART - performance.now();
       if (attente > 0) await new Promise((ok) => setTimeout(ok, attente));
       if (monTour !== tour || silence()) return;
-      return new Promise((ok) => {
-        const u = new SpeechSynthesisUtterance(texte.replace(/\(★\)|★/g, ""));
-        const v = trouverVoix(langue || "fr");
-        if (v) u.voice = v;
-        u.lang = v ? v.lang : (langue === "en" ? "en-US" : "fr-FR");
-        // Plus rapide à ×2.
-        u.pitch = HAUTEUR;
-        u.rate = DEBIT * (Anim.vitesse > 1 ? 1.4 : 1);
-        let fini = false;
-        const finir = () => { if (!fini) { fini = true; ok(); } };
-        u.onend = finir;
-        u.onerror = finir;
-        // Une sécurité : si le navigateur ne dit jamais « fini », on n'attend pas plus que nécessaire.
-        setTimeout(finir, 2000 + texte.length * 120);
-        Voix.enCours = finir;
-        synth.speak(u);
-      });
+      // K6 dit le message phrase par phrase : les navigateurs (Chrome, Edge) coupent parfois une phrase
+      // trop longue au bout d'une quinzaine de secondes.
+      const phrases = texte.replace(/\(★\)|★/g, "").split(/(?<=[.!?…])\s+/).filter((p) => p.trim());
+      const v = trouverVoix(langue || "fr");
+      for (const phrase of phrases) {
+        if (monTour !== tour || silence()) return;
+        await new Promise((ok) => {
+          const u = new SpeechSynthesisUtterance(phrase);
+          if (v) u.voice = v;
+          u.lang = v ? v.lang : (langue === "en" ? "en-US" : "fr-FR");
+          // Plus rapide à ×2.
+          u.pitch = HAUTEUR;
+          u.rate = DEBIT * (Anim.vitesse > 1 ? 1.4 : 1);
+          let fini = false;
+          const finir = () => { if (!fini) { fini = true; ok(); } };
+          u.onend = finir;
+          u.onerror = finir;
+          // Une sécurité : si le navigateur ne dit jamais « fini », on n'attend pas plus que nécessaire.
+          setTimeout(finir, 2000 + phrase.length * 120);
+          Voix.enCours = finir;
+          synth.speak(u);
+        });
+      }
     },
     // Coupe la voix (pause, retour en arrière, recommencer, son coupé).
     couper() {
