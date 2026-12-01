@@ -98,21 +98,23 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.intro.orbite" },
 
     // --- Cycle 1, « le pitch » (4 heures chacun) ---------------------------------
-    { faire: "temps", cycle: 1, temps: "brief", station: null, guide: "guide.c1.brief" },
+    // Le Brief se joue à la station Brief et Backlog (GDD 0.30) : Vera, puis le choix des Must.
+    { faire: "temps", cycle: 1, temps: "brief", station: "backlog", guide: "guide.c1.brief" },
     { faire: "montrer", parties: ["vera"] },
     { faire: "vera", texte: "vera.V1" },
     { faire: "attendre", ms: 6500 },
     { faire: "vera", texte: null },
 
-    { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c1.planning" },
     { faire: "zoom", backlog: true },
+    { faire: "guide", texte: "guide.c1.musts" },
     { faire: "auBacklog", f: ["F02", "F07", "F09", "F06", "F13"] },
     // Lire un ticket : qui en est responsable (P ou D), ce qu'il rapporte (les étoiles), le travail qu'il demande (les efforts).
     { faire: "guide", texte: "guide.c1.ticket", sansAttendre: true },
     { faire: "fiche", f: "F13", lire: 24000 },
-    // PIX se présente : le Backlog se ferme et sa station s'éteint, pour que le regard aille vers PIX.
+    // Le Planning commence : qui fait quoi ? PIX se présente d'abord ; le Backlog se ferme et sa station
+    // s'éteint, pour que le regard aille vers PIX.
     { faire: "zoom", backlog: false },
-    { faire: "station", id: null },
+    { faire: "temps", temps: "planning", station: null, guide: "guide.c1.planning" },
     { faire: "montrer", parties: ["pix"] },
     { faire: "projecteur", cible: "partie:pix" },
     { faire: "guide", texte: "guide.intro.pix" },
@@ -183,6 +185,7 @@ window.DEMO_SCRIPT = {
     // La grande annonce « Cycle 2 », reliée par un trait au deuxième rond des cycles (Continuer pour passer).
     { faire: "annonce", cycle: 2, lire: 14000 },
     { faire: "projecteur", cible: null },
+    { faire: "station", id: "backlog" },
     { faire: "guide", texte: "guide.c2.brief" },
     // SCAN rejoint l'équipe : il se présente avant qu'on parle de lui (il grossit sous le projecteur, comme PIX).
     { faire: "montrer", parties: ["scan"] },
@@ -202,14 +205,15 @@ window.DEMO_SCRIPT = {
     { faire: "evenement", id: "E1" },
     { faire: "vera", texte: null },
 
-    { faire: "temps", temps: "planning", station: "backlog", guide: "guide.c2.planning", ms: 8000 },
+    // Toujours au Brief : le tri des feedbacks (les heures du chef de projet volent vers Brief et Backlog).
     { faire: "zoom", backlog: true },
+    { faire: "guide", texte: "guide.c2.tri", ms: 8000 },
     { faire: "montrer", parties: ["pioche-feedback"] },
     { faire: "feedback", id: ["FB18", "FB19", "FB02", "FB16"] },
-    { faire: "heure", role: "chef", station: "feedback" },
+    { faire: "heure", role: "chef", station: "backlog" },
     { faire: "trier" },
     { faire: "trier" },
-    { faire: "heure", role: "chef", station: "feedback" },
+    { faire: "heure", role: "chef", station: "backlog" },
     { faire: "trier" },
     { faire: "guide", texte: "guide.c2.correctif", ms: 6000 },
     { faire: "trier" },
@@ -228,9 +232,9 @@ window.DEMO_SCRIPT = {
       { f: "F20", choix: "idees", detail: "aig.detail.plustard" }
     ] },
     { faire: "auBacklog", f: ["F17", "F18", "F10"] },
+    // Le Planning commence par l'assignation des tâches : c'est l'aiguillage (le Y) qui s'allume.
     { faire: "zoom", backlog: "seul" },
-    { faire: "station", id: null },
-    { faire: "guide", texte: "guide.c2.aiguillage", sansAttendre: true },
+    { faire: "temps", temps: "planning", station: null, guide: "guide.c2.aiguillage", sansAttendre: true },
     { faire: "aiguiller", sortie: "backlog", lire: 11000, lignes: [
       { f: "F17", choix: "pix" },
       { f: "F18", choix: "resp" },
