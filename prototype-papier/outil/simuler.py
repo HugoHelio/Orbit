@@ -33,7 +33,8 @@ REGLES = dict(
     review_bugs=True,     # GDD 0.31 : la code review ne trouve que les bugs, comme SCAN ; le fun se juge au test de la version
     heures=4,             # GDD 0.23 : 4 heures par joueur et par cycle, toutes égales
     effort_humain=2,      # GDD 0.23 : coder un effort soi-même prend 2 heures (plus de jeton Prod)
-    note_depart=3.0, note_min=1.0, note_max=5.0,
+    note_depart=2.0,      # GDD 0.32 : la note des gamers commence à 2 (un premier jeu, encore très mince)
+    note_min=1.0, note_max=5.0,
     fb_note=True,         # simplification : tout feedback traité rapporte de la note (au lieu d'étoiles)
     pasfun_moins1=True,   # simplification : un Pas fun publié coûte 1 étoile (au lieu de la moitié)
     file_simple=True,     # simplification : à la release, plus de 4 cartes non triées = −0,5 (sans âge)

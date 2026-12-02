@@ -20,7 +20,7 @@ Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille ave
 | 🔷 | **Token IA** | Le budget IA du studio, comme les tokens que l'on paie pour utiliser une IA : **23 pour toute la partie**, qui ne se rechargent pas. Chaque effort fait par PIX et chaque test de SCAN coûte 1 token, dès le cycle 1. On le suit avec un marqueur sur la piste. |
 | 🟥 | **Carte Test** | Cachée sous chaque effort fait par PIX : elle dit ce que cache son travail, *OK*, *Bug bloquant*, *Bug mineur* ou *Pas fun*. Personne ne la regarde avant de tester. |
 | 🟨 | **Carte Feedback** | Ce que dit la communauté des gamers, de façon anonyme, à trier. |
-| 📈 | **Note** | La qualité du jeu aux yeux des gamers, de 1 à 5. Elle commence à 3. |
+| 📈 | **Note** | La qualité du jeu aux yeux des gamers, de 1 à 5. Elle commence à 2. |
 
 ## Un cycle en 6 temps
 

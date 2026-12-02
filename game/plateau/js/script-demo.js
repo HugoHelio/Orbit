@@ -52,7 +52,7 @@ window.DEMO_SCRIPT = {
     files: { "prompt-build": 0, "build-test": 0 },
     agents: { pix: { actif: false, bulle: false }, scan: { actif: false, bulle: false } },
     gamers: 0,
-    note: 3,
+    note: 2,
     score: 0,
     tokensRestants: 23,
     mvp: false,
@@ -174,7 +174,7 @@ window.DEMO_SCRIPT = {
     { faire: "tableau", mvp: true },
 
     { faire: "temps", temps: "review", station: "feedback", guide: "guide.c1.review" },
-    { faire: "tableau", gamers: 250, note: 3, score: 750 },
+    { faire: "tableau", gamers: 250, note: 2, score: 500 },
     { faire: "boucle", faites: 1 },
     { faire: "attendre", ms: 2500 },
     { faire: "rappel" },
@@ -295,10 +295,12 @@ window.DEMO_SCRIPT = {
     { faire: "publier", f: ["F17", "F18"] },
 
     { faire: "temps", temps: "review", station: "feedback", guide: "guide.c2.review" },
-    { faire: "tableau", gamers: 375, note: 4, score: 1500 },
+    { faire: "tableau", gamers: 375, note: 3, score: 1125 },
     { faire: "boucle", faites: 2 },
     { faire: "attendre", ms: 3000 },
     { faire: "feedback", id: ["FB12"] },
-    { faire: "temps", guide: "guide.fin" }
+    { faire: "temps", guide: "guide.fin" },
+    // La carte de fin, comme l'annonce d'un cycle : « Cycle 2 terminé », merci d'avoir suivi la démo.
+    { faire: "annonce", cycle: 2, fin: true, lire: 20000 }
   ]
 };

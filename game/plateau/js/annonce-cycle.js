@@ -1,4 +1,4 @@
-// L'annonce d'un nouveau cycle : une grande carte au centre du plateau (« Cycle 2 » et son titre),
+// L'annonce d'un nouveau cycle (ou la fin de la démo) : une grande carte au centre du plateau (« Cycle 2 » et son titre),
 // reliée par un trait en pointillé au rond de ce cycle, dans le compteur des cycles en haut à droite.
 // Elle se ferme par « Continuer », ou après un temps de lecture quand la démo se joue toute seule.
 // Les couleurs passent par les classes CSS (.annonce-…), jamais en dur.
@@ -38,17 +38,25 @@
   }
 
   // o : { cycle: le numéro du cycle qui commence, lire: le temps d'ouverture en ms à ×1 }
+  // o.fin : la carte de fin de la démo (le cycle o.cycle est terminé, merci d'avoir suivi la démo).
   async function montrer(o) {
     const couche = document.getElementById("couche-cartes");
     const fond = h("div", "couche-fond aig-fond annonce-fond");
     fond.style.cursor = "default";
     couche.insertBefore(fond, couche.firstChild);
-    const carte = h("div", "annonce-cycle", undefined, fond);
-    h("div", "annonce-fini", t("annonce.fini").replace("{n}", o.cycle - 1), carte);
-    h("div", "annonce-numero titre-police", t("tableau.cycle").replace("{n}", o.cycle), carte);
-    h("div", "annonce-titre", t("cycle." + o.cycle + ".titre"), carte);
-    h("p", "annonce-texte", t("annonce.texte").replace("{n}", o.cycle), carte);
-    const bouton = h("button", "couche-bouton aig-aide", t("pioche.continuer"), fond);
+    const carte = h("div", "annonce-cycle" + (o.fin ? " annonce-fin" : ""), undefined, fond);
+    if (o.fin) {
+      h("div", "annonce-fini", t("annonce.fini").replace("{n}", o.cycle), carte);
+      h("div", "annonce-numero titre-police", t("annonce.demo.titre"), carte);
+      h("div", "annonce-titre", t("annonce.demo.merci"), carte);
+      h("p", "annonce-texte", t("annonce.demo.texte"), carte);
+    } else {
+      h("div", "annonce-fini", t("annonce.fini").replace("{n}", o.cycle - 1), carte);
+      h("div", "annonce-numero titre-police", t("tableau.cycle").replace("{n}", o.cycle), carte);
+      h("div", "annonce-titre", t("cycle." + o.cycle + ".titre"), carte);
+      h("p", "annonce-texte", t("annonce.texte").replace("{n}", o.cycle), carte);
+    }
+    const bouton = h("button", "couche-bouton aig-aide", t(o.fin ? "annonce.demo.fermer" : "pioche.continuer"), fond);
 
     // Le rond du cycle qui commence clignote, et le trait le relie à la carte.
     const rond = document.querySelectorAll("#anneaux .anneau")[o.cycle - 1];

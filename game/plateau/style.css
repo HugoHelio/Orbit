@@ -378,10 +378,10 @@ html, body {
 @keyframes carte-test-flash-fond { 50% { fill: var(--danger); } }
 @keyframes carte-test-flash-texte { 50% { fill: var(--sur-danger); } }
 .carte-test.ok .carte-test-fond { fill: var(--accent); }
-.carte-test.bug .carte-test-fond { fill: var(--danger); }
+.carte-test.bug .carte-test-fond, .carte-test.pasfun .carte-test-fond { fill: var(--danger); }
 .plateau .carte-test-texte { font-size: 11px; font-weight: 900; fill: var(--text-muted); }
 .plateau .carte-test.ok .carte-test-texte { fill: var(--sur-accent); }
-.plateau .carte-test.bug .carte-test-texte { fill: var(--sur-danger); }
+.plateau .carte-test.bug .carte-test-texte, .plateau .carte-test.pasfun .carte-test-texte { fill: var(--sur-danger); }
 
 
 /* --- Les zones des fonctionnalités (Idées, Backlog, couloir) --------------- */
@@ -1139,6 +1139,7 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
 @keyframes annonce-entree { from { opacity: 0; transform: scale(0.8); } }
 .annonce-fini { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sun-text); }
 .annonce-numero { font-size: 64px; line-height: 1.05; margin-top: 4px; color: var(--accent); }
+.annonce-fin .annonce-numero { font-size: 48px; }
 .annonce-titre { font-size: 22px; font-weight: 800; margin-top: 2px; }
 .annonce-texte { font-size: 15px; color: var(--text-muted); margin: 12px 0 0; }
 .annonce-trait { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: visible; }

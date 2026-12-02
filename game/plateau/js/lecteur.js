@@ -77,8 +77,9 @@
 
   const FAIRE = {
     async temps(e) {
-      // Un nouveau cycle commence : les bulles des agents du cycle d'avant disparaissent.
-      if (e.cycle !== undefined && e.cycle !== etat.cycle) ["pix", "scan"].forEach((a) => Plateau.afficherBulle(a, false));
+      // Un nouveau temps (ou un nouveau cycle) commence : les bulles de PIX et de SCAN disparaissent,
+      // pour qu'une phrase ne reste pas affichée moment après moment.
+      if (e.temps || (e.cycle !== undefined && e.cycle !== etat.cycle)) ["pix", "scan"].forEach((a) => Plateau.afficherBulle(a, false));
       if (e.cycle !== undefined) etat.cycle = e.cycle;
       if (e.temps) etat.temps = e.temps;
       TableauDeBord.afficherTemps(document.getElementById("temps"), etat.cycle, etat.temps);
@@ -153,6 +154,7 @@
 
     // L'annonce d'un nouveau cycle : une grande carte, reliée au rond du cycle en haut à droite.
     async annonce(e) { Sons.jouer("cycle"); await AnnonceCycle.montrer(e); },
+    // fin: true : la carte de fin de la démo.
 
     async aiguiller(e) {
       await Aiguillage.montrer(e);

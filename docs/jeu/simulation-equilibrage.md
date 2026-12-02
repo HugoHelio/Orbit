@@ -173,6 +173,21 @@ Quatre variantes (1 500 parties par profil, même graine). On ajoute un profil t
 
 **Ce qu'on en retient.** La règle est neutre pour l'équilibre (0 à −1,1 %), le classement des profils ne change pas, et la chance pèse autant qu'avant. Les code reviews diminuent de moitié, parce qu'on ne relit plus ce que SCAN a déjà testé : le programmeur garde du temps pour coder. Les équipes qui vérifient tout font deux fois plus de tests de la version, puisque la code review ne voit plus le Pas fun.
 
+## Étude v6 : la note des gamers commence à 2 (2 décembre 2026, GDD 0.32)
+
+Avec les règles 0.31, 3 000 parties par profil, même graine, note de départ 3 puis 2 :
+
+| Profil | Score (départ 3) | Score (départ 2) | Écart | Note finale | Parties à 0 |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 965 | 1 417 | −27,9 % | 2,52 → 1,81 | 0 % |
+| Les élèves sérieux | 3 928 | 3 289 | −16,3 % | 4,58 → 3,81 | 0 % |
+| Les perfectionnistes | 3 555 | 2 987 | −16,0 % | 4,72 → 3,95 | 0 % |
+| Le chef de projet débordé | 1 909 | 1 361 | −28,7 % | 2,49 → 1,77 | 0 % |
+| Les artistes | 2 820 | 2 098 | −25,6 % | 3,59 → 2,66 | 0 % |
+| L'équipe experte | 4 139 | 3 692 | −10,8 % | 4,78 → 4,25 | 0 % |
+
+**Ce qu'on en retient.** Le classement ne change pas. Les équipes qui soignent la qualité perdent le moins : l'écart se creuse (l'équipe experte fait 2,1 fois le score des fonceurs avec un départ à 3, 2,6 fois avec un départ à 2). La note devient une vraie conquête : seules les équipes qui livrent les retours des gamers et vérifient leur travail dépassent 4. Le simulateur prend désormais `note_depart=2.0` par défaut.
+
 ## Historique : la version 1 de l'étude
 
 La première étude utilisait des robots à stratégie fixe et a conduit à 4 réglages :

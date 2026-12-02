@@ -18,8 +18,8 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 | Clarifier et lister les specs, puis écrire un prompt **simple** pour une fonctionnalité entière (1 carte Test tirée par effort de PIX ; les specs servent aussi au plan de test) | 1 heure | Chef de projet ou designer |
 | Clarifier et lister les specs, puis écrire un prompt **détaillé** pour une fonctionnalité entière (2 cartes Test tirées par effort, on garde la meilleure) | 2 heures | Chef de projet ou designer |
 | Coder 1 effort soi-même (aucune carte Test) | **2 heures** | Le responsable de la fonctionnalité |
-| Faire la **code review** d'1 effort produit par PIX (révèle sa carte Test, quelle qu'elle soit) | 1 heure | Le programmeur (garant du code) |
-| Faire un playtest d'une fonctionnalité (révèle un « Pas fun » sur tous ses efforts) | 1 heure | Designer |
+| Faire la **code review** d'1 effort produit par PIX (révèle un « Bug » ; un « Pas fun » reste caché, GDD 0.31) | 1 heure | Le programmeur (garant du code) |
+| Faire le test de la version d'une fonctionnalité (révèle un « Pas fun » sur tous ses efforts) | 1 heure | Designer |
 | Corriger un problème révélé (le ticket recule au Build ; jamais PIX) | 1 heure | Le responsable de la fonctionnalité |
 | PIX fait 1 effort (3 par cycle ; les efforts en trop attendent le cycle suivant) | 1 token | — |
 | SCAN teste 1 effort (révèle un « Bug », jamais un « Pas fun ») | 1 token | — |
@@ -57,7 +57,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 |---|---|---|
 | **Jeton Heure** | 12 (4 par joueur) | Au début du cycle, chaque joueur pose ses 4 jetons Heure sur son emplacement du poste de pilotage. Pour agir, il prend un jeton (2 pour coder un effort) et le pose sur la station où il agit (Prompt, Build, Test…). En fin de cycle, tous les jetons reviennent au poste de pilotage. Au débrief, on voit où l'équipe a passé son temps. |
 | **Pion Effort** | 15 | Un effort, c'est une part du travail d'une fonctionnalité. On pose un pion Effort sur une case grise de la carte Fonctionnalité dès que cet effort est fait (par un humain ou par PIX). Quand toutes les cases sont couvertes, la fonctionnalité est prête pour la release. Après sa release, ses pions reviennent dans la réserve. |
-| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 23), note (départ 3) et cycle (départ 1). |
+| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 23), note (départ 2) et cycle (départ 1). |
 
 ---
 
@@ -115,10 +115,10 @@ Pour chaque effort produit par PIX, une carte Test est glissée **face cachée**
 
 | Id | Type | Nombre | Révélé par | Effet s'il part en release |
 |---|---|---|---|---|
-| T01 – T12 | **OK** | 12 | Code review, test, playtest ou release | — |
+| T01 – T12 | **OK** | 12 | SCAN, code review ou release | — |
 | T13 – T14 | **Bug bloquant** | 2 | SCAN, code review ou release | Elle ne marche pas : **0 étoile** et −0,5 de note. Sur un Must : **MVP cassé** |
 | T15 – T17 | **Bug mineur** | 3 | SCAN, code review ou release | On peut jouer : elle garde ses étoiles, mais **−0,5 de note** |
-| T18 – T20 | **Pas fun** | 3 | Playtest du designer, code review ou release (**jamais par SCAN**) | La fonctionnalité **perd 1 étoile** tant qu'elle n'est pas corrigée |
+| T18 – T20 | **Pas fun** | 3 | Test de la version par le designer, ou release (**jamais par SCAN ni par la code review**, GDD 0.31) | La fonctionnalité **perd 1 étoile** tant qu'elle n'est pas corrigée |
 
 **Corriger un problème révélé** coûte 1 heure au responsable de la fonctionnalité (jamais PIX) : le ticket recule au Build, l'effort fautif est refait, puis la carte Test est défaussée et le ticket revient au Test. Une fonctionnalité déjà publiée avec son défaut se corrige par un **ticket correctif** (voir la section 5).
 
@@ -126,7 +126,7 @@ Pour chaque effort produit par PIX, une carte Test est glissée **face cachée**
 - *OK :* « Ça marche. Vraiment. » / « Propre. Ça fonctionne bien. » / « Rien à signaler. On peut publier. »
 - *Bug bloquant :* « Le jeu plante au deuxième niveau. » / « Le jeu se fige quand on tire trop vite. »
 - *Bug mineur :* « Le score se fige, puis repart n'importe comment. » / « L'alien touché met une seconde à disparaître. » / « Le vaisseau traverse parfois les aliens. Comme un fantôme. »
-- *Pas fun :* « Tout fonctionne. Cependant, le gamer n'aime pas le jeu et arrête de jouer au bout de 30 secondes. » / « Techniquement, nickel. Mais pas fun… » / « On gagne en 13 secondes. »
+- *Pas fun (2 déc. 2026 : un problème de gameplay concret, celui que le designer repère en jouant, pas une réaction de gamer) :* « On tire sans arrêt en gardant la barre d'espace enfoncée : plus besoin de viser, aucun défi. » / « Les aliens sont trop statiques et ne tirent pas assez : le jeu n'est pas gratifiant. » / « On gagne trop rapidement et la difficulté n'est pas progressive. »
 
 *Probabilités pour l'équilibrage : un effort a 40 % de risque de problème avec un prompt simple, environ 16 % avec un prompt détaillé.*
 
@@ -210,7 +210,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 - L'animateur lit le message de Vera (V1) : un jeu en pixel art dans l'esprit de Space Invaders, rien de plus. L'équipe reçoit sa **première liste de fonctionnalités** (les 12 de départ) : dans le récit, c'est elle qui l'a assemblée ; on la lui donne pour simplifier le cycle 1. Elle doit en déduire les 5 Must : qu'est-ce qui rend ce jeu jouable ?
 - Les actions sont les actions normales (heures, prompts, PIX), avec une exception pour ce cycle : **aucune carte Test**. Les efforts de PIX coûtent déjà 1 token chacun (au plus 3 : il en reste au moins 20 pour les cycles 2 à 5). Pas d'événement ni de feedback.
 - Capacité du cycle 1 : PIX produit jusqu'à 3 efforts (si le chef de projet écrit les prompts) et, comme il n'y a rien à tester ni à trier, **chaque humain peut produire 2 efforts** sur ses fonctionnalités. Soit 7 efforts pour les 6 efforts des Must : ils tiennent, **à condition de ne pas se disperser**.
-- Release : si les 5 Must sont livrés, 10 étoiles = **250 gamers**, et le score du cycle vaut 250 × 3 (la note de départ) = 750. Sinon : **0 gamer et 0 point**, et l'animateur le fait remarquer au leaderboard.
+- Release : si les 5 Must sont livrés, 10 étoiles = **250 gamers**, et le score du cycle vaut 250 × 2 (la note de départ) = 500. Sinon : **0 gamer et 0 point**, et l'animateur le fait remarquer au leaderboard.
 - Au cycle 2, une équipe à 250 gamers pioche **2 cartes Feedback**, plus 2 avec l'événement E1. Une équipe à 0 gamer ne pioche rien : personne ne parle d'un jeu qui n'existe pas.
 
 ---

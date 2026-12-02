@@ -367,6 +367,9 @@
       (async () => {
         let sens = 1;
         while (!fini) {
+          // Pendant un retour en arrière, l'animation est instantanée : sans cet arrêt, la boucle ne rendrait
+          // jamais la main et la page se figerait.
+          if (duree(520) < 5) return;
           const x0 = cible.x - 68 * sens, x1 = cible.x + 66 * sens;
           await tween(520, (p) => barre.setAttribute("x", (x0 + (x1 - x0) * p).toFixed(1)));
           sens = -sens;
