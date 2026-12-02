@@ -221,7 +221,7 @@
       el("rect", { x: 0, y: y - 9, width: 26, height: 8, rx: 4, class: "case-effort" + (qui ? " faite par-" + qui : "") }, g);
       el("text", { x: 38, y: y, class: "legende-texte", texte: t(cle) }, g);
     });
-    // Les petites cartes Test sous les efforts de PIX : ce qu'elles veulent dire.
+    // Les petites cartes Qualité sous les efforts de PIX : ce qu'elles veulent dire.
     const x2 = 268;
     el("text", { x: x2, y: -6, class: "legende-titre", texte: t("legende.test.titre") }, g);
     ["cachee", "ok", "bug"].forEach((etat, i) => {
@@ -714,7 +714,7 @@
   const COULOIR = { rx: 255, ry: 205 };
   // Où se rangent les tickets d'une même station (décalages [x, y] par rang) : du côté où il y a
   // de la place, jamais vers la planète ni vers le soleil. Sur les côtés, on empile vers le haut ou
-  // vers le bas (60 d'écart : les petites cartes Test sous un ticket ne touchent pas le suivant) ;
+  // vers le bas (60 d'écart : les petites cartes Qualité sous un ticket ne touchent pas le suivant) ;
   // en haut et en bas de l'orbite (Prompt, Release), on aligne à gauche et à droite.
   // La deuxième rangée de Prompt passe sous la première (sans toucher le soleil), celle de Release au-dessus.
   const RANGS = {
@@ -861,29 +861,30 @@
     return g;
   }
 
-  // Les cartes Test, cachées sous les efforts faits par PIX.
+  // Les cartes Qualité, cachées sous les efforts faits par PIX.
   // compact : sur un ticket du couloir, les cartes sont plus petites et à cheval sur le bord du bas,
   // pour ne pas déborder sur le ticket voisin.
   function poserCartesTest(g, v, x0, lc, ecart, H, compact) {
     const effortsPix = (v.efforts || []).map((q, i) => (q === "pix" ? i : -1)).filter((i) => i >= 0);
-    // Une carte Test vaut { id, revelee } : son type vient du paquet du scénario.
+    // Une carte Qualité vaut { id, revelee } : son type vient du paquet du scénario.
     (v.cartesTest || []).forEach((carte, k) => {
       const i = effortsPix[k] !== undefined ? effortsPix[k] : k;
       const def = S.cartes.test.find((c) => c.id === carte.id);
       const etat = carte.revelee && def ? def.type : "cachee";
       const c = el("g", {
-        class: "carte-test " + etat + (etat === "cachee" ? " cliquable" : ""), "data-carte": carte.id || "", "data-f": v.f,
+        class: "carte-test " + etat + (etat === "cachee" ? " cliquable" : "") + (carte.arrivant ? " arrivant" : "") + (etat === "cachee" && carte.testee ? " sans-bug" : ""),
+        "data-carte": carte.id || "", "data-f": v.f,
         transform: compact
           ? `translate(${x0 + i * (lc + ecart) + lc / 2},${H + 4}) scale(0.75)`
           : `translate(${x0 + i * (lc + ecart) + lc / 2},${H + 14})`
       }, g);
       miniCarteTest(c, etat);
       // L'infobulle dit ce qu'est cette petite carte (et ce qu'on peut en faire).
-      el("title", { texte: t("carte.test.aide." + etat) }, c);
+      el("title", { texte: t("carte.test.aide." + (etat === "cachee" && carte.testee ? "sansbug" : etat)) }, c);
     });
   }
 
-  // Une petite carte Test : « ? » cachée, « ✓ » OK, « ! » Bug ou Pas fun.
+  // Une petite carte Qualité : « ? » cachée, « ✓ » OK, « ! » Bug ou Pas fun.
   function miniCarteTest(c, etat) {
     el("rect", { x: -8, y: -10, width: 16, height: 21, rx: 3, class: "carte-test-fond" }, c);
     const lettre = etat === "cachee" ? t("carte.test.cachee") : etat === "ok" ? "✓" : "!";
@@ -891,7 +892,8 @@
   }
 
   // Les trois vérifications du Test (GDD 0.21), près de la station : qui, ce que ça coûte, ce que ça trouve.
-  // actif : la vérification en cours ("scan", "review", "playtest"), null pour aucune, false pour cacher le panneau.
+  // Le Test pose deux questions (GDD 0.31) : ça marche ? (SCAN ou code review, effort par effort) ; c'est fun ? (test de la version).
+  // actif : la vérification en cours ("scan", "review", "version"), null pour aucune, false pour cacher le panneau.
   function montrerVerifications(actif) {
     calques.panneaux.querySelectorAll(".verifs").forEach((e) => e.remove());
     if (actif === false) return;
@@ -899,7 +901,7 @@
     const g = el("g", { class: "verifs", transform: "translate(724,648)" }, calques.panneaux);
     el("rect", { x: 0, y: 0, width: l, height: h, rx: 12, class: "verifs-fond" }, g);
     el("text", { x: 12, y: 20, class: "verifs-titre", texte: t("verif.titre") }, g);
-    [["scan", null], ["review", "programmeur"], ["playtest", "designer"]].forEach(([id, role], i) => {
+    [["scan", null], ["review", "programmeur"], ["version", "designer"]].forEach(([id, role], i) => {
       const y = 28 + i * 26;
       const r = el("g", { class: "verif" + (actif === id ? " active" : ""), "data-verif": id, transform: `translate(0,${y})` }, g);
       el("rect", { x: 6, y: 0, width: l - 12, height: 23, rx: 7, class: "verif-fond" }, r);
@@ -945,7 +947,7 @@
 
   function viderTickets() { calques.tickets.innerHTML = ""; }
 
-  // Redessiner un ticket après un changement (un effort fait, une carte Test ajoutée ou retournée).
+  // Redessiner un ticket après un changement (un effort fait, une carte Qualité ajoutée ou retournée).
   function majTicket(f, changer) {
     const memo = tickets[f];
     if (!memo) return;

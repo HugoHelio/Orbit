@@ -48,6 +48,17 @@
   // Le message reste au moins le temps de le lire, et au moins le temps que K6 finisse de parler.
   function lireEtEcouter(ms, parole) { return Promise.all([pause(ms), parole]); }
 
+  // Un message « sansAttendre » laisse la suite démarrer pendant que K6 parle encore.
+  // Le message suivant attend qu'il ait fini (et le temps de lire) : K6 n'est jamais coupé au milieu d'une phrase.
+  let paroleEnSuspens = null;
+  function laisserParler(cle, parole) { paroleEnSuspens = lireEtEcouter(tempsDeLecture(cle), parole); }
+  async function attendreLaParole() {
+    if (!paroleEnSuspens) return;
+    const p = paroleEnSuspens;
+    paroleEnSuspens = null;
+    await p;
+  }
+
   // Le signal sonore du projecteur : chaque personnage a le sien ; un nouvel élément, un carillon ;
   // les six temps, une note qui monte.
   const TEMPS = ["brief", "planning", "build", "test", "release", "review"];
@@ -72,12 +83,13 @@
       if (e.temps) etat.temps = e.temps;
       TableauDeBord.afficherTemps(document.getElementById("temps"), etat.cycle, etat.temps);
       TableauDeBord.afficherBoucles(etat.bouclesFaites, etat.cycle);
+      if (e.guide) await attendreLaParole();
       const parole = e.guide ? guide(e.guide) : null;
       if (e.station === null) Plateau.illuminerStation(null);
       else if (e.station) await Actions.station(e.station);
       // ms : un temps plus long, quand il y a aussi une animation à regarder.
       // sansAttendre : le message s'affiche et l'étape suivante (par exemple une pop-up) s'ouvre aussitôt.
-      if (e.sansAttendre) { await pause(300); return; }
+      if (e.sansAttendre) { if (parole) laisserParler(e.guide, parole); await pause(300); return; }
       await lireEtEcouter(e.guide ? Math.max(e.ms || 700, tempsDeLecture(e.guide)) : 700, parole);
     },
 
@@ -92,8 +104,9 @@
     // K6 explique un geste, la première fois qu'il arrive (ms : le temps de lire).
     // sansAttendre : le message s'affiche et l'étape suivante (par exemple un panneau) s'ouvre aussitôt.
     async guide(e) {
+      await attendreLaParole();
       const parole = guide(e.texte);
-      if (e.sansAttendre) { await pause(300); return; }
+      if (e.sansAttendre) { laisserParler(e.texte, parole); await pause(300); return; }
       await lireEtEcouter(Math.max(e.ms || 0, tempsDeLecture(e.texte)), parole);
     },
 
@@ -172,6 +185,11 @@
       await pause(250);
     },
 
+    // Les cartes Qualité glissent une à une sous les efforts que PIX vient de faire (cartes : leurs id, dans l'ordre).
+    async cartesTest(e) {
+      for (const id of e.cartes) await Pioches.poserCarteTest(id, e.f);
+    },
+
     async evenement(e) { await Pioches.piocher("evenement", e.id); },
 
     async feedback(e) {
@@ -186,9 +204,9 @@
 
     async codeReview(e) { await Actions.codeReview(e.f, e.carte); await pause(400); },
 
-    async playtest(e) { await Actions.playtest(e.f, e.carte); await pause(400); },
+    async testVersion(e) { await Actions.testVersion(e.f); await pause(400); },
 
-    // Le panneau des trois vérifications du Test : actif ("scan", "review", "playtest"), null, ou false pour le cacher.
+    // Le panneau des trois vérifications du Test : actif ("scan", "review", "version"), null, ou false pour le cacher.
     async verifs(e) { Plateau.montrerVerifications(e.actif === undefined ? null : e.actif); await pause(e.ms || 300); },
 
     async reveler(e) { await Pioches.reveler(e.carte); await pause(400); },
@@ -277,7 +295,7 @@
   }
 
   function mettreEnPause() {
-    Voix.couper();     // K6 se tait
+    Voix.couper(); paroleEnSuspens = null;     // K6 se tait
     enLecture = false; // l'étape en cours se termine, puis le lecteur s'arrête
     arret = null;
     majBarre();
@@ -295,7 +313,7 @@
   // Arrête net l'étape en cours (avant un retour en arrière ou un « recommencer ») :
   // les animations deviennent instantanées et les pop-up ouvertes se ferment sans attendre de clic.
   async function couper() {
-    Voix.couper();
+    Voix.couper(); paroleEnSuspens = null;
     enLecture = false;
     arret = null;
     if (!enCours) return;

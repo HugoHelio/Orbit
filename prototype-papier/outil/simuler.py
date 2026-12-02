@@ -30,6 +30,7 @@ REGLES = dict(
     humain_c5=4,
     feedback_prod=True,
     review_par_P=True,    # GDD 0.22 : la code review revient au programmeur (garant du code), pas au responsable
+    review_bugs=True,     # GDD 0.31 : la code review ne trouve que les bugs, comme SCAN ; le fun se juge au test de la version
     heures=4,             # GDD 0.23 : 4 heures par joueur et par cycle, toutes égales
     effort_humain=2,      # GDD 0.23 : coder un effort soi-même prend 2 heures (plus de jeton Prod)
     note_depart=3.0, note_min=1.0, note_max=5.0,
@@ -239,14 +240,22 @@ class Partie:
             for f in prets:
                 for b in f["blocks"]:
                     rev = "P" if R["review_par_P"] else f["resp"]
-                    if b["by"] == "PIX" and not b["k"] and pa[rev] > 0 and self.r.random() < p["relire"]:
+                    # GDD 0.31 : on ne relit pas un effort que SCAN a déjà testé (même question : y a-t-il un bug ?)
+                    deja = b["s"] if R["review_bugs"] else False
+                    if b["by"] == "PIX" and not b["k"] and not deja and pa[rev] > 0 and self.r.random() < p["relire"]:
                         if self.agit(pa, rev):
-                            b["k"] = True; self.temps += D["relecture"]; self.log["relectures"] += 1
+                            self.temps += D["relecture"]; self.log["relectures"] += 1
+                            b["s"] = True
+                            if not R["review_bugs"] or b["c"] in BUGS:
+                                b["k"] = True
             for f in prets:
-                if pa["D"] > 0 and any(b["by"] == "PIX" and not b["k"] for b in f["blocks"]) and self.r.random() < p["playtest"]:
+                # Le test de la version (le designer joue la fonctionnalité entière) : utile s'il reste un effort de PIX
+                # dont on ne sait pas s'il est fun (GDD 0.31 : un effort sans bug connu peut encore être Pas fun).
+                if pa["D"] > 0 and any(b["by"] == "PIX" and not b["k"] and not b.get("j") for b in f["blocks"])                         and self.r.random() < p["playtest"]:
                     if self.agit(pa, "D"):
                         self.temps += D["playtest"]; self.log["playtests"] += 1
                         for b in f["blocks"]:
+                            b["j"] = True
                             if b["c"] == "pasfun":
                                 b["k"] = True
             for f in prets:

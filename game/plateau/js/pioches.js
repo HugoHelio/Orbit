@@ -1,7 +1,7 @@
 // Les pioches de cartes virtuelles : Événements, Feedback et Test.
 // On clique sur une pioche : la carte du dessus vole au centre du plateau, se retourne
-// (sauf une carte Test, qui reste cachée), puis part à sa place.
-// On clique sur une carte Test cachée sous un ticket : elle se retourne.
+// (sauf une carte Qualité, qui reste cachée), puis part à sa place.
+// On clique sur une carte Qualité cachée sous un ticket : elle se retourne.
 // Plus tard, le script de la démo (puis le moteur de règles) appellera les mêmes fonctions :
 // Pioches.piocher("feedback", "FB04"), Pioches.reveler("T13")…
 
@@ -45,7 +45,7 @@
   }
 
   // Tirer une carte sans animation (pour préparer l'état de départ).
-  // filtreType : par exemple "ok" pour tirer une carte Test OK.
+  // filtreType : par exemple "ok" pour tirer une carte Qualité OK.
   function tirerSilencieux(type, filtreType, id) {
     const pile = piles[type];
     const i = id ? pile.findIndex((c) => c.id === id) : filtreType ? pile.findIndex((c) => c.type === filtreType) : 0;
@@ -218,7 +218,7 @@
   // --- Piocher ---------------------------------------------------------------
 
   // type : "evenement", "feedback" ou "test". id (facultatif) : une carte précise (pour le script).
-  // f (carte Test seulement) : la fonctionnalité sur laquelle PIX travaille.
+  // f (carte Qualité seulement) : la fonctionnalité sur laquelle PIX travaille.
   async function piocher(type, id, f) {
     if (occupe) return;
     if (type === "test") return piocherTest(id, f);
@@ -250,7 +250,7 @@
     occupe = false;
   }
 
-  // Une carte Test se pioche quand PIX fait un effort : elle reste face cachée sous le ticket.
+  // Une carte Qualité se pioche quand PIX fait un effort : elle reste face cachée sous le ticket.
   // PIX travaille sur la fonctionnalité donnée, sinon sur celle qu'on a choisie (si elle est en Build),
   // sinon sur la première de Build qui a encore un effort à faire.
   async function piocherTest(id, f) {
@@ -277,7 +277,7 @@
       Object.assign(centreDe(Plateau.elementTicket(cible.f)), { l: 26 }), 600, 0.3);
     el.remove();
 
-    // PIX fait l'effort (1 token) et la carte Test se glisse dessous, face cachée.
+    // PIX fait l'effort (1 token) et la carte Qualité se glisse dessous, face cachée.
     Plateau.majTicket(cible.f, (v) => {
       v.efforts = (v.efforts || []).concat("pix");
       v.cartesTest = (v.cartesTest || []).concat({ id: carte.id, revelee: false });
@@ -293,7 +293,34 @@
     occupe = false;
   }
 
-  // --- Révéler une carte Test cachée sous un ticket ---------------------------
+  // Au cycle 2 de la démo, en deux temps pour qu'on comprenne : PIX a d'abord codé ses efforts (les cases
+  // se remplissent), puis chaque carte Qualité vole de la pioche vers sa place, sous un effort de PIX, et clignote.
+  async function poserCarteTest(id, f) {
+    const v = Plateau.ticket(f);
+    if (!v) return;
+    const nPix = (v.efforts || []).filter((q) => q === "pix").length;
+    if ((v.cartesTest || []).length >= nPix) return;      // chaque effort de PIX a déjà sa carte
+    const carte = sortir("test", id);
+    if (!carte) return;
+    occupe = true;
+    majCompteurs();
+    // La place de la carte apparaît (invisible) sous l'effort, pour savoir où viser.
+    Plateau.majTicket(f, (x) => { x.cartesTest = (x.cartesTest || []).concat({ id: carte.id, revelee: false, arrivant: true }); });
+    const el = creerCarte("test", carte);
+    const depart = centreDe(Plateau.elementPioche("test"));
+    const haut = Object.assign({}, depart, { y: depart.y - 120, l: depart.l * 1.6 });
+    Sons.jouer("carte");
+    await voler(el, depart, haut, 380);
+    await voler(el, haut, Object.assign(centreDe(Plateau.elementCarteTest(carte.id)), { l: 20 }), 650, 0.6);
+    el.remove();
+    Plateau.majTicket(f, (x) => { x.cartesTest = x.cartesTest.map((c) => (c.id === carte.id ? { id: c.id, revelee: false } : c)); });
+    const mini = Plateau.elementCarteTest(carte.id);
+    if (mini && window.Anim) Anim.rejouer(mini, "flash");
+    await (window.Anim ? Anim.pause(1300) : Promise.resolve());   // le temps de voir la carte clignoter
+    occupe = false;
+  }
+
+  // --- Révéler une carte Qualité cachée sous un ticket ---------------------------
 
   async function reveler(id) {
     if (occupe) return;
@@ -509,5 +536,5 @@
     if (oui) attentes.forEach((a) => a.lancer());
   }
 
-  window.Pioches = { avis, init, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, reveler, deplacer, trier };
+  window.Pioches = { avis, init, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, reveler, deplacer, trier };
 })();

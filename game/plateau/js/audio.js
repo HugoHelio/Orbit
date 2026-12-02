@@ -143,6 +143,13 @@
   const DEBIT = +(reglage.get("debit") || 0.95);
   let tour = 0;       // chaque nouvelle phrase (ou coupure) annule la phrase qui attendait encore
 
+  // Les mots que la voix lit de travers (scénario, « prononciation ») sont remplacés par leur orthographe à dire.
+  // Seulement pour la voix : le texte affiché ne change pas.
+  function prononcer(texte, langue) {
+    const liste = (window.SCENARIO && SCENARIO.prononciation && SCENARIO.prononciation[langue]) || [];
+    return liste.reduce((s, [mot, dit]) => s.replace(new RegExp("\\b" + mot + "\\b", "gi"), dit), texte);
+  }
+
   const Voix = {
     // Dit un texte ; la promesse se résout quand K6 a fini de parler (ou s'il ne parle pas).
     // Si un signal sonore joue, K6 attend qu'il finisse, puis un petit silence, avant de parler.
@@ -156,7 +163,7 @@
       if (monTour !== tour || silence()) return;
       // K6 dit le message phrase par phrase : les navigateurs (Chrome, Edge) coupent parfois une phrase
       // trop longue au bout d'une quinzaine de secondes.
-      const phrases = texte.replace(/\(★\)|★/g, "").split(/(?<=[.!?…])\s+/).filter((p) => p.trim());
+      const phrases = prononcer(texte, langue || "fr").replace(/\(★\)|★/g, "").split(/(?<=[.!?…])\s+/).filter((p) => p.trim());
       const v = trouverVoix(langue || "fr");
       for (const phrase of phrases) {
         if (monTour !== tour || silence()) return;

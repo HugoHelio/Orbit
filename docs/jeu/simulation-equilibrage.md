@@ -158,6 +158,21 @@ Quatre variantes (1 500 parties par profil, même graine). On ajoute un profil t
 
 **Décision (27 nov. 2026, GDD 0.23) : la variante D est adoptée.** Le simulateur la prend par défaut (`heures=4`, `effort_humain=2`, plus de plafond d'efforts humains).
 
+## Étude v5 : le Test en deux questions (2 décembre 2026, GDD 0.31)
+
+**La règle testée.** La code review du programmeur ne trouve plus que les bugs, comme SCAN, et on ne relit plus un effort déjà testé par SCAN. Le fun se juge au **test de la version** : le designer joue la fonctionnalité entière (1 heure) et trouve tous ses Pas fun. Option `review_bugs` du simulateur (activée par défaut). 3 000 parties par profil, même graine, avant et après :
+
+| Profil | Score avant | Score après | Écart | Bugs publiés | Code reviews | Tests de la version | Tests SCAN |
+|---|---|---|---|---|---|---|---|
+| Les fonceurs | 1 987 | 1 965 | −1,1 % | 2,06 → 2,06 | 0,2 → 0,2 | 0,1 → 0,1 | 2,0 → 2,1 |
+| Les élèves sérieux | 3 945 | 3 928 | −0,4 % | 0,70 → 0,69 | 1,4 → 0,7 | 0,5 → 0,5 | 6,6 → 6,5 |
+| Les perfectionnistes | 3 557 | 3 555 | 0,0 % | 0,07 → 0,03 | 5,7 → 1,3 | 1,9 → 3,8 | 7,8 → 7,8 |
+| Le chef de projet débordé | 1 923 | 1 909 | −0,7 % | 1,17 → 1,11 | 0,7 → 0,3 | 0,4 → 0,4 | 5,3 → 5,3 |
+| Les artistes | 2 844 | 2 820 | −0,8 % | 1,41 → 1,39 | 0,7 → 0,4 | 4,2 → 4,3 | 4,2 → 4,2 |
+| L'équipe experte | 4 154 | 4 139 | −0,3 % | 0,54 → 0,53 | 1,3 → 0,6 | 2,9 → 3,0 | 8,0 → 8,0 |
+
+**Ce qu'on en retient.** La règle est neutre pour l'équilibre (0 à −1,1 %), le classement des profils ne change pas, et la chance pèse autant qu'avant. Les code reviews diminuent de moitié, parce qu'on ne relit plus ce que SCAN a déjà testé : le programmeur garde du temps pour coder. Les équipes qui vérifient tout font deux fois plus de tests de la version, puisque la code review ne voit plus le Pas fun.
+
 ## Historique : la version 1 de l'étude
 
 La première étude utilisait des robots à stratégie fixe et a conduit à 4 réglages :

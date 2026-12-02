@@ -69,12 +69,12 @@
       return Anim.remplirEffort(f, "humain");
     },
 
-    // PIX fait 1 effort (1 token) : une carte Test est tirée et se glisse dessous, face cachée.
+    // PIX fait 1 effort (1 token) : une carte Qualité est tirée et se glisse dessous, face cachée.
     async effortPix(f, idCarte) {
       return Pioches.piocher("test", idCarte, f);
     },
 
-    // Au cycle 1, PIX travaille sans carte Test, mais chaque effort coûte déjà 1 token.
+    // Au cycle 1, PIX travaille sans carte Qualité, mais chaque effort coûte déjà 1 token.
     async effortPixSansCarte(f) {
       etat.tokensRestants = Math.max(0, etat.tokensRestants - 1);
       majTokens();
@@ -88,7 +88,7 @@
       return true;
     },
 
-    // « Corriger » (la petite boucle, GDD 0.21) : le ticket recule au Build (flèche rouge), la carte Test
+    // « Corriger » (la petite boucle, GDD 0.21) : le ticket recule au Build (flèche rouge), la carte Qualité
     // est défaussée, l'effort fautif se vide, le responsable le refait (1 heure, jamais PIX),
     // puis le ticket revient au Test.
     async corriger(f, idCarte) {
@@ -125,26 +125,37 @@
       return true;
     },
 
-    // La code review (GDD 0.22) : le programmeur, garant du code, relit 1 effort de PIX (1 heure).
-    // Elle trouve tout : la carte Test se retourne.
+    // La code review (GDD 0.22 et 0.31) : le programmeur, garant du code, relit 1 effort de PIX (1 heure).
+    // Comme SCAN, elle ne cherche que les bugs : une carte OK ou Bug se retourne ; une carte Pas fun
+    // reste cachée, marquée « sans bug » (seul le test de la version voit le Pas fun).
     async codeReview(f, idCarte) {
+      const v = Plateau.ticket(f);
+      const carte = (v.cartesTest || []).find((c) => (idCarte ? c.id === idCarte : !c.revelee && !c.testee));
+      if (!carte) return false;
       Plateau.montrerVerifications("review");
       if (!(await Actions.heure("programmeur", "test"))) return false;
       const arreter = Anim.examiner(f, "review");
       await Anim.pause(1300);
       arreter();
-      await Pioches.reveler(idCarte);
+      const def = S.cartes.test.find((c) => c.id === carte.id);
+      if (def.type === "pasfun") Plateau.majTicket(f, () => { carte.testee = true; });
+      else await Pioches.reveler(carte.id);
       return true;
     },
 
-    // Le playtest : le designer, garant du fun, joue à la fonctionnalité (1 heure). Il trouve les Pas fun.
-    async playtest(f, idCarte) {
-      Plateau.montrerVerifications("playtest");
+    // Le test de la version (GDD 0.31) : le designer, garant du fun, joue la fonctionnalité entière
+    // dans la nouvelle version (1 heure). Il trouve tous ses Pas fun d'un coup.
+    async testVersion(f) {
+      Plateau.montrerVerifications("version");
       if (!(await Actions.heure("designer", "test"))) return false;
-      const arreter = Anim.examiner(f, "playtest");
+      const arreter = Anim.examiner(f, "version");
       await Anim.pause(1500);
       arreter();
-      await Pioches.reveler(idCarte);
+      const v = Plateau.ticket(f);
+      for (const c of (v.cartesTest || []).filter((x) => !x.revelee)) {
+        const def = S.cartes.test.find((d) => d.id === c.id);
+        if (def.type === "pasfun") await Pioches.reveler(c.id);
+      }
       return true;
     },
 
@@ -165,7 +176,8 @@
       carte.testee = true;
       const def = S.cartes.test.find((c) => c.id === carte.id);
       if (def.type === "pasfun") {
-        // SCAN ne voit pas l'ennui : la carte reste cachée.
+        // SCAN ne voit pas l'ennui : la carte reste cachée, marquée « sans bug » (contour plein).
+        Plateau.majTicket(f, () => {});
         Plateau.afficherBulle("scan", true);
         avis("avis.scan.pasfun", f);
       } else {

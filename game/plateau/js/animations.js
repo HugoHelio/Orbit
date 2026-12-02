@@ -308,7 +308,7 @@
     return true;
   }
 
-  // Une vérification humaine : une loupe (code review) ou une manette (playtest) au-dessus du ticket.
+  // Une vérification humaine : une loupe (code review) ou une manette (test de la version) au-dessus du ticket.
   // Renvoie une fonction pour arrêter.
   function examiner(f, sorte) {
     const O = Plateau.outils;

@@ -17,11 +17,12 @@
 //   station    : allume une station (id: null les éteint toutes)
 //   heure      : un jeton Heure vole du pilotage vers une station
 //   avancer    : des tickets passent à la station suivante (ensemble)
-//   effort     : un effort se remplit (qui: "humain" = 2 heures du responsable, "pix" = 1 token et une carte Test ;
-//                sansCarte: true au cycle 1) ; carte : la carte Test tirée (pour que la démo soit toujours la même)
+//   cartesTest : les cartes Qualité volent une à une sous les efforts déjà faits par PIX (f, cartes : leurs id)
+//   effort     : un effort se remplit (qui: "humain" = 2 heures du responsable, "pix" = 1 token et une carte Qualité ;
+//                sansCarte: true au cycle 1) ; carte : la carte Qualité tirée (pour que la démo soit toujours la même)
 //   evenement, feedback : une carte sort de sa pioche ; trier : le chef de projet trie la plus ancienne carte Feedback
-//   verifs     : le panneau des trois vérifications du Test (actif: false pour le cacher)
-//   scanner, codeReview, playtest : les trois vérifications ; corriger : la petite boucle (retour au Build)
+//   verifs     : le panneau des vérifications du Test (actif: false pour le cacher)
+//   scanner, codeReview : les bugs d'un effort (carte) ; testVersion : le fun de toute la fonctionnalité (f) ; corriger : la petite boucle (retour au Build)
 //   file       : remplit une file d'attente ; publier : des tickets partent vers la communauté
 //   montrer    : fait apparaître des parties cachées au départ (parties : voir depart.cache)
 //   cacher     : fait disparaître des parties (par exemple "accueil", la carte de présentation du jeu)
@@ -249,12 +250,16 @@ window.DEMO_SCRIPT = {
     { faire: "heure", role: "chef", station: "prompt" },
     { faire: "attendre", ms: 4000 },
 
-    { faire: "temps", temps: "build", station: "build", guide: "guide.c2.build", ms: 9000 },
-    { faire: "montrer", parties: ["pioche-test"] },
+    // D'abord PIX code : les 3 cases d'effort de F17 se remplissent (1 token chacune).
+    { faire: "temps", temps: "build", station: "build", guide: "guide.c2.build", sansAttendre: true },
     { faire: "avancer", f: ["F17"] },
-    { faire: "effort", f: "F17", qui: "pix", carte: "T03" },
-    { faire: "effort", f: "F17", qui: "pix", carte: "T13" },
-    { faire: "effort", f: "F17", qui: "pix", carte: "T18" },
+    { faire: "effort", f: "F17", qui: "pix", sansCarte: true },
+    { faire: "effort", f: "F17", qui: "pix", sansCarte: true },
+    { faire: "effort", f: "F17", qui: "pix", sansCarte: true },
+    // Puis, nouveauté du cycle 2 : une carte Qualité vole sous chaque effort de PIX, face cachée, et clignote.
+    { faire: "montrer", parties: ["pioche-test"] },
+    { faire: "guide", texte: "guide.c2.cartestest", sansAttendre: true },
+    { faire: "cartesTest", f: "F17", cartes: ["T03", "T13", "T18"] },
     { faire: "effort", f: "F18", qui: "humain" },
     { faire: "effort", f: "F10", qui: "humain" },
     { faire: "guide", texte: "guide.c2.lent", ms: 4500 },
@@ -263,12 +268,15 @@ window.DEMO_SCRIPT = {
     { faire: "avancer", f: ["F17", "F18"] },
     { faire: "verifs", ms: 3500 },
     { faire: "montrer", parties: ["scan"] },
-    { faire: "guide", texte: "guide.c2.scan", ms: 1200 },
+    // Est-ce que ça marche ? SCAN teste 2 efforts, le programmeur relit le 3e (une seule vérification par effort).
+    { faire: "guide", texte: "guide.c2.scan", sansAttendre: true },
     { faire: "scanner", f: "F17", carte: "T03" },
-    { faire: "guide", texte: "guide.c2.codereview", ms: 1500 },
-    { faire: "codeReview", f: "F17", carte: "T13" },
-    { faire: "guide", texte: "guide.c2.playtest", ms: 2000 },
-    { faire: "playtest", f: "F17", carte: "T18" },
+    { faire: "scanner", f: "F17", carte: "T13" },
+    { faire: "guide", texte: "guide.c2.codereview", sansAttendre: true },
+    { faire: "codeReview", f: "F17", carte: "T18" },
+    // Est-ce que c'est fun ? Le designer joue F17 en entier dans la nouvelle version.
+    { faire: "guide", texte: "guide.c2.version", sansAttendre: true },
+    { faire: "testVersion", f: "F17" },
     { faire: "verifs", actif: null },
     { faire: "guide", texte: "guide.c2.sortie", ms: 2500 },
     { faire: "aiguiller", sortie: "test", lignes: [

@@ -72,7 +72,7 @@
     Plateau.basculerZones(modeVitrine);
     TableauDeBord.init(document.getElementById("tableau"), S, t);
 
-    // Les pioches : on mélange, puis on donne une vraie carte à chaque carte Test de la vitrine.
+    // Les pioches : on mélange, puis on donne une vraie carte à chaque carte Qualité de la vitrine.
     Pioches.init({
       scenario: S, traduire: t, etat: V,
       cadre: document.querySelector(".plateau-cadre"), couche: document.getElementById("couche-cartes")
