@@ -49,6 +49,8 @@
       h("div", "annonce-fini", t("annonce.fini").replace("{n}", o.cycle), carte);
       h("div", "annonce-numero titre-police", t("annonce.demo.titre"), carte);
       h("div", "annonce-titre", t("annonce.demo.merci"), carte);
+      // Les 3 leçons de la démo, chacune avec ce que le joueur vient de voir (js/lecons.js).
+      Lecons.bilan(carte);
       h("p", "annonce-texte", t("annonce.demo.texte"), carte);
     } else {
       h("div", "annonce-fini", t("annonce.fini").replace("{n}", o.cycle - 1), carte);

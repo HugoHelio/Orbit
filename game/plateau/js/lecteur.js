@@ -156,6 +156,9 @@
     async annonce(e) { Sons.jouer("cycle"); await AnnonceCycle.montrer(e); },
     // fin: true : la carte de fin de la démo.
 
+    // Une leçon (GDD 0.33) : sa carte s'ouvre, puis s'envole vers sa case du schéma du goulot, qui s'allume.
+    async lecon(e) { await Lecons.montrer(e); },
+
     async aiguiller(e) {
       await Aiguillage.montrer(e);
       if (e.sortie !== "backlog") return;

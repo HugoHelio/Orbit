@@ -4,12 +4,13 @@
 
 | | |
 |---|---|
-| **Version** | 0.32 — 2 décembre 2026 |
+| **Version** | 0.33 — 3 décembre 2026 |
 | **Statut** | Règles validées par simulation ; démo animée du plateau en cours d'itération (`game/plateau/`). Le kit papier est abandonné (29 nov. 2026) |
 | **Plateau de travail** | Whiteboard « Helioso Orbit — plateau de l'orbite d'itération » : https://claude.ai/artifact/6uS1vcS3rbC3wgpG6S7YHn (sauvegarde : `docs/whiteboard/plateau-orbite.json`) |
 | **Documents liés** | `docs/jeu/regles-une-page.md` (les règles pour les joueurs), `docs/jeu/simulation-equilibrage.md` (la simulation), `docs/jeu/cartes-orbit-studio.md` (toutes les cartes), `docs/jeu/direction-artistique.md` (palette, thèmes, typographie), `docs/jeu/reprise-spaceplan.md` (ce qu'on reprend de SpacePlan), `docs/jeu/builds-spaceplan.md` (les builds jouables de SpacePlan, fonctionnalité par fonctionnalité), `docs/offre/scenarios-business-game.md` (les autres scénarios), `docs/pilotage/plan-sprints-2027.md` (le calendrier) |
 
 **Journal des versions**
+- **0.33** — **La grande leçon, vue sur le flux : specs, code, review.** La grande leçon reste « de la production à la décision et à la vérification ». On ajoute sa lecture concrète, en trois temps qui suivent le cycle : **en amont, définir les specs** (un goulot humain) ; **au milieu, le code va vite** (l'agent) ; **en aval, la review** (un goulot humain). Ce sont les 3 leçons annoncées dans la démo (accueil, au moment où chacune se joue, carte de fin). Dans le vrai jeu, elles ne sont pas annoncées : les joueurs les formulent au débrief. Aucune règle ne change.
 - **0.32** — **La note des gamers commence à 2** (et non plus 3) : un premier jeu, avec très peu de fonctionnalités, ne mérite pas la moyenne ; la qualité se gagne en livrant les retours des gamers. Dans la démo : note 2 au cycle 1 (score 500), 3 au cycle 2 (score 1 125). Simulation : scores 11 à 29 % plus bas, même classement ; l'écart entre les équipes qui soignent la qualité et les autres se creuse (de 2,1 à 2,6 fois le score des fonceurs pour l'équipe experte).
 - **0.31** — **Le Test pose deux questions, chacune à son métier.** *Est-ce que ça marche ?* : **SCAN**, l'agent testeur (1 token), ou la **code review** du programmeur, garant du code (1 heure), vérifient un effort de PIX et **ne trouvent que les bugs** (la code review ne trouve plus les Pas fun) ; on ne vérifie pas deux fois le même effort. *Est-ce que c'est fun ?* : le **test de la version** par le designer, garant du fun (1 heure) : il joue la fonctionnalité entière et trouve **tous ses Pas fun** d'un coup. Le mot « playtest » est réservé aux joueurs extérieurs (les playtests de SpacePlan, à l'origine des cartes Feedback). Les **cartes Test deviennent les cartes Qualité** (OK, Bug, Pas fun) : elles disent ce que PIX a vraiment produit. Simulation : scores 0 à −1 %, même classement.
 - **0.1** — Premier plan : équipe, benchmarks, cycle, session de 3 h.
@@ -80,6 +81,13 @@ Le jeu se construit comme un jeu de société : des **règles de base**, simples
 ### L'intention pédagogique
 
 **La grande leçon :** avec des agents IA, le goulot d'étranglement passe de la **production** à la **décision et à la vérification**. Les agents produisent beaucoup et vite. L'équipe humaine devient la ressource rare : elle écrit les briefs, relit, juge si c'est fun, trie les retours, arbitre.
+
+**La même leçon, vue sur le flux d'une fonctionnalité** *(GDD 0.33)* : **le goulot n'est plus le code. Il passe en amont, à la définition des specs, et en aval, à la review. Deux étapes humaines.** Trois temps, dans l'ordre du cycle :
+1. **En amont : définir les specs.** L'agent ne fait jamais mieux que ses specs et son prompt. Clarifier ce qu'on veut prend du temps humain.
+2. **Au milieu : le code va vite.** L'agent code en une fraction du temps humain. Ce n'est plus là que ça bloque.
+3. **En aval : la review.** Tester, relire, juger si c'est fun : encore du temps humain. Ce qui n'est pas vérifié finit en dette.
+
+Ce sont les **3 leçons annoncées dans la démo**, qui s'adresse d'abord aux enseignants : sur la carte d'accueil, au moment où chacune se joue, puis sur la carte de fin (voir `docs/jeu/spec-prototype-plateau.md`). **Dans le vrai jeu, on ne les annonce pas** : les joueurs les découvrent et les formulent eux-mêmes au débrief (critère de réussite, section 13).
 
 **Les 7 leçons secondaires, à faire émerger au débrief :**
 1. **La qualité du brief fait la qualité de l'agent.** Un brief bâclé coûte plus cher plus tard.
@@ -557,6 +565,7 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 | 1er déc. 2026 | **GDD 0.30 : un temps du cycle = une station** (proposition de l'utilisateur, au moment 37 de la démo : K6 annonçait « Planning » alors que la station Backlog était allumée). Brief → **Brief et Backlog** (Vera, l'événement, le tri des feedbacks, le choix des idées, la priorité) ; Planning → l'aiguillage (assignation des tâches), puis **Planning et prompt** ; Build → Build ; Test → Test ; Release → Release ; Review → **Review et Feedback**. L'heure du tri des feedbacks vole vers Brief et Backlog. Dans la démo, K6 parle de lui à la première personne (« je retourne une carte Événement ») et, au moment 41, dit que laisser le correctif de F06 au Backlog est un choix conscient de l'équipe |
 | 2 déc. 2026 | **GDD 0.31 : le Test pose deux questions, chacune à son métier** (retour de l'utilisateur au moment 46 de la démo : « on paie deux fois la même chose », « pourquoi le programmeur trouverait le Pas fun ? »). Bugs : SCAN (l'agent testeur, qui remplace un testeur) ou la code review du programmeur, une fois par effort. Fun : le **test de la version** par le designer, sur la fonctionnalité entière (« playtest » réservé aux joueurs extérieurs). Les cartes Test deviennent les **cartes Qualité**. Simulation sur 3 000 parties par profil : scores 0 à −1,1 %, même classement ; les code reviews diminuent de moitié (on ne relit plus un effort déjà testé par SCAN). |
 | 2 déc. 2026 | **GDD 0.32 : la note des gamers commence à 2** (retour de l'utilisateur sur la démo : avec si peu de fonctionnalités et un Pas fun, une note de 3 puis 4 est trop généreuse). Les règles gardent leur mécanique (+0,5 par carte Feedback livrée, −0,5 par bug publié). Simulation sur 3 000 parties par profil : scores 11 à 29 % plus bas, même classement, aucune partie à 0. **Les cartes Pas fun décrivent un problème de gameplay concret** (« On tire sans arrêt en gardant la barre d'espace enfoncée… »), celui que le designer repère en jouant ; la réaction des gamers passe par les cartes Feedback. |
+| 3 déc. 2026 | **GDD 0.33 : la grande leçon, vue sur le flux.** L'utilisateur trouve que regrouper les 7 leçons en 3 dilue le message. On garde la grande leçon (« de la production à la décision et à la vérification ») et on lui ajoute sa lecture concrète : le goulot passe du code aux **specs en amont** et à la **review en aval**. Trois leçons dans l'ordre du cycle (specs, code, review), annoncées dans la démo seulement ; dans le jeu, les joueurs les formulent au débrief. |
 
 ---
 

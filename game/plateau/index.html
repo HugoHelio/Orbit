@@ -72,6 +72,7 @@
           <p class="accueil-texte" data-texte="accueil.histoire"></p>
           <p class="accueil-texte"><strong data-texte="accueil.but.mot"></strong> <span data-texte="accueil.but"></span></p>
           <p class="accueil-texte"><strong data-texte="accueil.lecon.mot"></strong> <span data-texte="accueil.lecon"></span></p>
+          <div class="accueil-lecons" id="accueil-lecons"></div>
           <p class="accueil-demo" data-texte="accueil.demo"></p>
         </section>
       </div>
@@ -87,6 +88,9 @@
           <span class="guide-texte" id="guide-texte"></span>
         </div>
       </div>
+      <!-- Le schéma du goulot : les 3 leçons de la démo (Specs, Code, Review), à côté de K6.
+           Ses cases s'allument au fil du récit (js/lecons.js). Dans la barre du bas, il ne cache jamais le plateau. -->
+      <div class="lecons" id="lecons" data-partie="lecons"></div>
       <div class="lecture-controles">
         <span class="lecture-moment" id="lecture-moment"></span>
         <div class="piste-zone">
@@ -132,6 +136,7 @@
   <script src="js/aiguillage.js"></script>
   <script src="js/fiche-ticket.js"></script>
   <script src="js/annonce-cycle.js"></script>
+  <script src="js/lecons.js"></script>
   <script src="js/script-demo.js"></script>
   <script src="js/lecteur.js"></script>
   <script src="js/main.js"></script>

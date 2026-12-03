@@ -80,6 +80,8 @@
     Aiguillage.init({ scenario: S, traduire: t, couche: document.getElementById("couche-cartes") });
     FicheTicket.init({ traduire: t });
     AnnonceCycle.init({ traduire: t });
+    // Les 3 leçons de la démo : le schéma du goulot (toutes ses cases éteintes au départ) et sa version sur l'accueil.
+    Lecons.init({ traduire: t });
     // Les cartes Feedback de la file sont de vraies cartes : on les retire de la pioche.
     V.fileFeedback.forEach((id) => Pioches.tirerSilencieux("feedback", null, id));
     V.files["feedback-backlog"] = V.fileFeedback.length;
@@ -127,8 +129,8 @@
     if (visuel) visuel.replaceChildren(logoOrbit("logo-orbit-accueil", t("jeu.titre")));
     // Le schéma du cycle (les six temps apparaissent quand K6 les présente).
     SchemaCycle.dessiner(document.getElementById("schema-cycle"), S, t);
-    // La carte d'accueil et le schéma du cycle ne servent qu'à la démo (pas dans la vitrine ni le banc d'essai).
-    if (modeVitrine || url.get("banc") === "1") document.querySelectorAll('[data-partie="accueil"], [data-partie="schema-cycle"]').forEach((e) => e.classList.add("partie-cachee"));
+    // La carte d'accueil, le schéma du cycle et celui des leçons ne servent qu'à la démo (pas dans la vitrine ni le banc d'essai).
+    if (modeVitrine || url.get("banc") === "1") document.querySelectorAll('[data-partie="accueil"], [data-partie="schema-cycle"], [data-partie="lecons"]').forEach((e) => e.classList.add("partie-cachee"));
     // Au départ, K6 est sous le projecteur : c'est lui qu'on regarde en premier.
     if (V.projecteur === "k6") document.querySelector(".guide").classList.add("projecteur");
     TableauDeBord.afficherGamers(V.gamers);

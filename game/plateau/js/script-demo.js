@@ -28,6 +28,8 @@
 //   cacher     : fait disparaître des parties (par exemple "accueil", la carte de présentation du jeu)
 //   projecteur : attire le regard sur une chose (cible : "k6", "role:chef", "temps:brief", "partie:cycles" ; null l'éteint)
 //   zoom       : ouvre (backlog: true) ou ferme le zoom sur les Idées et le Backlog ; backlog: "seul" ouvre le Backlog sans les Idées
+//   lecon      : une des 3 leçons de la démo (n : 1 specs, 2 code, 3 review ; lire : le temps d'ouverture en ms) :
+//                sa carte s'ouvre, puis s'envole vers sa case du schéma du goulot, qui s'allume (GDD 0.33, js/lecons.js)
 //   tableau    : gamers, note, score, MVP ; boucle : les anneaux des cycles terminés ; rappel : les jetons reviennent
 
 window.DEMO_SCRIPT = {
@@ -38,7 +40,7 @@ window.DEMO_SCRIPT = {
     guide: "guide.intro.depart",
     projecteur: "k6",
     // Au départ, l'écran est presque vide : chaque partie apparaît quand on en parle.
-    cache: ["phases", "schema-cycle", "cycles", "pilotage", "orbite", "vera", "communaute", "tableau", "pix", "scan", "arty",
+    cache: ["phases", "schema-cycle", "cycles", "pilotage", "orbite", "vera", "communaute", "tableau", "pix", "scan", "arty", "lecons",
             "pioche-evenement", "pioche-feedback", "pioche-test"],
     stationActive: null,
     heuresPosees: {},
@@ -64,6 +66,12 @@ window.DEMO_SCRIPT = {
     { faire: "cacher", parties: ["accueil"] },
     { faire: "projecteur", cible: "k6" },
     { faire: "guide", texte: "guide.intro.k6" },
+    { faire: "projecteur", cible: null },
+    // Les 3 leçons de la démo (GDD 0.33) : le schéma du goulot apparaît, ses trois cases éteintes ;
+    // chacune s'allumera quand sa leçon se jouera.
+    { faire: "montrer", parties: ["lecons"] },
+    { faire: "projecteur", cible: "partie:lecons" },
+    { faire: "guide", texte: "guide.intro.lecons" },
     { faire: "projecteur", cible: null },
     { faire: "montrer", parties: ["cycles"] },
     { faire: "projecteur", cible: "partie:cycles" },
@@ -143,6 +151,9 @@ window.DEMO_SCRIPT = {
     { faire: "attendre", ms: 9000 },
     // Toujours au Planning : le chef de projet écrit les specs et les prompts.
     { faire: "guide", texte: "guide.c1.prompt" },
+    // Leçon 1 : en amont, les specs (le temps du chef de projet, avant que PIX code).
+    { faire: "guide", texte: "guide.lecon.1", sansAttendre: true },
+    { faire: "lecon", n: 1, lire: 13000 },
 
     // Le Build est un moment important : la comète file vers le Build pendant que K6 parle ; on laisse le temps de lire.
     { faire: "temps", temps: "build", station: "build", guide: "guide.c1.build", ms: 8500 },
@@ -155,6 +166,9 @@ window.DEMO_SCRIPT = {
     { faire: "effort", f: "F02", qui: "humain" },
     { faire: "effort", f: "F07", qui: "humain" },
     { faire: "effort", f: "F06", qui: "humain" },
+    // Leçon 2 : au milieu, le code va vite (PIX en un clin d'œil, les humains en 2 heures par effort).
+    { faire: "guide", texte: "guide.lecon.2", sansAttendre: true },
+    { faire: "lecon", n: 2, lire: 12000 },
 
     { faire: "temps", temps: "test", station: "test", guide: "guide.c1.test" },
     { faire: "avancer", f: ["F02", "F07", "F06", "F09", "F13"] },
@@ -288,6 +302,9 @@ window.DEMO_SCRIPT = {
     { faire: "aiguiller", sortie: "test", lignes: [
       { f: "F17", detail: "aig.detail.pasfun", choix: "publier", grises: { corriger: "aig.raison.heure" } }
     ] },
+    // Leçon 3 : en aval, la review (le designer n'a plus d'heure pour corriger).
+    { faire: "guide", texte: "guide.lecon.3", sansAttendre: true },
+    { faire: "lecon", n: 3, lire: 13000 },
     { faire: "verifs", actif: false },
 
     { faire: "temps", temps: "release", station: "release", guide: "guide.c2.release" },
@@ -301,6 +318,7 @@ window.DEMO_SCRIPT = {
     { faire: "feedback", id: ["FB12"] },
     { faire: "temps", guide: "guide.fin" },
     // La carte de fin, comme l'annonce d'un cycle : « Cycle 2 terminé », merci d'avoir suivi la démo.
-    { faire: "annonce", cycle: 2, fin: true, lire: 20000 }
+    // Elle rappelle les 3 leçons, chacune avec ce qu'on a vu : on lui laisse plus de temps.
+    { faire: "annonce", cycle: 2, fin: true, lire: 32000 }
   ]
 };
