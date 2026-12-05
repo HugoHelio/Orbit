@@ -6,7 +6,8 @@
 // Les étapes (champ « faire ») :
 //   temps      : change le temps du cycle (et le cycle : les jetons changent), allume une station, change le message de K6
 //   guide      : K6 explique un geste (texte : la clé ; ms : le temps de lire, à la vitesse ×1 ;
-//                sansAttendre : true, l'étape suivante commence aussitôt)
+//                sansAttendre : true, l'étape suivante commence aussitôt ;
+//                memeMoment : true, le message fait partie du moment suivant, sans en ouvrir un)
 //   vera       : la bulle de Vera (texte: null pour la fermer)
 //   attendre   : une pause, en millisecondes (à la vitesse ×1)
 //   auBacklog  : des idées passent dans le Backlog
@@ -63,6 +64,8 @@ window.DEMO_SCRIPT = {
 
   etapes: [
     // --- L'accueil : la carte du jeu s'efface, puis K6, les cycles, les six temps, l'équipe -----
+    // K6 dit bonjour pendant que la carte d'accueil est encore là (même moment que sa présentation).
+    { faire: "guide", texte: "guide.intro.bonjour", memeMoment: true },
     { faire: "cacher", parties: ["accueil"] },
     { faire: "projecteur", cible: "k6" },
     { faire: "guide", texte: "guide.intro.k6" },
@@ -187,7 +190,8 @@ window.DEMO_SCRIPT = {
     { faire: "projecteur", cible: null },
     { faire: "tableau", mvp: true },
 
-    { faire: "temps", temps: "review", station: "feedback", guide: "guide.c1.review" },
+    // K6 explique d'où viennent les gamers et le score pendant que les compteurs défilent.
+    { faire: "temps", temps: "review", station: "feedback", guide: "guide.c1.review", sansAttendre: true },
     { faire: "tableau", gamers: 250, note: 2, score: 500 },
     { faire: "boucle", faites: 1 },
     { faire: "attendre", ms: 2500 },
@@ -218,13 +222,23 @@ window.DEMO_SCRIPT = {
     { faire: "projecteur", cible: null, ms: 800 },
     { faire: "guide", texte: "guide.c2.evenement", sansAttendre: true },
     { faire: "evenement", id: "E1" },
+    // K6 lit la règle de l'événement : un événement change une règle, le temps d'un cycle.
+    { faire: "projecteur", cible: "partie:evenement" },
+    { faire: "guide", texte: "guide.c2.evenement.regle" },
+    { faire: "projecteur", cible: null },
     { faire: "vera", texte: null },
 
     // Toujours au Brief : le tri des feedbacks (les heures du chef de projet volent vers Brief et Backlog).
+    // Les cartes arrivent en deux temps, chacun avec sa raison : 1 carte par tranche de 100 gamers
+    // (250 gamers : 2 cartes), puis les 2 cartes de l'événement E1.
     { faire: "zoom", backlog: true },
-    { faire: "guide", texte: "guide.c2.tri", ms: 8000 },
     { faire: "montrer", parties: ["pioche-feedback"] },
-    { faire: "feedback", id: ["FB18", "FB19", "FB02", "FB16"] },
+    { faire: "guide", texte: "guide.c2.feedback.gamers", sansAttendre: true },
+    { faire: "feedback", id: ["FB18", "FB19"] },
+    { faire: "projecteur", cible: "partie:evenement" },
+    { faire: "guide", texte: "guide.c2.tri", sansAttendre: true },
+    { faire: "feedback", id: ["FB02", "FB16"] },
+    { faire: "projecteur", cible: null },
     { faire: "heure", role: "chef", station: "backlog" },
     { faire: "trier" },
     { faire: "trier" },

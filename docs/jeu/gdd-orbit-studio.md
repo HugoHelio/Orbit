@@ -180,11 +180,11 @@ Les personnages ont un portrait en pixel art (fichiers dans `assets/personnages/
 |---|---|---|
 | **Vera** | Kira | Portraits de HLC (SpacePlan), générés par IA |
 | **Nora** (chef de projet) | Jessica | idem |
-| **Sam** (designer) | Luke | idem |
+| **Sam** (designer) | Bill, en t-shirt (depuis le 5 déc. 2026) | idem, retouché |
 | **Max** (programmeur) | Ben | idem |
 | **PIX** | Robot K6, orange, avec des lunettes de geek et `</>` sur le ventre | Redessiné à partir de K6, créé par Hugo pour SpacePlan : droits acquis |
 | **SCAN** | Robot K6, cyan, avec des lunettes de vision nocturne à trois lentilles et un code-barres | idem |
-| *En réserve* | Bill | Pour un futur personnage (l'investisseur de l'événement E3 ?) |
+| *En réserve* | Luke (l'ancien Sam) | Pour un futur personnage (l'investisseur de l'événement E3 ?) |
 
 **À faire avant la diffusion :** une passe de retouche sur les portraits humains (PIX et SCAN viennent de K6, qui nous appartient), pour qu'ils soient uniques et issus de nos propres générations (voir le backlog dans `docs/pilotage/plan-sprints-2027.md`).
 
@@ -566,6 +566,7 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 | 2 déc. 2026 | **GDD 0.31 : le Test pose deux questions, chacune à son métier** (retour de l'utilisateur au moment 46 de la démo : « on paie deux fois la même chose », « pourquoi le programmeur trouverait le Pas fun ? »). Bugs : SCAN (l'agent testeur, qui remplace un testeur) ou la code review du programmeur, une fois par effort. Fun : le **test de la version** par le designer, sur la fonctionnalité entière (« playtest » réservé aux joueurs extérieurs). Les cartes Test deviennent les **cartes Qualité**. Simulation sur 3 000 parties par profil : scores 0 à −1,1 %, même classement ; les code reviews diminuent de moitié (on ne relit plus un effort déjà testé par SCAN). |
 | 2 déc. 2026 | **GDD 0.32 : la note des gamers commence à 2** (retour de l'utilisateur sur la démo : avec si peu de fonctionnalités et un Pas fun, une note de 3 puis 4 est trop généreuse). Les règles gardent leur mécanique (+0,5 par carte Feedback livrée, −0,5 par bug publié). Simulation sur 3 000 parties par profil : scores 11 à 29 % plus bas, même classement, aucune partie à 0. **Les cartes Pas fun décrivent un problème de gameplay concret** (« On tire sans arrêt en gardant la barre d'espace enfoncée… »), celui que le designer repère en jouant ; la réaction des gamers passe par les cartes Feedback. |
 | 3 déc. 2026 | **GDD 0.33 : la grande leçon, vue sur le flux.** L'utilisateur trouve que regrouper les 7 leçons en 3 dilue le message. On garde la grande leçon (« de la production à la décision et à la vérification ») et on lui ajoute sa lecture concrète : le goulot passe du code aux **specs en amont** et à la **review en aval**. Trois leçons dans l'ordre du cycle (specs, code, review), annoncées dans la démo seulement ; dans le jeu, les joueurs les formulent au débrief. |
+| 5 déc. 2026 | **Plus de diversité dans l'équipe :** Sam prend le portrait de Bill (un homme noir aux dreadlocks), retouché en t-shirt ; l'ancien portrait de Sam (Luke) passe en réserve. Dans la démo, quand K6 présente un rôle, son médaillon grossit et sort du disque du pilotage, pour qu'on voie le visage. |
 
 ---
 

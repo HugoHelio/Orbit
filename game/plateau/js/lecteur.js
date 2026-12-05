@@ -32,6 +32,8 @@
     e.classList.add("projecteur");
     // Une pioche qui grossit passe au premier plan du plateau (au-dessus des files d'attente).
     if (e.classList.contains("pioche") && e.parentNode && e.parentNode.parentNode) e.parentNode.parentNode.appendChild(e.parentNode);
+    // Un rôle éclairé passe devant les autres : son médaillon, qui grossit, déborde sur eux.
+    if (genre === "role" && e.parentNode) e.parentNode.appendChild(e);
     // Autour de la cible, le reste s'efface un peu.
     if (e.parentElement) e.parentElement.classList.add("avec-projecteur");
   }
@@ -258,8 +260,9 @@
     debuts = [];
     etapes.forEach((e, k) => {
       if (e.faire !== "guide" && !(e.faire === "temps" && e.guide)) return;
+      if (e.memeMoment) return;   // un message qui fait partie du moment suivant (le bonjour de K6)
       let d = k;
-      while (d > 0 && PREPARE.includes(etapes[d - 1].faire) && !debuts.includes(d - 1)) d--;
+      while (d > 0 && (PREPARE.includes(etapes[d - 1].faire) || etapes[d - 1].memeMoment) && !debuts.includes(d - 1)) d--;
       if (!debuts.length || d > debuts[debuts.length - 1]) debuts.push(d);
     });
     if (debuts[0] !== 0) debuts.unshift(0);

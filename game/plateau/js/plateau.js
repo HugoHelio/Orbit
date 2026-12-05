@@ -204,7 +204,7 @@
   function poserEvenement(id) {
     calques.evenement.innerHTML = "";
     if (!id) return;
-    const g = el("g", { class: "evenement-pose", transform: "translate(445,104)" }, calques.evenement);
+    const g = el("g", { class: "evenement-pose", "data-partie": "evenement", transform: "translate(445,104)" }, calques.evenement);
     el("rect", { x: -17, y: -23, width: 34, height: 46, rx: 4, class: "dos-carte evenement-mini" }, g);
     el("text", { x: 0, y: 6, class: "evenement-mini-id", "text-anchor": "middle", texte: id }, g);
     el("text", { x: 26, y: -6, class: "evenement-titre" , texte: t("evenement.du.cycle") }, g);
@@ -376,7 +376,9 @@
     S.roles.forEach((role, i) => {
       const y = -50 + i * 52;
       const ligne = el("g", { class: "role", "data-role": role, transform: `translate(0,${y})` }, g);
-      if (S.portraitsRoles && S.portraitsRoles[role]) portrait(ligne, S.portraitsRoles[role], -98, 0, 22, "equipe");
+      // Le médaillon est dans son propre groupe : quand K6 présente le rôle, il grossit (voir style.css).
+      const medaillon = el("g", { class: "role-portrait" }, ligne);
+      if (S.portraitsRoles && S.portraitsRoles[role]) portrait(medaillon, S.portraitsRoles[role], -98, 0, 22, "equipe");
       el("text", { x: -68, y: -1, class: "role-nom", texte: t("role." + role) }, ligne);
       if (S.equipe && S.equipe[role]) el("text", { x: -68, y: 15, class: "role-personne", texte: t("nom." + S.equipe[role]) }, ligne);
       el("g", { class: "jetons-role", "data-role": role }, ligne);

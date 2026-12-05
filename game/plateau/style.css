@@ -1071,11 +1071,11 @@ html, body {
 .accueil {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(720px, 88%); max-height: 92%; overflow: auto;
-  padding: 30px 36px 26px; border-radius: 22px;
+  padding: 18px 36px 26px; border-radius: 22px;
   background: var(--surface); color: var(--text); box-shadow: var(--ombre); border: 1px solid var(--border);
   text-align: center; transition: opacity 0.6s ease;
 }
-.accueil-visuel { display: flex; justify-content: center; margin-bottom: 4px; }
+.accueil-visuel { display: flex; justify-content: center; margin: -10px 0 0; }
 .logo-orbit-accueil { width: 64px; height: 64px; }
 .logo-orbit-ellipse.logo-orbit-accueil { width: 92px; height: 72px; }
 /* Sur l'accueil, les planètes tournent lentement autour du soleil. */
@@ -1120,6 +1120,15 @@ html, body {
 .soleil .role { transition: opacity 0.3s; }
 .soleil.avec-projecteur .role:not(.projecteur) { opacity: 0.3; }
 .soleil .role.projecteur .portrait-cadre { stroke: var(--accent); stroke-width: 4; }
+/* Quand K6 présente un rôle, son médaillon grossit et sort du disque, vers la gauche,
+   pour qu'on voie bien le visage ; il reprend sa place ensuite. */
+.soleil .role-portrait {
+  transform-box: fill-box; transform-origin: center;
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.soleil .role.projecteur .role-portrait { transform: translateX(-84px) scale(3.4); }
+.soleil .role.projecteur .portrait-cadre { stroke-width: 1.5; }
+body.saut .soleil .role-portrait { transition: none; }
 
 /* Le projecteur sur une partie (par exemple le compteur des cycles). */
 .boucles-entete.projecteur, .tableau.projecteur { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -1206,7 +1215,8 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
 .lecons .lecons-fleche { font-size: 16px; }
 .lecons-tuyau { display: flex; align-items: center; justify-content: center; gap: 4px; }
 /* Devant une case humaine, la place pour la pile de tâches. */
-.lecons-tuyau .lecon-humain { margin-left: 20px; }
+/* La place de la pile devant chaque case : la même pour les trois, pour que les écarts soient égaux. */
+.lecons-tuyau .lecon-case { margin-left: 20px; }
 .lecons-fleche { font-size: 20px; font-weight: 900; color: var(--line-soft); }
 .lecon-case {
   position: relative; display: grid; justify-items: center; align-content: center; gap: 1px;
@@ -1258,7 +1268,7 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
 }
 
 /* Sur la carte d'accueil : le même schéma, allumé, pour annoncer ce qu'on va voir. */
-.accueil-lecons { margin: 10px 0 0; }
+.accueil-lecons { margin: 22px 0 6px; }
 .accueil-lecons .lecon-qui { display: none; }
 .accueil-lecons .lecon-case { height: 52px; }
 
@@ -1306,6 +1316,6 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
   .accueil-chiffres li { padding: 5px 6px; }
   .accueil-chiffres strong { font-size: 17px; }
   .accueil-texte { font-size: 13px; line-height: 1.4; margin-bottom: 6px; }
-  .accueil-lecons { margin-top: 6px; }
+  .accueil-lecons { margin-top: 14px; }
   .accueil-demo { margin-top: 8px; font-size: 13px; }
 }
