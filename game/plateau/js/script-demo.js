@@ -20,11 +20,13 @@
 //   avancer    : des tickets passent à la station suivante (ensemble)
 //   cartesTest : les cartes Qualité volent une à une sous les efforts déjà faits (f, cartes : leurs id ;
 //                « T.. » du paquet PIX sous les efforts de PIX, « H.. » du paquet Humain sous les efforts humains, GDD 0.34)
+//   carteFun   : la carte Fun d'une fonctionnalité finie vole sous son ticket (f, carte : « FN.. », GDD 0.35)
+//   funParLesGamers : à la Release, la carte Fun que personne n'a testée se retourne devant les gamers (f)
 //   effort     : un effort se remplit (qui: "humain" = 2 heures du responsable, "pix" = 1 token et une carte Qualité ;
 //                sansCarte: true au cycle 1) ; carte : la carte Qualité tirée (pour que la démo soit toujours la même)
 //   evenement, feedback : une carte sort de sa pioche ; trier : le chef de projet trie la plus ancienne carte Feedback
 //   verifs     : le panneau des vérifications du Test (actif: false pour le cacher)
-//   scanner, codeReview : les bugs d'un effort (carte) ; testVersion : le fun de toute la fonctionnalité (f) ; corriger : la petite boucle (retour au Build)
+//   scanner, codeReview : la carte Qualité d'un effort (carte) ; testVersion : la carte Fun de la fonctionnalité (f) ; corriger : la petite boucle (retour au Build)
 //   file       : remplit une file d'attente ; publier : des tickets partent vers la communauté
 //   montrer    : fait apparaître des parties cachées au départ (parties : voir depart.cache)
 //   cacher     : fait disparaître des parties (par exemple "accueil", la carte de présentation du jeu)
@@ -45,7 +47,7 @@ window.DEMO_SCRIPT = {
     projecteur: "k6",
     // Au départ, l'écran est presque vide : chaque partie apparaît quand on en parle.
     cache: ["phases", "schema-cycle", "cycles", "pilotage", "orbite", "vera", "communaute", "tableau", "pix", "scan", "arty", "lecons",
-            "pioche-evenement", "pioche-feedback", "pioche-test", "pioche-humain"],
+            "pioche-evenement", "pioche-feedback", "pioche-test", "pioche-humain", "pioche-fun"],
     stationActive: null,
     heuresPosees: {},
     tickets: [],
@@ -246,6 +248,8 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.c2.tri", sansAttendre: true },
     { faire: "feedback", id: ["FB02", "FB16"] },
     { faire: "projecteur", cible: null },
+    // L'événement a joué son rôle : sa carte reste près de Vera, sans son texte.
+    { faire: "evenementReduit" },
     { faire: "heure", role: "chef", station: "backlog" },
     { faire: "trier" },
     { faire: "trier" },
@@ -260,14 +264,14 @@ window.DEMO_SCRIPT = {
       { f: "F18", choix: "backlog", detail: "aig.detail.gamers" },
       { f: "F10", choix: "backlog", detail: "aig.detail.equipe" },
       { f: "F06-c", choix: "backlog", detail: "aig.detail.correctif" },
-      { f: "F05", choix: "idees", detail: "aig.detail.plustard" },
+      { f: "F05", choix: "backlog", detail: "aig.detail.equipe" },
       { f: "F01", choix: "idees", detail: "aig.detail.plustard" },
       { f: "F03", choix: "idees", detail: "aig.detail.plustard" },
       { f: "F04", choix: "idees", detail: "aig.detail.plustard" },
       { f: "F19", choix: "idees", detail: "aig.detail.plustard" },
       { f: "F20", choix: "idees", detail: "aig.detail.plustard" }
     ] },
-    { faire: "auBacklog", f: ["F17", "F18", "F10"] },
+    { faire: "auBacklog", f: ["F17", "F18", "F10", "F05"] },
     // Le Planning commence par l'assignation des tâches : c'est l'aiguillage (le Y) qui s'allume.
     { faire: "zoom", backlog: "seul" },
     { faire: "temps", temps: "planning", station: null, guide: "guide.c2.aiguillage", sansAttendre: true },
@@ -275,7 +279,9 @@ window.DEMO_SCRIPT = {
       { f: "F17", choix: "pix" },
       { f: "F18", choix: "resp" },
       { f: "F10", choix: "resp" },
-      { f: "F06-c", choix: null, detail: "aig.detail.garde", grises: { pix: "aig.raison.pixplein" } }
+      { f: "F06-c", choix: null, detail: "aig.detail.garde", grises: { pix: "aig.raison.pixplein" } },
+      // Le Backlog est plein, mais l'équipe ne peut pas tout faire : F05 attend aussi.
+      { f: "F05", choix: null, detail: "aig.detail.garde.max", grises: { pix: "aig.raison.pixplein" } }
     ] },
     { faire: "guide", texte: "guide.c2.attente", ms: 4500 },
 
@@ -294,7 +300,7 @@ window.DEMO_SCRIPT = {
     // Puis, nouveauté du cycle 2 : une carte Qualité vole sous chaque effort de PIX, face cachée, et clignote.
     { faire: "montrer", parties: ["pioche-test"] },
     { faire: "guide", texte: "guide.c2.cartestest", sansAttendre: true },
-    { faire: "cartesTest", f: "F17", cartes: ["T03", "T13", "T18"] },
+    { faire: "cartesTest", f: "F17", cartes: ["T03", "T16", "T04"] },
     { faire: "effort", f: "F18", qui: "humain" },
     { faire: "effort", f: "F10", qui: "humain" },
     // GDD 0.34 : les humains aussi font des bugs. Une carte du paquet Humain (ambre) se glisse sous chaque effort codé à la main.
@@ -302,6 +308,12 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.c2.cartehumain", sansAttendre: true },
     { faire: "cartesTest", f: "F18", cartes: ["H01"] },
     { faire: "cartesTest", f: "F10", cartes: ["H02"] },
+    // L'autre question du Test, c'est fun ? (GDD 0.35) : une carte Fun sous chaque fonctionnalité finie,
+    // faite par PIX ou par l'équipe. F10 n'est pas finie : pas encore de carte Fun.
+    { faire: "montrer", parties: ["pioche-fun"] },
+    { faire: "guide", texte: "guide.c2.cartesfun", sansAttendre: true },
+    { faire: "carteFun", f: "F17", carte: "FN17" },
+    { faire: "carteFun", f: "F18", carte: "FN01" },
     { faire: "guide", texte: "guide.c2.lent", ms: 4500 },
 
     { faire: "temps", temps: "test", station: "test", guide: "guide.c2.test" },
@@ -311,12 +323,12 @@ window.DEMO_SCRIPT = {
     // Est-ce que ça marche ? SCAN teste 2 efforts, le programmeur relit le 3e (une seule vérification par effort).
     { faire: "guide", texte: "guide.c2.scan", sansAttendre: true },
     { faire: "scanner", f: "F17", carte: "T03" },
-    { faire: "scanner", f: "F17", carte: "T13" },
+    { faire: "scanner", f: "F17", carte: "T16" },
     // Le code fait à la main se teste aussi (GDD 0.34) : SCAN vérifie l'effort de F18.
     { faire: "guide", texte: "guide.c2.scanhumain", sansAttendre: true },
     { faire: "scanner", f: "F18", carte: "H01" },
     { faire: "guide", texte: "guide.c2.codereview", sansAttendre: true },
-    { faire: "codeReview", f: "F17", carte: "T18" },
+    { faire: "codeReview", f: "F17", carte: "T04" },
     // Est-ce que c'est fun ? Le designer joue F17 en entier dans la nouvelle version.
     { faire: "guide", texte: "guide.c2.version", sansAttendre: true },
     { faire: "testVersion", f: "F17" },
@@ -326,7 +338,7 @@ window.DEMO_SCRIPT = {
       { f: "F17", detail: "aig.detail.bloquant", choix: "corriger" }
     ] },
     { faire: "guide", texte: "guide.c2.corriger", ms: 500 },
-    { faire: "corriger", f: "F17", carte: "T13" },
+    { faire: "corriger", f: "F17", carte: "T16" },
     { faire: "guide", texte: "guide.c2.publier", ms: 2500 },
     { faire: "aiguiller", sortie: "test", lignes: [
       { f: "F17", detail: "aig.detail.pasfun", choix: "publier", grises: { corriger: "aig.raison.heure" } }
@@ -338,13 +350,16 @@ window.DEMO_SCRIPT = {
 
     { faire: "temps", temps: "release", station: "release", guide: "guide.c2.release" },
     { faire: "avancer", f: ["F17", "F18"] },
+    // F18 n'a pas eu de test de la version : les gamers testent son fun (GDD 0.35).
+    { faire: "guide", texte: "guide.c2.fungamers", sansAttendre: true },
+    { faire: "funParLesGamers", f: "F18" },
     { faire: "publier", f: ["F17", "F18"] },
 
     { faire: "temps", temps: "review", station: "feedback", guide: "guide.c2.review" },
     { faire: "tableau", gamers: 375, note: 3, score: 1125 },
     { faire: "boucle", faites: 2 },
     { faire: "attendre", ms: 3000 },
-    // La build Mise à jour de Star Squadron : le MVP + F17 (explosions trop discrètes, le Pas fun T18) + F18 (fond étoilé).
+    // La build Mise à jour de Star Squadron : le MVP + F17 (explosions trop discrètes, le Pas fun FN17) + F18 (fond étoilé).
     // Le bug de F06 est toujours là ; les missiles des deux camps ont la même couleur (la carte FB12, juste après).
     { faire: "guide", texte: "guide.c2.jouer", sansAttendre: true },
     { faire: "build", build: "update", lire: 14000 },

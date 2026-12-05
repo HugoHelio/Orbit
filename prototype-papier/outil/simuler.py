@@ -18,7 +18,7 @@ FEATS = [dict(id=f["id"], blocs=f["blocs"], etoiles=f["etoiles"], must=f["prio"]
               resp="P" if f["resp"] == "Prog" else "D") for f in K.feats]
 FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None)
       for f in K.feedbacks]
-# Cartes Qualité, paquet PIX (GDD 0.21, renommées au GDD 0.31) : 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun.
+# Ancienne règle (GDD 0.34 et avant) : le paquet PIX, 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun. Depuis la 0.35 : REGLES["paquet_pix"] et REGLES["carte_fun"].
 DECK0 = ["none"] * 12 + ["bugB"] * 2 + ["bugM"] * 3 + ["pasfun"] * 3
 BUGS = ("bugB", "bugM")
 RANG = {"none": 0, "pasfun": 1, "bugM": 2, "bugB": 3}
@@ -33,6 +33,8 @@ REGLES = dict(
     review_bugs=True,     # GDD 0.31 : la code review ne trouve que les bugs, comme SCAN ; le fun se juge au test de la version
     heures=4,             # GDD 0.23 : 4 heures par joueur et par cycle, toutes égales
     effort_humain=2,      # GDD 0.23 : coder un effort soi-même prend 2 heures (plus de jeton Prod)
+    tokens=23,            # GDD 0.28 : 23 tokens IA pour la partie (20 avant)
+    pix_c1_payant=True,   # GDD 0.28 : les efforts de PIX coûtent 1 token dès le cycle 1 (gratuits avant)
     note_depart=2.0,      # GDD 0.32 : la note des gamers commence à 2 (un premier jeu, encore très mince)
     note_min=1.0, note_max=5.0,
     fb_note=True,         # simplification : tout feedback traité rapporte de la note (au lieu d'étoiles)
@@ -43,6 +45,11 @@ REGLES = dict(
     # GDD 0.34 : les efforts humains tirent dans le paquet Humain (18 OK, 1 bug bloquant, 1 bug mineur) ;
     # None = l'ancienne règle (GDD 0.33 et avant) : un effort humain n'a jamais de défaut
     paquet_humain=["none"] * 18 + ["bugB", "bugM"],
+    # GDD 0.35 : les deux questions du Test, deux sortes de cartes. Sous chaque effort, une carte Qualité (ça marche ?) :
+    # le paquet PIX n'a plus de Pas fun. Sous chaque fonctionnalité finie (dès le cycle 2), une carte Fun (c'est fun ?),
+    # testée par le designer (test de la version) ou, sinon, par les gamers à la Release. None = l'ancienne règle (0.34).
+    paquet_pix=["none"] * 15 + ["bugB"] * 2 + ["bugM"] * 3,
+    carte_fun=["fun"] * 16 + ["pasfun"] * 4,
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -82,11 +89,12 @@ class Partie:
         self.f = {x["id"]: dict(x, blocks=[], rel=False, bonus=0, attente_note=0.0, travail=0,
                                 visible=not (regles["idees_gamers"] and x["id"] in IDEES_GAMERS))
                   for x in FEATS}
-        self.deck = DECK0[:]; rng.shuffle(self.deck); self.disc = []
+        self.deck = list(regles.get("paquet_pix") or DECK0); rng.shuffle(self.deck); self.disc = []
+        self.fdeck = list(regles.get("carte_fun") or []); rng.shuffle(self.fdeck); self.fdisc = []
         self.hdeck = list(regles["paquet_humain"] or []); rng.shuffle(self.hdeck); self.hdisc = []
         self.fbdeck = FB[:]; rng.shuffle(self.fbdeck)
         self.file, self.pix_file = [], []
-        self.credits, self.note, self.pioches, self.maxj, self.bonus_e1 = 20, regles["note_depart"], 0, 0, 0
+        self.credits, self.note, self.pioches, self.maxj, self.bonus_e1 = regles["tokens"], regles["note_depart"], 0, 0, 0
         self.t, self.mauvais, self.tires = [], 0, 0
         self.log = Counter()
         # les fonctionnalités que l'équipe croit être les Must au cycle 1
@@ -112,6 +120,15 @@ class Partie:
         self.log["cartes_humaines"] += 1; self.log["defauts_humains"] += a != "none"
         return a
 
+    def tirer_fun(self):
+        """GDD 0.35 : la carte Fun d'une fonctionnalité finie."""
+        if not self.fdeck:
+            self.fdeck, self.fdisc = self.fdisc, []
+            self.r.shuffle(self.fdeck)
+        a = self.fdeck.pop() if self.fdeck else "fun"
+        self.log["cartes_fun"] += 1; self.log["pasfun_tires"] += a == "pasfun"
+        return a
+
     def defaut(self, detail):
         a = self.draw()
         if detail:
@@ -128,7 +145,7 @@ class Partie:
         if any(b["c"] == "bugB" for b in f["blocks"]):
             return 0
         s = f["etoiles"]
-        if any(b["c"] == "pasfun" for b in f["blocks"]):
+        if any(b["c"] == "pasfun" for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun"):
             s = s - 1 if self.R["pasfun_moins1"] else s // 2
         return s + f["bonus"]
 
@@ -159,6 +176,11 @@ class Partie:
         return True
 
     def corriger(self, pa, f):
+        fun = f.get("fun")
+        if fun and fun["c"] == "pasfun" and fun["k"] and not f["rel"] and pa[f["resp"]] > 0:
+            if self.agit(pa, f["resp"]):
+                self.fdisc.append("pasfun"); fun["c"] = "fun"
+                self.temps += DUREES["correction"]; self.log["corrections"] += 1
         for b in f["blocks"]:
             if b["c"] != "none" and b["k"] and pa[f["resp"]] > 0:
                 if self.agit(pa, f["resp"]):
@@ -172,7 +194,7 @@ class Partie:
         pixcap = 4 if c == 3 else R["pix_cap"]
         hmax = R["humain_c1"] if c == 1 else (R["humain_c5"] if c == 5 else R["humain_max"])
         faits = {"D": 0, "P": 0}
-        cout = 0 if c == 1 else 1
+        cout = 0 if c == 1 and not R["pix_c1_payant"] else 1
         # 1. tri du feedback
         while self.file and pa["CP"] > (1 if len(self.file) <= 2 else 0) and self.r.random() < p["tri"]:
             ok = self.agit(pa, "CP")
@@ -248,6 +270,10 @@ class Partie:
         # 4. vérification
         if c > 1:
             prets = [f for f in self.f.values() if not f["rel"] and self.done(f)]
+            if R.get("carte_fun"):   # GDD 0.35 : une carte Fun sous chaque fonctionnalité finie
+                for f in prets:
+                    if not f.get("fun"):
+                        f["fun"] = dict(c=self.tirer_fun(), k=False)
             tests = 0
             for f in prets:
                 for b in f["blocks"]:
@@ -269,6 +295,13 @@ class Partie:
             for f in prets:
                 # Le test de la version (le designer joue la fonctionnalité entière) : utile s'il reste un effort de PIX
                 # dont on ne sait pas s'il est fun (GDD 0.31 : un effort sans bug connu peut encore être Pas fun).
+                if R.get("carte_fun"):
+                    # GDD 0.35 : le designer teste la carte Fun de la fonctionnalité (1 heure).
+                    if pa["D"] > 0 and f.get("fun") and not f["fun"]["k"] and self.r.random() < p["playtest"]:
+                        if self.agit(pa, "D"):
+                            self.temps += D["playtest"]; self.log["playtests"] += 1
+                            f["fun"]["k"] = True
+                    continue
                 if pa["D"] > 0 and any(b["by"] == "PIX" and not b["k"] and not b.get("j") for b in f["blocks"])                         and self.r.random() < p["playtest"]:
                     if self.agit(pa, "D"):
                         self.temps += D["playtest"]; self.log["playtests"] += 1
@@ -286,6 +319,9 @@ class Partie:
             if any(b["c"] in BUGS and b["k"] for b in f["blocks"]) and self.r.random() < p["garder_bug"]:
                 continue
             f["rel"] = True; sortis += 1
+            if f.get("fun") and not f["fun"]["k"]:   # pas testée fun : les gamers la testent
+                f["fun"]["k"] = True; reveles += 1; self.log["fun_par_gamers"] += 1
+                self.log["pasfun_publies"] += f["fun"]["c"] == "pasfun"
             for b in f["blocks"]:
                 if b["c"] != "none" and not b["k"]:
                     b["k"] = True; reveles += 1

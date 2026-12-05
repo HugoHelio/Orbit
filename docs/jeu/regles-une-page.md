@@ -1,6 +1,6 @@
 # Orbit : Studio — les règles
 
-*Version 8 du 5 décembre 2026 : les humains aussi font des bugs : leur travail cache aussi une carte Qualité, tirée dans le paquet Humain (2 problèmes sur 20, au lieu de 8 pour PIX) ; vocabulaire du GDD 0.31 partout : carte Qualité (et non plus carte Test), test de la version (et non plus playtest). Version 7 du 27 novembre 2026 : tous les jetons sont égaux : 4 heures par joueur et par cycle, coder un effort prend 2 heures (plus de jeton Prod). Version 6 du 27 novembre 2026 : la code review revient au programmeur, garant du code (comme le playtest revient au designer, garant du fun). Version 5 du 27 novembre 2026 : jeton Prod, code review, deux sortes de bugs, deux aiguillages (qui produit ; corriger ou publier quand même), ticket correctif pour une fonctionnalité live. Version 4 du 26 novembre 2026 : passe sur le vocabulaire (effort, heure, carte Test, MVP, prompt, cycle Brief → Review). Recto « l'essentiel en images », verso « le détail ». Elle découle du GDD (version 0.14, section 0) et des cartes (`docs/jeu/cartes-orbit-studio.md`), et a été vérifiée par simulation (`docs/jeu/simulation-equilibrage.md`). Dans le livret, les symboles sont remplacés par les vrais visuels du jeu.*
+*Version 9 du 5 décembre 2026 : deux questions, deux sortes de cartes : la carte Qualité (ça marche ?) sous chaque effort, la carte Fun (c'est fun ?) sous chaque fonctionnalité, testée par le designer ou, sinon, par les gamers. Version 8 du 5 décembre 2026 : les humains aussi font des bugs : leur travail cache aussi une carte Qualité, tirée dans le paquet Humain ; vocabulaire du GDD 0.31 partout : carte Qualité (et non plus carte Test), test de la version (et non plus playtest). Version 7 du 27 novembre 2026 : tous les jetons sont égaux : 4 heures par joueur et par cycle, coder un effort prend 2 heures (plus de jeton Prod). Version 6 du 27 novembre 2026 : la code review revient au programmeur, garant du code (comme le playtest revient au designer, garant du fun). Version 5 du 27 novembre 2026 : jeton Prod, code review, deux sortes de bugs, deux aiguillages (qui produit ; corriger ou publier quand même), ticket correctif pour une fonctionnalité live. Version 4 du 26 novembre 2026 : passe sur le vocabulaire (effort, heure, carte Test, MVP, prompt, cycle Brief → Review). Recto « l'essentiel en images », verso « le détail ». Elle découle du GDD (version 0.14, section 0) et des cartes (`docs/jeu/cartes-orbit-studio.md`), et a été vérifiée par simulation (`docs/jeu/simulation-equilibrage.md`). Dans le livret, les symboles sont remplacés par les vrais visuels du jeu.*
 
 ## Le but
 
@@ -18,7 +18,8 @@ Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille ave
 | 🟩 | **Effort** | La quantité de travail d'une fonctionnalité : 1 à 3 cases grises sur sa carte. Quand un effort est fait, on pose un **pion Effort** sur une case. |
 | 🟠 | **Heure** | Le temps d'un joueur : **4 jetons par joueur et par cycle**, soit **20 sur la partie** (5 cycles). **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** On pose ses jetons sur la station où l'on agit. Les heures non utilisées sont perdues. |
 | 🔷 | **Token IA** | Le budget IA du studio, comme les tokens que l'on paie pour utiliser une IA : **23 pour toute la partie**, qui ne se rechargent pas. Chaque effort fait par PIX et chaque test de SCAN coûte 1 token, dès le cycle 1. On le suit avec un marqueur sur la piste. |
-| 🟥 | **Carte Qualité** | Cachée sous chaque effort, de PIX (paquet PIX) ou d'un humain (paquet Humain, moins risqué) : elle dit ce que cache le travail, *OK*, *Bug bloquant*, *Bug mineur* ou *Pas fun*. Personne ne la regarde avant de tester. |
+| 🟥 | **Carte Qualité** | Est-ce que ça marche ? Cachée sous chaque effort, de PIX (paquet **Contrôle Qualité PIX**) ou d'un développeur de l'équipe (paquet **Contrôle Qualité développeurs**, moins de bugs) : *OK*, *Bug bloquant* ou *Bug mineur*. Personne ne la regarde avant de tester. |
+| 🟪 | **Carte Fun** | Est-ce que c'est fun ? Cachée sous chaque fonctionnalité finie, qui que soit son auteur : *Fun* ou *Pas fun*. Le designer la teste ; sinon, ce sont les gamers. |
 | 🟨 | **Carte Feedback** | Ce que dit la communauté des gamers, de façon anonyme, à trier. |
 | 📈 | **Note** | La qualité du jeu aux yeux des gamers, de 1 à 5. Elle commence à 2. |
 
@@ -28,7 +29,7 @@ Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille ave
 2. **Planning** : trier le feedback, choisir les fonctionnalités, assigner chaque tâche (PIX ou son responsable), clarifier les specs et écrire les prompts de PIX, noter le risque du cycle.
 3. **Build** : PIX code ses efforts, les humains font eux-mêmes les leurs.
 4. **Test** : vérifier (SCAN, code review, test de la version), puis corriger ou publier quand même.
-5. **Release** : on publie. Les cartes Qualité encore cachées se révèlent.
+5. **Release** : on publie. Les cartes Qualité et Fun encore cachées se révèlent : les gamers testent ce qui ne l'a pas été.
 6. **Review** : on compte les gamers, la note et le score.
 
 ## Le détail
@@ -42,8 +43,8 @@ L'animateur lit le message de Vera et retourne la carte Événement du cycle. So
 - **Trier le feedback** (le chef de projet, 1 heure pour 2 cartes). Une carte Bug, Idée ou Pas fun se pose sur la fonctionnalité qu'elle cite. Si cette fonctionnalité est **déjà live**, un **ticket correctif** (1 effort) part de la Communauté vers le Backlog et refait tout le chemin ; la fonctionnalité reste live en attendant. Quand ce travail est publié, **la note monte de 0,5**. Les cartes Hors liste et Compliment s'écartent.
 - **Choisir** les fonctionnalités : au départ, 12 idées sont visibles : la première liste de votre équipe. Rangez celles que vous voulez faire dans le Backlog, par priorité, puis choisissez celles du cycle.
 - **Qui produit ? (l'aiguillage à la sortie du Backlog)** Pour chaque fonctionnalité qui part dans le cycle, choisissez :
-  - **PIX** : le ticket s'arrête à la station Planning et prompt (specs et prompt, pendant le Planning). Vite (jusqu'à 3 efforts par cycle), pour 1 token par effort, mais avec un risque : une carte Qualité cachée sous chaque effort.
-  - **Le responsable** (le programmeur pour « Prog », le designer pour « Design » et « Art ») : le ticket va droit au Build. Lent (2 heures par effort), mais 4 fois moins risqué : une carte du paquet Humain sous chaque effort (2 problèmes sur 20, jamais de Pas fun).
+  - **PIX** : le ticket s'arrête à la station Planning et prompt (specs et prompt, pendant le Planning). Vite (jusqu'à 3 efforts par cycle), pour 1 token par effort, mais avec plus de bugs : une carte Qualité cachée sous chaque effort.
+  - **Le responsable** (le programmeur pour « Prog », le designer pour « Design » et « Art ») : le ticket va droit au Build. Lent (2 heures par effort), mais moins de bugs : une carte du Contrôle Qualité développeurs sous chaque effort.
 - **Idées de gamers :** 8 autres fonctionnalités sont cachées. Quand vous triez une carte Feedback qui cite l'une d'elles, elle apparaît et rejoint vos idées.
 - **Noter le risque du cycle** sur la feuille de score, en une phrase : ce qui pourrait mal tourner, et ce que vous faites contre. Après la release, cochez s'il est arrivé.
 
@@ -51,26 +52,28 @@ L'animateur lit le message de Vera et retourne la carte Événement du cycle. So
 
 - **Écrire un prompt pour PIX** (le chef de projet ou le designer) : un prompt couvre une fonctionnalité entière. Il coûte 1 heure s'il est simple, 2 heures s'il est détaillé. Cette heure sert d'abord à clarifier et lister les **specs** de la fonctionnalité (ce qu'elle doit faire), qui servent aussi à établir le plan de test ; puis à écrire le prompt.
 - **PIX fait jusqu'à 3 efforts par cycle**, pour 1 token chacun. Pour chaque effort, glissez une carte Qualité face cachée sous la carte Fonctionnalité. Prompt simple : on tire 1 carte. Prompt détaillé : on en tire 2 et on garde la meilleure. Les efforts en trop attendent le cycle suivant.
-- **Un humain code un effort en 2 heures**, et seulement sur ses fonctionnalités : 2 efforts par cycle au plus, 1 s'il veut aussi vérifier. Les humains aussi font des bugs : pour chaque effort, glissez une carte du **paquet Humain** face cachée (18 OK, 1 Bug bloquant, 1 Bug mineur). Elle se vérifie et se corrige comme celle de PIX.
-- Une carte Fonctionnalité dont toutes les cases portent un pion Effort est **prête pour la release**.
+- **Un humain code un effort en 2 heures**, et seulement sur ses fonctionnalités : 2 efforts par cycle au plus, 1 s'il veut aussi vérifier. Les humains aussi font des bugs : pour chaque effort, glissez une carte du **Contrôle Qualité développeurs** face cachée. Elle se vérifie et se corrige comme celle de PIX.
+- Une carte Fonctionnalité dont toutes les cases portent un pion Effort est **prête pour la release**. Glissez alors une **carte Fun** face cachée sous elle, qu'elle soit faite par PIX ou par l'équipe. Un ticket correctif n'en reçoit pas : sa fonctionnalité a déjà la sienne.
 
 ### 4. Test
 
-Trois façons de vérifier, qui ne trouvent pas les mêmes choses :
+Deux questions, deux sortes de cartes, trois façons de vérifier :
 
 | Vérification | Qui, et ce que ça coûte | Ce qu'elle trouve |
 |---|---|---|
-| **SCAN** (tests automatiques) | L'agent, 1 token par effort, jusqu'à 4 par cycle | Les Bug, **jamais les Pas fun** |
-| **Code review** | Le programmeur (garant du code), 1 heure par effort (de PIX ou d'un humain) | Les Bug, **jamais les Pas fun** |
-| **Test de la version** | Le designer, 1 heure pour toute la fonctionnalité | Les Pas fun |
+| **SCAN** (tests automatiques) | L'agent, 1 token par effort, jusqu'à 4 par cycle | Ça marche ? On retourne la carte Qualité d'un effort |
+| **Code review** | Le programmeur (garant du code), 1 heure par effort (de PIX ou d'un humain) | Ça marche ? On retourne la carte Qualité d'un effort |
+| **Test de la version** | Le designer, 1 heure pour toute la fonctionnalité | C'est fun ? On retourne sa carte Fun |
+
+Chaque effort se vérifie une fois (SCAN ou code review). **Une carte Fun qui n'est pas testée par le designer le sera par les gamers**, à la Release : le fun de toute fonctionnalité publiée est donc toujours testé.
 
 **Un problème trouvé ? (l'aiguillage à la sortie du Test)**
-- **Corriger** (1 heure du responsable, jamais PIX) : le ticket recule au Build, l'effort fautif est refait, la carte Qualité est défaussée et le ticket revient au Test. S'il n'a plus d'heure, le ticket attend au Build le cycle suivant.
+- **Corriger** (1 heure du responsable, jamais PIX) : le ticket recule au Build, l'effort fautif (ou ce qui n'est pas fun) est refait, la carte est défaussée et le ticket revient au Test. S'il n'a plus d'heure, le ticket attend au Build le cycle suivant.
 - **Publier quand même** : le ticket part à la Release avec son défaut, et l'effet s'applique.
 
 ### 5. Release
 
-L'équipe choisit les fonctionnalités prêtes qu'elle publie. Les cartes Qualité encore cachées sont retournées devant les gamers.
+L'équipe choisit les fonctionnalités prêtes qu'elle publie. Les cartes Qualité et Fun encore cachées sont retournées devant les gamers : ce sont eux qui testent ce que l'équipe n'a pas vérifié.
 
 - **Bug bloquant publié** : la fonctionnalité ne marche pas, elle rapporte 0 étoile, et la note baisse de 0,5. Sur une fonctionnalité Must, le MVP est cassé : 0 gamer.
 - **Bug mineur publié** : les gamers continuent de jouer ; la fonctionnalité garde ses étoiles, mais la note baisse de 0,5.
@@ -87,10 +90,10 @@ L'équipe choisit les fonctionnalités prêtes qu'elle publie. Les cartes Qualit
 
 ### Les règles particulières
 
-- **Cycle 1 :** pas de carte Qualité (ni pour PIX, ni pour les humains), pas d'événement, pas de feedback. Les efforts de PIX coûtent déjà 1 token (au plus 3 : il en reste au moins 20 pour la suite).
+- **Cycle 1 :** ni carte Qualité ni carte Fun (ni pour PIX, ni pour les humains), pas d'événement, pas de feedback. Les efforts de PIX coûtent déjà 1 token (au plus 3 : il en reste au moins 20 pour la suite).
 - **Le chrono :** chaque cycle est chronométré, **25 minutes au cycle 1, puis 20 minutes**. À la sonnerie, on passe à la release avec ce qui est prêt.
 - **Les rôles :** le programmeur est responsable des fonctionnalités « Prog », le designer des fonctionnalités « Design » et « Art ». Le chef de projet trie, clarifie les specs, écrit les prompts et décide des actions des agents.
-- **Pioche Test vide :** on mélange la défausse pour la reformer.
+- **Pioche Qualité ou Fun vide :** on mélange sa défausse pour la reformer.
 
 ### Les mots du métier
 

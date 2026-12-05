@@ -47,6 +47,8 @@
     const fond = h("div", "couche-fond aig-fond aig-fond-" + o.sortie);
     couche.insertBefore(fond, couche.firstChild);
     const panneau = h("div", "aiguillage aig-" + o.sortie, undefined, fond);
+    // Plus de 4 lignes : le panneau se resserre pour tenir sur l'écran.
+    if (o.sortie !== "idees" && o.lignes.length > 4) panneau.classList.add("aig-serre");
     const entete = h("div", "aig-entete", undefined, panneau);
     h("span", "aig-icone", o.sortie === "idees" ? "✓" : "⑂", entete);
     h("span", "aig-titre", t("aig." + o.sortie + ".titre"), entete);
@@ -97,6 +99,8 @@
       // Au choix des idées, celles qu'on garde pour plus tard se décident vite (la liste est longue).
       const vite = presse || (o.sortie === "idees" && r.l.choix === "idees");
       r.ticket.classList.add("en-cours");
+      // Si le panneau défile (beaucoup de lignes), la ligne en cours de décision reste visible.
+      r.ticket.scrollIntoView({ block: "nearest", behavior: vite ? "auto" : "smooth" });
       await Anim.pause(vite ? 120 : 700);
       if (r.l.choix) r.boutons[r.l.choix].classList.add("choisi");
       else {

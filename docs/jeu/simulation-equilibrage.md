@@ -205,7 +205,24 @@ Question de l'utilisateur : la démo enseignait que le code humain n'a jamais de
 
 Le réglage « 2 bugs sur 10, deux mineurs » donne presque les mêmes chiffres que « 1 bloquant, 1 mineur ». Aucune partie à 0 ; le temps de jeu ne bouge presque pas (1 à 3 minutes de plus sur la partie).
 
-**Ce qu'on en retient.** L'ordre des stratégies ne change pas : « PIX, mais bien vérifié » reste la meilleure, « tout à la main » fait environ 2 fois moins de points. Les scores baissent surtout pour les équipes qui ne testent pas le code fait à la main, ce qu'on veut punir. 2 bugs sur 10 est trop sévère (−25 % pour les élèves sérieux). **Retenu (choix de l'utilisateur) : 2 bugs sur 20**, la même taille que le paquet PIX, pour une comparaison parlante (PIX 8 problèmes sur 20, humain 2 sur 20). Le simulateur l'applique désormais par défaut (`paquet_humain` dans `REGLES`). *À reprendre :* le simulateur compte encore 20 tokens IA (23 depuis le GDD 0.28).
+**Ce qu'on en retient.** L'ordre des stratégies ne change pas : « PIX, mais bien vérifié » reste la meilleure, « tout à la main » fait environ 2 fois moins de points. Les scores baissent surtout pour les équipes qui ne testent pas le code fait à la main, ce qu'on veut punir. 2 bugs sur 10 est trop sévère (−25 % pour les élèves sérieux). **Retenu (choix de l'utilisateur) : 2 bugs sur 20**, la même taille que le paquet PIX, pour une comparaison parlante (PIX 8 problèmes sur 20, humain 2 sur 20). Le simulateur l'applique désormais par défaut (`paquet_humain` dans `REGLES`). **Mise à jour du 5 déc. 2026 : le simulateur suit le GDD 0.28** : 23 tokens IA pour la partie, et les efforts de PIX coûtent 1 token dès le cycle 1 (`tokens` et `pix_c1_payant` dans `REGLES` ; `tokens=20, pix_c1_payant=False` rejoue l'ancienne règle). Comme prévu, rien ne bouge : PIX dépense 3 tokens au cycle 1, il en reste 20 pour la suite. Écart de score inférieur à 1 % pour tous les profils, sur 2 000 parties (par exemple, élèves sérieux 2 796 → 2 810, équipe experte 3 195 → 3 195).
+
+## Étude v8 : deux questions, deux sortes de cartes (5 décembre 2026, GDD 0.35)
+
+Question de l'utilisateur, en relisant la démo : F17 a 3 efforts, donc 3 cartes « ? », mais 4 vérifications (2 SCAN, 1 code review, 1 test de la version). La 3e carte, relue sans bug, gardait son « ? » : elle répondait à deux questions. Nouvelle règle : la carte Qualité (sous chaque effort) ne dit plus que « ça marche ? » ; une **carte Fun** (sous chaque fonctionnalité finie, dès le cycle 2, quel que soit son auteur) dit « c'est fun ? ». Le designer la retourne par le test de la version ; sinon, les gamers la retournent à la Release. Dans le simulateur : `paquet_pix` et `carte_fun` dans `REGLES` (`None` rejoue l'ancienne règle). Avec les règles 0.34, 2 000 parties par profil et par réglage, même graine. Score moyen :
+
+| Profil | 0.34 (Pas fun sous les efforts de PIX) | Fun 3/20 | **Fun 4/20 (retenu)** | Fun 5/20 | Fun 6/20 | PIX 8 bugs sur 20 + Fun 4/20 |
+|---|---|---|---|---|---|---|
+| Les fonceurs | 1249 | 1225 | **1217** | 1213 | 1168 | 1050 |
+| Les élèves sérieux | 2810 | 2751 | **2689** | 2635 | 2600 | 2338 |
+| Les perfectionnistes | 2838 | 2772 | **2726** | 2680 | 2646 | 2618 |
+| Le chef de projet débordé | 1220 | 1180 | **1157** | 1127 | 1106 | 1018 |
+| Les artistes | 1818 | 1759 | **1746** | 1677 | 1659 | 1418 |
+| L'équipe experte | 3195 | 3121 | **3073** | 3000 | 2961 | 2724 |
+
+*Paquet PIX sans Pas fun : 15 OK, 2 bloquants, 3 mineurs (ses bugs ne changent pas). La dernière colonne remplace les 3 Pas fun par des bugs (12 OK, 2 bloquants, 6 mineurs), pour garder « 8 sur 20 » : trop sévère, écartée.*
+
+**Ce qu'on en retient.** L'ordre des stratégies ne change pas. Avec un paquet Fun de 4 Pas fun sur 20 (1 fonctionnalité sur 5), les scores baissent de 2 à 5 % : désormais, une fonctionnalité faite à la main peut aussi être pas fun, et toute fonctionnalité publiée voit son fun testé. Les équipes qui font le test de la version (perfectionnistes, artistes, équipe experte : 4 à 5 tests par partie) publient 2 à 4 fois moins de Pas fun que celles qui laissent les gamers le découvrir (environ 2 Pas fun publiés par partie). **Retenu : paquet PIX 15 / 2 / 3, paquet Fun 16 Fun et 4 Pas fun.** On ne dit plus « 4 fois moins de problèmes » pour les humains, mais « 2 bugs sur 20 au lieu de 5 ».
 
 ## Historique : la version 1 de l'étude
 

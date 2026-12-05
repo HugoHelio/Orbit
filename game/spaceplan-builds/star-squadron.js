@@ -24,12 +24,12 @@
 //
 // --- 2-update : la première mise à jour, fin du cycle 2 de la démo ---
 // Le MVP + les deux fonctionnalités publiées au cycle 2 :
-//   F17 Explosions (codée par PIX), publiée avec son Pas fun T18 : « Les explosions sont trop discrètes » :
+//   F17 Explosions (codée par PIX), publiée avec son Pas fun FN17 (sa carte Fun) : « Les explosions sont trop discrètes » :
 //       toutes petites, trop peu de particules, trop lentes.
 //   F18 Fond étoilé défilant (codée à la main par le designer) : sans défaut.
 // Ce qui ne change pas, comme dans la démo : le bug de F06 reste (son correctif attend le cycle 3) ;
 // la grille ne descend pas (F10 n'est pas finie) ; les missiles ont la même couleur (FB12, tirée à la fin du cycle 2) ;
-// on tire toujours sans arrêt. Pas de crash au deuxième niveau : le bug bloquant T13 a été corrigé avant la Release.
+// on tire toujours sans arrêt. Pas de crash au deuxième niveau : le bug bloquant T16 a été corrigé avant la Release.
 
 (function () {
   // --- Les textes : ceux du fichier du scénario (clés « build. »), dans la langue de l'adresse (?lang=en) ---
@@ -198,7 +198,7 @@
     return etoiles;
   }
 
-  // F17, avec son Pas fun T18 (« trop discrètes ») : 4 éclats seulement (14 dans SpacePlan),
+  // F17, avec son Pas fun FN17 (« trop discrètes ») : 4 éclats seulement (14 dans SpacePlan),
   // minuscules, qui s'écartent à peine et s'éteignent lentement : une petite tache qui traîne, sans impact.
   function exploser(objet, couleur) {
     if (!avec("F17")) return;      // dans le MVP : rien ne se passe (FB18)

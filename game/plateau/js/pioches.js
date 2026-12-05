@@ -3,7 +3,7 @@
 // (sauf une carte Qualité, qui reste cachée), puis part à sa place.
 // On clique sur une carte Qualité cachée sous un ticket : elle se retourne.
 // Plus tard, le script de la démo (puis le moteur de règles) appellera les mêmes fonctions :
-// Pioches.piocher("feedback", "FB04"), Pioches.reveler("T13")…
+// Pioches.piocher("feedback", "FB04"), Pioches.reveler("T16")…
 
 (function () {
   const L = 240, H = 336; // taille de la grande carte, en pixels (format 63 × 88 mm)
@@ -36,9 +36,11 @@
       // Les événements restent dans l'ordre (E1 à E4 pour les premières parties), les autres sont mélangés.
       piles[type] = type === "evenement" ? S.cartes[type].slice() : melanger(S.cartes[type]);
     });
-    // Les cartes Qualité : le paquet PIX (pioche « test ») et le paquet Humain (pioche « humain », GDD 0.34).
-    piles.test = melanger(S.cartes.test.filter((c) => c.paquet !== "humain"));
+    // Les cartes Qualité : le paquet PIX (pioche « test ») et le paquet Humain (pioche « humain », GDD 0.34) ;
+    // les cartes Fun (pioche « fun », GDD 0.35), une sous chaque fonctionnalité finie.
+    piles.test = melanger(S.cartes.test.filter((c) => !c.paquet));
     piles.humain = melanger(S.cartes.test.filter((c) => c.paquet === "humain"));
+    piles.fun = melanger(S.cartes.test.filter((c) => c.paquet === "fun"));
     majCompteurs();
     brancherClics();
   }
@@ -148,10 +150,12 @@
     return e;
   }
 
-  // La pioche d'une carte Qualité : « humain » pour le paquet Humain, « test » pour celui de PIX.
-  function piocheQualite(carte) { return carte && carte.paquet === "humain" ? "humain" : "test"; }
+  // La pioche d'une carte cachée sous un ticket : « humain » (Contrôle Qualité développeurs), « fun » (carte Fun, GDD 0.35),
+  // « test » (Contrôle Qualité PIX).
+  function piocheQualite(carte) { return carte && carte.paquet ? carte.paquet : "test"; }
 
-  function creerCarte(type, carte) {
+  // f (cartes Qualité et Fun) : le ticket sous lequel la carte est posée ; sa face montre ce ticket (F17), pas l'id de la carte.
+  function creerCarte(type, carte, f) {
     const el = h("div", "carte-volante carte-" + type, undefined, couche);
     el.style.width = L + "px";
     el.style.height = H + "px";
@@ -172,7 +176,7 @@
     const recto = h("div", "carte-face carte-recto", undefined, interieur);
     if (type === "feedback") rectoFeedback(recto, carte);
     else if (type === "evenement") rectoEvenement(recto, carte);
-    else rectoTest(recto, carte);       // une carte Qualité, du paquet PIX ou du paquet Humain
+    else rectoTest(recto, carte, f);       // une carte Qualité (Contrôle Qualité PIX ou développeurs) ou une carte Fun
     return el;
   }
 
@@ -209,9 +213,9 @@
     h("div", "carte-effet", t("carte." + c.id + ".effet"), bas);
   }
 
-  function rectoTest(recto, c) {
+  function rectoTest(recto, c, f) {
     recto.classList.add("recto-test", "test-" + c.type);
-    bande(recto, t("pioche." + piocheQualite(c)), c.id, "bande-" + c.type);
+    bande(recto, t("pioche." + piocheQualite(c)), f || "", "bande-" + c.type);
     const corps = h("div", "carte-corps", undefined, recto);
     // Un bug est bloquant ou mineur (GDD 0.21) : son titre et son effet le disent.
     const k = c.gravite ? c.type + "." + c.gravite : c.type;
@@ -228,7 +232,7 @@
   async function piocher(type, id, f) {
     if (occupe) return;
     if (type === "test") return piocherTest(id, f);
-    if (type === "humain") return;       // le paquet Humain se tire seulement sous un effort humain (poserCarteTest)
+    if (type === "humain" || type === "fun") return;   // ces cartes se tirent seulement sous un ticket (poserCarteTest, poserCarteFun)
     const carte = sortir(type, id);
     if (!carte) return;
     occupe = true;
@@ -277,7 +281,7 @@
     // PIX se met au travail : un rayon vers le ticket, des petits </> qui volent.
     const arreter = window.Anim ? Anim.travailler("pix", cible.f) : () => {};
 
-    const el = creerCarte("test", carte);
+    const el = creerCarte("test", carte, f);
     const depart = centreDe(Plateau.elementPioche("test"));
     await voler(el, depart, Object.assign({}, depart, { y: depart.y - 120, l: depart.l * 1.6 }), 380);
     await voler(el, Object.assign({}, depart, { y: depart.y - 120, l: depart.l * 1.6 }),
@@ -318,7 +322,7 @@
     majCompteurs();
     // La place de la carte apparaît (invisible) sous l'effort, pour savoir où viser.
     Plateau.majTicket(f, (x) => { x.cartesTest = (x.cartesTest || []).concat({ id: carte.id, revelee: false, arrivant: true }); });
-    const el = creerCarte(pioche, carte);
+    const el = creerCarte(pioche, carte, f);
     const depart = centreDe(Plateau.elementPioche(pioche));
     const haut = Object.assign({}, depart, { y: depart.y - 120, l: depart.l * 1.6 });
     Sons.jouer("carte");
@@ -332,7 +336,31 @@
     occupe = false;
   }
 
-  // --- Révéler une carte Qualité cachée sous un ticket ---------------------------
+  // La carte Fun (GDD 0.35) : quand une fonctionnalité est finie, une carte du paquet Fun vole sous son ticket,
+  // face cachée, et clignote. Elle répond à « c'est fun ? » : le designer la teste, sinon les gamers.
+  async function poserCarteFun(id, f) {
+    const v = Plateau.ticket(f);
+    if (!v || v.carteFun) return;
+    const carte = sortir("fun", id);
+    if (!carte) return;
+    occupe = true;
+    majCompteurs();
+    Plateau.majTicket(f, (x) => { x.carteFun = { id: carte.id, revelee: false, arrivant: true }; });
+    const el = creerCarte("fun", carte, f);
+    const depart = centreDe(Plateau.elementPioche("fun"));
+    const haut = Object.assign({}, depart, { y: depart.y - 120, l: depart.l * 1.6 });
+    Sons.jouer("carte");
+    await voler(el, depart, haut, 380);
+    await voler(el, haut, Object.assign(centreDe(Plateau.elementCarteTest(carte.id)), { l: 20 }), 650, 0.6);
+    el.remove();
+    Plateau.majTicket(f, (x) => { x.carteFun = { id: carte.id, revelee: false }; });
+    const mini = Plateau.elementCarteTest(carte.id);
+    if (mini && window.Anim) Anim.rejouer(mini, "flash");
+    await (window.Anim ? Anim.pause(1300) : Promise.resolve());
+    occupe = false;
+  }
+
+  // --- Révéler une carte cachée sous un ticket (Qualité ou Fun) --------------------
 
   async function reveler(id) {
     if (occupe) return;
@@ -342,7 +370,7 @@
     occupe = true;
     const f = mini.dataset.f;
 
-    const el = creerCarte(piocheQualite(carte), carte);
+    const el = creerCarte(piocheQualite(carte), carte, f);
     const depart = centreDe(mini);
     depart.l = Math.max(depart.l, 20);
     await voler(el, depart, centreCadre(), 550);
@@ -353,7 +381,8 @@
     el.remove();
 
     Plateau.majTicket(f, (v) => {
-      v.cartesTest = v.cartesTest.map((c) => (c.id === id ? Object.assign({}, c, { revelee: true }) : c));
+      v.cartesTest = (v.cartesTest || []).map((c) => (c.id === id ? Object.assign({}, c, { revelee: true }) : c));
+      if (v.carteFun && v.carteFun.id === id) v.carteFun = Object.assign({}, v.carteFun, { revelee: true });
     });
     occupe = false;
   }
@@ -548,5 +577,5 @@
     if (oui) attentes.forEach((a) => a.lancer());
   }
 
-  window.Pioches = { avis, init, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, reveler, deplacer, trier };
+  window.Pioches = { avis, init, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, poserCarteFun, reveler, deplacer, trier };
 })();

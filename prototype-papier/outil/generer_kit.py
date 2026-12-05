@@ -61,15 +61,20 @@ phr = re.search(r"\*\*Phrases d'ambiance\*\*(.*?)\n\n", md, re.S).group(1)
 
 
 def phrases(prefixe):
-    ligne = [l for l in phr.splitlines() if l.startswith(f"- *{prefixe}")][0]
+    lignes = [l for l in phr.splitlines() if l.startswith(f"- *{prefixe}")]
+    if not lignes:   # GDD 0.35 : les phrases Pas fun sont passées au paquet Fun
+        return [""]
+    ligne = lignes[0]
     return [p.strip() for p in re.findall(r"«(.+?)»(?= /|$)", ligne.split(":*", 1)[1].strip())]
 
 
 PH = {"Aucun": phrases("OK"), "Bug bloquant": phrases("Bug bloquant"), "Bug mineur": phrases("Bug mineur"),
       "Pas fun": phrases("Pas fun")}
-dtab = {l[1].replace("*", ""): l for l in tables_sous("paquet de cartes Test")}
+dtab = {l[1].replace("*", ""): l for l in tables_sous("paquet PIX de cartes Qualité")}
 defauts = []
 for typ, cle in (("OK", "Aucun"), ("Bug bloquant", "Bug bloquant"), ("Bug mineur", "Bug mineur"), ("Pas fun", "Pas fun")):
+    if typ not in dtab:   # GDD 0.35 : le Pas fun a quitté le paquet PIX (kit papier abandonné, non mis à jour)
+        continue
     l = dtab[typ]
     a, b = [int(x) for x in re.findall(r"\d+", l[0])]
     for i, n in enumerate(range(a, b + 1)):

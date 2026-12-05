@@ -199,7 +199,16 @@
       for (const id of e.cartes) await Pioches.poserCarteTest(id, e.f);
     },
 
+    // La carte Fun d'une fonctionnalité finie (GDD 0.35) : e.f, e.carte.
+    async carteFun(e) { await Pioches.poserCarteFun(e.carte, e.f); },
+
+    // À la Release, la carte Fun que personne n'a testée se retourne devant les gamers (GDD 0.35).
+    async funParLesGamers(e) { await Actions.funParLesGamers(e.f); },
+
     async evenement(e) { await Pioches.piocher("evenement", e.id); },
+
+    // La carte événement posée garde son dos et son numéro, sans son texte.
+    evenementReduit() { Plateau.reduireEvenement(); },
 
     async feedback(e) {
       for (const id of [].concat(e.id)) await Pioches.piocher("feedback", id);

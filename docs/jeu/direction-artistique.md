@@ -19,8 +19,8 @@
 | Bleu nuit profond | `#0A1114` | Fond du thème sombre |
 | Bleu nuit | `#0D2329` | Encre : texte et contours du thème clair et du papier ; surfaces secondaires du thème sombre |
 | Sarcelle | `#23C2AA` | Couleur principale : actions, Fonctionnalités, éditeur |
-| Cyan | `#0AE2EA` | Couleur secondaire : agents IA, station active |
-| Ambre | `#FBAB00` | Soleil du pilotage, gamers, étoiles, files d'attente (papier), Feedback |
+| Cyan | `#0AE2EA` | Couleur secondaire : agents IA, station active, cartes Feedback |
+| Ambre | `#FBAB00` | Soleil du pilotage, gamers, étoiles, files d'attente (papier), cartes Contrôle Qualité développeurs |
 | Gris sauge | `#B9CAC9` | Éléments neutres, décor |
 | Rouge corail | `#E5484D` (clair) / `#F87171` (sombre) | Défauts et alertes (ajouté : HLC v2.0 n'avait pas de couleur d'alerte) |
 
@@ -40,6 +40,9 @@
 | `--sun` | `#FBAB00` | `#FBAB00` |
 | `--sun-text` (texte ambre lisible) | `#8A5A00` | `#FBAB00` |
 | `--danger` | `#E5484D` | `#F87171` |
+| `--fun` (la carte Fun, GDD 0.35) | `#8B5CF6` | `#A78BFA` |
+| `--fun-text` (texte violet lisible) | `#6D28D9` | `#C4B5FD` |
+| `--feedback` (la carte Feedback) | `#0AE2EA` | `#0AE2EA` |
 | `--queue` (files d'attente) | `#F26B5B` | `#FBAB00` |
 
 **Contraste :** sur fond clair, ne jamais écrire en sarcelle `#23C2AA` ou en ambre `#FBAB00` (trop pâles) : utiliser `--accent-text` et `--sun-text`.
@@ -60,7 +63,7 @@ Corps de texte imprimé : 11 pt minimum sur les cartes.
 |---|---|
 | Fonctionnalité | Sarcelle |
 | Défaut | Rouge corail |
-| Feedback | Ambre |
+| Feedback | Cyan (5 déc. 2026 : l'ambre est réservé au Contrôle Qualité développeurs) |
 | Événement | Bleu nuit (texte blanc) |
 | Fiche de rôle (A5, une par joueur) | Sarcelle pour l'étiquette, jetons PA en ambre |
 | Message de Vera | Sarcelle, avec son portrait |
@@ -93,6 +96,8 @@ Le plateau numérique (`game/plateau/style.css`) ajoute quelques variables tiré
 | `--fond-plateau` | `#F4FAF9` | `#0C1518` | Fond du cadre du plateau |
 | `--halo-soleil`, `--halo-agent` | ambre et cyan transparents | idem, un peu plus forts | Lueurs du soleil et de la station active |
 | `--sur-accent`, `--sur-danger` | `#0D2329`, `#FFFFFF` | `#0A1114`, `#0A1114` | Texte posé sur un aplat sarcelle ou rouge |
+| `--sur-fun` | `#FFFFFF` | `#0A1114` | Texte posé sur un aplat violet (carte Fun) |
+| `--sur-feedback` | `#0D2329` | `#0D2329` | Texte posé sur un aplat cyan (carte Feedback) |
 | `--sur-encre` | `#FFFFFF` | `#E6EDF3` | Texte posé sur un aplat bleu nuit (carte Événement) |
 
 **L'écran de jeu des schémas de feedback.** Les cartes Feedback montrent un petit écran de jeu, dans le style des prototypes de SpacePlan. Il est sombre dans les deux thèmes, avec ses propres variables : `--ecran-fond` (`#0A1114`), `--ecran-vaisseau` (rouge corail, le vaisseau en triangle), `--ecran-alien` (`#6DBE4B`, les aliens en cercles), `--ecran-tir` (ambre, les tirs du joueur), `--ecran-tir-alien` (`#FF8A3D`, les tirs des aliens), `--ecran-boite` (cyan, les boîtes de collision et **le souhait du gamer, en pointillés**), `--ecran-texte` (`#E6EDF3`).

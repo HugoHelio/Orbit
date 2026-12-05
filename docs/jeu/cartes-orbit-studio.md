@@ -1,6 +1,6 @@
 # Cartes d'Orbit : Studio — règles de base, version 7
 
-*Cartes du prototype papier — version 14 du 5 décembre 2026 : le paquet Humain (GDD 0.34) et le vocabulaire du GDD 0.31 partout (carte Qualité, test de la version). Version 13 du 28 novembre 2026 : **les cycles se comptent de 1 à 5** (GDD 0.24) ; messages de Vera V1 à V6, événements E1 à E4 aux cycles 2 à 5 (les versions plus anciennes ci-après gardent l'ancienne numérotation). Version 12 du 27 novembre 2026 : **tous les jetons sont égaux** (4 heures par joueur et par cycle ; coder un effort = 2 heures ; plus de jeton Prod). Version 11 du 27 novembre 2026 : la **code review** revient au programmeur, garant du code. Version 10 du 27 novembre 2026 : **jeton Prod** (1 par cycle, 2 au cycle 0 et au cycle 4), **code review** (au lieu de « relire »), **deux sortes de bugs** (bloquant, mineur), **ticket correctif** pour une fonctionnalité live, **deux aiguillages** (qui produit ; corriger ou publier quand même). Version 9 du 27 novembre 2026 : **12 fonctionnalités au départ, 8 idées de gamers** révélées par le feedback trié (colonne « Origine »). Version 8 : les joueurs de Star Squadron s'appellent **gamers** (les étudiants sont les joueurs d'Helioso Orbit) ; la catégorie « Joueur » devient « Vaisseau ». Version 7 : les cartes Feedback sont **anonymes** (la voix de la communauté) et toutes valent +0,5 de note ; Max, Sam et Nora sont les fondateurs du studio. Version 6 du 26 novembre 2026 : passe sur le vocabulaire (bloc → effort, point d'action → heure, carte Défaut → carte Test avec OK / Bug / Pas fun, brief à PIX → prompt, premier jouable → MVP, cycle Brief, Planning, Build, Test, Release, Review). Version 5 : simplifications issues de l'étude v2 (le feedback livré fait monter la note, un Pas fun coûte 1 étoile, file d'attente sans suivi d'âge, E1 seulement si le jeu a des joueurs). Version 4 : réglages issus de la simulation (un effort humain par cycle, 2 efforts humains au cycle 0, plus de bonus « release sans problème », note entre 1 et 5) et les 8 précisions de règles. Version 3 : fiches de rôle à la place des cartes personnage, jetons simplifiés, portraits (version 2 : règle du MVP, priorités non imprimées, score = joueurs × note). Conforme aux règles de base du GDD (version 0.14, section 0) et aux règles sur une page (`docs/jeu/regles-une-page.md`). Sources : la master feature list et les insights de playtest de SpacePlan (`docs/jeu/reprise-spaceplan.md`).*
+*Cartes du prototype papier — version 15 du 5 décembre 2026 : deux questions, deux sortes de cartes (GDD 0.35) : le paquet PIX n'a plus de Pas fun (T01 à T20 renumérotées) ; nouveau paquet Fun (FN01 à FN20), une carte sous chaque fonctionnalité. Version 14 du 5 décembre 2026 : le paquet Humain (GDD 0.34) et le vocabulaire du GDD 0.31 partout (carte Qualité, test de la version). Version 13 du 28 novembre 2026 : **les cycles se comptent de 1 à 5** (GDD 0.24) ; messages de Vera V1 à V6, événements E1 à E4 aux cycles 2 à 5 (les versions plus anciennes ci-après gardent l'ancienne numérotation). Version 12 du 27 novembre 2026 : **tous les jetons sont égaux** (4 heures par joueur et par cycle ; coder un effort = 2 heures ; plus de jeton Prod). Version 11 du 27 novembre 2026 : la **code review** revient au programmeur, garant du code. Version 10 du 27 novembre 2026 : **jeton Prod** (1 par cycle, 2 au cycle 0 et au cycle 4), **code review** (au lieu de « relire »), **deux sortes de bugs** (bloquant, mineur), **ticket correctif** pour une fonctionnalité live, **deux aiguillages** (qui produit ; corriger ou publier quand même). Version 9 du 27 novembre 2026 : **12 fonctionnalités au départ, 8 idées de gamers** révélées par le feedback trié (colonne « Origine »). Version 8 : les joueurs de Star Squadron s'appellent **gamers** (les étudiants sont les joueurs d'Helioso Orbit) ; la catégorie « Joueur » devient « Vaisseau ». Version 7 : les cartes Feedback sont **anonymes** (la voix de la communauté) et toutes valent +0,5 de note ; Max, Sam et Nora sont les fondateurs du studio. Version 6 du 26 novembre 2026 : passe sur le vocabulaire (bloc → effort, point d'action → heure, carte Défaut → carte Test avec OK / Bug / Pas fun, brief à PIX → prompt, premier jouable → MVP, cycle Brief, Planning, Build, Test, Release, Review). Version 5 : simplifications issues de l'étude v2 (le feedback livré fait monter la note, un Pas fun coûte 1 étoile, file d'attente sans suivi d'âge, E1 seulement si le jeu a des joueurs). Version 4 : réglages issus de la simulation (un effort humain par cycle, 2 efforts humains au cycle 0, plus de bonus « release sans problème », note entre 1 et 5) et les 8 précisions de règles. Version 3 : fiches de rôle à la place des cartes personnage, jetons simplifiés, portraits (version 2 : règle du MVP, priorités non imprimées, score = joueurs × note). Conforme aux règles de base du GDD (version 0.14, section 0) et aux règles sur une page (`docs/jeu/regles-une-page.md`). Sources : la master feature list et les insights de playtest de SpacePlan (`docs/jeu/reprise-spaceplan.md`).*
 
 *Chaque carte a un identifiant (F01, T01, FB01, E01, V0…) : c'est sa clé pour la traduction anglaise et pour le jeu numérique.*
 
@@ -17,12 +17,12 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 | Trier 2 cartes Feedback | 1 heure | Chef de projet |
 | Clarifier et lister les specs, puis écrire un prompt **simple** pour une fonctionnalité entière (1 carte Qualité tirée par effort de PIX ; les specs servent aussi au plan de test) | 1 heure | Chef de projet ou designer |
 | Clarifier et lister les specs, puis écrire un prompt **détaillé** pour une fonctionnalité entière (2 cartes Qualité tirées par effort, on garde la meilleure) | 2 heures | Chef de projet ou designer |
-| Coder 1 effort soi-même (1 carte du paquet Humain, dès le cycle 2, GDD 0.34) | **2 heures** | Le responsable de la fonctionnalité |
-| Faire la **code review** d'1 effort, de PIX ou d'un humain (révèle un « Bug » ; un « Pas fun » reste caché, GDD 0.31) | 1 heure | Le programmeur (garant du code) |
-| Faire le test de la version d'une fonctionnalité (révèle un « Pas fun » sur tous ses efforts) | 1 heure | Designer |
+| Coder 1 effort soi-même (1 carte du Contrôle Qualité développeurs, dès le cycle 2, GDD 0.34) | **2 heures** | Le responsable de la fonctionnalité |
+| Faire la **code review** d'1 effort, de PIX ou d'un humain (retourne sa carte Qualité) | 1 heure | Le programmeur (garant du code) |
+| Faire le test de la version d'une fonctionnalité (retourne sa carte Fun ; sinon, les gamers la retournent à la release) | 1 heure | Designer |
 | Corriger un problème révélé (le ticket recule au Build ; jamais PIX) | 1 heure | Le responsable de la fonctionnalité |
 | PIX fait 1 effort (3 par cycle ; les efforts en trop attendent le cycle suivant) | 1 token | — |
-| SCAN teste 1 effort (révèle un « Bug », jamais un « Pas fun ») | 1 token | — |
+| SCAN teste 1 effort (retourne sa carte Qualité ; il ne juge jamais le fun) | 1 token | — |
 
 **Le responsable** d'une fonctionnalité est indiqué sur sa carte : **Prog** = le programmeur ; **Design** et **Art** = le designer.
 
@@ -49,7 +49,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 | Id | Agent | Capacité | Phrase |
 |---|---|---|---|
 | A1 | **PIX, agent codeur** | Produit jusqu'à 3 efforts par cycle, 1 token par effort. Chaque effort reçoit une carte Qualité face cachée | « Terminé ! Tout fonctionne parfaitement. » |
-| A2 | **SCAN, agent testeur** | Teste jusqu'à 4 efforts par cycle, 1 token par test. Révèle les « Bug », jamais les « Pas fun » | « Aucun bug détecté. Le gamer meurt en 4 secondes, conformément au code. » |
+| A2 | **SCAN, agent testeur** | Teste jusqu'à 4 efforts par cycle, 1 token par test. Retourne les cartes Qualité, jamais les cartes Fun | « Aucun bug détecté. Le gamer meurt en 4 secondes, conformément au code. » |
 
 ### Les jetons et les marqueurs
 
@@ -109,42 +109,66 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 
 ---
 
-## 4. Le paquet PIX de cartes Qualité (20 cartes)
+## 4. Les cartes Qualité et les cartes Fun (GDD 0.35)
 
-Pour chaque effort produit par PIX, une carte Qualité est glissée **face cachée** sous la carte Fonctionnalité (l'effort lui-même est marqué d'un pion Effort). Prompt simple : on tire 1 carte. Prompt détaillé : on en tire 2 et on garde la meilleure (l'autre retourne sous le paquet). **Quand la pioche est vide, on mélange la défausse pour la reformer.**
+Le Test pose deux questions, et chacune a sa carte :
+- **Est-ce que ça marche ?** La **carte Qualité**, une **sous chaque effort**. Paquet **Contrôle Qualité PIX** ou paquet **Contrôle Qualité développeurs**, selon qui a fait l'effort. Retournée par SCAN ou la code review ; sinon, à la release.
+- **Est-ce que c'est fun ?** La **carte Fun**, une **sous chaque fonctionnalité**, posée quand elle est finie (dès le cycle 2), qu'elle soit faite par PIX ou par l'équipe. Retournée par le test de la version du designer ; sinon, **par les gamers**, à la release. Le fun de toute fonctionnalité publiée est donc toujours testé.
+
+**Quand une pioche est vide, on mélange sa défausse pour la reformer.**
+
+### Le paquet PIX de cartes Qualité : Contrôle Qualité PIX (20 cartes)
+
+Pour chaque effort produit par PIX, une carte Qualité est glissée **face cachée** sous la carte Fonctionnalité (l'effort lui-même est marqué d'un pion Effort). Prompt simple : on tire 1 carte. Prompt détaillé : on en tire 2 et on garde la meilleure (l'autre retourne sous le paquet).
 
 | Id | Type | Nombre | Révélé par | Effet s'il part en release |
 |---|---|---|---|---|
-| T01 – T12 | **OK** | 12 | SCAN, code review ou release | — |
-| T13 – T14 | **Bug bloquant** | 2 | SCAN, code review ou release | Elle ne marche pas : **0 étoile** et −0,5 de note. Sur un Must : **MVP cassé** |
-| T15 – T17 | **Bug mineur** | 3 | SCAN, code review ou release | On peut jouer : elle garde ses étoiles, mais **−0,5 de note** |
-| T18 – T20 | **Pas fun** | 3 | Test de la version par le designer, ou release (**jamais par SCAN ni par la code review**, GDD 0.31) | La fonctionnalité **perd 1 étoile** tant qu'elle n'est pas corrigée |
+| T01 – T15 | **OK** | 15 | SCAN, code review ou release | — |
+| T16 – T17 | **Bug bloquant** | 2 | SCAN, code review ou release | Elle ne marche pas : **0 étoile** et −0,5 de note. Sur un Must : **MVP cassé** |
+| T18 – T20 | **Bug mineur** | 3 | SCAN, code review ou release | On peut jouer : elle garde ses étoiles, mais **−0,5 de note** |
 
-**Corriger un problème révélé** coûte 1 heure au responsable de la fonctionnalité (jamais PIX) : le ticket recule au Build, l'effort fautif est refait, puis la carte Qualité est défaussée et le ticket revient au Test. Une fonctionnalité déjà publiée avec son défaut se corrige par un **ticket correctif** (voir la section 5).
+**Corriger un bug révélé** coûte 1 heure au responsable de la fonctionnalité (jamais PIX) : le ticket recule au Build, l'effort fautif est refait, puis la carte Qualité est défaussée et le ticket revient au Test. Une fonctionnalité déjà publiée avec son défaut se corrige par un **ticket correctif** (voir la section 5).
 
-**Phrases d'ambiance** *(neutres : aucun personnage ne parle sur une carte Qualité, car elle peut être révélée par SCAN, par un humain ou par les gamers ; elle décrit ce qu'on voit à l'écran)*
+**Phrases d'ambiance** *(neutres : aucun personnage ne parle sur une carte Qualité ou Fun, car elle peut être révélée par SCAN, par un humain ou par les gamers ; elle décrit ce qu'on voit à l'écran)*
 - *OK :* « Ça marche. Vraiment. » / « Propre. Ça fonctionne bien. » / « Rien à signaler. On peut publier. »
 - *Bug bloquant :* « Le jeu plante au deuxième niveau. » / « Le jeu se fige quand on tire trop vite. »
 - *Bug mineur :* « Le score se fige, puis repart n'importe comment. » / « L'alien touché met une seconde à disparaître. » / « Le vaisseau traverse parfois les aliens. Comme un fantôme. »
-- *Pas fun (2 déc. 2026 : un problème de gameplay concret, celui que le designer repère en jouant, pas une réaction de gamer) :* « Les explosions sont trop discrètes : on les voit à peine, aucun impact quand on touche un alien. » *(5 déc. : remplace le tir continu, pour que le Pas fun de F17 dans la démo parle bien des explosions)* / « Les aliens sont trop statiques et ne tirent pas assez : le jeu n'est pas gratifiant. » / « On gagne trop rapidement et la difficulté n'est pas progressive. »
 
-*Probabilités pour l'équilibrage : un effort a 40 % de risque de problème avec un prompt simple, environ 16 % avec un prompt détaillé.*
+*Probabilités pour l'équilibrage : un effort de PIX a 25 % de risque de bug avec un prompt simple (5 sur 20), environ 6 % avec un prompt détaillé.*
 
-### Le paquet Humain (20 cartes, GDD 0.34)
+### Le paquet Contrôle Qualité développeurs (20 cartes, GDD 0.34)
 
-Les humains aussi font des bugs. Pour chaque effort codé à la main (dès le cycle 2), une carte du **paquet Humain** est glissée face cachée sous la carte Fonctionnalité, comme pour PIX. Elle se vérifie de la même façon (SCAN ou code review) et se corrige de la même façon (1 heure du responsable).
+Les humains aussi font des bugs. Pour chaque effort codé à la main (dès le cycle 2), une carte du **Contrôle Qualité développeurs** est glissée face cachée sous la carte Fonctionnalité, comme pour PIX. Elle se vérifie de la même façon (SCAN ou code review) et se corrige de la même façon (1 heure du responsable).
 
 | Id | Type | Nombre | Révélé par | Effet s'il part en release |
 |---|---|---|---|---|
 | H01 – H18 | **OK** | 18 | SCAN, code review ou release | — |
-| H19 | **Bug bloquant** | 1 | SCAN, code review ou release | Comme T13 – T14 |
-| H20 | **Bug mineur** | 1 | SCAN, code review ou release | Comme T15 – T17 |
+| H19 | **Bug bloquant** | 1 | SCAN, code review ou release | Comme T16 – T17 |
+| H20 | **Bug mineur** | 1 | SCAN, code review ou release | Comme T18 – T20 |
 
-**Pas de Pas fun dans le paquet Humain** : le responsable code ce qu'il a en tête, il ne se trompe pas sur l'intention. Le dos des cartes est de la couleur des humains (ambre), celui du paquet PIX de la couleur des agents.
+Le dos des cartes est ambre, la couleur des humains ; celui du Contrôle Qualité PIX est rouge. (Les cartes Feedback, autrefois ambre, sont maintenant cyan.) Le fun d'une fonctionnalité faite à la main se juge comme les autres, par sa carte Fun.
 
-*Probabilités : un effort humain a 10 % de risque de problème (2 sur 20), un effort de PIX 40 % (8 sur 20) : 4 fois moins.*
+*Probabilités : un effort humain a 10 % de risque de bug (2 sur 20), un effort de PIX 25 % (5 sur 20).*
 
 **Phrases d'ambiance** : celles du paquet PIX (*OK :* « Ça marche. Vraiment. » ; *Bug bloquant :* « Le jeu se fige quand on tire trop vite. » ; *Bug mineur :* « L'alien touché met une seconde à disparaître. »).
+
+
+### Le paquet Fun (20 cartes, GDD 0.35)
+
+Quand une fonctionnalité est finie (toutes ses cases portent un pion Effort, dès le cycle 2), une carte du **paquet Fun** est glissée face cachée sous elle, qu'elle soit faite par PIX ou par l'équipe. Un ticket correctif n'en reçoit pas : sa fonctionnalité a déjà la sienne.
+
+| Id | Type | Nombre | Révélé par | Effet s'il part en release |
+|---|---|---|---|---|
+| FN01 – FN16 | **Fun** | 16 | Test de la version par le designer, ou les gamers à la release | — |
+| FN17 – FN20 | **Pas fun** | 4 | Test de la version par le designer, ou les gamers à la release (**jamais par SCAN ni par la code review**) | La fonctionnalité **perd 1 étoile** tant qu'elle n'est pas corrigée |
+
+**Corriger un Pas fun** coûte 1 heure au responsable (jamais PIX) : le ticket recule au Build, ce qui n'est pas fun est repris, la carte est défaussée : la fonctionnalité est fun.
+
+**Phrases d'ambiance** *(un problème de gameplay concret, celui que le designer repère en jouant ; la réaction des gamers, elle, passe par les cartes Feedback)*
+- *Fun :* « On en redemande. » / « Ça donne envie de rejouer. » / « Les gamers vont adorer. »
+- *Pas fun :* « Les explosions sont trop discrètes : on les voit à peine, aucun impact quand on touche un alien. » / « Les aliens sont trop statiques et ne tirent pas assez : le jeu n'est pas gratifiant. » / « On gagne trop rapidement et la difficulté n'est pas progressive. » / « Chaque partie se joue de la même façon : on s'ennuie vite. »
+
+*Probabilités : une fonctionnalité a 20 % de risque d'être pas fun (4 sur 20), qui qu'en soit l'auteur.*
 
 ---
 
@@ -238,8 +262,9 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | Plateau A2 de l'orbite d'itération | 1 |
 | Fiches de rôle A5 (R1 à R3) | 3 |
 | Cartes Fonctionnalité (F01 à F20) | 20 |
-| Cartes Qualité, paquet PIX (T01 à T20) | 20 |
-| Cartes Qualité, paquet Humain (H01 à H20) | 20 |
+| Cartes Qualité, Contrôle Qualité PIX (T01 à T20) | 20 |
+| Cartes Qualité, Contrôle Qualité développeurs (H01 à H20) | 20 |
+| Cartes Fun (FN01 à FN20) | 20 |
 | Cartes Feedback (FB01 à FB24) | 24 |
 | Jetons Heure | 12 |
 | Pions Effort | 15 |

@@ -146,11 +146,11 @@
   // Les dispositions possibles des pioches (essais) : index.html?pioches=droite, gauche, eclatees ou bas.
   // titre : où écrire « Pioches » (null = pas de titre commun).
   const DISPOSITIONS = {
-    bas: { titre: { x: 860, y: 874 }, pioches: { evenement: [737, 930], feedback: [819, 930], test: [901, 930], humain: [983, 930] } },
-    droite: { titre: null, etiquette: "gauche", pioches: { evenement: [1332, 400], feedback: [1332, 496], test: [1332, 592], humain: [1332, 688] } },
-    gauche: { titre: { x: 150, y: 490 }, pioches: { evenement: [68, 546], feedback: [150, 546], test: [232, 546], humain: [314, 546] } },
+    bas: { titre: { x: 860, y: 874 }, pioches: { evenement: [737, 930], feedback: [819, 930], test: [901, 930], humain: [983, 930], fun: [1065, 930] } },
+    droite: { titre: null, etiquette: "gauche", pioches: { evenement: [1332, 340], feedback: [1332, 428], test: [1332, 516], humain: [1332, 604], fun: [1332, 692] } },
+    gauche: { titre: { x: 150, y: 490 }, pioches: { evenement: [68, 546], feedback: [150, 546], test: [232, 546], humain: [314, 546], fun: [396, 546] } },
     // Chaque pioche près de sa source : Vera, la communauté, SCAN.
-    eclatees: { titre: null, pioches: { evenement: [70, 246], feedback: [440, 905], test: [1330, 560], humain: [1330, 660] } }
+    eclatees: { titre: null, pioches: { evenement: [70, 246], feedback: [440, 905], test: [1330, 560], humain: [1330, 660], fun: [1330, 760] } }
   };
   const DOS = { l: 56, h: 78 };
   let disposition = "droite";
@@ -160,8 +160,9 @@
     if (choix && DISPOSITIONS[choix]) disposition = choix;
     const D = DISPOSITIONS[disposition];
     if (D.titre) el("text", { x: D.titre.x, y: D.titre.y, class: "pioches-titre", "text-anchor": "middle", texte: t("pioche.titre") }, calques.pioches);
-    // « test » : les cartes Qualité du paquet PIX ; « humain » : celles du paquet Humain (GDD 0.34).
-    ["evenement", "feedback", "test", "humain"].forEach((type) => {
+    // « test » : les cartes Qualité du paquet PIX ; « humain » : celles du paquet Humain (GDD 0.34) ;
+    // « fun » : les cartes Fun, une sous chaque fonctionnalité finie (GDD 0.35).
+    ["evenement", "feedback", "test", "humain", "fun"].forEach((type) => {
       const [x, y] = D.pioches[type];
       const g = el("g", { class: "pioche pioche-" + type, "data-pioche": type, "data-partie": "pioche-" + type, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, calques.pioches);
       // Le corps du paquet (ce qui grossit sous le projecteur) : trois dos décalés, on voit que c'est un paquet de cartes.
@@ -173,20 +174,31 @@
       const dessus = el("g", { class: "dos-motif" }, corps);
       dessinerMotifDos(dessus, type, 0.55);
       // Le nom et le compteur : sous le paquet, ou à sa gauche quand les pioches sont en colonne.
+      // Un nom long (« Contrôle Qualité développeurs ») passe sur deux lignes, coupé au milieu.
+      const lignes = couperNom(t("pioche." + type));
+      const dy = (lignes.length - 1) * 15;
       if (D.etiquette === "gauche") {
-        el("text", { x: -DOS.l / 2 - 12, y: -2, class: "pioche-nom", "text-anchor": "end", texte: t("pioche." + type) }, corps);
-        el("text", { x: -DOS.l / 2 - 12, y: 15, class: "pioche-compte", "text-anchor": "end", texte: "" }, corps);
+        lignes.forEach((l, i) => el("text", { x: -DOS.l / 2 - 12, y: -2 - dy / 2 + i * 15, class: "pioche-nom", "text-anchor": "end", texte: l }, corps));
+        el("text", { x: -DOS.l / 2 - 12, y: 15 + dy / 2, class: "pioche-compte", "text-anchor": "end", texte: "" }, corps);
       } else {
-        el("text", { x: 0, y: DOS.h / 2 + 20, class: "pioche-nom", "text-anchor": "middle", texte: t("pioche." + type) }, corps);
-        el("text", { x: 0, y: DOS.h / 2 + 37, class: "pioche-compte", "text-anchor": "middle", texte: "" }, corps);
+        lignes.forEach((l, i) => el("text", { x: 0, y: DOS.h / 2 + 20 + i * 15, class: "pioche-nom", "text-anchor": "middle", texte: l }, corps));
+        el("text", { x: 0, y: DOS.h / 2 + 37 + dy, class: "pioche-compte", "text-anchor": "middle", texte: "" }, corps);
       }
     });
+  }
+
+  // Coupe un nom de plus de 16 lettres en deux lignes, au dernier espace
+  // (« Contrôle Qualité » / « PIX », « Contrôle Qualité » / « développeurs »).
+  function couperNom(nom) {
+    const i = nom.lastIndexOf(" ");
+    if (nom.length <= 16 || i < 0) return [nom];
+    return [nom.slice(0, i), nom.slice(i + 1)];
   }
 
   // Le motif au dos d'une carte (aussi utilisé pour la grande carte qui vole).
   function dessinerMotifDos(g, type, echelle) {
     const m = el("g", { transform: `scale(${echelle})` }, g);
-    if (type === "test" || type === "humain") {
+    if (type === "test" || type === "humain" || type === "fun") {
       el("text", { x: 0, y: 18, class: "dos-lettre", "text-anchor": "middle", texte: "?" }, m);
     } else if (type === "feedback") {
       el("path", { d: "M-26,-22 H26 Q34,-22 34,-14 V10 Q34,18 26,18 H-4 L-18,32 V18 H-26 Q-34,18 -34,10 V-14 Q-34,-22 -26,-22 Z", class: "dos-icone" }, m);
@@ -212,9 +224,15 @@
     el("text", { x: 26, y: 12, class: "evenement-texte", texte: abreger(t("carte." + id + ".titre"), 22) }, g);
   }
 
+  // Un peu plus tard, la carte reste seule : son texte s'efface (il chargeait l'écran, près de Planning et prompt).
+  function reduireEvenement() {
+    const g = calques.evenement.querySelector(".evenement-pose");
+    if (g) g.classList.add("reduit");
+  }
+
   // La légende de l'effort : relie les tickets aux heures et aux tokens du tableau de bord.
   function dessinerLegende() {
-    const g = el("g", { class: "legende", transform: "translate(850,940)", "data-partie": "pioche-test" }, calques.liens);
+    const g = el("g", { class: "legende", transform: "translate(790,940)", "data-partie": "pioche-test" }, calques.liens);
     const fond = el("rect", { x: -16, y: -30, width: 500, height: 100, rx: 14, class: "legende-fond" }, g);
     el("text", { x: 0, y: -6, class: "legende-titre", texte: t("legende.titre") }, g);
     [["humain", "legende.humain"], ["agent", "legende.agent"], ["", "legende.afaire"]].forEach(([qui, cle], i) => {
@@ -230,6 +248,15 @@
       const c = el("g", { class: "carte-test " + etat, transform: `translate(${x2 + 8},${y - 4}) scale(0.8)` }, g);
       miniCarteTest(c, etat);
       el("text", { x: x2 + 24, y: y, class: "legende-texte", texte: t("legende.test." + etat) }, g);
+    });
+    // La carte Fun, sous chaque fonctionnalité finie (GDD 0.35).
+    const x3 = x2 + 190;
+    el("text", { x: x3, y: -6, class: "legende-titre", texte: t("legende.fun.titre") }, g);
+    ["cachee", "fun", "pasfun"].forEach((etat, i) => {
+      const y = 18 + i * 21;
+      const c = el("g", { class: "carte-test paquet-fun " + etat, transform: `translate(${x3 + 8},${y - 4}) scale(0.8)` }, g);
+      miniCarteTest(c, etat);
+      el("text", { x: x3 + 24, y: y, class: "legende-texte", texte: t("legende.fun." + etat) }, g);
     });
     // Le cadre prend la largeur des textes (+ une marge), une fois les polices chargées.
     // On mesure les textes sans le cadre (sinon il grandirait à chaque mesure).
@@ -776,7 +803,7 @@
         class: "case-effort" + (qui ? " faite par-" + (qui === "pix" ? "agent" : "humain") : ""), "data-index": i
       }, g);
     }
-    poserCartesTest(g, v, x0, lc, ecart, H, true);
+    poserCartesTest(g, v, x0, lc, ecart, H, true, R);
     poserAttente(g, v, R, H);
     return g;
   }
@@ -788,7 +815,7 @@
     const faits = (v.efforts || []).filter(Boolean).length;
     if (v.enCorrection) return "corr";
     if ((v.station === "prompt" || v.station === "build") && faits < d.efforts && v.par) return v.par === "pix" ? "pix" : "humain";
-    if (v.station === "test" && (v.cartesTest || []).some((c) => !c.revelee)) return "verif";
+    if (v.station === "test" && ((v.cartesTest || []).some((c) => !c.revelee) || (v.carteFun && !v.carteFun.revelee))) return "verif";
     return null;
   }
   function poserAttente(g, v, R, H) {
@@ -860,7 +887,7 @@
       }, g);
     }
 
-    poserCartesTest(g, v, x0, lc, ecart, H);
+    poserCartesTest(g, v, x0, lc, ecart, H, false, R);
     return g;
   }
 
@@ -878,7 +905,7 @@
   // Les cartes Qualité, cachées sous les efforts (de PIX ou des humains).
   // compact : sur un ticket du couloir, les cartes sont plus petites et à cheval sur le bord du bas,
   // pour ne pas déborder sur le ticket voisin.
-  function poserCartesTest(g, v, x0, lc, ecart, H, compact) {
+  function poserCartesTest(g, v, x0, lc, ecart, H, compact, R) {
     // Une carte Qualité vaut { id, revelee } : son type vient du paquet du scénario.
     (v.cartesTest || []).forEach((carte, k) => {
       const i = indexEffortCarte(v, k);
@@ -893,14 +920,27 @@
       }, g);
       miniCarteTest(c, etat);
       // L'infobulle dit ce qu'est cette petite carte (et ce qu'on peut en faire).
-      el("title", { texte: t("carte.test.aide." + (etat === "cachee" && carte.testee ? "sansbug" : etat)) }, c);
+      el("title", { texte: t("carte.test.aide." + etat) }, c);
     });
+    // La carte Fun (GDD 0.35) : une seule, sous la fonctionnalité entière, à droite du ticket.
+    const fun = v.carteFun;
+    if (fun) {
+      const def = S.cartes.test.find((c) => c.id === fun.id);
+      const etat = fun.revelee && def ? def.type : "cachee";
+      const c = el("g", {
+        class: "carte-test paquet-fun " + etat + (etat === "cachee" ? " cliquable" : "") + (fun.arrivant ? " arrivant" : ""),
+        "data-carte": fun.id, "data-f": v.f,
+        transform: compact ? `translate(${R - 10},${H + 4}) scale(0.75)` : `translate(${R - 14},${H + 14})`
+      }, g);
+      miniCarteTest(c, etat);
+      el("title", { texte: t("carte.fun.aide." + etat) }, c);
+    }
   }
 
-  // Une petite carte Qualité : « ? » cachée, « ✓ » OK, « ! » Bug ou Pas fun.
+  // Une petite carte Qualité ou Fun : « ? » cachée, « ✓ » OK, « ★ » Fun, « ! » Bug ou Pas fun.
   function miniCarteTest(c, etat) {
     el("rect", { x: -8, y: -10, width: 16, height: 21, rx: 3, class: "carte-test-fond" }, c);
-    const lettre = etat === "cachee" ? t("carte.test.cachee") : etat === "ok" ? "✓" : "!";
+    const lettre = etat === "cachee" ? t("carte.test.cachee") : etat === "ok" ? "✓" : etat === "fun" ? "★" : "!";
     el("text", { x: 0, y: 4.5, class: "carte-test-texte", "text-anchor": "middle", texte: lettre }, c);
   }
 
@@ -1096,7 +1136,7 @@
   window.Plateau = {
     init, illuminerStation, remplirFile, utiliserHeures, poserHeures,
     activerAgent, afficherBulle, poserTicket, viderTickets, majTicket, ticket, ticketsA,
-    majPioche, poserEvenement, dessinerMotifDos, poserIdees, poserBacklog, retirerTicket, montrerLoupe, cacherLoupe,
+    majPioche, poserEvenement, reduireEvenement, dessinerMotifDos, poserIdees, poserBacklog, retirerTicket, montrerLoupe, cacherLoupe,
     placeBacklogLibre, basculerZones, zoneSous, pointPlateau, creerFantome, viderFantome, montrerCibles,
     indexEffortCarte, elementPioche, elementCarteTest, elementTicket, elementFile, elementEvenement, elementPlanete, elementSvg,
     elementTuile, elementPileCachees,
