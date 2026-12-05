@@ -18,7 +18,7 @@ FEATS = [dict(id=f["id"], blocs=f["blocs"], etoiles=f["etoiles"], must=f["prio"]
               resp="P" if f["resp"] == "Prog" else "D") for f in K.feats]
 FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None)
       for f in K.feedbacks]
-# Cartes Test (GDD 0.21) : 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun.
+# Cartes Qualité, paquet PIX (GDD 0.21, renommées au GDD 0.31) : 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun.
 DECK0 = ["none"] * 12 + ["bugB"] * 2 + ["bugM"] * 3 + ["pasfun"] * 3
 BUGS = ("bugB", "bugM")
 RANG = {"none": 0, "pasfun": 1, "bugM": 2, "bugB": 3}
@@ -40,6 +40,9 @@ REGLES = dict(
     file_simple=True,     # simplification : à la release, plus de 4 cartes non triées = −0,5 (sans âge)
     e1_si_gamers=True,    # logique : E1 n'apporte du feedback que si le jeu a des gamers
     idees_gamers=True,    # GDD 0.19 : 12 fonctionnalités au départ, 8 « idées de gamers » révélées par le feedback trié
+    # GDD 0.34 : les efforts humains tirent dans le paquet Humain (18 OK, 1 bug bloquant, 1 bug mineur) ;
+    # None = l'ancienne règle (GDD 0.33 et avant) : un effort humain n'a jamais de défaut
+    paquet_humain=["none"] * 18 + ["bugB", "bugM"],
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -66,7 +69,7 @@ PROFILS = {
                                       desc="Produit beaucoup, trie peu le feedback"),
     "Les artistes": dict(must=0.7, pix=0.6, detail=0.3, scan=0.3, relire=0.2, playtest=1.0, tri=0.7,
                          garder_bug=0.6, apprend=0.6, erreur=0.08, avidite=0.9,
-                         desc="Visent les étoiles et le fun, playtestent tout, vérifient peu le code"),
+                         desc="Visent les étoiles et le fun, font le test de la version de tout, vérifient peu le code"),
     "L'équipe experte": dict(must=1.0, pix=0.8, detail=0.25, scan=0.85, relire=0.3, playtest=0.6, tri=1.0,
                              garder_bug=1.0, apprend=0.5, erreur=0.0, avidite=0.5,
                              desc="Joue bien : Must d'abord, PIX vérifié par SCAN, feedback trié"),
@@ -80,6 +83,7 @@ class Partie:
                                 visible=not (regles["idees_gamers"] and x["id"] in IDEES_GAMERS))
                   for x in FEATS}
         self.deck = DECK0[:]; rng.shuffle(self.deck); self.disc = []
+        self.hdeck = list(regles["paquet_humain"] or []); rng.shuffle(self.hdeck); self.hdisc = []
         self.fbdeck = FB[:]; rng.shuffle(self.fbdeck)
         self.file, self.pix_file = [], []
         self.credits, self.note, self.pioches, self.maxj, self.bonus_e1 = 20, regles["note_depart"], 0, 0, 0
@@ -97,6 +101,16 @@ class Partie:
             self.deck, self.disc = self.disc, []
             self.r.shuffle(self.deck)
         return self.deck.pop() if self.deck else "none"
+
+    def defaut_humain(self):
+        """GDD 0.34 : un effort humain tire aussi une carte, dans le paquet Humain (moins risqué)."""
+        if not self.hdeck:
+            self.hdeck, self.hdisc = self.hdisc, []
+            self.r.shuffle(self.hdeck)
+        a = self.hdeck.pop() if self.hdeck else "none"
+        self.hdisc.append(a)
+        self.log["cartes_humaines"] += 1; self.log["defauts_humains"] += a != "none"
+        return a
 
     def defaut(self, detail):
         a = self.draw()
@@ -201,7 +215,10 @@ class Partie:
                    and pa[f["resp"]] - res[f["resp"]] >= R["effort_humain"]):
                 faits[f["resp"]] += 1
                 if self.agit(pa, f["resp"], R["effort_humain"]):
-                    f["blocks"].append(dict(by="H", c="none", k=True, s=True))
+                    if R["paquet_humain"] and c > 1:
+                        f["blocks"].append(dict(by="H", c=self.defaut_humain(), k=False, s=False))
+                    else:
+                        f["blocks"].append(dict(by="H", c="none", k=True, s=True))
                     self.temps += D["bloc_humain"]; self.log["blocs_humains"] += 1
         # 3b. briefs pour PIX
         a_produire = sum(x["blocs"] - len(x["blocks"]) for x in self.pix_file)
@@ -234,7 +251,7 @@ class Partie:
             tests = 0
             for f in prets:
                 for b in f["blocks"]:
-                    if b["by"] == "PIX" and not b["s"] and tests < 4 and self.credits > 1 and self.r.random() < p["scan"]:
+                    if not b["s"] and tests < 4 and self.credits > 1 and self.r.random() < p["scan"]:
                         b["s"] = True; tests += 1; self.credits -= 1; self.temps += D["scan"]; self.log["tests_scan"] += 1
                         if b["c"] in BUGS:
                             b["k"] = True
@@ -243,7 +260,7 @@ class Partie:
                     rev = "P" if R["review_par_P"] else f["resp"]
                     # GDD 0.31 : on ne relit pas un effort que SCAN a déjà testé (même question : y a-t-il un bug ?)
                     deja = b["s"] if R["review_bugs"] else False
-                    if b["by"] == "PIX" and not b["k"] and not deja and pa[rev] > 0 and self.r.random() < p["relire"]:
+                    if not b["s"] and not b["k"] and not deja and pa[rev] > 0 and self.r.random() < p["relire"]:
                         if self.agit(pa, rev):
                             self.temps += D["relecture"]; self.log["relectures"] += 1
                             b["s"] = True

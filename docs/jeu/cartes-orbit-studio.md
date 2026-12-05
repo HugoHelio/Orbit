@@ -1,6 +1,6 @@
 # Cartes d'Orbit : Studio — règles de base, version 7
 
-*Cartes du prototype papier — version 13 du 28 novembre 2026 : **les cycles se comptent de 1 à 5** (GDD 0.24) ; messages de Vera V1 à V6, événements E1 à E4 aux cycles 2 à 5 (les versions plus anciennes ci-après gardent l'ancienne numérotation). Version 12 du 27 novembre 2026 : **tous les jetons sont égaux** (4 heures par joueur et par cycle ; coder un effort = 2 heures ; plus de jeton Prod). Version 11 du 27 novembre 2026 : la **code review** revient au programmeur, garant du code. Version 10 du 27 novembre 2026 : **jeton Prod** (1 par cycle, 2 au cycle 0 et au cycle 4), **code review** (au lieu de « relire »), **deux sortes de bugs** (bloquant, mineur), **ticket correctif** pour une fonctionnalité live, **deux aiguillages** (qui produit ; corriger ou publier quand même). Version 9 du 27 novembre 2026 : **12 fonctionnalités au départ, 8 idées de gamers** révélées par le feedback trié (colonne « Origine »). Version 8 : les joueurs de Star Squadron s'appellent **gamers** (les étudiants sont les joueurs d'Helioso Orbit) ; la catégorie « Joueur » devient « Vaisseau ». Version 7 : les cartes Feedback sont **anonymes** (la voix de la communauté) et toutes valent +0,5 de note ; Max, Sam et Nora sont les fondateurs du studio. Version 6 du 26 novembre 2026 : passe sur le vocabulaire (bloc → effort, point d'action → heure, carte Défaut → carte Test avec OK / Bug / Pas fun, brief à PIX → prompt, premier jouable → MVP, cycle Brief, Planning, Build, Test, Release, Review). Version 5 : simplifications issues de l'étude v2 (le feedback livré fait monter la note, un Pas fun coûte 1 étoile, file d'attente sans suivi d'âge, E1 seulement si le jeu a des joueurs). Version 4 : réglages issus de la simulation (un effort humain par cycle, 2 efforts humains au cycle 0, plus de bonus « release sans problème », note entre 1 et 5) et les 8 précisions de règles. Version 3 : fiches de rôle à la place des cartes personnage, jetons simplifiés, portraits (version 2 : règle du MVP, priorités non imprimées, score = joueurs × note). Conforme aux règles de base du GDD (version 0.14, section 0) et aux règles sur une page (`docs/jeu/regles-une-page.md`). Sources : la master feature list et les insights de playtest de SpacePlan (`docs/jeu/reprise-spaceplan.md`).*
+*Cartes du prototype papier — version 14 du 5 décembre 2026 : le paquet Humain (GDD 0.34) et le vocabulaire du GDD 0.31 partout (carte Qualité, test de la version). Version 13 du 28 novembre 2026 : **les cycles se comptent de 1 à 5** (GDD 0.24) ; messages de Vera V1 à V6, événements E1 à E4 aux cycles 2 à 5 (les versions plus anciennes ci-après gardent l'ancienne numérotation). Version 12 du 27 novembre 2026 : **tous les jetons sont égaux** (4 heures par joueur et par cycle ; coder un effort = 2 heures ; plus de jeton Prod). Version 11 du 27 novembre 2026 : la **code review** revient au programmeur, garant du code. Version 10 du 27 novembre 2026 : **jeton Prod** (1 par cycle, 2 au cycle 0 et au cycle 4), **code review** (au lieu de « relire »), **deux sortes de bugs** (bloquant, mineur), **ticket correctif** pour une fonctionnalité live, **deux aiguillages** (qui produit ; corriger ou publier quand même). Version 9 du 27 novembre 2026 : **12 fonctionnalités au départ, 8 idées de gamers** révélées par le feedback trié (colonne « Origine »). Version 8 : les joueurs de Star Squadron s'appellent **gamers** (les étudiants sont les joueurs d'Helioso Orbit) ; la catégorie « Joueur » devient « Vaisseau ». Version 7 : les cartes Feedback sont **anonymes** (la voix de la communauté) et toutes valent +0,5 de note ; Max, Sam et Nora sont les fondateurs du studio. Version 6 du 26 novembre 2026 : passe sur le vocabulaire (bloc → effort, point d'action → heure, carte Défaut → carte Test avec OK / Bug / Pas fun, brief à PIX → prompt, premier jouable → MVP, cycle Brief, Planning, Build, Test, Release, Review). Version 5 : simplifications issues de l'étude v2 (le feedback livré fait monter la note, un Pas fun coûte 1 étoile, file d'attente sans suivi d'âge, E1 seulement si le jeu a des joueurs). Version 4 : réglages issus de la simulation (un effort humain par cycle, 2 efforts humains au cycle 0, plus de bonus « release sans problème », note entre 1 et 5) et les 8 précisions de règles. Version 3 : fiches de rôle à la place des cartes personnage, jetons simplifiés, portraits (version 2 : règle du MVP, priorités non imprimées, score = joueurs × note). Conforme aux règles de base du GDD (version 0.14, section 0) et aux règles sur une page (`docs/jeu/regles-une-page.md`). Sources : la master feature list et les insights de playtest de SpacePlan (`docs/jeu/reprise-spaceplan.md`).*
 
 *Chaque carte a un identifiant (F01, T01, FB01, E01, V0…) : c'est sa clé pour la traduction anglaise et pour le jeu numérique.*
 
@@ -15,10 +15,10 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 | Action | Coût | Qui |
 |---|---|---|
 | Trier 2 cartes Feedback | 1 heure | Chef de projet |
-| Clarifier et lister les specs, puis écrire un prompt **simple** pour une fonctionnalité entière (1 carte Test tirée par effort de PIX ; les specs servent aussi au plan de test) | 1 heure | Chef de projet ou designer |
-| Clarifier et lister les specs, puis écrire un prompt **détaillé** pour une fonctionnalité entière (2 cartes Test tirées par effort, on garde la meilleure) | 2 heures | Chef de projet ou designer |
-| Coder 1 effort soi-même (aucune carte Test) | **2 heures** | Le responsable de la fonctionnalité |
-| Faire la **code review** d'1 effort produit par PIX (révèle un « Bug » ; un « Pas fun » reste caché, GDD 0.31) | 1 heure | Le programmeur (garant du code) |
+| Clarifier et lister les specs, puis écrire un prompt **simple** pour une fonctionnalité entière (1 carte Qualité tirée par effort de PIX ; les specs servent aussi au plan de test) | 1 heure | Chef de projet ou designer |
+| Clarifier et lister les specs, puis écrire un prompt **détaillé** pour une fonctionnalité entière (2 cartes Qualité tirées par effort, on garde la meilleure) | 2 heures | Chef de projet ou designer |
+| Coder 1 effort soi-même (1 carte du paquet Humain, dès le cycle 2, GDD 0.34) | **2 heures** | Le responsable de la fonctionnalité |
+| Faire la **code review** d'1 effort, de PIX ou d'un humain (révèle un « Bug » ; un « Pas fun » reste caché, GDD 0.31) | 1 heure | Le programmeur (garant du code) |
 | Faire le test de la version d'une fonctionnalité (révèle un « Pas fun » sur tous ses efforts) | 1 heure | Designer |
 | Corriger un problème révélé (le ticket recule au Build ; jamais PIX) | 1 heure | Le responsable de la fonctionnalité |
 | PIX fait 1 effort (3 par cycle ; les efforts en trop attendent le cycle suivant) | 1 token | — |
@@ -27,10 +27,10 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 **Le responsable** d'une fonctionnalité est indiqué sur sa carte : **Prog** = le programmeur ; **Design** et **Art** = le designer.
 
 **Les deux aiguillages** (deux décisions de pilotage sur l'orbite) :
-- **À la sortie du Backlog : qui produit ?** C'est l'assignation des tâches. « PIX » : le ticket va à la station Planning et prompt, où l'on écrit ses specs et son prompt pendant le Planning, puis PIX produit au Build. « Le responsable » : le ticket va droit au Build, où le responsable le code (2 heures par effort).
+- **À la sortie du Backlog : qui produit ?** C'est l'assignation des tâches. « PIX » : le ticket va à la station Planning et prompt, où l'on écrit ses specs et son prompt pendant le Planning, puis PIX produit au Build. « Le responsable » : le ticket va droit au Build, où le responsable le code (2 heures par effort ; une carte du paquet Humain sous chaque effort, 4 fois moins risqué).
 - **À la sortie du Test, si un problème est trouvé : corriger ou publier ?** « Corriger » : 1 heure du responsable, le ticket recule au Build, l'effort fautif est refait, puis il revient au Test ; sans heure libre, il attend au Build le cycle suivant. « Publier quand même » : il part à la Release avec son défaut, et l'effet s'applique.
 
-**La note et le score.** La note du jeu est **sur 5** et commence à **3**. Elle baisse de 0,5 par bug publié (bloquant ou mineur), et quand la communauté se sent ignorée. Elle monte quand l'équipe **livre ce que les gamers demandent** : +0,5 par carte Feedback traitée. **Elle reste entre 1 et 5.** **Gamers = étoiles du jeu publié × 25**, recalculés à chaque release. **Score = gamers × note.** Sans MVP, il n'y a pas de gamers : le score vaut 0.
+**La note et le score.** La note du jeu est **sur 5** et commence à **2** (GDD 0.32). Elle baisse de 0,5 par bug publié (bloquant ou mineur), et quand la communauté se sent ignorée. Elle monte quand l'équipe **livre ce que les gamers demandent** : +0,5 par carte Feedback traitée. **Elle reste entre 1 et 5.** **Gamers = étoiles du jeu publié × 25**, recalculés à chaque release. **Score = gamers × note.** Sans MVP, il n'y a pas de gamers : le score vaut 0.
 
 ---
 
@@ -41,14 +41,14 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 | Id | Fiche | Mission | Ses actions | Phrase |
 |---|---|---|---|---|
 | R1 | **Chef(fe) de projet** | Choisit les tâches, gère les tokens IA, décide de la release | Trier le feedback ; clarifier les specs et écrire les prompts ; décider des actions de PIX et de SCAN | « Tout le monde a une idée. Moi, j'ai un planning. » |
-| R2 | **Designer** | Responsable des fonctionnalités Design et Art ; garant du fun | Clarifier les specs et écrire les prompts ; produire ses fonctionnalités et les corriger ; faire les playtests (seul à pouvoir le faire) | « Ça marche, d'accord. Mais est-ce que c'est fun ? » |
+| R2 | **Designer** | Responsable des fonctionnalités Design et Art ; garant du fun | Clarifier les specs et écrire les prompts ; produire ses fonctionnalités et les corriger ; faire les tests de la version (seul à pouvoir le faire) | « Ça marche, d'accord. Mais est-ce que c'est fun ? » |
 | R3 | **Programmeur(se)** | Responsable des fonctionnalités Prog ; garant du code | Produire ses fonctionnalités et les corriger ; faire les code reviews (seul à pouvoir le faire) | « Qui a écrit ça ? Ah. PIX. » |
 
 **Les agents IA ne sont pas des cartes** : leurs règles sont imprimées sur le plateau, avec leur portrait.
 
 | Id | Agent | Capacité | Phrase |
 |---|---|---|---|
-| A1 | **PIX, agent codeur** | Produit jusqu'à 3 efforts par cycle, 1 token par effort. Chaque effort reçoit une carte Test face cachée | « Terminé ! Tout fonctionne parfaitement. » |
+| A1 | **PIX, agent codeur** | Produit jusqu'à 3 efforts par cycle, 1 token par effort. Chaque effort reçoit une carte Qualité face cachée | « Terminé ! Tout fonctionne parfaitement. » |
 | A2 | **SCAN, agent testeur** | Teste jusqu'à 4 efforts par cycle, 1 token par test. Révèle les « Bug », jamais les « Pas fun » | « Aucun bug détecté. Le gamer meurt en 4 secondes, conformément au code. » |
 
 ### Les jetons et les marqueurs
@@ -109,9 +109,9 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 
 ---
 
-## 4. Le paquet de cartes Test (20 cartes)
+## 4. Le paquet PIX de cartes Qualité (20 cartes)
 
-Pour chaque effort produit par PIX, une carte Test est glissée **face cachée** sous la carte Fonctionnalité (l'effort lui-même est marqué d'un pion Effort). Prompt simple : on tire 1 carte. Prompt détaillé : on en tire 2 et on garde la meilleure (l'autre retourne sous le paquet). **Quand la pioche est vide, on mélange la défausse pour la reformer.**
+Pour chaque effort produit par PIX, une carte Qualité est glissée **face cachée** sous la carte Fonctionnalité (l'effort lui-même est marqué d'un pion Effort). Prompt simple : on tire 1 carte. Prompt détaillé : on en tire 2 et on garde la meilleure (l'autre retourne sous le paquet). **Quand la pioche est vide, on mélange la défausse pour la reformer.**
 
 | Id | Type | Nombre | Révélé par | Effet s'il part en release |
 |---|---|---|---|---|
@@ -120,15 +120,31 @@ Pour chaque effort produit par PIX, une carte Test est glissée **face cachée**
 | T15 – T17 | **Bug mineur** | 3 | SCAN, code review ou release | On peut jouer : elle garde ses étoiles, mais **−0,5 de note** |
 | T18 – T20 | **Pas fun** | 3 | Test de la version par le designer, ou release (**jamais par SCAN ni par la code review**, GDD 0.31) | La fonctionnalité **perd 1 étoile** tant qu'elle n'est pas corrigée |
 
-**Corriger un problème révélé** coûte 1 heure au responsable de la fonctionnalité (jamais PIX) : le ticket recule au Build, l'effort fautif est refait, puis la carte Test est défaussée et le ticket revient au Test. Une fonctionnalité déjà publiée avec son défaut se corrige par un **ticket correctif** (voir la section 5).
+**Corriger un problème révélé** coûte 1 heure au responsable de la fonctionnalité (jamais PIX) : le ticket recule au Build, l'effort fautif est refait, puis la carte Qualité est défaussée et le ticket revient au Test. Une fonctionnalité déjà publiée avec son défaut se corrige par un **ticket correctif** (voir la section 5).
 
-**Phrases d'ambiance** *(neutres : aucun personnage ne parle sur une carte Test, car elle peut être révélée par SCAN, par un humain ou par les gamers ; elle décrit ce qu'on voit à l'écran)*
+**Phrases d'ambiance** *(neutres : aucun personnage ne parle sur une carte Qualité, car elle peut être révélée par SCAN, par un humain ou par les gamers ; elle décrit ce qu'on voit à l'écran)*
 - *OK :* « Ça marche. Vraiment. » / « Propre. Ça fonctionne bien. » / « Rien à signaler. On peut publier. »
 - *Bug bloquant :* « Le jeu plante au deuxième niveau. » / « Le jeu se fige quand on tire trop vite. »
 - *Bug mineur :* « Le score se fige, puis repart n'importe comment. » / « L'alien touché met une seconde à disparaître. » / « Le vaisseau traverse parfois les aliens. Comme un fantôme. »
 - *Pas fun (2 déc. 2026 : un problème de gameplay concret, celui que le designer repère en jouant, pas une réaction de gamer) :* « Les explosions sont trop discrètes : on les voit à peine, aucun impact quand on touche un alien. » *(5 déc. : remplace le tir continu, pour que le Pas fun de F17 dans la démo parle bien des explosions)* / « Les aliens sont trop statiques et ne tirent pas assez : le jeu n'est pas gratifiant. » / « On gagne trop rapidement et la difficulté n'est pas progressive. »
 
 *Probabilités pour l'équilibrage : un effort a 40 % de risque de problème avec un prompt simple, environ 16 % avec un prompt détaillé.*
+
+### Le paquet Humain (20 cartes, GDD 0.34)
+
+Les humains aussi font des bugs. Pour chaque effort codé à la main (dès le cycle 2), une carte du **paquet Humain** est glissée face cachée sous la carte Fonctionnalité, comme pour PIX. Elle se vérifie de la même façon (SCAN ou code review) et se corrige de la même façon (1 heure du responsable).
+
+| Id | Type | Nombre | Révélé par | Effet s'il part en release |
+|---|---|---|---|---|
+| H01 – H18 | **OK** | 18 | SCAN, code review ou release | — |
+| H19 | **Bug bloquant** | 1 | SCAN, code review ou release | Comme T13 – T14 |
+| H20 | **Bug mineur** | 1 | SCAN, code review ou release | Comme T15 – T17 |
+
+**Pas de Pas fun dans le paquet Humain** : le responsable code ce qu'il a en tête, il ne se trompe pas sur l'intention. Le dos des cartes est de la couleur des humains (ambre), celui du paquet PIX de la couleur des agents.
+
+*Probabilités : un effort humain a 10 % de risque de problème (2 sur 20), un effort de PIX 40 % (8 sur 20) : 4 fois moins.*
+
+**Phrases d'ambiance** : celles du paquet PIX (*OK :* « Ça marche. Vraiment. » ; *Bug bloquant :* « Le jeu se fige quand on tire trop vite. » ; *Bug mineur :* « L'alien touché met une seconde à disparaître. »).
 
 ---
 
@@ -204,11 +220,11 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 
 ---
 
-## 8. Le cycle 1 (libre, sans carte Test)
+## 8. Le cycle 1 (libre, sans carte Qualité)
 
 - Les **12 cartes Fonctionnalité de départ** sont posées dans la zone Idées, **mélangées**, sans indication de priorité. Les 8 idées de gamers restent cachées.
 - L'animateur lit le message de Vera (V1) : un jeu en pixel art dans l'esprit de Space Invaders, rien de plus. L'équipe reçoit sa **première liste de fonctionnalités** (les 12 de départ) : dans le récit, c'est elle qui l'a assemblée ; on la lui donne pour simplifier le cycle 1. Elle doit en déduire les 5 Must : qu'est-ce qui rend ce jeu jouable ?
-- Les actions sont les actions normales (heures, prompts, PIX), avec une exception pour ce cycle : **aucune carte Test**. Les efforts de PIX coûtent déjà 1 token chacun (au plus 3 : il en reste au moins 20 pour les cycles 2 à 5). Pas d'événement ni de feedback.
+- Les actions sont les actions normales (heures, prompts, PIX), avec une exception pour ce cycle : **aucune carte Qualité**. Les efforts de PIX coûtent déjà 1 token chacun (au plus 3 : il en reste au moins 20 pour les cycles 2 à 5). Pas d'événement ni de feedback.
 - Capacité du cycle 1 : PIX produit jusqu'à 3 efforts (si le chef de projet écrit les prompts) et, comme il n'y a rien à tester ni à trier, **chaque humain peut produire 2 efforts** sur ses fonctionnalités. Soit 7 efforts pour les 6 efforts des Must : ils tiennent, **à condition de ne pas se disperser**.
 - Release : si les 5 Must sont livrés, 10 étoiles = **250 gamers**, et le score du cycle vaut 250 × 2 (la note de départ) = 500. Sinon : **0 gamer et 0 point**, et l'animateur le fait remarquer au leaderboard.
 - Au cycle 2, une équipe à 250 gamers pioche **2 cartes Feedback**, plus 2 avec l'événement E1. Une équipe à 0 gamer ne pioche rien : personne ne parle d'un jeu qui n'existe pas.
@@ -222,7 +238,8 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | Plateau A2 de l'orbite d'itération | 1 |
 | Fiches de rôle A5 (R1 à R3) | 3 |
 | Cartes Fonctionnalité (F01 à F20) | 20 |
-| Cartes Test (T01 à T20) | 20 |
+| Cartes Qualité, paquet PIX (T01 à T20) | 20 |
+| Cartes Qualité, paquet Humain (H01 à H20) | 20 |
 | Cartes Feedback (FB01 à FB24) | 24 |
 | Jetons Heure | 12 |
 | Pions Effort | 15 |

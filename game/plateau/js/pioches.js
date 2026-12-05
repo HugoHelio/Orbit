@@ -32,10 +32,13 @@
     couche.innerHTML = "";
     occupe = false;
     pixExplique = false;
-    ["evenement", "feedback", "test"].forEach((type) => {
+    ["evenement", "feedback"].forEach((type) => {
       // Les événements restent dans l'ordre (E1 à E4 pour les premières parties), les autres sont mélangés.
       piles[type] = type === "evenement" ? S.cartes[type].slice() : melanger(S.cartes[type]);
     });
+    // Les cartes Qualité : le paquet PIX (pioche « test ») et le paquet Humain (pioche « humain », GDD 0.34).
+    piles.test = melanger(S.cartes.test.filter((c) => c.paquet !== "humain"));
+    piles.humain = melanger(S.cartes.test.filter((c) => c.paquet === "humain"));
     majCompteurs();
     brancherClics();
   }
@@ -145,6 +148,9 @@
     return e;
   }
 
+  // La pioche d'une carte Qualité : « humain » pour le paquet Humain, « test » pour celui de PIX.
+  function piocheQualite(carte) { return carte && carte.paquet === "humain" ? "humain" : "test"; }
+
   function creerCarte(type, carte) {
     const el = h("div", "carte-volante carte-" + type, undefined, couche);
     el.style.width = L + "px";
@@ -166,7 +172,7 @@
     const recto = h("div", "carte-face carte-recto", undefined, interieur);
     if (type === "feedback") rectoFeedback(recto, carte);
     else if (type === "evenement") rectoEvenement(recto, carte);
-    else rectoTest(recto, carte);
+    else rectoTest(recto, carte);       // une carte Qualité, du paquet PIX ou du paquet Humain
     return el;
   }
 
@@ -205,7 +211,7 @@
 
   function rectoTest(recto, c) {
     recto.classList.add("recto-test", "test-" + c.type);
-    bande(recto, t("pioche.test"), c.id, "bande-" + c.type);
+    bande(recto, t("pioche." + piocheQualite(c)), c.id, "bande-" + c.type);
     const corps = h("div", "carte-corps", undefined, recto);
     // Un bug est bloquant ou mineur (GDD 0.21) : son titre et son effet le disent.
     const k = c.gravite ? c.type + "." + c.gravite : c.type;
@@ -222,6 +228,7 @@
   async function piocher(type, id, f) {
     if (occupe) return;
     if (type === "test") return piocherTest(id, f);
+    if (type === "humain") return;       // le paquet Humain se tire seulement sous un effort humain (poserCarteTest)
     const carte = sortir(type, id);
     if (!carte) return;
     occupe = true;
@@ -293,21 +300,26 @@
     occupe = false;
   }
 
-  // Au cycle 2 de la démo, en deux temps pour qu'on comprenne : PIX a d'abord codé ses efforts (les cases
-  // se remplissent), puis chaque carte Qualité vole de la pioche vers sa place, sous un effort de PIX, et clignote.
+  // Au cycle 2 de la démo, en deux temps pour qu'on comprenne : l'équipe a d'abord codé ses efforts (les cases
+  // se remplissent), puis chaque carte Qualité vole de sa pioche vers sa place, sous son effort, et clignote.
+  // Une carte du paquet PIX va sous un effort de PIX, une carte du paquet Humain sous un effort humain (GDD 0.34).
   async function poserCarteTest(id, f) {
     const v = Plateau.ticket(f);
     if (!v) return;
-    const nPix = (v.efforts || []).filter((q) => q === "pix").length;
-    if ((v.cartesTest || []).length >= nPix) return;      // chaque effort de PIX a déjà sa carte
-    const carte = sortir("test", id);
+    const def = S.cartes.test.find((c) => c.id === id);
+    const pioche = piocheQualite(def);
+    const genre = pioche === "humain" ? "humain" : "pix";
+    const nEfforts = (v.efforts || []).filter((q) => q === genre).length;
+    const nCartes = (v.cartesTest || []).filter((c) => piocheQualite(S.cartes.test.find((d) => d.id === c.id)) === pioche).length;
+    if (nCartes >= nEfforts) return;      // chaque effort a déjà sa carte
+    const carte = sortir(pioche, id);
     if (!carte) return;
     occupe = true;
     majCompteurs();
     // La place de la carte apparaît (invisible) sous l'effort, pour savoir où viser.
     Plateau.majTicket(f, (x) => { x.cartesTest = (x.cartesTest || []).concat({ id: carte.id, revelee: false, arrivant: true }); });
-    const el = creerCarte("test", carte);
-    const depart = centreDe(Plateau.elementPioche("test"));
+    const el = creerCarte(pioche, carte);
+    const depart = centreDe(Plateau.elementPioche(pioche));
     const haut = Object.assign({}, depart, { y: depart.y - 120, l: depart.l * 1.6 });
     Sons.jouer("carte");
     await voler(el, depart, haut, 380);
@@ -330,7 +342,7 @@
     occupe = true;
     const f = mini.dataset.f;
 
-    const el = creerCarte("test", carte);
+    const el = creerCarte(piocheQualite(carte), carte);
     const depart = centreDe(mini);
     depart.l = Math.max(depart.l, 20);
     await voler(el, depart, centreCadre(), 550);

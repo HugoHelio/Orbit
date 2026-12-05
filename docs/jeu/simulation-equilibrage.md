@@ -25,7 +25,7 @@ Ces équipes ne suivent pas une stratégie fixe comme les robots de la version 1
 | Les élèves sérieux | Font les choses bien, sans tout optimiser |
 | Les perfectionnistes | Vérifient tout, écrivent des briefs détaillés ; ils sont lents |
 | Le chef de projet débordé | Produit beaucoup, trie peu le feedback |
-| Les artistes | Visent les étoiles et le fun, playtestent tout, vérifient peu le code |
+| Les artistes | Visent les étoiles et le fun, font le test de la version de tout, vérifient peu le code |
 | L'équipe experte | Les Must d'abord, PIX vérifié par SCAN, feedback trié |
 
 ## Les scores (GDD 0.19 : 12 fonctionnalités au départ, 8 idées de gamers ; relancé le 27 novembre 2026)
@@ -92,7 +92,7 @@ Pour mesurer la chance, on compare les 10 % de parties où l'équipe a tiré le 
 | 5 | **Toutes les équipes ont à peu près le même nombre de gamers** (800 à 930) : les différences viennent surtout de la note. La leçon « les agents produisent plus » se voit peu dans les gamers. | **À surveiller** pendant la partie test. Si besoin, on agrandira le backlog avec les demandes des gamers (classement, combat de boss), comme le prévoit la section 0 du GDD. |
 
 **Deux simplifications assumées, à expliquer au débrief si on nous les signale :**
-- **Les humains ne produisent jamais de défaut.** Ils sont lents mais savent ce qu'ils font. C'est volontaire : ça rend visible le compromis entre la vitesse et la fiabilité.
+- **Les humains ne produisent jamais de défaut.** Ils sont lents mais savent ce qu'ils font. C'est volontaire : ça rend visible le compromis entre la vitesse et la fiabilité. *Abandonnée avec le GDD 0.34 (5 déc. 2026) : les humains aussi font des bugs, 2 problèmes sur 20 (paquet Humain) ; voir l'étude v7.*
 - **PIX ne produit pas de défaut au cycle 0.** C'est un cycle de prise en main, sans pression : PIX est « en démo ».
 
 **À surveiller :** les bonnes équipes approchent la note maximale de 5. Si la partie test le confirme, la note de départ pourra passer à 2,5.
@@ -187,6 +187,25 @@ Avec les règles 0.31, 3 000 parties par profil, même graine, note de départ 3
 | L'équipe experte | 4 139 | 3 692 | −10,8 % | 4,78 → 4,25 | 0 % |
 
 **Ce qu'on en retient.** Le classement ne change pas. Les équipes qui soignent la qualité perdent le moins : l'écart se creuse (l'équipe experte fait 2,1 fois le score des fonceurs avec un départ à 3, 2,6 fois avec un départ à 2). La note devient une vraie conquête : seules les équipes qui livrent les retours des gamers et vérifient leur travail dépassent 4. Le simulateur prend désormais `note_depart=2.0` par défaut.
+
+## Étude v7 : les humains aussi font des bugs (5 décembre 2026, GDD 0.34)
+
+Question de l'utilisateur : la démo enseignait que le code humain n'a jamais de bug. Peut-on donner aux efforts humains leur propre paquet de cartes Qualité, moins risqué, sans casser l'équilibrage ? Avec les règles 0.33, 2 000 parties par profil et par réglage, même graine, plus deux stratégies extrêmes (« Tout à la main » : PIX seulement pour les Must ; « Tout à PIX, bien vérifié »). Score moyen :
+
+| Profil | Actuel (humain sans carte) | 1 bug sur 10 (mineur) | 2 bugs sur 10 (1 bloquant, 1 mineur) | **2 bugs sur 20 (1 bloquant, 1 mineur)** |
+|---|---|---|---|---|
+| L'équipe experte | 3 694 | 3 216 | 3 020 | **3 206** |
+| Tout à PIX, bien vérifié | 3 518 | 3 211 | 3 152 | **3 220** |
+| Les élèves sérieux | 3 295 | 2 836 | 2 468 | **2 806** |
+| Les perfectionnistes | 3 014 | 2 864 | 2 785 | **2 887** |
+| Les artistes | 2 104 | 1 854 | 1 621 | **1 873** |
+| Tout à la main | 1 616 | 1 601 | 1 610 | **1 616** |
+| Les fonceurs | 1 400 | 1 255 | 1 140 | **1 260** |
+| Le chef de projet débordé | 1 357 | 1 209 | 1 082 | **1 173** |
+
+Le réglage « 2 bugs sur 10, deux mineurs » donne presque les mêmes chiffres que « 1 bloquant, 1 mineur ». Aucune partie à 0 ; le temps de jeu ne bouge presque pas (1 à 3 minutes de plus sur la partie).
+
+**Ce qu'on en retient.** L'ordre des stratégies ne change pas : « PIX, mais bien vérifié » reste la meilleure, « tout à la main » fait environ 2 fois moins de points. Les scores baissent surtout pour les équipes qui ne testent pas le code fait à la main, ce qu'on veut punir. 2 bugs sur 10 est trop sévère (−25 % pour les élèves sérieux). **Retenu (choix de l'utilisateur) : 2 bugs sur 20**, la même taille que le paquet PIX, pour une comparaison parlante (PIX 8 problèmes sur 20, humain 2 sur 20). Le simulateur l'applique désormais par défaut (`paquet_humain` dans `REGLES`). *À reprendre :* le simulateur compte encore 20 tokens IA (23 depuis le GDD 0.28).
 
 ## Historique : la version 1 de l'étude
 

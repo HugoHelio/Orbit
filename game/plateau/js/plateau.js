@@ -146,11 +146,11 @@
   // Les dispositions possibles des pioches (essais) : index.html?pioches=droite, gauche, eclatees ou bas.
   // titre : où écrire « Pioches » (null = pas de titre commun).
   const DISPOSITIONS = {
-    bas: { titre: { x: 860, y: 874 }, pioches: { evenement: [778, 930], feedback: [860, 930], test: [942, 930] } },
-    droite: { titre: null, etiquette: "gauche", pioches: { evenement: [1332, 506], feedback: [1332, 604], test: [1332, 702] } },
-    gauche: { titre: { x: 150, y: 490 }, pioches: { evenement: [68, 546], feedback: [150, 546], test: [232, 546] } },
+    bas: { titre: { x: 860, y: 874 }, pioches: { evenement: [737, 930], feedback: [819, 930], test: [901, 930], humain: [983, 930] } },
+    droite: { titre: null, etiquette: "gauche", pioches: { evenement: [1332, 400], feedback: [1332, 496], test: [1332, 592], humain: [1332, 688] } },
+    gauche: { titre: { x: 150, y: 490 }, pioches: { evenement: [68, 546], feedback: [150, 546], test: [232, 546], humain: [314, 546] } },
     // Chaque pioche près de sa source : Vera, la communauté, SCAN.
-    eclatees: { titre: null, pioches: { evenement: [70, 246], feedback: [440, 905], test: [1330, 560] } }
+    eclatees: { titre: null, pioches: { evenement: [70, 246], feedback: [440, 905], test: [1330, 560], humain: [1330, 660] } }
   };
   const DOS = { l: 56, h: 78 };
   let disposition = "droite";
@@ -160,7 +160,8 @@
     if (choix && DISPOSITIONS[choix]) disposition = choix;
     const D = DISPOSITIONS[disposition];
     if (D.titre) el("text", { x: D.titre.x, y: D.titre.y, class: "pioches-titre", "text-anchor": "middle", texte: t("pioche.titre") }, calques.pioches);
-    ["evenement", "feedback", "test"].forEach((type) => {
+    // « test » : les cartes Qualité du paquet PIX ; « humain » : celles du paquet Humain (GDD 0.34).
+    ["evenement", "feedback", "test", "humain"].forEach((type) => {
       const [x, y] = D.pioches[type];
       const g = el("g", { class: "pioche pioche-" + type, "data-pioche": type, "data-partie": "pioche-" + type, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, calques.pioches);
       // Le corps du paquet (ce qui grossit sous le projecteur) : trois dos décalés, on voit que c'est un paquet de cartes.
@@ -185,7 +186,7 @@
   // Le motif au dos d'une carte (aussi utilisé pour la grande carte qui vole).
   function dessinerMotifDos(g, type, echelle) {
     const m = el("g", { transform: `scale(${echelle})` }, g);
-    if (type === "test") {
+    if (type === "test" || type === "humain") {
       el("text", { x: 0, y: 18, class: "dos-lettre", "text-anchor": "middle", texte: "?" }, m);
     } else if (type === "feedback") {
       el("path", { d: "M-26,-22 H26 Q34,-22 34,-14 V10 Q34,18 26,18 H-4 L-18,32 V18 H-26 Q-34,18 -34,10 V-14 Q-34,-22 -26,-22 Z", class: "dos-icone" }, m);
@@ -863,18 +864,28 @@
     return g;
   }
 
-  // Les cartes Qualité, cachées sous les efforts faits par PIX.
+  // L'effort sous lequel se trouve la k-ième carte Qualité d'un ticket : une carte du paquet PIX va sous
+  // un effort de PIX, une carte du paquet Humain sous un effort humain (GDD 0.34), dans l'ordre.
+  function indexEffortCarte(v, k) {
+    const cartes = v.cartesTest || [];
+    const humaine = (c) => { const d = c && S.cartes.test.find((x) => x.id === c.id); return !!d && d.paquet === "humain"; };
+    const genre = humaine(cartes[k]) ? "humain" : "pix";
+    const rang = cartes.slice(0, k).filter((c) => humaine(c) === (genre === "humain")).length;
+    const efforts = (v.efforts || []).map((q, i) => (q === genre ? i : -1)).filter((i) => i >= 0);
+    return efforts[rang] !== undefined ? efforts[rang] : k;
+  }
+
+  // Les cartes Qualité, cachées sous les efforts (de PIX ou des humains).
   // compact : sur un ticket du couloir, les cartes sont plus petites et à cheval sur le bord du bas,
   // pour ne pas déborder sur le ticket voisin.
   function poserCartesTest(g, v, x0, lc, ecart, H, compact) {
-    const effortsPix = (v.efforts || []).map((q, i) => (q === "pix" ? i : -1)).filter((i) => i >= 0);
     // Une carte Qualité vaut { id, revelee } : son type vient du paquet du scénario.
     (v.cartesTest || []).forEach((carte, k) => {
-      const i = effortsPix[k] !== undefined ? effortsPix[k] : k;
+      const i = indexEffortCarte(v, k);
       const def = S.cartes.test.find((c) => c.id === carte.id);
       const etat = carte.revelee && def ? def.type : "cachee";
       const c = el("g", {
-        class: "carte-test " + etat + (etat === "cachee" ? " cliquable" : "") + (carte.arrivant ? " arrivant" : "") + (etat === "cachee" && carte.testee ? " sans-bug" : ""),
+        class: "carte-test " + etat + (def && def.paquet === "humain" ? " humain" : "") + (etat === "cachee" ? " cliquable" : "") + (carte.arrivant ? " arrivant" : "") + (etat === "cachee" && carte.testee ? " sans-bug" : ""),
         "data-carte": carte.id || "", "data-f": v.f,
         transform: compact
           ? `translate(${x0 + i * (lc + ecart) + lc / 2},${H + 4}) scale(0.75)`
@@ -1087,7 +1098,7 @@
     activerAgent, afficherBulle, poserTicket, viderTickets, majTicket, ticket, ticketsA,
     majPioche, poserEvenement, dessinerMotifDos, poserIdees, poserBacklog, retirerTicket, montrerLoupe, cacherLoupe,
     placeBacklogLibre, basculerZones, zoneSous, pointPlateau, creerFantome, viderFantome, montrerCibles,
-    elementPioche, elementCarteTest, elementTicket, elementFile, elementEvenement, elementPlanete, elementSvg,
+    indexEffortCarte, elementPioche, elementCarteTest, elementTicket, elementFile, elementEvenement, elementPlanete, elementSvg,
     elementTuile, elementPileCachees,
     // Pour les animations (js/animations.js) : l'état visible et la géométrie.
     placerTicket, rangerTicket, rangTicket, reserverTicket, animerCase, elementHeurePosee, cibleTuile, bulleVera,

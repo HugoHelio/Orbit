@@ -18,7 +18,8 @@
 //   station    : allume une station (id: null les éteint toutes)
 //   heure      : un jeton Heure vole du pilotage vers une station
 //   avancer    : des tickets passent à la station suivante (ensemble)
-//   cartesTest : les cartes Qualité volent une à une sous les efforts déjà faits par PIX (f, cartes : leurs id)
+//   cartesTest : les cartes Qualité volent une à une sous les efforts déjà faits (f, cartes : leurs id ;
+//                « T.. » du paquet PIX sous les efforts de PIX, « H.. » du paquet Humain sous les efforts humains, GDD 0.34)
 //   effort     : un effort se remplit (qui: "humain" = 2 heures du responsable, "pix" = 1 token et une carte Qualité ;
 //                sansCarte: true au cycle 1) ; carte : la carte Qualité tirée (pour que la démo soit toujours la même)
 //   evenement, feedback : une carte sort de sa pioche ; trier : le chef de projet trie la plus ancienne carte Feedback
@@ -44,7 +45,7 @@ window.DEMO_SCRIPT = {
     projecteur: "k6",
     // Au départ, l'écran est presque vide : chaque partie apparaît quand on en parle.
     cache: ["phases", "schema-cycle", "cycles", "pilotage", "orbite", "vera", "communaute", "tableau", "pix", "scan", "arty", "lecons",
-            "pioche-evenement", "pioche-feedback", "pioche-test"],
+            "pioche-evenement", "pioche-feedback", "pioche-test", "pioche-humain"],
     stationActive: null,
     heuresPosees: {},
     tickets: [],
@@ -296,6 +297,11 @@ window.DEMO_SCRIPT = {
     { faire: "cartesTest", f: "F17", cartes: ["T03", "T13", "T18"] },
     { faire: "effort", f: "F18", qui: "humain" },
     { faire: "effort", f: "F10", qui: "humain" },
+    // GDD 0.34 : les humains aussi font des bugs. Une carte du paquet Humain (ambre) se glisse sous chaque effort codé à la main.
+    { faire: "montrer", parties: ["pioche-humain"] },
+    { faire: "guide", texte: "guide.c2.cartehumain", sansAttendre: true },
+    { faire: "cartesTest", f: "F18", cartes: ["H01"] },
+    { faire: "cartesTest", f: "F10", cartes: ["H02"] },
     { faire: "guide", texte: "guide.c2.lent", ms: 4500 },
 
     { faire: "temps", temps: "test", station: "test", guide: "guide.c2.test" },
@@ -306,6 +312,9 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.c2.scan", sansAttendre: true },
     { faire: "scanner", f: "F17", carte: "T03" },
     { faire: "scanner", f: "F17", carte: "T13" },
+    // Le code fait à la main se teste aussi (GDD 0.34) : SCAN vérifie l'effort de F18.
+    { faire: "guide", texte: "guide.c2.scanhumain", sansAttendre: true },
+    { faire: "scanner", f: "F18", carte: "H01" },
     { faire: "guide", texte: "guide.c2.codereview", sansAttendre: true },
     { faire: "codeReview", f: "F17", carte: "T18" },
     // Est-ce que c'est fun ? Le designer joue F17 en entier dans la nouvelle version.

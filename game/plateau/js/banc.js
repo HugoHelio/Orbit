@@ -99,9 +99,8 @@
       }
       const v = Plateau.ticket(f);
       const retour = v.station;
-      const effortsPix = (v.efforts || []).map((q, i) => (q === "pix" ? i : -1)).filter((i) => i >= 0);
       const k = (v.cartesTest || []).findIndex((c) => c.id === idCarte);
-      const i = effortsPix[k] !== undefined ? effortsPix[k] : k;
+      const i = Plateau.indexEffortCarte(v, k);
       Plateau.majTicket(f, (x) => { x.enCorrection = true; });
       const fleche = await Anim.reculerTicket(f, "build");
       // La carte fautive part à la défausse, l'effort se vide.
@@ -159,7 +158,7 @@
       return true;
     },
 
-    // SCAN teste un effort de PIX (1 token). Il trouve les Bug, jamais les Pas fun,
+    // SCAN teste un effort, de PIX ou d'un humain (1 token). Il trouve les Bug, jamais les Pas fun,
     // qui restent cachés jusqu'à la Release.
     async scanner(f, idCarte) {
       if (etat.tokensRestants <= 0) { avis("avis.tokens.vides"); return false; }
