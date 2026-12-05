@@ -126,7 +126,7 @@ Pour chaque effort produit par PIX, une carte Test est glissée **face cachée**
 - *OK :* « Ça marche. Vraiment. » / « Propre. Ça fonctionne bien. » / « Rien à signaler. On peut publier. »
 - *Bug bloquant :* « Le jeu plante au deuxième niveau. » / « Le jeu se fige quand on tire trop vite. »
 - *Bug mineur :* « Le score se fige, puis repart n'importe comment. » / « L'alien touché met une seconde à disparaître. » / « Le vaisseau traverse parfois les aliens. Comme un fantôme. »
-- *Pas fun (2 déc. 2026 : un problème de gameplay concret, celui que le designer repère en jouant, pas une réaction de gamer) :* « On tire sans arrêt en gardant la barre d'espace enfoncée : plus besoin de viser, aucun défi. » / « Les aliens sont trop statiques et ne tirent pas assez : le jeu n'est pas gratifiant. » / « On gagne trop rapidement et la difficulté n'est pas progressive. »
+- *Pas fun (2 déc. 2026 : un problème de gameplay concret, celui que le designer repère en jouant, pas une réaction de gamer) :* « Les explosions sont trop discrètes : on les voit à peine, aucun impact quand on touche un alien. » *(5 déc. : remplace le tir continu, pour que le Pas fun de F17 dans la démo parle bien des explosions)* / « Les aliens sont trop statiques et ne tirent pas assez : le jeu n'est pas gratifiant. » / « On gagne trop rapidement et la difficulté n'est pas progressive. »
 
 *Probabilités pour l'équilibrage : un effort a 40 % de risque de problème avec un prompt simple, environ 16 % avec un prompt détaillé.*
 

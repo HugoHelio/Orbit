@@ -1319,3 +1319,30 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
   .accueil-lecons { margin-top: 14px; }
   .accueil-demo { margin-top: 8px; font-size: 13px; }
 }
+
+/* La build jouable de Star Squadron (js/build-jouable.js) : la pop-up de fin de cycle, puis le jeu par-dessus le plateau. */
+.build-carte { width: min(560px, 92%); }
+.build-carte-logo { display: flex; justify-content: center; margin: 10px 0 4px; }
+.build-carte-logo .logo-jeu { width: 230px; height: auto; }
+.build-liste {
+  list-style: none; margin: 14px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--surface-2);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; text-align: left; font-size: 13px; font-weight: 600;
+}
+.build-liste li { display: flex; gap: 8px; align-items: baseline; }
+.build-liste li::before { content: "✓"; color: var(--accent); font-weight: 900; }
+.build-liste-id { color: var(--text-muted); font-size: 12px; }
+.couche-bouton.build-jouer { margin: 18px 0 0; padding: 12px 26px; font-size: 16px; }
+.build-fond {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  background: rgba(13, 35, 41, 0.7); opacity: 0; transition: opacity 0.2s;
+}
+.build-fond.visible { opacity: 1; }
+.build-boite {
+  height: min(92vh, 860px); aspect-ratio: 680 / 700; max-width: 96vw; display: flex; flex-direction: column;
+  border-radius: 18px; overflow: hidden; background: var(--surface); border: 3px solid var(--accent); box-shadow: var(--ombre);
+}
+.build-entete { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
+.build-entete .logo-jeu { width: 130px; height: auto; }
+.build-version { font-weight: 800; font-size: 15px; }
+.build-retour { margin-left: auto; }
+.build-cadre { flex: 1; width: 100%; border: 0; display: block; }

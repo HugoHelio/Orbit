@@ -80,6 +80,8 @@
     Aiguillage.init({ scenario: S, traduire: t, couche: document.getElementById("couche-cartes") });
     FicheTicket.init({ traduire: t });
     AnnonceCycle.init({ traduire: t });
+    // La build jouable de Star Squadron, proposée à la fin des cycles (js/build-jouable.js).
+    BuildJouable.init({ traduire: t, langue: () => prefs.langue });
     // Les 3 leçons de la démo : le schéma du goulot (toutes ses cases éteintes au départ) et sa version sur l'accueil.
     Lecons.init({ traduire: t });
     // Les cartes Feedback de la file sont de vraies cartes : on les retire de la pioche.

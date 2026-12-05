@@ -10,6 +10,6 @@ Le mini-jeu SpacePlan (un shoot'em up en JavaScript sur `canvas`) à ses 4 étap
 | `4-beta/` | Bêta (finalisation), avec ses images | `SP-CL10-Beta-SpacePlan-Playtest` |
 | `assets/img/` | Images partagées (vaisseaux, aliens, compte à rebours) | `public/assets/img` |
 
-**État :** les fichiers sont copiés tels quels. Ils dépendent encore de la plateforme SpacePlan (`SP-main.js`, jQuery, chemins `../../../assets/`). Les rendre jouables seuls, dans le navigateur, est une tâche du sprint S3.
+**État :** **le MVP est jouable seul** (5 déc. 2026) : `1-mvp/index.html` (`?lang=en` pour l'anglais), avec `builds.css` ; ses textes viennent du fichier du scénario du plateau. La démo l'ouvre à la fin du cycle 1. Pour les autres dossiers, les fichiers sont copiés tels quels. Ils dépendent encore de la plateforme SpacePlan (`SP-main.js`, jQuery, chemins `../../../assets/`). Les rendre jouables seuls, dans le navigateur, est une tâche du sprint S3.
 
 **Usage dans Orbit : Studio :** à chaque release, l'équipe joue à la version qui correspond à ce qu'elle a livré. Plus tard, le jeu numérique activera les fonctionnalités une par une (voir la section 12 du GDD).

@@ -1,0 +1,36 @@
+/* La page commune des builds jouables de Star Squadron (MVP, Mise à jour…).
+   C'est l'écran d'un jeu vidéo, pas l'interface d'Orbit : il reste sombre dans les deux thèmes.
+   Toutes les couleurs passent par les variables ci-dessous. */
+:root {
+  --build-fond: #05080d;
+  --build-texte: #e8edf2;
+  --build-texte-doux: #8a96a3;
+  --build-accent: #ffb701;
+  --build-sur-accent: #0d2329;
+  --build-voile: rgba(5, 8, 13, 0.78);
+}
+
+html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(--build-texte); font-family: "Inter", system-ui, sans-serif; }
+.build { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+
+/* L'écran du jeu garde ses proportions (680 × 600) et occupe la place disponible. */
+.build-ecran { position: relative; height: calc(100% - 40px); aspect-ratio: 680 / 600; max-width: 100%; }
+.build-ecran canvas { display: block; width: 100%; height: 100%; }
+
+/* Le compte à rebours (3, 2, 1) avant que les aliens tirent. */
+.build-compte { position: absolute; left: 50%; top: 45%; width: 22%; transform: translate(-50%, -50%); pointer-events: none; display: none; }
+.build-compte.visible { display: block; }
+
+/* La défaite (F13) : un message et « Rejouer ». */
+.build-perdu {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: var(--build-voile); font-size: 22px; font-weight: 700;
+}
+.build-perdu[hidden] { display: none; }
+.build-perdu p { margin: 0; }
+.build-perdu button {
+  padding: 10px 22px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--build-accent); color: var(--build-sur-accent); font: 800 16px "Inter", system-ui, sans-serif;
+}
+
+.build-controles { margin: 0; font-size: 14px; color: var(--build-texte-doux); }

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Star Squadron · MVP</title>
+  <link rel="stylesheet" href="../builds.css">
+</head>
+<body>
+  <!-- La build MVP de Star Squadron : elle s'ouvre seule (index.html?lang=fr) ou dans la démo du plateau. -->
+  <main class="build">
+    <div class="build-ecran">
+      <canvas id="jeu" width="680" height="600"></canvas>
+      <img class="build-compte" id="build-compte" alt="">
+      <div class="build-perdu" id="build-perdu" hidden>
+        <p data-texte="build.perdu"></p>
+        <button id="build-rejouer" data-texte="build.rejouer"></button>
+      </div>
+    </div>
+    <p class="build-controles" data-texte="build.controles"></p>
+  </main>
+  <!-- Les textes viennent du fichier du scénario, comme ceux du plateau. -->
+  <script src="../../plateau/js/scenario-studio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

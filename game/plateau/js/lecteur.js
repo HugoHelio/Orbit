@@ -156,6 +156,8 @@
 
     // L'annonce d'un nouveau cycle : une grande carte, reliée au rond du cycle en haut à droite.
     async annonce(e) { Sons.jouer("cycle"); await AnnonceCycle.montrer(e); },
+    // La build jouable de Star Squadron : « Votre MVP est en ligne, jouez-y ! » (js/build-jouable.js).
+    async build(e) { Sons.jouer("cycle"); await BuildJouable.montrer(e); },
     // fin: true : la carte de fin de la démo.
 
     // Une leçon (GDD 0.33) : sa carte s'ouvre, puis s'envole vers sa case du schéma du goulot, qui s'allume.
@@ -431,6 +433,8 @@
       if (e.target.closest("input")) return;
       // Pendant la lecture du glossaire, les raccourcis de la démo sont coupés.
       if (window.Glossaire && Glossaire.estOuvert()) return;
+      // Pendant qu'on joue à la build de Star Squadron aussi.
+      if (window.BuildJouable && BuildJouable.estOuvert()) return;
       if (e.key === " " && !e.target.closest("button, [role=button]")) {
         e.preventDefault();
         enLecture ? mettreEnPause() : lire();

@@ -32,6 +32,8 @@
 //   lecon      : une des 3 leçons de la démo (n : 1 specs, 2 code, 3 review ; lire : le temps d'ouverture en ms) :
 //                sa carte s'ouvre, puis s'envole vers sa case du schéma du goulot, qui s'allume (GDD 0.33, js/lecons.js)
 //   tableau    : gamers, note, score, MVP ; boucle : les anneaux des cycles terminés ; rappel : les jetons reviennent
+//   build      : la pop-up d'une build jouable de Star Squadron (build : "mvp" ; lire : le temps d'ouverture en ms),
+//                avec « Jouer » (le jeu s'ouvre par-dessus le plateau, la démo se met en pause) et « Continuer » (js/build-jouable.js)
 
 window.DEMO_SCRIPT = {
   // L'état du plateau au début de la démo : cycle 1, rien n'est encore fait.
@@ -196,6 +198,10 @@ window.DEMO_SCRIPT = {
     { faire: "boucle", faites: 1 },
     { faire: "attendre", ms: 2500 },
     { faire: "rappel" },
+    // La build MVP de Star Squadron : une pop-up propose d'y jouer (« Jouer » met la démo en pause).
+    // Ses défauts sont ceux que les gamers signalent au Brief du cycle 2 (FB02, FB18, FB19).
+    { faire: "guide", texte: "guide.c1.jouer", sansAttendre: true },
+    { faire: "build", build: "mvp", lire: 14000 },
 
     // --- Cycle 2, « premiers retours et première mise à jour » (4 heures chacun) ------------------------
     // Le cycle 2 démarre : on le dit clairement, le compteur des cycles sous le projecteur.

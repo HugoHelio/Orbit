@@ -219,7 +219,7 @@ Chaque carte porte une phrase d'ambiance courte, qui fait sourire et rappelle la
 
 Exemples :
 - *Carte Qualité « Bug » :* « Le vaisseau traverse les aliens. Comme un fantôme. »
-- *Carte Qualité « Pas fun » :* « On tire sans arrêt en gardant la barre d'espace enfoncée : plus besoin de viser, aucun défi. » (un problème de gameplay concret, celui que le designer repère en jouant ; la réaction des gamers, elle, passe par les cartes Feedback)
+- *Carte Qualité « Pas fun » :* « Les explosions sont trop discrètes : on les voit à peine, aucun impact quand on touche un alien. » (un problème de gameplay concret, celui que le designer repère en jouant ; la réaction des gamers, elle, passe par les cartes Feedback)
 - *Carte défaut « Faille de sécurité » :* « Une clé d'API traîne dans le code publié. Quelqu'un l'a déjà trouvée. »
 - *Carte feedback :* « "Le boss est trop facile. Vous l'avez testé ?" »
 
@@ -450,6 +450,8 @@ Une session ne doit **jamais** s'arrêter à cause du réseau.
 
 Le code du mini-jeu SpacePlan (quatre bases : **MVP, Mise à jour, Alpha, Beta**) est repris dans `game/spaceplan-builds/`. À chaque release, l'animateur lance la version la plus proche de ce que l'équipe a livré : le MVP après le cycle 1, la Mise à jour après le cycle 2, puis des versions de plus en plus complètes. Le jeu numérique activera plus tard les fonctionnalités une par une, selon les cartes livrées (et montrera les défauts laissés passer).
 
+*(5 déc. 2026)* **Dans la démo, on joue aux builds.** À la fin du cycle 1, une pop-up propose de jouer au MVP (`game/spaceplan-builds/1-mvp/`) ; à la fin du cycle 2, à la Mise à jour (à faire). Chaque build contient exactement les fonctionnalités publiées dans la démo, et les défauts que les gamers signalent ensuite : le joueur sent le problème avant de lire la carte Feedback.
+
 ### Chapitre gratuit et licence
 
 Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `LICENSE.md`).
@@ -567,6 +569,8 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 | 2 déc. 2026 | **GDD 0.32 : la note des gamers commence à 2** (retour de l'utilisateur sur la démo : avec si peu de fonctionnalités et un Pas fun, une note de 3 puis 4 est trop généreuse). Les règles gardent leur mécanique (+0,5 par carte Feedback livrée, −0,5 par bug publié). Simulation sur 3 000 parties par profil : scores 11 à 29 % plus bas, même classement, aucune partie à 0. **Les cartes Pas fun décrivent un problème de gameplay concret** (« On tire sans arrêt en gardant la barre d'espace enfoncée… »), celui que le designer repère en jouant ; la réaction des gamers passe par les cartes Feedback. |
 | 3 déc. 2026 | **GDD 0.33 : la grande leçon, vue sur le flux.** L'utilisateur trouve que regrouper les 7 leçons en 3 dilue le message. On garde la grande leçon (« de la production à la décision et à la vérification ») et on lui ajoute sa lecture concrète : le goulot passe du code aux **specs en amont** et à la **review en aval**. Trois leçons dans l'ordre du cycle (specs, code, review), annoncées dans la démo seulement ; dans le jeu, les joueurs les formulent au débrief. |
 | 5 déc. 2026 | **Plus de diversité dans l'équipe :** Sam prend le portrait de Bill (un homme noir aux dreadlocks), retouché en t-shirt ; l'ancien portrait de Sam (Luke) passe en réserve. Dans la démo, quand K6 présente un rôle, son médaillon grossit et sort du disque du pilotage, pour qu'on voie le visage. |
+| 5 déc. 2026 | **Jouer aux builds dans la démo** (demande de l'utilisateur) : à la fin du cycle 1, une pop-up propose de jouer au MVP de Star Squadron ; à la fin du cycle 2, à la Mise à jour (à venir). Chaque build est synchronisée avec la démo : ses fonctionnalités sont celles publiées, ses défauts sont ceux des cartes Feedback qui suivent (MVP : collision trop petite FB02, pas d'explosions FB18, espace statique FB19, tir continu en gardant Espace enfoncé, missiles de la même couleur FB12). La build MVP est faite (moment 35 de la démo). |
+| 5 déc. 2026 | **Le Pas fun de F17 parle des explosions** (choix de l'utilisateur) : dans la démo, la carte T18 est révélée par le test de la version de F17 (Explosions), mais sa phrase parlait du tir continu, un défaut des contrôles présent depuis le MVP. Nouvelle phrase : « Les explosions sont trop discrètes : on les voit à peine, aucun impact quand on touche un alien. » La build de fin du cycle 2 montrera donc des explosions trop discrètes. Le tir continu reste dans les builds, sans carte : un défaut que personne n'a encore signalé. La build du cycle 2 **ne plante pas** au deuxième niveau : le bug bloquant T13 est corrigé avant la Release. |
 
 ---
 
