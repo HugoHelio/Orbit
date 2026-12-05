@@ -11,7 +11,9 @@
 
   // Les builds connues : leur page et les fonctionnalités publiées qu'elles contiennent.
   const BUILDS = {
-    mvp: { page: "../spaceplan-builds/1-mvp/index.html", f: ["F02", "F07", "F09", "F06", "F13"] }
+    // nouvelles : les fonctionnalités publiées à ce cycle (une étiquette « Nouveau »).
+    mvp: { page: "../spaceplan-builds/1-mvp/index.html", f: ["F02", "F07", "F09", "F06", "F13"] },
+    update: { page: "../spaceplan-builds/2-update/index.html", f: ["F17", "F18", "F02", "F07", "F09", "F06", "F13"], nouvelles: ["F17", "F18"] }
   };
 
   function h(tag, classe, texte, parent) {
@@ -92,6 +94,7 @@
       const li = h("li", "", undefined, liste);
       h("span", "build-liste-id", f, li);
       h("span", "", t("f." + f), li);
+      if ((b.nouvelles || []).includes(f)) { li.classList.add("nouvelle"); h("span", "build-nouveau", t("build.nouveau"), li); }
     });
     const jouer = h("button", "couche-bouton build-jouer", t("build." + o.build + ".jouer"), carte);
     jouer.addEventListener("click", () => ouvrirJeu(o.build));

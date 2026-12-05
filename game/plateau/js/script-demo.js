@@ -32,7 +32,7 @@
 //   lecon      : une des 3 leçons de la démo (n : 1 specs, 2 code, 3 review ; lire : le temps d'ouverture en ms) :
 //                sa carte s'ouvre, puis s'envole vers sa case du schéma du goulot, qui s'allume (GDD 0.33, js/lecons.js)
 //   tableau    : gamers, note, score, MVP ; boucle : les anneaux des cycles terminés ; rappel : les jetons reviennent
-//   build      : la pop-up d'une build jouable de Star Squadron (build : "mvp" ; lire : le temps d'ouverture en ms),
+//   build      : la pop-up d'une build jouable de Star Squadron (build : "mvp" ou "update" ; lire : le temps d'ouverture en ms),
 //                avec « Jouer » (le jeu s'ouvre par-dessus le plateau, la démo se met en pause) et « Continuer » (js/build-jouable.js)
 
 window.DEMO_SCRIPT = {
@@ -335,6 +335,10 @@ window.DEMO_SCRIPT = {
     { faire: "tableau", gamers: 375, note: 3, score: 1125 },
     { faire: "boucle", faites: 2 },
     { faire: "attendre", ms: 3000 },
+    // La build Mise à jour de Star Squadron : le MVP + F17 (explosions trop discrètes, le Pas fun T18) + F18 (fond étoilé).
+    // Le bug de F06 est toujours là ; les missiles des deux camps ont la même couleur (la carte FB12, juste après).
+    { faire: "guide", texte: "guide.c2.jouer", sansAttendre: true },
+    { faire: "build", build: "update", lire: 14000 },
     { faire: "feedback", id: ["FB12"] },
     { faire: "temps", guide: "guide.fin" },
     // La carte de fin, comme l'annonce d'un cycle : « Cycle 2 terminé », merci d'avoir suivi la démo.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Star Squadron · Mise à jour</title>
+  <link rel="stylesheet" href="../builds.css">
+</head>
+<body>
+  <!-- La build Mise à jour de Star Squadron (fin du cycle 2) : elle s'ouvre seule (index.html?lang=fr) ou dans la démo du plateau.
+       Le code d'origine de SpacePlan (PP25) reste dans game.js, pour référence : il n'est pas chargé ici. -->
+  <main class="build">
+    <div class="build-ecran">
+      <canvas id="jeu" width="680" height="600"></canvas>
+      <img class="build-compte" id="build-compte" alt="">
+      <div class="build-perdu" id="build-perdu" hidden>
+        <p data-texte="build.perdu"></p>
+        <button id="build-rejouer" data-texte="build.rejouer"></button>
+      </div>
+    </div>
+    <p class="build-controles" data-texte="build.controles"></p>
+  </main>
+  <!-- Les textes viennent du fichier du scénario, comme ceux du plateau. -->
+  <script src="../../plateau/js/scenario-studio.js"></script>
+  <!-- Le MVP + ce que l'équipe publie au cycle 2 de la démo : F17 Explosions (avec son Pas fun) et F18 Fond étoilé. -->
+  <script>window.BUILD = { f: ["F17", "F18"] };</script>
+  <script src="../star-squadron.js"></script>
+</body>
+</html>

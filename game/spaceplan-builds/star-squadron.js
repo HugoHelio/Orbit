@@ -1,12 +1,16 @@
-// Star Squadron, la build MVP : le jeu tel que l'équipe le publie à la fin du cycle 1 de la démo.
+// Star Squadron, le moteur des builds jouables de la démo : le jeu tel que l'équipe le publie à chaque fin de cycle.
 // Repris du prototype de SpacePlan (SP-C14-Proto-SpacePlan-Playtest, sous licence Helioso) :
 // le gameplay est le même ; on a seulement retiré la plateforme SpacePlan autour (menus, résultats du playtest).
-// Le fichier d'origine reste dans l'historique git (commit 51b04bc).
+// Le fichier d'origine reste dans l'historique git (game/spaceplan-builds/1-mvp/game.js, commit 51b04bc).
 //
-// Ce que contient le MVP : les 5 Must publiés au cycle 1 de la démo (js/script-demo.js du plateau) :
+// Chaque build (son index.html) dit quelles fonctionnalités publiées elle ajoute au MVP :
+//   window.BUILD = { f: ["F17", "F18"] }   (sans BUILD, ou f vide : le MVP seul)
+// On peut aussi les passer dans l'adresse, pour essayer : index.html?f=F17,F18
+//
+// --- 1-mvp : le MVP, fin du cycle 1 de la démo ---
+// Les 5 Must publiés au cycle 1 (js/script-demo.js du plateau) :
 //   F02 Affichage du vaisseau · F07 Contrôles du vaisseau · F09 Grille d'aliens
 //   F06 Collision missile / alien ou vaisseau · F13 Défaite et redémarrage
-//
 // Ses défauts sont voulus : ce sont ceux que les gamers signalent au Brief du cycle 2 de la démo.
 //   FB02 (bug de F06) : la boîte de collision des aliens est plus petite que l'alien : un tir sur son bord le traverse.
 //   FB18 (idée F17)  : pas d'explosions. Quand on touche un alien ou qu'on est touché, il disparaît, c'est tout.
@@ -17,6 +21,15 @@
 //   la grille ne va pas jusqu'aux bords quand on tue les aliens d'un côté (F11) ;
 //   la boîte de collision du vaisseau est trop large (FB01) ;
 //   pas de score (F14), pas de victoire (F16), pas de nouvelle vague avant longtemps (F12).
+//
+// --- 2-update : la première mise à jour, fin du cycle 2 de la démo ---
+// Le MVP + les deux fonctionnalités publiées au cycle 2 :
+//   F17 Explosions (codée par PIX), publiée avec son Pas fun T18 : « Les explosions sont trop discrètes » :
+//       toutes petites, trop peu de particules, trop lentes.
+//   F18 Fond étoilé défilant (codée à la main par le designer) : sans défaut.
+// Ce qui ne change pas, comme dans la démo : le bug de F06 reste (son correctif attend le cycle 3) ;
+// la grille ne descend pas (F10 n'est pas finie) ; les missiles ont la même couleur (FB12, tirée à la fin du cycle 2) ;
+// on tire toujours sans arrêt. Pas de crash au deuxième niveau : le bug bloquant T13 a été corrigé avant la Release.
 
 (function () {
   // --- Les textes : ceux du fichier du scénario (clés « build. »), dans la langue de l'adresse (?lang=en) ---
@@ -26,11 +39,17 @@
   document.documentElement.lang = langue;
   document.querySelectorAll("[data-texte]").forEach((e) => (e.textContent = t(e.dataset.texte)));
 
+  // --- Les fonctionnalités publiées en plus du MVP (les interrupteurs) ---
+  const dansAdresse = new URLSearchParams(location.search).get("f");
+  const publiees = new Set(dansAdresse !== null ? dansAdresse.split(",").filter(Boolean) : ((window.BUILD || {}).f || []));
+  const avec = (f) => publiees.has(f);
+
   // --- Les couleurs du jeu (son dessin, pas l'interface d'Orbit) ---
   const ART = {
     fond: "black",
     vaisseau: "red",
     alien: "rgb(4, 236, 62)",
+    etoile: "white",
     missile: "orange"        // le même pour tout le monde : les types de missiles (F15) viendront plus tard
   };
 
@@ -137,8 +156,68 @@
     }
   }
 
+  // F17 et F18 : une particule (un éclat d'explosion, ou une étoile du fond).
+  class Particle {
+    constructor({ position, velocity, radius, color, fades, fondu }) {
+      this.position = position;
+      this.velocity = velocity;
+      this.radius = radius;
+      this.color = color;
+      this.opacity = 1;
+      this.fades = fades;
+      this.fondu = fondu || 0.01;
+    }
+    draw() {
+      c.save();
+      c.globalAlpha = this.opacity;
+      c.beginPath();
+      c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
+      c.fillStyle = this.color;
+      c.fill();
+      c.restore();
+    }
+    update() {
+      this.draw();
+      this.position.x += this.velocity.x;
+      this.position.y += this.velocity.y;
+      if (this.fades) this.opacity -= this.fondu;
+    }
+  }
+
+  // F18 : 85 étoiles qui descendent lentement ; arrivées en bas, elles repartent d'en haut.
+  function creerEtoiles() {
+    const etoiles = [];
+    for (let i = 0; i < 85; i++) {
+      etoiles.push(new Particle({
+        position: { x: Math.random() * canvas.width, y: Math.random() * canvas.height },
+        velocity: { x: 0, y: 0.3 },
+        radius: Math.random() * 2,
+        color: ART.etoile
+      }));
+    }
+    return etoiles;
+  }
+
+  // F17, avec son Pas fun T18 (« trop discrètes ») : 4 éclats seulement (14 dans SpacePlan),
+  // minuscules, qui s'écartent à peine et s'éteignent lentement : une petite tache qui traîne, sans impact.
+  function exploser(objet, couleur) {
+    if (!avec("F17")) return;      // dans le MVP : rien ne se passe (FB18)
+    for (let i = 0; i < 4; i++) {
+      eclats.push(new Particle({
+        position: { x: objet.position.x, y: objet.position.y },
+        velocity: { x: (Math.random() - 0.5) * 0.5, y: (Math.random() - 0.5) * 0.5 },
+        radius: Math.random() * 1.2 + 0.6,
+        color: couleur,
+        fades: true,
+        fondu: 0.006
+      }));
+    }
+  }
+
   // --- L'état d'une partie ---
   let player, projectiles, invaderProjectiles, grids, frames, randomInterval, game, gameStarted;
+  let eclats = [];                                   // F17 : les éclats des explosions
+  const etoiles = avec("F18") ? creerEtoiles() : []; // F18 : le fond étoilé (gardé d'une partie à l'autre)
   const keys = { gauche: false, droite: false };
 
   function retirer(liste, objet) {
@@ -168,6 +247,18 @@
     c.fillStyle = ART.fond;
     c.fillRect(0, 0, canvas.width, canvas.height);
 
+    // F18 : les étoiles défilent.
+    etoiles.forEach((e) => {
+      if (e.position.y - e.radius >= canvas.height) {
+        e.position.x = Math.random() * canvas.width;
+        e.position.y = -e.radius;
+      }
+      e.update();
+    });
+    // F17 : les éclats des explosions, jusqu'à ce qu'ils s'éteignent.
+    eclats = eclats.filter((e) => e.opacity > 0);
+    eclats.forEach((e) => e.update());
+
     player.update();
 
     // Les missiles des aliens.
@@ -176,8 +267,9 @@
       else p.update();
 
       if (!game.over && toucheVaisseau(p)) {
-        // F13 : le vaisseau disparaît (sans explosion : FB18), puis la défaite.
+        // F13 : le vaisseau disparaît (sans explosion dans le MVP : FB18), puis la défaite.
         retirer(invaderProjectiles, p);
+        exploser(player, ART.vaisseau);
         player.opacity = 0;
         game.over = true;
         setTimeout(() => {
@@ -204,7 +296,8 @@
         invader.update({ velocity: grid.velocity });
         const p = projectiles.find((q) => toucheAlien(q, invader));
         if (p) {
-          // L'alien disparaît, sans explosion (FB18).
+          // L'alien disparaît (sans explosion dans le MVP : FB18).
+          exploser(invader, ART.alien);
           retirer(grid.invaders, invader);
           retirer(projectiles, p);
         }
@@ -257,6 +350,7 @@
     player = new Player();
     projectiles = [];
     invaderProjectiles = [];
+    eclats = [];
     grids = [];
     frames = 0;
     randomInterval = Math.floor(Math.random() * 600 + 1000);

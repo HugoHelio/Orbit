@@ -450,7 +450,7 @@ Une session ne doit **jamais** s'arrêter à cause du réseau.
 
 Le code du mini-jeu SpacePlan (quatre bases : **MVP, Mise à jour, Alpha, Beta**) est repris dans `game/spaceplan-builds/`. À chaque release, l'animateur lance la version la plus proche de ce que l'équipe a livré : le MVP après le cycle 1, la Mise à jour après le cycle 2, puis des versions de plus en plus complètes. Le jeu numérique activera plus tard les fonctionnalités une par une, selon les cartes livrées (et montrera les défauts laissés passer).
 
-*(5 déc. 2026)* **Dans la démo, on joue aux builds.** À la fin du cycle 1, une pop-up propose de jouer au MVP (`game/spaceplan-builds/1-mvp/`) ; à la fin du cycle 2, à la Mise à jour (à faire). Chaque build contient exactement les fonctionnalités publiées dans la démo, et les défauts que les gamers signalent ensuite : le joueur sent le problème avant de lire la carte Feedback.
+*(5 déc. 2026)* **Dans la démo, on joue aux builds.** À la fin du cycle 1, une pop-up propose de jouer au MVP (`game/spaceplan-builds/1-mvp/`) ; à la fin du cycle 2, à la Mise à jour (`2-update/`). Chaque build contient exactement les fonctionnalités publiées dans la démo, et les défauts que les gamers signalent ensuite : le joueur sent le problème avant de lire la carte Feedback.
 
 ### Chapitre gratuit et licence
 
