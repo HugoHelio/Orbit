@@ -50,8 +50,15 @@
       h("div", "annonce-numero titre-police", t("annonce.demo.titre"), carte);
       h("div", "annonce-titre", t("annonce.demo.merci"), carte);
       // Les 3 leçons de la démo, chacune avec ce que le joueur vient de voir (js/lecons.js).
-      Lecons.bilan(carte);
+      // o.appel (la démo courte) : pas de bilan, mais un bouton qui ouvre la page d'Orbit sur le site.
+      if (!o.appel) Lecons.bilan(carte);
       h("p", "annonce-texte", t("annonce.demo.texte"), carte);
+      if (o.appel) {
+        const lien = h("a", "couche-bouton annonce-appel", t("annonce.demo.jouer"), carte);
+        lien.href = o.appel;
+        lien.target = "_blank";
+        lien.rel = "noopener";
+      }
     } else {
       h("div", "annonce-fini", t("annonce.fini").replace("{n}", o.cycle - 1), carte);
       h("div", "annonce-numero titre-police", t("tableau.cycle").replace("{n}", o.cycle), carte);

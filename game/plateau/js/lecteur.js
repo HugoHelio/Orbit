@@ -69,6 +69,7 @@
     if (!cible) return;
     const [genre, id] = cible.split(":");
     if (genre === "k6") Sons.jouer("k6");
+    else if (genre === "temps" && id === "tout") Sons.jouer("nouveau");
     else if (genre === "temps") Sons.jouer("temps", TEMPS.indexOf(id));
     else if (genre === "role") Sons.jouer("equipe", EQUIPE.indexOf(id));
     else if (id === "pix" || id === "scan" || id === "vera") Sons.jouer(id);
@@ -159,6 +160,9 @@
     // La build jouable de Star Squadron : « Votre MVP est en ligne, jouez-y ! » (js/build-jouable.js).
     async build(e) { Sons.jouer("cycle"); await BuildJouable.montrer(e); },
     // fin: true : la carte de fin de la démo.
+
+    // La démo courte : une leçon qu'on ne verra qu'au cycle 2 ; sa case clignote, sans s'allumer.
+    async teaser(e) { Lecons.annoncer(e.n); Sons.jouer("nouveau"); await pause(e.ms || 600); },
 
     // Une leçon (GDD 0.33) : sa carte s'ouvre, puis s'envole vers sa case du schéma du goulot, qui s'allume.
     async lecon(e) { await Lecons.montrer(e); },
@@ -452,12 +456,36 @@
     });
   }
 
+  // --- Les montages : un seul script, deux démos -----------------------------------------
+  //
+  // La démo complète (didactique, pour un maître de jeu) joue toutes les étapes, sauf celles marquées
+  // « seulement ». La démo courte (index.html?demo=courte, pour donner envie) se monte à partir du même script :
+  //   courte: false        l'étape est sautée dans la démo courte ;
+  //   courte: { ... }      l'étape est jouée, avec ces champs à la place (par exemple lire, ms, ou guide: null) ;
+  //   courte: "fin"        la démo courte s'arrête avant cette étape ;
+  //   seulement: "courte"  l'étape n'existe que dans la démo courte.
+  // Les phrases de la démo courte : la même clé de texte suivie de « .courte » (js/main.js, fonction t).
+  function monter(liste, montage) {
+    const sortie = [];
+    for (const e of liste) {
+      if (e.seulement && e.seulement !== montage) continue;
+      const choix = montage ? e[montage] : undefined;
+      if (choix === "fin") break;
+      if (choix === false) continue;
+      const copie = Object.assign({}, e, typeof choix === "object" ? choix : {});
+      delete copie.courte;
+      delete copie.seulement;
+      sortie.push(copie);
+    }
+    return sortie;
+  }
+
   // Appelé à chaque redessin du plateau (début de la démo, recommencer, changement de langue).
   function init(options) {
     S = options.scenario;
     t = options.traduire;
     etat = options.etat;
-    etapes = (window.DEMO_SCRIPT && DEMO_SCRIPT.etapes) || [];
+    etapes = monter((window.DEMO_SCRIPT && DEMO_SCRIPT.etapes) || [], options.montage);
     i = 0;
     enLecture = false;
     enCours = null;

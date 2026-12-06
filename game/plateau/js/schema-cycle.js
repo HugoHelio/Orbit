@@ -73,10 +73,12 @@
 
   // Fait apparaître un temps (et la flèche du temps précédent vers lui), et l'allume.
   // Les temps d'avant restent visibles. null : plus rien d'allumé.
+  // "tout" : le cycle entier d'un coup, sans temps allumé (la démo courte).
   function montrer(tp) {
     if (!racine) return;
     racine.querySelectorAll(".schema-temps.actif").forEach((e) => e.classList.remove("actif"));
     if (!tp) return;
+    if (tp === "tout") { racine.querySelectorAll(".schema-temps, .schema-fleche").forEach((e) => e.classList.add("visible")); return; }
     const ordre = [...racine.querySelectorAll(".schema-temps")].map((e) => e.dataset.temps);
     const k = ordre.indexOf(tp);
     if (k < 0) return;

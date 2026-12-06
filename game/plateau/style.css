@@ -1288,6 +1288,12 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
   0% { transform: scale(1.6); box-shadow: 0 0 0 12px var(--halo-soleil); }
   100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
 }
+/* La démo courte : la leçon 3 est annoncée (on la verra au cycle 2) ; sa case clignote, sans s'allumer. */
+.lecon-case.a-venir { animation: lecon-a-venir 1.4s ease-in-out infinite; }
+@keyframes lecon-a-venir {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 8px var(--halo-soleil); }
+}
 
 /* Sur la carte d'accueil : le même schéma, allumé, pour annoncer ce qu'on va voir. */
 .accueil-lecons { margin: 22px 0 6px; }
@@ -1353,6 +1359,8 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
 .build-liste li { display: flex; gap: 8px; align-items: baseline; }
 .build-liste li::before { content: "✓"; color: var(--accent); font-weight: 900; }
 .build-liste-id { color: var(--text-muted); font-size: 12px; }
+/* La démo courte : le bouton « Jouer à Orbit » de la carte de fin (un lien vers le site). */
+.couche-bouton.annonce-appel { display: inline-block; margin: 22px 0 0; padding: 14px 30px; font-size: 18px; text-decoration: none; }
 .couche-bouton.build-jouer { margin: 18px 0 0; padding: 12px 26px; font-size: 16px; }
 .build-fond {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;

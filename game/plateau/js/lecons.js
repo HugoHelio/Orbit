@@ -67,6 +67,12 @@
     if (!document.body.classList.contains("saut")) Anim.rejouer(c, "vient-de-s-allumer");
   }
 
+  // Annonce une leçon à venir (la démo courte, pour la leçon 3) : sa case clignote, sans s'allumer.
+  function annoncer(n) {
+    const c = document.querySelector(`#lecons .lecon-case[data-lecon="${n}"]`);
+    if (c) c.classList.add("a-venir");
+  }
+
   // La carte d'une leçon. o : { n: 1, 2 ou 3, lire: le temps d'ouverture en ms à ×1 }.
   // Elle se ferme par « Continuer » (ou après le temps de lecture), puis s'envole vers sa case du plateau.
   async function montrer(o) {
@@ -123,5 +129,5 @@
 
   function init(options) { t = options.traduire; dessiner(); }
 
-  window.Lecons = { init, dessiner, allumer, montrer, bilan };
+  window.Lecons = { init, dessiner, allumer, annoncer, montrer, bilan };
 })();

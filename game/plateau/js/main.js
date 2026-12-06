@@ -21,10 +21,18 @@
   imageK6.src = "../../assets/personnages/" + K6[k6];
   imageK6.closest(".guide").dataset.k6 = k6;
 
+  // Le montage de la démo : la démo complète (par défaut) ou la démo courte (index.html?demo=courte).
+  const montage = url.get("demo") === "courte" ? "courte" : null;
+
   function sauver() { localStorage.setItem(MEMOIRE, JSON.stringify(prefs)); }
 
   // --- Les textes : une clé, une version par langue ---
+  // Dans la démo courte, une clé suivie de « .courte » remplace la phrase de la démo complète, si elle existe.
   function t(cle) {
+    if (montage) {
+      const court = (S.textes[prefs.langue] || {})[cle + "." + montage] ?? S.textes.fr[cle + "." + montage];
+      if (court !== undefined) return court;
+    }
     const txt = (S.textes[prefs.langue] || {})[cle];
     if (txt !== undefined) return txt;
     const fr = S.textes.fr[cle];
@@ -151,7 +159,7 @@
     if (modeVitrine || url.get("banc") === "1") Banc.init({ scenario: S, traduire: t, etat: V, cadre: document.querySelector(".plateau-cadre") });
     // Le lecteur de la démo et sa barre de lecture.
     // (Dans la vitrine, la barre de lecture est inactive.)
-    if (!modeVitrine) Lecteur.init({ scenario: S, traduire: t, etat: V });
+    if (!modeVitrine) Lecteur.init({ scenario: S, traduire: t, etat: V, montage });
     else document.querySelectorAll(".lecture-controles button, .lecture-controles input").forEach((b) => (b.disabled = true));
     // Pour les essais : index.html?lire=1 lance la démo tout de suite.
     if (!modeVitrine && url.get("lire") === "1" && !dessiner.dejaLance) { dessiner.dejaLance = true; Lecteur.lire(); }

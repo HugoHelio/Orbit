@@ -35,8 +35,17 @@
 //   lecon      : une des 3 leçons de la démo (n : 1 specs, 2 code, 3 review ; lire : le temps d'ouverture en ms) :
 //                sa carte s'ouvre, puis s'envole vers sa case du schéma du goulot, qui s'allume (GDD 0.33, js/lecons.js)
 //   tableau    : gamers, note, score, MVP ; boucle : les anneaux des cycles terminés ; rappel : les jetons reviennent
+//   teaser     : la démo courte annonce une leçon qu'on verra plus tard (n) : sa case du goulot clignote
+//   annonce    : la carte d'un nouveau cycle (cycle) ou de fin (fin: true) ; appel : l'adresse du bouton « Jouer à Orbit »,
+//                qui remplace le bilan des leçons (la démo courte)
 //   build      : la pop-up d'une build jouable de Star Squadron (build : "mvp" ou "update" ; lire : le temps d'ouverture en ms),
 //                avec « Jouer » (le jeu s'ouvre par-dessus le plateau, la démo se met en pause) et « Continuer » (js/build-jouable.js)
+
+// Deux montages du même script (js/lecteur.js, fonction monter) :
+//   - la démo complète (index.html), didactique, pour un maître de jeu ou un professeur ;
+//   - la démo courte (index.html?demo=courte), le cycle 1 en 2-3 minutes, pour donner envie aux joueurs et aux écoles.
+//   courte: false (étape sautée), courte: { ... } (champs remplacés), courte: "fin" (la démo courte s'arrête là),
+//   seulement: "courte" (étape de la démo courte seulement). Ses phrases : la clé suivie de « .courte » dans le scénario.
 
 window.DEMO_SCRIPT = {
   // L'état du plateau au début de la démo : cycle 1, rien n'est encore fait.
@@ -72,9 +81,11 @@ window.DEMO_SCRIPT = {
     // K6 dit bonjour pendant que la carte d'accueil est encore là (même moment que sa présentation).
     { faire: "guide", texte: "guide.intro.bonjour", memeMoment: true },
     { faire: "cacher", parties: ["accueil"] },
-    { faire: "projecteur", cible: "k6" },
-    { faire: "guide", texte: "guide.intro.k6" },
-    { faire: "projecteur", cible: null },
+    { faire: "projecteur", cible: "k6", courte: false },
+    { faire: "guide", texte: "guide.intro.k6", courte: false },
+    { faire: "projecteur", cible: null, courte: false },
+    // Le but du jeu, avant la leçon de l'IA : livrer un logiciel en équipe, en itérant, à temps, en qualité et dans le budget.
+    { faire: "guide", texte: "guide.intro.but" },
     // Les 3 leçons de la démo (GDD 0.33) : le schéma du goulot apparaît, ses trois cases éteintes ;
     // chacune s'allumera quand sa leçon se jouera.
     { faire: "montrer", parties: ["lecons"] },
@@ -86,52 +97,54 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.intro.cycles" },
     { faire: "projecteur", cible: null },
     { faire: "montrer", parties: ["phases", "schema-cycle"] },
+    // La démo courte montre le cycle entier d'un coup, sans présenter chaque temps.
+    { faire: "projecteur", cible: "temps:tout", seulement: "courte" },
     { faire: "guide", texte: "guide.intro.temps" },
-    { faire: "projecteur", cible: "temps:brief" },
-    { faire: "guide", texte: "guide.intro.temps.brief" },
-    { faire: "projecteur", cible: "temps:planning" },
-    { faire: "guide", texte: "guide.intro.temps.planning" },
-    { faire: "projecteur", cible: "temps:build" },
-    { faire: "guide", texte: "guide.intro.temps.build" },
-    { faire: "projecteur", cible: "temps:test" },
-    { faire: "guide", texte: "guide.intro.temps.test" },
-    { faire: "projecteur", cible: "temps:release" },
-    { faire: "guide", texte: "guide.intro.temps.release" },
-    { faire: "projecteur", cible: "temps:review" },
-    { faire: "guide", texte: "guide.intro.temps.review" },
+    { faire: "projecteur", cible: "temps:brief", courte: false },
+    { faire: "guide", texte: "guide.intro.temps.brief", courte: false },
+    { faire: "projecteur", cible: "temps:planning", courte: false },
+    { faire: "guide", texte: "guide.intro.temps.planning", courte: false },
+    { faire: "projecteur", cible: "temps:build", courte: false },
+    { faire: "guide", texte: "guide.intro.temps.build", courte: false },
+    { faire: "projecteur", cible: "temps:test", courte: false },
+    { faire: "guide", texte: "guide.intro.temps.test", courte: false },
+    { faire: "projecteur", cible: "temps:release", courte: false },
+    { faire: "guide", texte: "guide.intro.temps.release", courte: false },
+    { faire: "projecteur", cible: "temps:review", courte: false },
+    { faire: "guide", texte: "guide.intro.temps.review", courte: false },
     { faire: "projecteur", cible: null },
     { faire: "cacher", parties: ["schema-cycle"] },
     { faire: "montrer", parties: ["pilotage"] },
     { faire: "guide", texte: "guide.intro.equipe" },
-    { faire: "projecteur", cible: "role:chef" },
-    { faire: "guide", texte: "guide.intro.chef" },
-    { faire: "projecteur", cible: "role:designer" },
-    { faire: "guide", texte: "guide.intro.designer" },
-    { faire: "projecteur", cible: "role:programmeur" },
-    { faire: "guide", texte: "guide.intro.programmeur" },
+    { faire: "projecteur", cible: "role:chef", courte: false },
+    { faire: "guide", texte: "guide.intro.chef", courte: false },
+    { faire: "projecteur", cible: "role:designer", courte: false },
+    { faire: "guide", texte: "guide.intro.designer", courte: false },
+    { faire: "projecteur", cible: "role:programmeur", courte: false },
+    { faire: "guide", texte: "guide.intro.programmeur", courte: false },
     { faire: "projecteur", cible: null },
-    { faire: "guide", texte: "guide.c1.jetons" },
+    { faire: "guide", texte: "guide.c1.jetons", courte: false },
     { faire: "montrer", parties: ["orbite"] },
-    { faire: "guide", texte: "guide.intro.orbite" },
+    { faire: "guide", texte: "guide.intro.orbite", courte: false },
 
     // --- Cycle 1, « le pitch » (4 heures chacun) ---------------------------------
     // Le Brief se joue à la station Brief et Backlog (GDD 0.30) : Vera, puis le choix des Must.
     { faire: "temps", cycle: 1, temps: "brief", station: "backlog", guide: "guide.c1.brief" },
     { faire: "montrer", parties: ["vera"] },
     { faire: "vera", texte: "vera.V1" },
-    { faire: "attendre", ms: 6500 },
+    { faire: "attendre", ms: 6500, courte: { ms: 4500 } },
     { faire: "vera", texte: null },
 
     { faire: "zoom", backlog: true },
     { faire: "guide", texte: "guide.c1.musts" },
     { faire: "auBacklog", f: ["F02", "F07", "F09", "F06", "F13"] },
     // Lire un ticket : qui en est responsable (P ou D), ce qu'il rapporte (les étoiles), le travail qu'il demande (les efforts).
-    { faire: "guide", texte: "guide.c1.ticket", sansAttendre: true },
-    { faire: "fiche", f: "F13", lire: 24000 },
+    { faire: "guide", texte: "guide.c1.ticket", sansAttendre: true, courte: false },
+    { faire: "fiche", f: "F13", lire: 24000, courte: false },
     // Le Planning commence : qui fait quoi ? PIX se présente d'abord ; le Backlog se ferme et sa station
     // s'éteint, pour que le regard aille vers PIX.
     { faire: "zoom", backlog: false },
-    { faire: "temps", temps: "planning", station: null, guide: "guide.c1.planning" },
+    { faire: "temps", temps: "planning", station: null, guide: "guide.c1.planning", courte: { guide: null } },
     { faire: "montrer", parties: ["pix"] },
     { faire: "projecteur", cible: "partie:pix" },
     { faire: "guide", texte: "guide.intro.pix" },
@@ -141,7 +154,7 @@ window.DEMO_SCRIPT = {
     { faire: "zoom", backlog: "seul" },
     { faire: "guide", texte: "guide.c1.aiguillage", sansAttendre: true },
     // lire : le panneau reste ouvert longtemps, le temps de lire le message de K6 et le panneau.
-    { faire: "aiguiller", sortie: "backlog", lire: 15000, lignes: [
+    { faire: "aiguiller", sortie: "backlog", lire: 15000, courte: { lire: 10000 }, lignes: [
       { f: "F02", choix: "resp" },
       { f: "F07", choix: "resp" },
       { f: "F09", choix: "pix" },
@@ -152,21 +165,21 @@ window.DEMO_SCRIPT = {
     // pendant que K6 explique les deux voies.
     { faire: "zoom", backlog: false },
     { faire: "station", id: "prompt" },
-    { faire: "guide", texte: "guide.c1.voies", sansAttendre: true },
+    { faire: "guide", texte: "guide.c1.voies", sansAttendre: true, courte: false },
     { faire: "heure", role: "chef", station: "prompt" },
     { faire: "heure", role: "chef", station: "prompt" },
     // Le temps de finir de lire le message des deux voies (les heures volent pendant qu'on lit).
-    { faire: "attendre", ms: 9000 },
+    { faire: "attendre", ms: 9000, courte: { ms: 1500 } },
     // Toujours au Planning : le chef de projet écrit les specs et les prompts.
-    { faire: "guide", texte: "guide.c1.prompt" },
+    { faire: "guide", texte: "guide.c1.prompt", courte: false },
     // Leçon 1 : en amont, les specs (le temps du chef de projet, avant que PIX code).
     { faire: "guide", texte: "guide.lecon.1", sansAttendre: true },
-    { faire: "lecon", n: 1, lire: 13000 },
+    { faire: "lecon", n: 1, lire: 13000, courte: { lire: 9000 } },
 
     // Le Build est un moment important : la comète file vers le Build pendant que K6 parle ; on laisse le temps de lire.
-    { faire: "temps", temps: "build", station: "build", guide: "guide.c1.build", ms: 8500 },
+    { faire: "temps", temps: "build", station: "build", guide: "guide.c1.build", ms: 8500, courte: { ms: 2500 } },
     { faire: "avancer", f: ["F09", "F13"] },
-    { faire: "guide", texte: "guide.c1.pix", ms: 6500 },
+    { faire: "guide", texte: "guide.c1.pix", ms: 6500, courte: { ms: 2000 } },
     { faire: "effort", f: "F09", qui: "pix", sansCarte: true },
     { faire: "effort", f: "F13", qui: "pix", sansCarte: true },
     { faire: "effort", f: "F13", qui: "pix", sansCarte: true },
@@ -176,9 +189,9 @@ window.DEMO_SCRIPT = {
     { faire: "effort", f: "F06", qui: "humain" },
     // Leçon 2 : au milieu, le code va vite (PIX en un clin d'œil, les humains en 2 heures par effort).
     { faire: "guide", texte: "guide.lecon.2", sansAttendre: true },
-    { faire: "lecon", n: 2, lire: 12000 },
+    { faire: "lecon", n: 2, lire: 12000, courte: { lire: 8000 } },
 
-    { faire: "temps", temps: "test", station: "test", guide: "guide.c1.test" },
+    { faire: "temps", temps: "test", station: "test", guide: "guide.c1.test", courte: { guide: null } },
     { faire: "avancer", f: ["F02", "F07", "F06", "F09", "F13"] },
     { faire: "attendre", ms: 800 },
 
@@ -187,12 +200,12 @@ window.DEMO_SCRIPT = {
     { faire: "montrer", parties: ["communaute"] },
     { faire: "publier", f: ["F02", "F07", "F06", "F09", "F13"] },
     { faire: "montrer", parties: ["tableau"] },
-    { faire: "projecteur", cible: "partie:tableau" },
-    { faire: "guide", texte: "guide.intro.tableau" },
+    { faire: "projecteur", cible: "partie:tableau", courte: false },
+    { faire: "guide", texte: "guide.intro.tableau", courte: false },
     // Les tokens dépensés par PIX au cycle 1 : 3 cases vides qui clignotent, il en reste 20.
-    { faire: "projecteur", cible: "partie:tokens" },
-    { faire: "guide", texte: "guide.c1.tokens" },
-    { faire: "projecteur", cible: null },
+    { faire: "projecteur", cible: "partie:tokens", courte: false },
+    { faire: "guide", texte: "guide.c1.tokens", courte: false },
+    { faire: "projecteur", cible: null, courte: false },
     { faire: "tableau", mvp: true },
 
     // K6 explique d'où viennent les gamers et le score pendant que les compteurs défilent.
@@ -206,9 +219,18 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.c1.jouer", sansAttendre: true },
     { faire: "build", build: "mvp", lire: 14000 },
 
+    // --- La fin de la démo courte : le bug du MVP, la leçon 3 en suspense, la carte de fin ----------
+    // Le MVP a un bug (l'alien touché ne disparaît pas, la carte FB02 du cycle 2) : la case Review du goulot clignote.
+    { faire: "guide", texte: "guide.courte.bug", seulement: "courte" },
+    { faire: "teaser", n: 3, seulement: "courte" },
+    { faire: "guide", texte: "guide.courte.lecon3", seulement: "courte" },
+    // La carte de fin reste ouverte (pas de lecture automatique) : son bouton mène à Orbit sur Helioso Learning Center.
+    { faire: "annonce", cycle: 1, fin: true, appel: "https://www.helioso.com/pages/HLCpage", lire: 3600000, seulement: "courte" },
+
     // --- Cycle 2, « premiers retours et première mise à jour » (4 heures chacun) ------------------------
     // Le cycle 2 démarre : on le dit clairement, le compteur des cycles sous le projecteur.
-    { faire: "projecteur", cible: "partie:cycles" },
+    // La démo courte s'arrête ici : le cycle 2 n'est que dans la démo complète.
+    { faire: "projecteur", cible: "partie:cycles", courte: "fin" },
     { faire: "temps", cycle: 2, temps: "brief", station: null, guide: "guide.c2.debut", sansAttendre: true },
     // La grande annonce « Cycle 2 », reliée par un trait au deuxième rond des cycles (Continuer pour passer).
     { faire: "annonce", cycle: 2, lire: 14000 },
