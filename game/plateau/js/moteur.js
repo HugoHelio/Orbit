@@ -1,0 +1,777 @@
+// Le moteur de règles d'Orbit : Studio (GDD 0.37, section 0 ; spécification : docs/jeu/spec-jeu-n1.md).
+//
+// Il ne dessine rien. Il tient l'état de la partie (un objet simple, qu'on peut sauvegarder tel quel)
+// et applique les actions de l'équipe. Pour chaque action, il dit si elle est possible et, sinon,
+// pourquoi (une clé de texte « raison. » du fichier du scénario), pour griser un bouton avec sa raison.
+// Il renvoie la liste de ce qui s'est passé (les « effets »), pour que l'écran l'anime.
+//
+// Tous les chiffres des règles sont dans le fichier du scénario (bloc « regles »).
+// Les tirages utilisent une graine : une partie se rejoue à l'identique.
+// Chaque décision est écrite dans le journal de partie (pour le débrief).
+//
+// Utilisation :
+//   const etat = Moteur.nouvellePartie(SCENARIO, { graine: 42 });
+//   Moteur.raison(etat, "coder", { ticket: "F02" })   // null si possible, sinon une clé de texte
+//   Moteur.agir(etat, "coder", { ticket: "F02" })     // { ok, raison, effets }
+
+(function (racine) {
+  "use strict";
+
+  const TEMPS = ["brief", "planning", "build", "test", "release", "review"];
+  // Pour garder la meilleure de 2 cartes (prompt détaillé) : plus le rang est bas, mieux c'est.
+  const RANG = { ok: 0, mineur: 1, bloquant: 2 };
+  const ROLES = ["chef", "designer", "programmeur"];
+
+  // ------------------------------------------------------------------ le hasard, avec une graine
+
+  // Mulberry32 : un générateur simple dont tout l'état tient dans un nombre (etat.hasard), sauvegardé avec la partie.
+  function aleatoire(etat) {
+    let a = (etat.hasard = (etat.hasard + 0x6d2b79f5) | 0);
+    a = Math.imul(a ^ (a >>> 15), a | 1);
+    a ^= a + Math.imul(a ^ (a >>> 7), a | 61);
+    return ((a ^ (a >>> 14)) >>> 0) / 4294967296;
+  }
+
+  function melanger(etat, liste) {
+    for (let i = liste.length - 1; i > 0; i--) {
+      const j = Math.floor(aleatoire(etat) * (i + 1));
+      [liste[i], liste[j]] = [liste[j], liste[i]];
+    }
+    return liste;
+  }
+
+  // ------------------------------------------------------------------ les données du scénario
+
+  // Le moteur garde le scénario à part (il ne va pas dans la sauvegarde).
+  let S = null, R = null, CARTES = null;
+
+  function charger(scenario) {
+    if (S === scenario) return;
+    S = scenario;
+    R = scenario.regles;
+    CARTES = {};
+    for (const c of scenario.cartes.test) CARTES[c.id] = Object.assign({ paquet: "pix" }, c);
+    for (const c of scenario.cartes.feedback) CARTES[c.id] = Object.assign({ paquet: "feedback" }, c);
+  }
+
+  // Le résultat d'une carte Qualité ou Fun : "ok", "bloquant", "mineur", "fun" ou "pasfun".
+  function resultat(id) {
+    const c = CARTES[id];
+    if (!c) return "ok";
+    return c.type === "bug" ? c.gravite : c.type;
+  }
+
+  function fonctionnalite(f) { return S.fonctionnalites[f]; }
+  function estMust(f) { return R.musts.includes(f); }
+
+  // Les règles du cycle en cours : celles du scénario, changées par la carte Événement du cycle.
+  function regle(etat, nom) {
+    const ev = etat.evenement && effetEvenement(etat.evenement);
+    if (ev && ev[nom] !== undefined) return ev[nom];
+    return R[nom];
+  }
+  function effetEvenement(id) {
+    for (const c in R.evenements) if (R.evenements[c].carte === id) return R.evenements[c];
+    return R.rechange && R.rechange[id];
+  }
+
+  // ------------------------------------------------------------------ une nouvelle partie
+
+  function nouvellePartie(scenario, options) {
+    charger(scenario);
+    options = options || {};
+    const graine = options.graine !== undefined ? options.graine : Math.floor(Math.random() * 2147483647);
+    const etat = {
+      version: 1,
+      scenario: scenario.id,
+      graine: graine,
+      hasard: graine,
+      cycle: 1,
+      temps: "brief",
+      fini: false,
+      dernierCycle: options.dernierCycle || R.cycles,   // le chapitre gratuit s'arrête au cycle 2
+      heures: {},
+      tokens: R.tokens,
+      note: R.noteDepart,
+      gamers: 0,
+      score: 0,
+      maxGamers: 0,
+      paliers: 0,              // les paliers de 100 gamers déjà atteints (une carte Feedback chacun)
+      pixFaits: 0,             // efforts de PIX ce cycle
+      scanFaits: 0,            // tests de SCAN ce cycle
+      evenement: null,         // la carte Événement du cycle
+      // Chaque fonctionnalité : sa zone (cachee, idee, backlog, cycle, live), les cartes Feedback qui l'attendent,
+      // et, une fois live, ce que les gamers y trouvent (bug bloquant, Pas fun).
+      fonct: {},
+      idees: [],               // l'ordre des Idées visibles
+      backlog: [],             // l'ordre des tickets du Backlog (fonctionnalités et correctifs)
+      tickets: {},             // les tickets en route : au Backlog ou dans le cycle
+      filePix: [],             // les tickets confiés à PIX, dans l'ordre de leurs prompts
+      fileFeedback: [],        // les cartes Feedback non triées (la file Feedback → Backlog)
+      ecartes: [],             // les cartes Feedback écartées (hors liste, compliments)
+      pioches: { pix: [], humain: [], fun: [], feedback: [] },
+      defausses: { pix: [], humain: [], fun: [] },
+      nCorrectifs: {},         // pour numéroter les correctifs d'une même fonctionnalité
+      journal: [],
+      historique: []           // une ligne par cycle : gamers, note, score, ce qui a été publié
+    };
+    for (const r of ROLES) etat.heures[r] = R.heures;
+    for (const f of Object.keys(scenario.fonctionnalites)) {
+      const cachee = !!scenario.fonctionnalites[f].ideeGamer;
+      etat.fonct[f] = { zone: cachee ? "cachee" : "idee", feedbacks: [], live: null };
+      if (!cachee) etat.idees.push(f);
+    }
+    // Les 12 idées de départ sont mélangées : leur ordre ne trahit pas les Must.
+    melanger(etat, etat.idees);
+    for (const c of scenario.cartes.test) etat.pioches[c.paquet || "pix"].push(c.id);
+    for (const c of scenario.cartes.feedback) etat.pioches.feedback.push(c.id);
+    for (const p in etat.pioches) melanger(etat, etat.pioches[p]);
+    noter(etat, "partie", { graine: graine });
+    return etat;
+  }
+
+  // ------------------------------------------------------------------ outils
+
+  function noter(etat, action, details) {
+    etat.journal.push(Object.assign({ c: etat.cycle, t: etat.temps, a: action }, details || {}));
+  }
+
+  // Tire une carte d'un paquet ; un paquet vide reprend sa défausse, mélangée.
+  function piocher(etat, paquet) {
+    const p = etat.pioches[paquet];
+    if (!p.length && etat.defausses[paquet] && etat.defausses[paquet].length) {
+      p.push(...etat.defausses[paquet]);
+      etat.defausses[paquet] = [];
+      melanger(etat, p);
+    }
+    return p.length ? p.shift() : null;
+  }
+
+  function depenser(etat, effets, role, n, station) {
+    etat.heures[role] -= n;
+    effets.push({ type: "heures", role: role, n: n, station: station });
+  }
+
+  function responsable(ticket) { return fonctionnalite(ticket.f).resp; }
+
+  function creerTicket(etat, f, correctif, origine) {
+    let id = f;
+    if (correctif) {
+      const n = (etat.nCorrectifs[f] || 0) + 1;
+      etat.nCorrectifs[f] = n;
+      id = n === 1 ? f + "-c" : f + "-c" + n;
+    }
+    const t = {
+      id: id, f: f, correctif: !!correctif, origine: origine || "equipe",
+      station: "backlog", par: null, prompt: null,
+      total: correctif ? 1 : fonctionnalite(f).efforts,
+      efforts: [], fun: null,
+      feedbacks: [],           // pour un correctif : les cartes Feedback qu'il livre
+      entree: etat.cycle, boucles: 0
+    };
+    etat.tickets[id] = t;
+    etat.backlog.push(id);
+    return t;
+  }
+
+  // La fonctionnalité publiée la plus récente dont un défaut (bug mineur ou Pas fun) n'est pas encore signalé.
+  function defautNonSignale(etat) {
+    let meilleure = null;
+    for (const f in etat.fonct) {
+      const fo = etat.fonct[f];
+      if (fo.zone !== "live" || fo.signale || correctifEnRoute(etat, f)) continue;
+      if (!(fo.live.bloquant || fo.live.mineur || fo.live.pasfun)) continue;
+      if (!meilleure || fo.live.publieAu > etat.fonct[meilleure].live.publieAu) meilleure = f;
+    }
+    return meilleure;
+  }
+
+  // Le correctif d'une fonctionnalité qui attend encore au Backlog (on y ajoute les nouvelles cartes).
+  function correctifAuBacklog(etat, f) {
+    return etat.backlog.map((id) => etat.tickets[id]).find((t) => t.correctif && t.f === f) || null;
+  }
+  function correctifEnRoute(etat, f) {
+    return Object.values(etat.tickets).find((t) => t.correctif && t.f === f) || null;
+  }
+
+  function fini(t) { return t.efforts.length >= t.total; }
+
+  // Les problèmes connus et pas encore corrigés d'un ticket (cartes retournées : bug ou Pas fun).
+  function problemesConnus(t) {
+    const p = [];
+    t.efforts.forEach((e, i) => {
+      if (e.carte && e.connue && !e.corrigee && resultat(e.carte) !== "ok") p.push({ effort: i, type: resultat(e.carte) });
+    });
+    if (t.fun && t.fun.connue && !t.fun.corrigee && resultat(t.fun.carte) === "pasfun") p.push({ effort: "fun", type: "pasfun" });
+    return p;
+  }
+
+  // ------------------------------------------------------------------ les étoiles, les gamers, le score
+
+  function etoilesLive(etat, f) {
+    const l = etat.fonct[f].live;
+    if (!l || l.bloquant) return 0;
+    return fonctionnalite(f).etoiles - (l.pasfun ? 1 : 0);
+  }
+
+  // Le MVP : les 5 Must publiés, sans bug bloquant.
+  function mvp(etat) {
+    return R.musts.every((f) => etat.fonct[f].zone === "live" && !etat.fonct[f].live.bloquant);
+  }
+
+  function calculerGamers(etat) {
+    if (!mvp(etat)) return 0;
+    let etoiles = 0;
+    for (const f in etat.fonct) if (etat.fonct[f].zone === "live") etoiles += etoilesLive(etat, f);
+    return etoiles * R.gamersParEtoile;
+  }
+
+  // ------------------------------------------------------------------ les actions
+
+  // Chaque action : dans quels temps elle se joue, ce qui l'empêche (verif), ce qu'elle fait (faire).
+  const ACTIONS = {};
+
+  // --- Brief : trier le feedback, choisir les idées --------------------------------------
+
+  ACTIONS.trier = {
+    temps: ["brief"],
+    verif(etat) {
+      if (!etat.fileFeedback.length) return "raison.rienATrier";
+      if (etat.heures.chef < 1) return "raison.plusDHeure.chef";
+      return null;
+    },
+    faire(etat, a, effets) {
+      depenser(etat, effets, "chef", 1, "backlog");
+      const cartes = etat.fileFeedback.splice(0, R.triParHeure);
+      for (const id of cartes) {
+        const carte = CARTES[id];
+        let f = carte.cible;
+        const res = { type: "tri", carte: id, cible: f };
+        if (carte.type === "surprise") {
+          // GDD 0.37 : un gamer a trouvé un problème dans la dernière version. La carte vise un défaut publié
+          // pas encore signalé (le plus récent d'abord) ; s'il n'y en a pas, elle compte comme un compliment.
+          f = defautNonSignale(etat);
+          res.cible = f || "aucune";
+          res.surprise = true;
+        }
+        if (!S.fonctionnalites[f]) {
+          // Hors liste, compliment, idée pour plus tard : savoir dire non.
+          etat.ecartes.push(id);
+          res.issue = "ecartee";
+        } else {
+          const fo = etat.fonct[f];
+          if (fo.zone === "cachee") {
+            // Une idée de gamer : elle apparaît dans les Idées.
+            fo.zone = "idee";
+            etat.idees.push(f);
+            res.revelee = true;
+          }
+          if (fo.zone === "live") {
+            // La fonctionnalité est live : un ticket correctif part de la Communauté vers le Backlog.
+            let c = correctifAuBacklog(etat, f);
+            if (!c) { c = creerTicket(etat, f, true, "feedback"); res.correctif = c.id; res.nouveau = true; }
+            else res.correctif = c.id;
+            c.feedbacks.push(id);
+            fo.signale = true;
+            res.issue = "correctif";
+          } else {
+            // La carte attend la fonctionnalité : la note montera quand elle sera publiée.
+            fo.feedbacks.push(id);
+            res.issue = "attachee";
+          }
+        }
+        effets.push(res);
+        noter(etat, "tri", res);
+      }
+    }
+  };
+
+  ACTIONS.versBacklog = {
+    temps: ["brief"],
+    verif(etat, a) {
+      const fo = etat.fonct[a.f];
+      if (!fo || fo.zone !== "idee") return "raison.pasUneIdee";
+      if (etat.backlog.length >= R.backlogPlaces) return "raison.backlogPlein";
+      return null;
+    },
+    faire(etat, a, effets) {
+      etat.fonct[a.f].zone = "backlog";
+      etat.idees.splice(etat.idees.indexOf(a.f), 1);
+      const t = creerTicket(etat, a.f, false, "equipe");
+      if (a.place !== undefined) ordonner(etat, t.id, a.place);
+      effets.push({ type: "auBacklog", f: a.f });
+      noter(etat, "versBacklog", { f: a.f });
+    }
+  };
+
+  ACTIONS.versIdees = {
+    temps: ["brief"],
+    verif(etat, a) {
+      const t = etat.tickets[a.ticket];
+      if (!t || t.station !== "backlog") return "raison.pasAuBacklog";
+      if (t.correctif) return "raison.correctifReste";
+      return null;
+    },
+    faire(etat, a, effets) {
+      const t = etat.tickets[a.ticket];
+      etat.backlog.splice(etat.backlog.indexOf(t.id), 1);
+      delete etat.tickets[t.id];
+      etat.fonct[t.f].zone = "idee";
+      etat.idees.push(t.f);
+      effets.push({ type: "auxIdees", f: t.f });
+      noter(etat, "versIdees", { f: t.f });
+    }
+  };
+
+  function ordonner(etat, id, place) {
+    const i = etat.backlog.indexOf(id);
+    etat.backlog.splice(i, 1);
+    etat.backlog.splice(Math.max(0, Math.min(place, etat.backlog.length)), 0, id);
+  }
+
+  ACTIONS.ordonner = {
+    temps: ["brief", "planning"],
+    verif(etat, a) { return etat.backlog.includes(a.ticket) ? null : "raison.pasAuBacklog"; },
+    faire(etat, a, effets) {
+      ordonner(etat, a.ticket, a.place);
+      effets.push({ type: "ordre", backlog: etat.backlog.slice() });
+    }
+  };
+
+  // --- Planning : l'assignation des tâches, puis les specs et les prompts -------------------
+
+  ACTIONS.assigner = {
+    temps: ["planning"],
+    verif(etat, a) {
+      const t = etat.tickets[a.ticket];
+      if (!t || t.station !== "backlog") return "raison.pasAuBacklog";
+      if (a.par !== "pix" && a.par !== "resp") return "raison.choixInconnu";
+      return null;
+    },
+    faire(etat, a, effets) {
+      const t = etat.tickets[a.ticket];
+      etat.backlog.splice(etat.backlog.indexOf(t.id), 1);
+      t.par = a.par;
+      if (!t.correctif) etat.fonct[t.f].zone = "cycle";
+      if (a.par === "pix") {
+        t.station = "prompt";
+        etat.filePix.push(t.id);
+      } else {
+        t.station = "build";
+      }
+      effets.push({ type: "assigner", ticket: t.id, par: a.par, station: t.station });
+      noter(etat, "assigner", { ticket: t.id, par: a.par });
+    }
+  };
+
+  ACTIONS.prompt = {
+    temps: ["planning"],
+    verif(etat, a) {
+      const t = etat.tickets[a.ticket];
+      if (!t || t.par !== "pix") return "raison.pasPourPix";
+      if (t.prompt) return "raison.dejaUnPrompt";
+      if (a.role !== "chef" && a.role !== "designer") return "raison.promptParChefOuDesigner";
+      const cout = R.prompt[a.niveau];
+      if (!cout) return "raison.choixInconnu";
+      if (etat.heures[a.role] < cout) return "raison.plusDHeure." + a.role;
+      return null;
+    },
+    faire(etat, a, effets) {
+      const t = etat.tickets[a.ticket];
+      depenser(etat, effets, a.role, R.prompt[a.niveau], "prompt");
+      t.prompt = a.niveau;
+      effets.push({ type: "prompt", ticket: t.id, niveau: a.niveau, role: a.role });
+      noter(etat, "prompt", { ticket: t.id, niveau: a.niveau, role: a.role });
+    }
+  };
+
+  // --- Build : les humains codent ; PIX code tout seul en entrant au Build ---------------
+
+  function carteQualite(etat, qui, detaille) {
+    if (etat.cycle < R.cartesQualiteDesLeCycle) return null;
+    const paquet = qui === "pix" ? "pix" : "humain";
+    let carte = piocher(etat, paquet);
+    if (detaille && carte) {
+      // Prompt détaillé : 2 cartes, on garde la meilleure ; l'autre retourne sous le paquet.
+      const autre = piocher(etat, paquet);
+      if (autre) {
+        if (RANG[resultat(autre)] < RANG[resultat(carte)]) {
+          etat.pioches[paquet].push(carte);
+          carte = autre;
+        } else {
+          etat.pioches[paquet].push(autre);
+        }
+      }
+    }
+    return carte;
+  }
+
+  function ajouterEffort(etat, t, qui, effets) {
+    const carte = carteQualite(etat, qui, qui === "pix" && t.prompt === "detaille");
+    // Au cycle 1, pas de carte : l'effort est réputé vérifié.
+    t.efforts.push({ qui: qui, carte: carte, connue: !carte, verifiee: !carte, corrigee: false });
+    effets.push({ type: "effort", ticket: t.id, qui: qui, index: t.efforts.length - 1, carte: carte });
+    if (fini(t)) {
+      t.station = "test";
+      // La carte Fun, sous chaque fonctionnalité finie (dès le cycle 2) ; un correctif n'en a pas.
+      if (!t.correctif && etat.cycle >= R.cartesQualiteDesLeCycle) {
+        const fun = piocher(etat, "fun");
+        if (fun) {
+          t.fun = { carte: fun, connue: false, corrigee: false };
+          effets.push({ type: "carteFun", ticket: t.id, carte: fun });
+        }
+      }
+      effets.push({ type: "fini", ticket: t.id });
+    }
+  }
+
+  ACTIONS.coder = {
+    temps: ["build"],
+    verif(etat, a) {
+      const t = etat.tickets[a.ticket];
+      if (!t || t.par !== "resp" || t.station !== "build") return "raison.pasAuBuild";
+      if (fini(t)) return "raison.dejaFini";
+      const r = responsable(t);
+      if (etat.heures[r] < R.effortHumain) return "raison.pasAssezDHeures." + r;
+      return null;
+    },
+    faire(etat, a, effets) {
+      const t = etat.tickets[a.ticket];
+      depenser(etat, effets, responsable(t), R.effortHumain, "build");
+      ajouterEffort(etat, t, "humain", effets);
+      noter(etat, "coder", { ticket: t.id, carte: t.efforts[t.efforts.length - 1].carte });
+    }
+  };
+
+  // PIX travaille dans l'ordre des prompts, jusqu'à sa capacité du cycle et tant qu'il reste des tokens.
+  function pixTravaille(etat, effets) {
+    const cap = regle(etat, "pixCapacite");
+    const cout = regle(etat, "coutAgent");
+    for (const id of etat.filePix.slice()) {
+      const t = etat.tickets[id];
+      if (!t.prompt) continue;   // sans specs ni prompt, PIX ne sait pas quoi faire : le ticket attend
+      if (etat.pixFaits >= cap || etat.tokens < cout) break;
+      t.station = "build";
+      while (!fini(t) && etat.pixFaits < cap && etat.tokens >= cout) {
+        etat.tokens -= cout;
+        etat.pixFaits++;
+        effets.push({ type: "tokens", n: cout, par: "pix" });
+        ajouterEffort(etat, t, "pix", effets);
+        noter(etat, "pix", { ticket: t.id, carte: t.efforts[t.efforts.length - 1].carte });
+      }
+      if (fini(t)) etat.filePix.splice(etat.filePix.indexOf(id), 1);
+    }
+  }
+
+  // --- Test : deux questions, trois vérifications, puis corriger ---------------------------
+
+  function effortAVerifier(etat, a) {
+    const t = etat.tickets[a.ticket];
+    if (!t || t.station !== "test") return [null, "raison.pasAuTest"];
+    const e = t.efforts[a.effort];
+    if (!e) return [null, "raison.pasDEffort"];
+    if (!e.carte || e.verifiee || e.connue) return [null, "raison.dejaVerifie"];
+    return [e, null];
+  }
+
+  ACTIONS.scanner = {
+    temps: ["test"],
+    verif(etat, a) {
+      const [, r] = effortAVerifier(etat, a);
+      if (r) return r;
+      if (etat.scanFaits >= regle(etat, "scanCapacite")) return "raison.scanPlein";
+      if (etat.tokens < regle(etat, "coutAgent")) return "raison.plusDeTokens";
+      return null;
+    },
+    faire(etat, a, effets) {
+      const [e] = effortAVerifier(etat, a);
+      const cout = regle(etat, "coutAgent");
+      etat.tokens -= cout;
+      etat.scanFaits++;
+      e.verifiee = true;
+      e.connue = true;
+      effets.push({ type: "tokens", n: cout, par: "scan" });
+      effets.push({ type: "verifier", par: "scan", ticket: a.ticket, effort: a.effort, carte: e.carte, resultat: resultat(e.carte) });
+      noter(etat, "scanner", { ticket: a.ticket, effort: a.effort, resultat: resultat(e.carte) });
+    }
+  };
+
+  ACTIONS.codeReview = {
+    temps: ["test"],
+    verif(etat, a) {
+      const [, r] = effortAVerifier(etat, a);
+      if (r) return r;
+      if (etat.heures.programmeur < 1) return "raison.plusDHeure.programmeur";
+      return null;
+    },
+    faire(etat, a, effets) {
+      const [e] = effortAVerifier(etat, a);
+      depenser(etat, effets, "programmeur", 1, "test");
+      e.verifiee = true;
+      e.connue = true;
+      effets.push({ type: "verifier", par: "review", ticket: a.ticket, effort: a.effort, carte: e.carte, resultat: resultat(e.carte) });
+      noter(etat, "codeReview", { ticket: a.ticket, effort: a.effort, resultat: resultat(e.carte) });
+    }
+  };
+
+  ACTIONS.testVersion = {
+    temps: ["test"],
+    verif(etat, a) {
+      const t = etat.tickets[a.ticket];
+      if (!t || t.station !== "test") return "raison.pasAuTest";
+      if (!t.fun) return "raison.pasDeCarteFun";
+      if (t.fun.connue) return "raison.dejaTeste";
+      if (etat.heures.designer < 1) return "raison.plusDHeure.designer";
+      return null;
+    },
+    faire(etat, a, effets) {
+      const t = etat.tickets[a.ticket];
+      depenser(etat, effets, "designer", 1, "test");
+      t.fun.connue = true;
+      effets.push({ type: "verifier", par: "version", ticket: t.id, effort: "fun", carte: t.fun.carte, resultat: resultat(t.fun.carte) });
+      noter(etat, "testVersion", { ticket: t.id, resultat: resultat(t.fun.carte) });
+    }
+  };
+
+  // Corriger un problème trouvé : 1 heure du responsable (jamais PIX). Le ticket recule au Build,
+  // ce qui est fautif est refait, la carte est défaussée, et il revient au Test. Le plus grave d'abord.
+  ACTIONS.corriger = {
+    temps: ["test"],
+    verif(etat, a) {
+      const t = etat.tickets[a.ticket];
+      if (!t || t.station !== "test") return "raison.pasAuTest";
+      if (!problemesConnus(t).length) return "raison.rienACorriger";
+      if (etat.heures[responsable(t)] < 1) return "raison.plusDHeure." + responsable(t);
+      return null;
+    },
+    faire(etat, a, effets) {
+      const t = etat.tickets[a.ticket];
+      const ordre = { bloquant: 0, pasfun: 1, mineur: 2 };
+      const p = problemesConnus(t).sort((x, y) => ordre[x.type] - ordre[y.type])[0];
+      depenser(etat, effets, responsable(t), 1, "build");
+      if (p.effort === "fun") {
+        etat.defausses.fun.push(t.fun.carte);
+        t.fun.corrigee = true;
+      } else {
+        const e = t.efforts[p.effort];
+        etat.defausses[e.qui === "pix" ? "pix" : "humain"].push(e.carte);
+        e.corrigee = true;
+      }
+      t.boucles++;
+      effets.push({ type: "corriger", ticket: t.id, effort: p.effort, probleme: p.type });
+      noter(etat, "corriger", { ticket: t.id, probleme: p.type });
+    }
+  };
+
+  // --- Release et Review -----------------------------------------------------------------
+
+  ACTIONS.publier = {
+    temps: ["release"],
+    verif(etat, a) {
+      for (const id of a.tickets || []) {
+        const t = etat.tickets[id];
+        if (!t || t.station !== "test" || !fini(t)) return "raison.pasPret";
+      }
+      return null;
+    },
+    faire(etat, a, effets) {
+      release(etat, a.tickets || [], effets);
+      review(etat, effets);
+    }
+  };
+
+  function release(etat, ids, effets) {
+    const malusBug = regle(etat, "malusBug");
+    const malusMust = regle(etat, "malusBugMust") || 0;
+    const publies = [];
+    for (const id of ids) {
+      const t = etat.tickets[id];
+      // Les cartes encore cachées se retournent devant les gamers.
+      t.efforts.forEach((e, i) => {
+        if (e.carte && !e.connue) {
+          e.connue = true;
+          effets.push({ type: "revelerGamers", ticket: id, effort: i, carte: e.carte, resultat: resultat(e.carte) });
+        }
+      });
+      if (t.fun && !t.fun.connue) {
+        t.fun.connue = true;
+        effets.push({ type: "revelerGamers", ticket: id, effort: "fun", carte: t.fun.carte, resultat: resultat(t.fun.carte) });
+      }
+      const bugs = t.efforts.filter((e) => e.carte && !e.corrigee && resultat(e.carte) !== "ok");
+      const bloquant = bugs.some((e) => resultat(e.carte) === "bloquant");
+      const mineur = bugs.some((e) => resultat(e.carte) === "mineur");
+      const pasfun = !!(t.fun && !t.fun.corrigee && resultat(t.fun.carte) === "pasfun");
+      for (const e of bugs) {
+        etat.note -= malusBug + (estMust(t.f) ? malusMust : 0);
+        effets.push({ type: "note", delta: -(malusBug + (estMust(t.f) ? malusMust : 0)), raison: resultat(e.carte), ticket: id });
+      }
+      const fo = etat.fonct[t.f];
+      let livres = [];
+      if (!t.correctif) {
+        fo.zone = "live";
+        fo.live = { bloquant: bloquant, mineur: mineur, pasfun: pasfun, publieAu: etat.cycle };
+        livres = fo.feedbacks.splice(0);
+      } else if (!bloquant) {
+        // Le correctif est publié et marche : la fonctionnalité retrouve ses étoiles.
+        fo.live.bloquant = false;
+        fo.live.mineur = false;
+        fo.live.pasfun = false;
+        fo.live.publieAu = etat.cycle;
+        fo.signale = false;
+        livres = t.feedbacks.splice(0);
+      } else {
+        // Le correctif lui-même a un bug bloquant : rien n'est réparé ; ses cartes Feedback attendent le suivant.
+        fo.reporter = (fo.reporter || []).concat(t.feedbacks.splice(0));
+      }
+      for (const fb of livres) {
+        etat.note += R.bonusFeedback;
+        effets.push({ type: "note", delta: R.bonusFeedback, raison: "feedback", carte: fb, ticket: id });
+      }
+      delete etat.tickets[id];
+      const i = etat.filePix.indexOf(id);
+      if (i >= 0) etat.filePix.splice(i, 1);
+      publies.push(id);
+      effets.push({ type: "publier", ticket: id, f: t.f, bloquant: bloquant, pasfun: pasfun });
+      noter(etat, "publier", { ticket: id, f: t.f, bugs: bugs.length, bloquant: bloquant, pasfun: pasfun,
+                              delai: etat.cycle - t.entree, boucles: t.boucles, feedbacks: livres.length });
+      // GDD 0.37 : un crash (bug bloquant), toute la communauté le voit : un ticket correctif part aussitôt.
+      // Un bug mineur ou un Pas fun attend qu'une carte Feedback le signale (« tous » : l'ancienne règle 0.36).
+      const aSignaler = fo.live.bloquant || (R.correctifAuto === "tous" && fo.live.pasfun);
+      if (aSignaler && !correctifEnRoute(etat, t.f)) {
+        const c = creerTicket(etat, t.f, true, "gamers");
+        if (fo.reporter) { c.feedbacks.push(...fo.reporter); fo.reporter = null; }
+        fo.signale = true;
+        effets.push({ type: "correctifGamers", ticket: c.id, f: t.f });
+        noter(etat, "correctifGamers", { ticket: c.id, f: t.f });
+      }
+    }
+    // La communauté se sent ignorée : trop de cartes Feedback non triées.
+    if (etat.fileFeedback.length > R.fileMax) {
+      etat.note -= R.malusFile;
+      effets.push({ type: "note", delta: -R.malusFile, raison: "communauteIgnoree" });
+    }
+    etat.note = Math.max(R.noteMin, Math.min(R.noteMax, etat.note));
+    etat.publiesDuCycle = publies;
+  }
+
+  function review(etat, effets) {
+    etat.temps = "review";
+    etat.gamers = calculerGamers(etat);
+    etat.score = Math.round(etat.gamers * etat.note);
+    etat.maxGamers = Math.max(etat.maxGamers, etat.gamers);
+    effets.push({ type: "tableau", gamers: etat.gamers, note: etat.note, score: etat.score, mvp: mvp(etat) });
+    // Une carte Feedback à chaque nouveau palier de 100 gamers.
+    const paliers = Math.floor(etat.maxGamers / R.palierFeedback);
+    while (etat.paliers < paliers) {
+      etat.paliers++;
+      tirerFeedback(etat, effets, "palier");
+    }
+    etat.historique.push({ cycle: etat.cycle, gamers: etat.gamers, note: etat.note, score: etat.score,
+                           mvp: mvp(etat), publies: etat.publiesDuCycle || [], tokens: etat.tokens });
+    noter(etat, "review", { gamers: etat.gamers, note: etat.note, score: etat.score });
+  }
+
+  function tirerFeedback(etat, effets, pourquoi) {
+    const id = etat.pioches.feedback.shift();
+    if (!id) return;
+    etat.fileFeedback.push(id);
+    effets.push({ type: "feedback", carte: id, pourquoi: pourquoi });
+    noter(etat, "feedback", { carte: id, pourquoi: pourquoi });
+  }
+
+  // --- Passer au temps suivant -----------------------------------------------------------
+
+  ACTIONS.passer = {
+    temps: TEMPS,
+    verif(etat) { return etat.fini ? "raison.partieFinie" : null; },
+    faire(etat, a, effets) {
+      if (etat.temps === "release") {
+        // Passer la Release sans rien choisir : on ne publie rien.
+        ACTIONS.publier.faire(etat, { tickets: [] }, effets);
+        return;
+      }
+      if (etat.temps === "review") {
+        if (etat.cycle >= etat.dernierCycle) {
+          etat.fini = true;
+          effets.push({ type: "fin", score: etat.score, cycle: etat.cycle });
+          noter(etat, "fin", { score: etat.score });
+          return;
+        }
+        nouveauCycle(etat, effets);
+        return;
+      }
+      entrer(etat, TEMPS[TEMPS.indexOf(etat.temps) + 1], effets);
+    }
+  };
+
+  // À la sonnerie du chrono : on passe directement à la Release, avec ce qui est prêt.
+  ACTIONS.sonnerie = {
+    temps: ["brief", "planning", "build", "test"],
+    verif() { return null; },
+    faire(etat, a, effets) {
+      noter(etat, "sonnerie");
+      entrer(etat, "release", effets);
+    }
+  };
+
+  function entrer(etat, temps, effets) {
+    etat.temps = temps;
+    effets.push({ type: "temps", temps: temps, cycle: etat.cycle });
+    if (temps === "build") pixTravaille(etat, effets);
+  }
+
+  function nouveauCycle(etat, effets) {
+    etat.cycle++;
+    for (const r of ROLES) etat.heures[r] = R.heures;
+    etat.pixFaits = 0;
+    etat.scanFaits = 0;
+    etat.publiesDuCycle = [];
+    const ev = R.evenements[etat.cycle];
+    etat.evenement = ev ? ev.carte : null;
+    entrer(etat, "brief", effets);
+    if (ev) {
+      effets.push({ type: "evenement", carte: ev.carte });
+      noter(etat, "evenement", { carte: ev.carte });
+      // E1 : des cartes Feedback de plus, si le jeu a des gamers.
+      if (ev.feedback && (!ev.siGamers || etat.gamers > 0)) {
+        for (let i = 0; i < ev.feedback; i++) tirerFeedback(etat, effets, "evenement");
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ l'interface du moteur
+
+  function raison(etat, nom, args) {
+    const action = ACTIONS[nom];
+    if (!action) return "raison.actionInconnue";
+    if (etat.fini) return "raison.partieFinie";
+    if (!action.temps.includes(etat.temps)) return "raison.pasCeTemps";
+    return action.verif(etat, args || {});
+  }
+
+  function agir(etat, nom, args) {
+    const r = raison(etat, nom, args);
+    if (r) return { ok: false, raison: r, effets: [] };
+    const effets = [];
+    ACTIONS[nom].faire(etat, args || {}, effets);
+    return { ok: true, raison: null, effets: effets };
+  }
+
+  const Moteur = {
+    TEMPS: TEMPS,
+    nouvellePartie: nouvellePartie,
+    raison: raison,
+    agir: agir,
+    // Lectures pratiques pour l'écran (elles ne changent rien).
+    charger: charger,
+    resultat: (id) => resultat(id),
+    mvp: (etat) => mvp(etat),
+    gamersSiPublie: (etat) => calculerGamers(etat),
+    etoilesLive: (etat, f) => etoilesLive(etat, f),
+    problemesConnus: problemesConnus,
+    fini: fini
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = Moteur;
+  else racine.Moteur = Moteur;
+})(typeof window !== "undefined" ? window : globalThis);

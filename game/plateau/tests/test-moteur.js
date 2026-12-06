@@ -1,0 +1,335 @@
+// Les tests du moteur de règles (js/moteur.js), sans navigateur :
+//   node game/plateau/tests/test-moteur.js
+// 1. La démo rejouée avec les mêmes cartes retrouve ses scores (500, puis 1 125).
+// 2. Un bug bloquant publié sur un Must casse le MVP ; son ticket correctif le répare (GDD 0.36).
+// 3. Une partie sauvegardée (JSON) reprend exactement où elle était.
+// 4. Des milliers de parties jouées au hasard ne cassent aucune règle.
+
+const path = require("path");
+global.window = global;
+require(path.join(__dirname, "../js/scenario-studio.js"));
+const Moteur = require(path.join(__dirname, "../js/moteur.js"));
+const S = window.SCENARIO;
+
+let echecs = 0, verifs = 0;
+function egal(obtenu, attendu, quoi) {
+  verifs++;
+  const ok = JSON.stringify(obtenu) === JSON.stringify(attendu);
+  if (!ok) { echecs++; console.log(`  ✗ ${quoi} : obtenu ${JSON.stringify(obtenu)}, attendu ${JSON.stringify(attendu)}`); }
+}
+function vrai(cond, quoi) { egal(!!cond, true, quoi); }
+
+// Joue une action qui doit réussir.
+function faire(etat, nom, args) {
+  const r = Moteur.agir(etat, nom, args);
+  if (!r.ok) { echecs++; console.log(`  ✗ ${nom} ${JSON.stringify(args || {})} refusé : ${r.raison}`); }
+  return r;
+}
+
+// Met des cartes précises sur le dessus d'un paquet (pour rejouer la démo).
+function dessus(etat, paquet, ids) {
+  etat.pioches[paquet] = ids.concat(etat.pioches[paquet].filter((x) => !ids.includes(x)));
+}
+
+// ------------------------------------------------------------------ 1. la démo rejouée
+console.log("1. La démo rejouée");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 1 });
+  dessus(e, "pix", ["T03", "T16", "T04"]);
+  dessus(e, "humain", ["H01", "H02"]);
+  dessus(e, "fun", ["FN17", "FN01"]);
+  dessus(e, "feedback", ["FB18", "FB19", "FB02", "FB16", "FB12"]);
+
+  // Cycle 1 : les 5 Must.
+  for (const f of ["F02", "F07", "F09", "F06", "F13"]) faire(e, "versBacklog", { f });
+  egal(Moteur.raison(e, "assigner", { ticket: "F09", par: "pix" }), "raison.pasCeTemps", "on n'assigne pas au Brief");
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F09", par: "pix" });
+  faire(e, "assigner", { ticket: "F13", par: "pix" });
+  for (const f of ["F02", "F07", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
+  faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
+  faire(e, "passer");                                   // Build : PIX fait F09 et F13
+  egal(e.tokens, 20, "PIX a dépensé 3 tokens au cycle 1");
+  faire(e, "coder", { ticket: "F02" });
+  faire(e, "coder", { ticket: "F07" });
+  egal(Moteur.raison(e, "coder", { ticket: "F02" }), "raison.pasAuBuild", "F02 est finie, elle est au Test");
+  faire(e, "coder", { ticket: "F06" });
+  egal(e.heures, { chef: 2, designer: 2, programmeur: 0 }, "heures après le Build du cycle 1");
+  faire(e, "passer");                                   // Test
+  faire(e, "passer");                                   // Release
+  faire(e, "publier", { tickets: ["F02", "F07", "F09", "F06", "F13"] });
+  egal([e.gamers, e.note, e.score], [250, 2, 500], "cycle 1 : 250 gamers, note 2, score 500");
+  egal(e.fileFeedback, ["FB18", "FB19"], "2 cartes Feedback (paliers de 100 et 200)");
+
+  // Cycle 2.
+  faire(e, "passer");
+  egal([e.cycle, e.temps, e.evenement], [2, "brief", "E1"], "cycle 2, Brief, événement E1");
+  egal(e.fileFeedback, ["FB18", "FB19", "FB02", "FB16"], "E1 : 2 cartes de plus");
+  faire(e, "trier");
+  faire(e, "trier");
+  egal([e.fonct.F17.zone, e.fonct.F18.zone], ["idee", "idee"], "F17 et F18 apparaissent");
+  vrai(e.tickets["F06-c"] && e.tickets["F06-c"].correctif, "FB02 crée le correctif de F06");
+  egal(e.ecartes, ["FB16"], "le compliment est écarté");
+  for (const f of ["F17", "F18", "F10", "F05"]) faire(e, "versBacklog", { f });
+  egal(e.backlog, ["F06-c", "F17", "F18", "F10", "F05"], "le Backlog est plein");
+  egal(Moteur.raison(e, "versBacklog", { f: "F01" }), "raison.backlogPlein", "pas de 6e place");
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F17", par: "pix" });
+  faire(e, "assigner", { ticket: "F18", par: "resp" });
+  faire(e, "assigner", { ticket: "F10", par: "resp" });
+  faire(e, "prompt", { ticket: "F17", niveau: "simple", role: "chef" });
+  faire(e, "passer");                                   // Build : PIX fait les 3 efforts de F17
+  egal(e.tickets.F17.efforts.map((x) => x.carte), ["T03", "T16", "T04"], "3 cartes Qualité sous F17");
+  egal(e.tickets.F17.fun && e.tickets.F17.fun.carte, "FN17", "la carte Fun de F17");
+  faire(e, "coder", { ticket: "F18" });
+  faire(e, "coder", { ticket: "F10" });
+  // Max pourrait coder le 2e effort de F10 (il lui reste 2 heures) ; il les garde pour la code review.
+  egal(e.heures.programmeur, 2, "Max garde 2 heures");
+  faire(e, "passer");                                   // Test
+  faire(e, "scanner", { ticket: "F17", effort: 0 });
+  faire(e, "scanner", { ticket: "F17", effort: 1 });
+  faire(e, "scanner", { ticket: "F18", effort: 0 });
+  faire(e, "codeReview", { ticket: "F17", effort: 2 });
+  egal(Moteur.raison(e, "codeReview", { ticket: "F17", effort: 2 }), "raison.dejaVerifie", "un effort se vérifie une fois");
+  faire(e, "testVersion", { ticket: "F17" });
+  egal(Moteur.problemesConnus(e.tickets.F17).map((p) => p.type), ["bloquant", "pasfun"], "F17 : un bug bloquant et un Pas fun");
+  faire(e, "corriger", { ticket: "F17" });                       // le plus grave d'abord : le plantage
+  egal(Moteur.raison(e, "corriger", { ticket: "F17" }), "raison.plusDHeure.designer", "le designer n'a plus d'heure");
+  faire(e, "passer");                                   // Release
+  faire(e, "publier", { tickets: ["F17", "F18"] });
+  egal([e.gamers, e.note, e.score], [375, 3, 1125], "cycle 2 : 375 gamers, note 3, score 1 125");
+  egal(e.tokens, 14, "tokens : 23 − 3 − 3 (PIX) − 3 (SCAN)");
+  egal(e.fileFeedback, ["FB12"], "une carte de plus (palier de 300 gamers)");
+  egal(e.tickets["F17-c"], undefined, "GDD 0.37 : un Pas fun publié ne crée pas de correctif tout seul");
+  egal(Moteur.etoilesLive(e, "F17"), 2, "F17 rapporte 2 étoiles au lieu de 3");
+
+  // Cycle 3 : une carte surprise signale le Pas fun de F17 ; son correctif lui rend son étoile.
+  e.pioches.feedback = e.pioches.feedback.filter((x) => x !== "FB25");
+  e.fileFeedback.unshift("FB25");
+  faire(e, "passer");
+  egal(e.evenement, "E2", "cycle 3 : E2");
+  const tri = faire(e, "trier").effets.filter((x) => x.type === "tri");
+  egal(tri.map((x) => [x.carte, x.cible, x.issue]), [["FB25", "F17", "correctif"], ["FB12", "F15", "attachee"]],
+       "la surprise vise F17 ; FB12 révèle F15");
+  vrai(e.tickets["F17-c"] && e.tickets["F17-c"].feedbacks[0] === "FB25", "le correctif de F17 porte la carte surprise");
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F17-c", par: "resp" });
+  faire(e, "passer");
+  dessus(e, "humain", ["H03"]);
+  faire(e, "coder", { ticket: "F17-c" });
+  faire(e, "passer");
+  faire(e, "passer");
+  faire(e, "publier", { tickets: ["F17-c"] });
+  egal(Moteur.etoilesLive(e, "F17"), 3, "le correctif publié rend son étoile à F17");
+  egal([e.gamers, e.note], [400, 3.5], "400 gamers, et la carte livrée fait monter la note");
+}
+
+// ------------------------------------------------------------------ 1 bis. une surprise sans défaut
+console.log("1 bis. Une carte surprise sans défaut à signaler");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 3 });
+  e.fileFeedback = ["FB26"];
+  const tri = Moteur.agir(e, "trier").effets.find((x) => x.type === "tri");
+  egal([tri.cible, tri.issue], ["aucune", "ecartee"], "rien à signaler : elle compte comme un compliment");
+}
+
+// ------------------------------------------------------------------ 2. le MVP cassé, puis réparé
+console.log("2. Le MVP cassé, puis réparé");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 2 });
+  // Cycle 1 : 4 Must seulement (F13 manque) : 0 gamer.
+  for (const f of ["F02", "F07", "F09", "F06"]) faire(e, "versBacklog", { f });
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F09", par: "pix" });
+  faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
+  for (const f of ["F02", "F07", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  faire(e, "passer");
+  faire(e, "coder", { ticket: "F02" });
+  faire(e, "coder", { ticket: "F07" });
+  faire(e, "coder", { ticket: "F06" });
+  faire(e, "passer"); faire(e, "passer");
+  faire(e, "publier", { tickets: ["F02", "F07", "F09", "F06"] });
+  egal([e.gamers, e.score, e.fileFeedback.length], [0, 0, 0], "sans MVP : 0 gamer, 0 point, aucun feedback");
+  // Cycle 2 : E1 n'apporte rien (pas de gamers). F13 par PIX, avec un bug bloquant forcé.
+  dessus(e, "pix", ["T17", "T01"]);
+  faire(e, "passer");
+  egal(e.fileFeedback.length, 0, "E1 sans gamers : pas de feedback");
+  faire(e, "versBacklog", { f: "F13" });
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F13", par: "pix" });
+  faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
+  faire(e, "passer"); faire(e, "passer"); faire(e, "passer");
+  faire(e, "publier", { tickets: ["F13"] });            // publié sans vérifier : les gamers trouvent le bug
+  egal(e.gamers, 0, "bug bloquant sur un Must publié : MVP cassé, 0 gamer");
+  egal(e.note, 1.5, "−0,5 de note pour le bug publié");
+  vrai(e.tickets["F13-c"], "le bug bloquant renvoie un ticket correctif");
+  // Cycle 3 : le correctif (par le designer, responsable de F13).
+  dessus(e, "humain", ["H01"]);
+  faire(e, "passer"); faire(e, "passer");
+  faire(e, "assigner", { ticket: "F13-c", par: "resp" });
+  faire(e, "passer");
+  faire(e, "coder", { ticket: "F13-c" });
+  egal(e.tickets["F13-c"].fun, null, "un correctif n'a pas de carte Fun");
+  faire(e, "passer"); faire(e, "passer");
+  faire(e, "publier", { tickets: ["F13-c"] });
+  vrai(Moteur.mvp(e), "le correctif publié répare le MVP");
+  egal(e.gamers, 250, "250 gamers");
+}
+
+// ------------------------------------------------------------------ 3. sauvegarde et reprise
+console.log("3. Sauvegarde et reprise");
+{
+  const a = Moteur.nouvellePartie(S, { graine: 7 });
+  const b = JSON.parse(JSON.stringify(a));
+  const joueur = joueurAuHasard(99);
+  const joueur2 = joueurAuHasard(99);
+  joueur(a); joueur2(b);
+  egal(a.journal, b.journal, "deux parties de même graine, mêmes choix : même journal");
+  const c = Moteur.nouvellePartie(S, { graine: 8 });
+  const j = joueurAuHasard(5);
+  for (let i = 0; i < 40; i++) j.unPas(c);
+  const copie = JSON.parse(JSON.stringify(c));
+  const j1 = joueurAuHasard(6), j2 = joueurAuHasard(6);
+  j1(c); j2(copie);
+  egal(c.historique, copie.historique, "une partie reprise depuis sa sauvegarde finit pareil");
+}
+
+// Un petit générateur de nombres au hasard, avec une graine (le même que celui du moteur).
+function generateur(graine) {
+  let a = graine | 0;
+  return function () {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ------------------------------------------------------------------ 4. des parties au hasard
+// Un joueur au hasard : à chaque pas, il essaie une action tirée parmi toutes celles qu'on peut imaginer,
+// et passe parfois au temps suivant (ou laisse sonner le chrono).
+function joueurAuHasard(graine) {
+  const r = generateur(graine);
+  const choisir = (l) => l[Math.floor(r() * l.length)];
+  function candidates(e) {
+    const c = [];
+    const ids = Object.keys(e.tickets);
+    for (const f of e.idees) c.push(["versBacklog", { f }]);
+    for (const id of e.backlog) {
+      c.push(["versIdees", { ticket: id }]);
+      c.push(["assigner", { ticket: id, par: r() < 0.5 ? "pix" : "resp" }]);
+      c.push(["ordonner", { ticket: id, place: Math.floor(r() * 5) }]);
+    }
+    for (const id of ids) {
+      c.push(["prompt", { ticket: id, niveau: r() < 0.7 ? "simple" : "detaille", role: r() < 0.6 ? "chef" : "designer" }]);
+      c.push(["coder", { ticket: id }]);
+      c.push(["testVersion", { ticket: id }]);
+      c.push(["corriger", { ticket: id }]);
+      for (let i = 0; i < 3; i++) {
+        c.push(["scanner", { ticket: id, effort: i }]);
+        c.push(["codeReview", { ticket: id, effort: i }]);
+      }
+    }
+    c.push(["trier", {}]);
+    if (e.temps === "release") c.push(["publier", { tickets: ids.filter((id) => e.tickets[id].station === "test" && r() < 0.8) }]);
+    return c;
+  }
+  function unPas(e) {
+    if (e.fini) return false;
+    if (r() < 0.12) Moteur.agir(e, r() < 0.05 ? "sonnerie" : "passer");
+    else { const [n, a] = choisir(candidates(e)); Moteur.agir(e, n, a); }
+    return true;
+  }
+  const jouer = (e) => { let n = 0; while (unPas(e) && n++ < 5000); };
+  jouer.unPas = unPas;
+  return jouer;
+}
+
+console.log("4. 2 000 parties au hasard");
+{
+  let parties = 0, maxScore = 0, avecMvp = 0;
+  for (let g = 0; g < 2000; g++) {
+    const e = Moteur.nouvellePartie(S, { graine: 1000 + g });
+    const j = joueurAuHasard(g + 1);
+    let ok = true, n = 0;
+    while (j.unPas(e) && n++ < 5000) {
+      const h = Object.values(e.heures);
+      if (h.some((v) => v < 0) || e.tokens < 0 || e.note < 1 || e.note > 5 || e.backlog.length > 9) {
+        ok = false;
+        console.log(`  ✗ partie ${g} : règle cassée`, e.heures, e.tokens, e.note, e.backlog.length);
+        break;
+      }
+    }
+    verifs++;
+    if (!ok || !e.fini) { echecs++; if (ok) console.log(`  ✗ partie ${g} pas finie`); continue; }
+    parties++;
+    maxScore = Math.max(maxScore, e.score);
+    if (e.historique.some((h) => h.mvp)) avecMvp++;
+    // Le score affiché est toujours gamers × note, et les gamers suivent les étoiles publiées.
+    egal(e.score, Math.round(e.gamers * e.note), `partie ${g} : score = gamers × note`);
+    egal(e.gamers, Moteur.gamersSiPublie(e), `partie ${g} : gamers recalculés`);
+  }
+  console.log(`  ${parties} parties finies ; ${avecMvp} ont atteint le MVP ; meilleur score au hasard : ${maxScore}`);
+}
+
+// ------------------------------------------------------------------ 5. une équipe raisonnable
+// Elle joue comme « l'équipe experte » du simulateur : les Must d'abord, PIX vérifié par SCAN, feedback trié,
+// les bugs corrigés. Les chiffres ne sont pas ceux du simulateur au point près (ses équipes se trompent parfois,
+// et il répare un défaut publié pour 1 heure, sans ticket), mais ils doivent rester du même ordre.
+function equipeRaisonnable(e) {
+  const R = S.regles, F = S.fonctionnalites;
+  const agir = (n, a) => Moteur.agir(e, n, a).ok;
+  const valeur = (f) => F[f].etoiles / F[f].efforts;
+  while (!e.fini) {
+    const tickets = () => Object.values(e.tickets);
+    if (e.temps === "brief") {
+      while (e.fileFeedback.length && e.heures.chef > 1 && agir("trier"));
+      const idees = e.idees.slice().sort((a, b) => (R.musts.includes(b) - R.musts.includes(a)) || valeur(b) - valeur(a));
+      for (const f of idees) if (e.backlog.length < R.backlogPlaces) agir("versBacklog", { f });
+    } else if (e.temps === "planning") {
+      let pix = tickets().filter((t) => t.par === "pix").reduce((n, t) => n + t.total - t.efforts.length, 0);
+      const heures = { designer: e.heures.designer, programmeur: e.heures.programmeur - (e.cycle > 1 ? 1 : 0) };
+      // Les gros tickets d'abord : chaque humain prend ce qu'il peut coder, PIX fait le reste.
+      for (const id of e.backlog.slice().sort((a, b) => e.tickets[b].total - e.tickets[a].total)) {
+        const t = e.tickets[id], resp = F[t.f].resp, reste = t.total;
+        if (heures[resp] >= 2 * reste) {
+          agir("assigner", { ticket: id, par: "resp" }); heures[resp] -= 2 * reste;
+        } else if (!t.correctif && pix + reste <= R.pixCapacite && e.tokens - reste >= 4 && e.heures.chef >= 1) {
+          agir("assigner", { ticket: id, par: "pix" }); agir("prompt", { ticket: id, niveau: "simple", role: "chef" }); pix += reste;
+        }
+      }
+    } else if (e.temps === "build") {
+      for (const t of tickets()) while (t.par === "resp" && e.heures[F[t.f].resp] >= (F[t.f].resp === "programmeur" && e.cycle > 1 ? 3 : 2) && agir("coder", { ticket: t.id }));
+    } else if (e.temps === "test") {
+      for (const t of tickets()) t.efforts.forEach((x, i) => agir("scanner", { ticket: t.id, effort: i }) || agir("codeReview", { ticket: t.id, effort: i }));
+      for (const t of tickets()) agir("testVersion", { ticket: t.id });
+      for (const t of tickets()) while (agir("corriger", { ticket: t.id }));
+    } else if (e.temps === "release") {
+      const prets = tickets().filter((t) => t.station === "test" && !Moteur.problemesConnus(t).some((p) => p.type === "bloquant"));
+      agir("publier", { tickets: prets.map((t) => t.id) });
+      continue;
+    }
+    agir("passer");
+  }
+  return e;
+}
+
+console.log("5. Une équipe raisonnable, 1 000 parties de 5 cycles");
+{
+  const scores = [], c1 = [];
+  for (let g = 0; g < 1000; g++) {
+    const e = equipeRaisonnable(Moteur.nouvellePartie(S, { graine: 5000 + g }));
+    scores.push(e.score);
+    c1.push(e.historique[0].score);
+  }
+  scores.sort((a, b) => a - b);
+  const moyenne = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  console.log(`  score moyen ${moyenne} (10 % pires ${scores[100]}, médiane ${scores[500]}, 10 % meilleurs ${scores[900]}) ; ` +
+              `simulateur, équipe experte : 2 941`);
+  vrai(c1.every((s) => s === 500), "l'équipe raisonnable atteint toujours le MVP au cycle 1 (score 500)");
+  vrai(moyenne > 1500 && moyenne < 5000, "un score moyen du même ordre que le simulateur");
+}
+
+console.log(echecs ? `\n${echecs} échec(s) sur ${verifs} vérifications.` : `\nTout est bon : ${verifs} vérifications.`);
+process.exit(echecs ? 1 : 0);

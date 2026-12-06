@@ -22,3 +22,6 @@ desktop.ini
 
 # Paramètres locaux de Claude Code
 .claude/settings.local.json
+
+# Fichiers techniques de Python, recréés à chaque lancement du simulateur
+__pycache__/

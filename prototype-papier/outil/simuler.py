@@ -17,7 +17,7 @@ import generer_kit as K  # noqa: E402
 FEATS = [dict(id=f["id"], blocs=f["blocs"], etoiles=f["etoiles"], must=f["prio"] == "Must",
               resp="P" if f["resp"] == "Prog" else "D") for f in K.feats]
 FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None)
-      for f in K.feedbacks]
+      for f in K.feedbacks if f["type"] != "Surprise"]   # les surprises : REGLES["surprises"], pour pouvoir en changer le nombre
 # Ancienne règle (GDD 0.34 et avant) : le paquet PIX, 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun. Depuis la 0.35 : REGLES["paquet_pix"] et REGLES["carte_fun"].
 DECK0 = ["none"] * 12 + ["bugB"] * 2 + ["bugM"] * 3 + ["pasfun"] * 3
 BUGS = ("bugB", "bugM")
@@ -50,6 +50,13 @@ REGLES = dict(
     # testée par le designer (test de la version) ou, sinon, par les gamers à la Release. None = l'ancienne règle (0.34).
     paquet_pix=["none"] * 15 + ["bugB"] * 2 + ["bugM"] * 3,
     carte_fun=["fun"] * 16 + ["pasfun"] * 4,
+    # GDD 0.37 : un défaut publié se répare par un ticket correctif (1 effort). "bloquant" : seul un bug bloquant
+    # (le crash) en crée un tout de suite ; un bug mineur ou un Pas fun attend qu'une carte Feedback le signale.
+    # "tous" : la règle 0.36 (tout défaut publié). None : l'ancienne règle, réparé pour 1 heure, sans ticket.
+    correctif_auto="bloquant",
+    # GDD 0.37 : des cartes Feedback « surprise » (un gamer a trouvé un problème dans la dernière version) :
+    # elles visent un défaut publié pas encore signalé, et sinon comptent comme un compliment.
+    surprises=3,
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -92,7 +99,8 @@ class Partie:
         self.deck = list(regles.get("paquet_pix") or DECK0); rng.shuffle(self.deck); self.disc = []
         self.fdeck = list(regles.get("carte_fun") or []); rng.shuffle(self.fdeck); self.fdisc = []
         self.hdeck = list(regles["paquet_humain"] or []); rng.shuffle(self.hdeck); self.hdisc = []
-        self.fbdeck = FB[:]; rng.shuffle(self.fbdeck)
+        self.fbdeck = FB[:] + [dict(id=f"FS{i + 1}", type="Surprise", cible=None) for i in range(regles.get("surprises") or 0)]
+        rng.shuffle(self.fbdeck)
         self.file, self.pix_file = [], []
         self.credits, self.note, self.pioches, self.maxj, self.bonus_e1 = regles["tokens"], regles["note_depart"], 0, 0, 0
         self.t, self.mauvais, self.tires = [], 0, 0
@@ -138,6 +146,22 @@ class Partie:
         self.tires += 1; self.mauvais += a != "none"
         return a
 
+    def defaut_non_signale(self):
+        """GDD 0.37 : la fonctionnalité publiée la plus récente dont un défaut n'est pas encore signalé."""
+        cands = [f for f in self.f.values() if f["rel"] and not f.get("signale") and (
+            any(b["c"] in BUGS for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun"))]
+        return max(cands, key=lambda f: f.get("publie_au", 0)) if cands else None
+
+    def reparer(self, f):
+        """Le ticket correctif est publié : la fonctionnalité retrouve ses étoiles."""
+        for b in f["blocks"]:
+            if b["c"] != "none":
+                self.disc.append(b["c"]); b["c"] = "none"
+        if f.get("fun") and f["fun"]["c"] == "pasfun":
+            f["fun"]["c"] = "fun"
+        f["reparer"] = False; f["signale"] = False
+        self.log["correctifs_publies"] += 1
+
     def done(self, f):
         return len(f["blocks"]) >= f["blocs"]
 
@@ -181,6 +205,8 @@ class Partie:
             if self.agit(pa, f["resp"]):
                 self.fdisc.append("pasfun"); fun["c"] = "fun"
                 self.temps += DUREES["correction"]; self.log["corrections"] += 1
+        if f["rel"] and self.R.get("correctif_auto"):
+            return   # GDD 0.37 : une fonctionnalité publiée se répare par un ticket correctif
         for b in f["blocks"]:
             if b["c"] != "none" and b["k"] and pa[f["resp"]] > 0:
                 if self.agit(pa, f["resp"]):
@@ -205,10 +231,19 @@ class Partie:
                 if not ok:
                     self.file.append(carte); continue
                 f = self.f.get(carte["cible"]) if carte["cible"] else None
+                if carte["type"] == "Surprise":
+                    # Elle vise un défaut publié pas encore signalé, le plus récent d'abord ; sinon, un compliment.
+                    f = self.defaut_non_signale()
+                    self.log["surprises"] += 1
+                    if f is None:
+                        self.log["cartes_triees"] += 1; continue
+                    self.log["surprises_utiles"] += 1
                 if f and not f["visible"]:
                     # Une idée de gamer : la carte triée la fait entrer dans les idées de l'équipe.
                     f["visible"] = True; self.log["idees_revelees"] += 1
-                if f and carte["type"] in ("Bug", "Idée", "Pas fun"):
+                if f and carte["type"] in ("Bug", "Idée", "Pas fun", "Surprise"):
+                    if f["rel"] and R.get("correctif_auto"):
+                        f["reparer"] = True; f["signale"] = True
                     if R["fb_note"]:
                         f["travail"] += 1 if f["rel"] else 0
                         f["attente_note"] += 0.5
@@ -226,6 +261,8 @@ class Partie:
                 faits[f["resp"]] += 1
                 if self.agit(pa, f["resp"], R["effort_humain"]):
                     f["travail"] -= 1; self.temps += D["bloc_humain"]
+                    if not f["travail"] and f["rel"] and f.get("reparer"):
+                        self.reparer(f)
                     if f.get("bonus_att"):
                         f["bonus"] += f["bonus_att"]; f["bonus_att"] = 0
         res = {"P": 1 if p["relire"] > 0.5 and c > 1 else 0, "D": 1 if p["playtest"] > 0.5 and c > 1 else 0}
@@ -318,7 +355,7 @@ class Partie:
                 continue
             if any(b["c"] in BUGS and b["k"] for b in f["blocks"]) and self.r.random() < p["garder_bug"]:
                 continue
-            f["rel"] = True; sortis += 1
+            f["rel"] = True; sortis += 1; f["publie_au"] = c
             if f.get("fun") and not f["fun"]["k"]:   # pas testée fun : les gamers la testent
                 f["fun"]["k"] = True; reveles += 1; self.log["fun_par_gamers"] += 1
                 self.log["pasfun_publies"] += f["fun"]["c"] == "pasfun"
@@ -330,6 +367,16 @@ class Partie:
                     self.note -= 1.0 if c == 5 else 0.5
                     if c == 4 and f["must"]:
                         self.note -= 0.5
+        # Un défaut vu par les gamers renvoie un ticket correctif : seulement le bug bloquant (0.37), ou tout défaut (0.36).
+        mode = R.get("correctif_auto")
+        if mode:
+            for f in self.f.values():
+                if not f["rel"] or f.get("signale"):
+                    continue
+                bloq = any(b["c"] == "bugB" for b in f["blocks"])
+                autre = any(b["c"] == "bugM" for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun")
+                if bloq or (mode == "tous" and autre):
+                    f["travail"] += 1; f["reparer"] = True; f["signale"] = True; self.log["correctifs_auto"] += 1
         self.temps += D["release"] + D["par_fonct"] * sortis + D["par_defaut"] * reveles + D["comptage"]
         self.log["bugs_publies"] += bugs
         for f in self.f.values():  # le feedback livré fait monter la note

@@ -67,6 +67,49 @@ window.SCENARIO = {
 
   tokensIA: 23,
 
+  // Les règles chiffrées du jeu (GDD 0.36, section 0), lues par le moteur de règles (js/moteur.js).
+  // Aucun chiffre de règle n'est écrit dans le moteur : on règle le jeu ici.
+  regles: {
+    cycles: 5,                 // cycles 1 à 5 (le 5e : le Nebulous Festival)
+    chapitreGratuit: 2,        // les cycles 1 et 2 se jouent sans code de licence
+    heures: 4,                 // heures par joueur et par cycle (GDD 0.23)
+    effortHumain: 2,           // coder un effort soi-même prend 2 heures ; toute autre action, 1 heure
+    tokens: 23,                // tokens IA pour toute la partie, qui ne se rechargent pas (GDD 0.28)
+    coutAgent: 1,              // un effort de PIX ou un test de SCAN coûte 1 token
+    pixCapacite: 3,            // efforts de PIX par cycle (les efforts en trop attendent)
+    scanCapacite: 4,           // tests de SCAN par cycle
+    prompt: { simple: 1, detaille: 2 },   // heures ; un prompt détaillé tire 2 cartes Qualité, on garde la meilleure
+    triParHeure: 2,            // le chef de projet trie 2 cartes Feedback par heure
+    // GDD 0.37 : un défaut publié se répare par un ticket correctif. Seul le bug bloquant (le crash) en crée un
+    // tout de suite (« bloquant ») ; un bug mineur ou un Pas fun attend qu'une carte Feedback le signale.
+    // ("tous" : la règle 0.36, abandonnée : tout défaut publié en créait un.)
+    correctifAuto: "bloquant",
+    backlogPlaces: 5,          // le Backlog a 5 places : il faut prioriser
+    noteDepart: 2, noteMin: 1, noteMax: 5,   // GDD 0.32
+    malusBug: 0.5,             // un bug publié (bloquant ou mineur) fait baisser la note
+    bonusFeedback: 0.5,        // une carte Feedback livrée fait monter la note
+    fileMax: 4,                // à la Release, plus de 4 cartes Feedback non triées : la note baisse
+    malusFile: 0.5,
+    gamersParEtoile: 25,
+    palierFeedback: 100,       // une carte Feedback à chaque nouveau palier de 100 gamers
+    cartesQualiteDesLeCycle: 2,   // le cycle 1 n'a ni carte Qualité ni carte Fun
+    // Les 5 Must (la priorité n'est jamais affichée aux joueurs) : sans eux, 0 gamer.
+    musts: ["F02", "F07", "F09", "F06", "F13"],
+    // La carte Événement retournée au Brief de chaque cycle, et ce qu'elle change, le temps du cycle.
+    evenements: {
+      2: { carte: "E1", feedback: 2, siGamers: true },
+      3: { carte: "E2", pixCapacite: 4 },
+      4: { carte: "E3", malusBugMust: 0.5 },
+      5: { carte: "E4", malusBug: 1 }
+    },
+    // Les effets des cartes de rechange (E5, E6), pour varier les parties plus tard.
+    rechange: {
+      E5: { scanCapacite: 0 },
+      E6: { coutAgent: 2 }
+    },
+    chrono: { 1: 25, autres: 20 }   // minutes par cycle ; à la sonnerie, Release avec ce qui est prêt
+  },
+
 
   // Les paquets de cartes (docs/jeu/cartes-orbit-studio.md). Les textes sont plus bas (clés « carte. »).
   cartes: {
@@ -161,7 +204,13 @@ window.SCENARIO = {
       { id: "FB21", type: "compliment", cible: "hors" },
       { id: "FB22", type: "pasfun", cible: "F16" },
       { id: "FB23", type: "idee", cible: "plustard" },
-      { id: "FB24", type: "idee", cible: "plustard" }
+      { id: "FB24", type: "idee", cible: "plustard" },
+      // Les cartes surprises (GDD 0.37) : un gamer a trouvé un problème dans la dernière version.
+      // Au tri, elles visent un défaut publié pas encore signalé (bug mineur ou Pas fun), le plus récent d'abord ;
+      // s'il n'y en a pas, elles comptent comme un compliment.
+      { id: "FB25", type: "surprise", cible: "derniere" },
+      { id: "FB26", type: "surprise", cible: "derniere" },
+      { id: "FB27", type: "surprise", cible: "derniere" }
     ],
     evenement: [
       { id: "E1", type: "communaute", cycle: "2" },
@@ -592,6 +641,7 @@ window.SCENARIO = {
       "guide.c2.cartestest": "Nouveauté du cycle 2 : sous chaque effort de PIX se glisse une carte Qualité, face cachée, tirée dans le paquet Contrôle Qualité PIX. Elle répond à une question : est-ce que ça marche ? OK ou Bug. Regardez les petits points d'interrogation rouges sous F17 : on ne le découvre qu'en testant.",
       "guide.c2.test": "Test : deux questions, deux sortes de cartes. Est-ce que ça marche ? On retourne les cartes Qualité, effort par effort, celles de PIX comme celles des développeurs. Est-ce que c'est fun ? Le designer joue la fonctionnalité et retourne sa carte Fun.",
       "guide.c2.release": "Release : F17 et F18 partent dans la nouvelle version du jeu. F10 reste au Build, à moitié faite.",
+      "guide.c2.dette": "F17 part avec son Pas fun : elle perd une étoile, et ça peut durer. Personne ne la réparera tant qu'un gamer ne l'aura pas signalé : c'est le rôle des cartes Feedback. Un crash, en revanche, toute la communauté le voit : son correctif revient aussitôt au Backlog.",
       "guide.c2.review": "Review : F17 rapporte 2 étoiles au lieu de 3 (Pas fun), F18 en rapporte 3 : 375 gamers. Les retours livrés font monter la note à 3. Score : 1 125.",
       "guide.fin": "375 gamers : le jeu passe la tranche des 300, donc une nouvelle carte Feedback arrive. Et le correctif de F06 et F05 attendent toujours au Backlog : la charge de travail monte ! Fin de la démo.",
       "aig.detail.garde": "Sam garde ses heures pour vérifier F17",
@@ -753,6 +803,8 @@ window.SCENARIO = {
       "carte.fb.cible": "Fonctionnalité citée",
       "carte.fb.hors": "Hors liste",
       "carte.fb.plustard": "Hors liste · une idée pour plus tard",
+      "carte.fb.surprise": "Surprise",
+      "carte.fb.derniere": "Un défaut de la dernière version, s'il y en a un",
       "carte.fb.auteur": "La communauté",
       "carte.ev.communaute": "Communauté",
       "carte.ev.technique": "Technique",
@@ -795,6 +847,9 @@ window.SCENARIO = {
       "carte.FB22": "Finir le jeu avec le meilleur vaisseau, ce n'est pas vraiment gratifiant. Il est trop puissant.",
       "carte.FB23": "Un classement en ligne, et je fais un live tous les soirs !",
       "carte.FB24": "Un combat de boss pour finir en beauté ?",
+      "carte.FB25": "Depuis la dernière mise à jour, il y a un truc qui cloche…",
+      "carte.FB26": "J'ai trouvé un problème dans la nouvelle version. Vous l'aviez vu ?",
+      "carte.FB27": "C'était mieux avant, non ? Quelque chose ne va pas dans cette version.",
       "carte.E1.titre": "Les premiers gamers commencent à jouer. Les forums s'animent.",
       "carte.E1.effet": "Si votre jeu a des gamers, piochez 2 cartes Feedback de plus ce cycle.",
       "carte.E2.titre": "Mise à jour du modèle IA de PIX. Plus rapide, toujours aussi sûr de lui.",
@@ -1219,6 +1274,7 @@ window.SCENARIO = {
       "guide.c2.cartestest": "New in cycle 2: under each PIX effort, a Quality card slips in, face down, drawn from the PIX Quality Control deck. It answers one question: does it work? OK or Bug. Look at the little red question marks under F17: you only find out by testing.",
       "guide.c2.test": "Test: two questions, two kinds of cards. Does it work? We turn over the Quality cards, effort by effort, PIX's as well as the developers'. Is it fun? The designer plays the feature and turns over its Fun card.",
       "guide.c2.release": "Release: F17 and F18 go into the new version of the game. F10 stays at Build, half done.",
+      "guide.c2.dette": "F17 ships with its Not fun: it loses a star, and that may last. Nobody will fix it until a gamer reports it: that's what Feedback cards are for. A crash, on the other hand, the whole community sees: its fix goes straight back to the Backlog.",
       "guide.c2.review": "Review: F17 earns 2 stars instead of 3 (Not fun), F18 earns 3: 375 gamers. The delivered feedback lifts the rating to 3. Score: 1,125.",
       "guide.fin": "375 gamers: the game passes the 300 mark, so a new Feedback card arrives. And F06's fix and F05 are still waiting in the Backlog: the workload is rising! End of the demo.",
       "aig.detail.garde": "Sam keeps their hours to check F17",
@@ -1380,6 +1436,8 @@ window.SCENARIO = {
       "carte.fb.cible": "Feature mentioned",
       "carte.fb.hors": "Off the list",
       "carte.fb.plustard": "Off the list · an idea for later",
+      "carte.fb.surprise": "Surprise",
+      "carte.fb.derniere": "A defect in the latest version, if there is one",
       "carte.fb.auteur": "The community",
       "carte.ev.communaute": "Community",
       "carte.ev.technique": "Tech",
@@ -1422,6 +1480,9 @@ window.SCENARIO = {
       "carte.FB22": "Finishing the game with the best ship isn't really rewarding. It's too powerful.",
       "carte.FB23": "An online leaderboard, and I'll stream every night!",
       "carte.FB24": "A boss fight for a grand finale?",
+      "carte.FB25": "Since the last update, something's off…",
+      "carte.FB26": "I found a problem in the new version. Did you notice it?",
+      "carte.FB27": "It was better before, right? Something's wrong in this version.",
       "carte.E1.titre": "The first gamers are starting to play. The forums come alive.",
       "carte.E1.effet": "If your game has gamers, draw 2 more Feedback cards this cycle.",
       "carte.E2.titre": "PIX's AI model gets an update. Faster, and just as sure of itself.",

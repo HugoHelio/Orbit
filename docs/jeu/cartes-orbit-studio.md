@@ -1,6 +1,6 @@
 # Cartes d'Orbit : Studio — règles de base, version 7
 
-*Cartes du prototype papier — version 15 du 5 décembre 2026 : deux questions, deux sortes de cartes (GDD 0.35) : le paquet PIX n'a plus de Pas fun (T01 à T20 renumérotées) ; nouveau paquet Fun (FN01 à FN20), une carte sous chaque fonctionnalité. Version 14 du 5 décembre 2026 : le paquet Humain (GDD 0.34) et le vocabulaire du GDD 0.31 partout (carte Qualité, test de la version). Version 13 du 28 novembre 2026 : **les cycles se comptent de 1 à 5** (GDD 0.24) ; messages de Vera V1 à V6, événements E1 à E4 aux cycles 2 à 5 (les versions plus anciennes ci-après gardent l'ancienne numérotation). Version 12 du 27 novembre 2026 : **tous les jetons sont égaux** (4 heures par joueur et par cycle ; coder un effort = 2 heures ; plus de jeton Prod). Version 11 du 27 novembre 2026 : la **code review** revient au programmeur, garant du code. Version 10 du 27 novembre 2026 : **jeton Prod** (1 par cycle, 2 au cycle 0 et au cycle 4), **code review** (au lieu de « relire »), **deux sortes de bugs** (bloquant, mineur), **ticket correctif** pour une fonctionnalité live, **deux aiguillages** (qui produit ; corriger ou publier quand même). Version 9 du 27 novembre 2026 : **12 fonctionnalités au départ, 8 idées de gamers** révélées par le feedback trié (colonne « Origine »). Version 8 : les joueurs de Star Squadron s'appellent **gamers** (les étudiants sont les joueurs d'Helioso Orbit) ; la catégorie « Joueur » devient « Vaisseau ». Version 7 : les cartes Feedback sont **anonymes** (la voix de la communauté) et toutes valent +0,5 de note ; Max, Sam et Nora sont les fondateurs du studio. Version 6 du 26 novembre 2026 : passe sur le vocabulaire (bloc → effort, point d'action → heure, carte Défaut → carte Test avec OK / Bug / Pas fun, brief à PIX → prompt, premier jouable → MVP, cycle Brief, Planning, Build, Test, Release, Review). Version 5 : simplifications issues de l'étude v2 (le feedback livré fait monter la note, un Pas fun coûte 1 étoile, file d'attente sans suivi d'âge, E1 seulement si le jeu a des joueurs). Version 4 : réglages issus de la simulation (un effort humain par cycle, 2 efforts humains au cycle 0, plus de bonus « release sans problème », note entre 1 et 5) et les 8 précisions de règles. Version 3 : fiches de rôle à la place des cartes personnage, jetons simplifiés, portraits (version 2 : règle du MVP, priorités non imprimées, score = joueurs × note). Conforme aux règles de base du GDD (version 0.14, section 0) et aux règles sur une page (`docs/jeu/regles-une-page.md`). Sources : la master feature list et les insights de playtest de SpacePlan (`docs/jeu/reprise-spaceplan.md`).*
+*Cartes du prototype papier — version 16 du 6 décembre 2026 : 3 cartes Feedback **surprises** (FB25 à FB27) ; seul un bug bloquant publié crée un ticket correctif tout seul (GDD 0.37). Version 15 du 5 décembre 2026 : deux questions, deux sortes de cartes (GDD 0.35) : le paquet PIX n'a plus de Pas fun (T01 à T20 renumérotées) ; nouveau paquet Fun (FN01 à FN20), une carte sous chaque fonctionnalité. Version 14 du 5 décembre 2026 : le paquet Humain (GDD 0.34) et le vocabulaire du GDD 0.31 partout (carte Qualité, test de la version). Version 13 du 28 novembre 2026 : **les cycles se comptent de 1 à 5** (GDD 0.24) ; messages de Vera V1 à V6, événements E1 à E4 aux cycles 2 à 5 (les versions plus anciennes ci-après gardent l'ancienne numérotation). Version 12 du 27 novembre 2026 : **tous les jetons sont égaux** (4 heures par joueur et par cycle ; coder un effort = 2 heures ; plus de jeton Prod). Version 11 du 27 novembre 2026 : la **code review** revient au programmeur, garant du code. Version 10 du 27 novembre 2026 : **jeton Prod** (1 par cycle, 2 au cycle 0 et au cycle 4), **code review** (au lieu de « relire »), **deux sortes de bugs** (bloquant, mineur), **ticket correctif** pour une fonctionnalité live, **deux aiguillages** (qui produit ; corriger ou publier quand même). Version 9 du 27 novembre 2026 : **12 fonctionnalités au départ, 8 idées de gamers** révélées par le feedback trié (colonne « Origine »). Version 8 : les joueurs de Star Squadron s'appellent **gamers** (les étudiants sont les joueurs d'Helioso Orbit) ; la catégorie « Joueur » devient « Vaisseau ». Version 7 : les cartes Feedback sont **anonymes** (la voix de la communauté) et toutes valent +0,5 de note ; Max, Sam et Nora sont les fondateurs du studio. Version 6 du 26 novembre 2026 : passe sur le vocabulaire (bloc → effort, point d'action → heure, carte Défaut → carte Test avec OK / Bug / Pas fun, brief à PIX → prompt, premier jouable → MVP, cycle Brief, Planning, Build, Test, Release, Review). Version 5 : simplifications issues de l'étude v2 (le feedback livré fait monter la note, un Pas fun coûte 1 étoile, file d'attente sans suivi d'âge, E1 seulement si le jeu a des joueurs). Version 4 : réglages issus de la simulation (un effort humain par cycle, 2 efforts humains au cycle 0, plus de bonus « release sans problème », note entre 1 et 5) et les 8 précisions de règles. Version 3 : fiches de rôle à la place des cartes personnage, jetons simplifiés, portraits (version 2 : règle du MVP, priorités non imprimées, score = joueurs × note). Conforme aux règles de base du GDD (version 0.14, section 0) et aux règles sur une page (`docs/jeu/regles-une-page.md`). Sources : la master feature list et les insights de playtest de SpacePlan (`docs/jeu/reprise-spaceplan.md`).*
 
 *Chaque carte a un identifiant (F01, T01, FB01, E01, V0…) : c'est sa clé pour la traduction anglaise et pour le jeu numérique.*
 
@@ -172,14 +172,17 @@ Quand une fonctionnalité est finie (toutes ses cases portent un pion Effort, d�
 
 ---
 
-## 5. Les 24 cartes Feedback
+## 5. Les 27 cartes Feedback
 
 Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque palier de 100 gamers atteint pour la première fois** (une équipe à 250 gamers en a pioché 2 en tout), placée dans la file **Feedback → Backlog**. Le chef de projet les trie (1 heure pour 2 cartes).
 
-**Effet du tri (une seule règle pour Bug, Idée et Pas fun) :** on pose la carte sur la fonctionnalité citée.
+**Effet du tri (une seule règle pour Bug, Idée, Pas fun et Surprise) :** on pose la carte sur la fonctionnalité citée.
 - Si la fonctionnalité est **déjà publiée**, un **ticket correctif** (1 effort, avec la carte Feedback) part de la Communauté vers le Backlog et refait tout le chemin : aiguillage, Planning et prompt ou non, Build, Test, Release. La fonctionnalité **reste live** pendant ce temps (les gamers jouent à l'ancienne version), marquée « bug signalé » ou « amélioration demandée ». Quand le correctif est publié, **la note monte de 0,5**.
 - Si la fonctionnalité **n'est pas encore publiée**, la carte attend : la note monte quand la fonctionnalité est publiée.
 - **Hors liste / Compliment :** on l'écarte. Savoir dire non, c'est aussi du pilotage.
+- **Surprise** (GDD 0.37) : un gamer a trouvé un problème dans la dernière version, sans dire lequel. Au tri, la carte vise **un défaut publié pas encore signalé** (bug mineur ou Pas fun ; le plus récemment publié d'abord) : un ticket correctif part vers le Backlog, comme pour un bug signalé. S'il n'y a aucun défaut à signaler, elle compte comme un **compliment** et s'écarte.
+
+**Ce que les gamers font remonter tout seuls (GDD 0.37).** Un **bug bloquant publié** (le crash) se voit tout de suite : un ticket correctif part aussitôt de la Communauté vers le Backlog, sans carte, et rend ses étoiles à la fonctionnalité une fois publié (sans bonus de note). Un **bug mineur** ou un **Pas fun** publié reste tant qu'aucune carte Feedback ne le signale : c'est le rôle des cartes Feedback, et de leurs surprises. SCAN ne teste jamais une fonctionnalité déjà publiée : il suit son plan de test sur le travail du cycle.
 
 **À la release, s'il reste plus de 4 cartes Feedback non triées, la note baisse de 0,5** : « la communauté se sent ignorée ».
 
@@ -211,6 +214,9 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | FB22 | Pas fun | « Finir le jeu avec le meilleur vaisseau, ce n'est pas vraiment gratifiant. Il est trop puissant. » | F16 |
 | FB23 | Idée | « Un classement en ligne, et je fais un live tous les soirs ! » | Hors liste (une idée pour plus tard) |
 | FB24 | Idée | « Un combat de boss pour finir en beauté ? » | Hors liste (une idée pour plus tard) |
+| FB25 | Surprise | « Depuis la dernière mise à jour, il y a un truc qui cloche… » | Un défaut de la dernière version, s'il y en a un |
+| FB26 | Surprise | « J'ai trouvé un problème dans la nouvelle version. Vous l'aviez vu ? » | Un défaut de la dernière version, s'il y en a un |
+| FB27 | Surprise | « C'était mieux avant, non ? Quelque chose ne va pas dans cette version. » | Un défaut de la dernière version, s'il y en a un |
 
 ---
 
@@ -265,7 +271,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | Cartes Qualité, Contrôle Qualité PIX (T01 à T20) | 20 |
 | Cartes Qualité, Contrôle Qualité développeurs (H01 à H20) | 20 |
 | Cartes Fun (FN01 à FN20) | 20 |
-| Cartes Feedback (FB01 à FB24) | 24 |
+| Cartes Feedback (FB01 à FB27) | 27 |
 | Jetons Heure | 12 |
 | Pions Effort | 15 |
 | Marqueurs (tokens, note, cycle) | 3 |

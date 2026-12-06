@@ -53,7 +53,7 @@ for l in tables_sous("règle du MVP"):
                       idee_gamer=len(l) > 8 and "gamer" in l[8].lower()))
 MUSTS = [f for f in feats if f["prio"] == "Must"]
 NOMS_F = {f["id"]: f["nom"] for f in feats}
-feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=l[3]) for l in tables_sous("24 cartes Feedback")]
+feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=l[3]) for l in tables_sous("27 cartes Feedback")]
 events = [dict(id=l[0], type=l[1], cycle=l[2], texte=l[3], effet=l[4]) for l in tables_sous("cartes Événement")]
 veras = [dict(id=l[0], moment=l[1], msg=l[2]) for l in tables_sous("messages de Vera")]
 

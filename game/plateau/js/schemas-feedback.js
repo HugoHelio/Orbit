@@ -114,8 +114,21 @@
     // Un classement en ligne, et je fais un live.
     FB23: (o) => { el("rect", { x: 40, y: 50, width: 32, height: 44, class: "sch-podium" }, o.g); el("rect", { x: 74, y: 34, width: 32, height: 60, class: "sch-podium" }, o.g); el("rect", { x: 108, y: 62, width: 32, height: 32, class: "sch-podium" }, o.g); o.texte(90, 28, "1", 13); o.texte(56, 44, "2", 13); o.texte(124, 56, "3", 13); el("circle", { cx: 160, cy: 24, r: 5, class: "sch-live" }, o.g); o.texte(176, 28, "LIVE", 10, "", "middle"); },
     // Un combat de boss pour finir en beauté.
-    FB24: (o) => { o.alien(100, 34, 26, "sch-boss"); o.tirAlien(84, 66); o.tirAlien(116, 66); o.vaisseau(100, 96, 0.9); o.texte(160, 20, "BOSS", 11); }
+    FB24: (o) => { o.alien(100, 34, 26, "sch-boss"); o.tirAlien(84, 66); o.tirAlien(116, 66); o.vaisseau(100, 96, 0.9); o.texte(160, 20, "BOSS", 11); },
+    // Les cartes surprises (GDD 0.37) : un problème dans la dernière version, sans dire lequel.
+    FB25: (o) => surprise(o),
+    FB26: (o) => surprise(o),
+    FB27: (o) => surprise(o)
   };
+
+  // La dernière version du jeu, et un grand point d'interrogation : on ne sait pas encore ce qui cloche.
+  function surprise(o) {
+    o.etoiles(14);
+    o.grille(58, 22, 5, 2, 18, 6);
+    o.vaisseau(100, 92);
+    o.texte(100, 72, "?", 40, "sch-question");
+    o.texte(170, 20, "v.2", 11);
+  }
 
   // Dessine le schéma d'une carte Feedback dans un nouvel élément SVG.
   function dessiner(id) {

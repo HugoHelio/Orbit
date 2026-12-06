@@ -224,6 +224,23 @@ Question de l'utilisateur, en relisant la démo : F17 a 3 efforts, donc 3 cartes
 
 **Ce qu'on en retient.** L'ordre des stratégies ne change pas. Avec un paquet Fun de 4 Pas fun sur 20 (1 fonctionnalité sur 5), les scores baissent de 2 à 5 % : désormais, une fonctionnalité faite à la main peut aussi être pas fun, et toute fonctionnalité publiée voit son fun testé. Les équipes qui font le test de la version (perfectionnistes, artistes, équipe experte : 4 à 5 tests par partie) publient 2 à 4 fois moins de Pas fun que celles qui laissent les gamers le découvrir (environ 2 Pas fun publiés par partie). **Retenu : paquet PIX 15 / 2 / 3, paquet Fun 16 Fun et 4 Pas fun.** On ne dit plus « 4 fois moins de problèmes » pour les humains, mais « 2 bugs sur 20 au lieu de 5 ».
 
+## Étude v9 : qui fait remonter un défaut publié ? (6 décembre 2026, GDD 0.37)
+
+Question posée en codant le moteur de règles : comment réparer un bug ou un Pas fun que les gamers découvrent à la Release ? Le simulateur le réparait pour 1 heure, sans ticket. La règle 0.36 (un ticket correctif automatique pour tout défaut) rendait les cartes Feedback inutiles. Retenu (0.37) : seul le **bug bloquant** (le crash) crée aussitôt un ticket correctif ; un **bug mineur** ou un **Pas fun** attend une carte Feedback, dont des cartes **Surprise** qui visent un défaut publié pas encore signalé (sinon, un compliment). Dans le simulateur : `correctif_auto` et `surprises` dans `REGLES` ; un correctif coûte 1 effort humain (2 heures) et, publié, rend les étoiles. 2 000 parties par profil et par réglage, même graine. Score moyen :
+
+| Profil | Ancienne (1 h, sans ticket) | 0.36 (tout défaut) | Bloquant seul, 0 surprise | 2 surprises | **3 surprises (retenu)** | 4 surprises | 6 surprises |
+|---|---|---|---|---|---|---|---|
+| Les fonceurs | 1217 | 1196 | 1227 | 1248 | **1289** | 1249 | 1277 |
+| Les élèves sérieux | 2689 | 2535 | 2689 | 2701 | **2680** | 2669 | 2631 |
+| Les perfectionnistes | 2726 | 2685 | 2711 | 2645 | **2632** | 2568 | 2518 |
+| Le chef de projet débordé | 1157 | 1132 | 1171 | 1141 | **1151** | 1179 | 1154 |
+| Les artistes | 1746 | 1665 | 1719 | 1754 | **1752** | 1732 | 1725 |
+| L'équipe experte | 3073 | 2972 | 3080 | 2980 | **2941** | 2922 | 2838 |
+
+Avec 3 surprises dans un paquet de 27, une équipe en tire de 0,3 à 1 par partie (une sur trois ou quatre seulement : peu de cartes Feedback sortent en 5 cycles) ; elle trouve un défaut à signaler surtout chez les équipes qui vérifient peu (les fonceurs : 9 fois sur 10 ; les perfectionnistes : 2 fois sur 10, ils n'ont presque rien à signaler). Les correctifs automatiques (bugs bloquants publiés) : environ 1 par partie chez les fonceurs, presque aucun chez les perfectionnistes.
+
+**Ce qu'on en retient.** Le classement ne change pas (seuls les élèves sérieux et les perfectionnistes, très proches, échangent leur place). Les surprises aident un peu les équipes qui publient sans vérifier (leurs défauts finissent par être signalés et réparés) et coûtent un peu aux équipes prudentes (la carte surprise prend la place d'une carte utile et ne trouve rien) : de −4 % à +6 %. **Retenu : 3 cartes Surprise.** Leur nombre est un réglage commode pour la suite.
+
 ## Historique : la version 1 de l'étude
 
 La première étude utilisait des robots à stratégie fixe et a conduit à 4 réglages :
