@@ -1112,6 +1112,11 @@ html, body {
 .accueil-chiffres strong { font-size: 20px; font-weight: 900; }
 .accueil-chiffres span { font-size: 12px; color: var(--text-muted); }
 .accueil-texte { margin: 0 0 10px; font-size: 15px; line-height: 1.5; text-align: left; }
+/* La carte d'accueil de la démo courte : moins de texte, une accroche plus grande, l'histoire centrée. */
+.demo-courte .sans-courte { display: none; }
+.demo-courte .accueil-accroche { font-size: 22px; line-height: 1.25; margin-bottom: 18px; }
+.demo-courte .accueil-histoire { font-size: 17px; text-align: center; margin: 6px 0 0; }
+.demo-courte .accueil-demo { font-size: 16px; color: var(--accent-text); }
 .accueil-demo { margin: 16px 0 0; font-size: 14px; font-weight: 600; color: var(--text-muted); }
 
 /* Le projecteur : K6, qui se présente. Il grandit et appelle le regard. */

@@ -69,10 +69,11 @@
             <li><strong data-texte="accueil.chiffre.cycles"></strong><span data-texte="accueil.chiffre.cycles.legende"></span></li>
             <li><strong data-texte="accueil.chiffre.agents"></strong><span data-texte="accueil.chiffre.agents.legende"></span></li>
           </ul>
-          <p class="accueil-texte" data-texte="accueil.histoire"></p>
-          <p class="accueil-texte"><strong data-texte="accueil.but.mot"></strong> <span data-texte="accueil.but"></span></p>
-          <p class="accueil-texte"><strong data-texte="accueil.lecon.mot"></strong> <span data-texte="accueil.lecon"></span></p>
-          <div class="accueil-lecons" id="accueil-lecons"></div>
+          <p class="accueil-texte accueil-histoire" data-texte="accueil.histoire"></p>
+          <!-- La démo courte (classe demo-courte sur body) cache ce qui porte sans-courte : le but, la leçon et son schéma. -->
+          <p class="accueil-texte sans-courte"><strong data-texte="accueil.but.mot"></strong> <span data-texte="accueil.but"></span></p>
+          <p class="accueil-texte sans-courte"><strong data-texte="accueil.lecon.mot"></strong> <span data-texte="accueil.lecon"></span></p>
+          <div class="accueil-lecons sans-courte" id="accueil-lecons"></div>
           <p class="accueil-demo" data-texte="accueil.demo"></p>
         </section>
       </div>

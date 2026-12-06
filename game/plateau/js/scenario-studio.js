@@ -640,6 +640,10 @@ window.SCENARIO = {
       "guide.c1.jetons": "Au pilotage, chacun a 4 heures par cycle, tous les jetons sont égaux. Coder un effort soi-même prend 2 heures ; tout le reste prend une heure.",
       // --- La démo courte (index.html?demo=courte) : la même clé suivie de « .courte » remplace la phrase. ---
       "accueil.demo.courte": "Appuyez sur ▶ pour commencer.",
+      "accueil.accroche.courte": "Dirigez un studio de jeu vidéo… avec des agents IA.",
+      "accueil.chiffre.cycles.legende.courte": "jusqu'au festival",
+      "accueil.chiffre.agents.legende.courte": "dans l'équipe",
+      "accueil.histoire.courte": "5 cycles pour livrer votre jeu : de la qualité, à temps et dans le budget. Vos agents IA codent en un clin d'œil. Mais qui décide ? Et qui vérifie ?",
       "guide.intro.lecons.courte": "Et avec l'IA, coder ne prend plus qu'un instant. Alors, qu'est-ce qui bloque ? Gardez un œil sur ces trois cases.",
       "guide.intro.cycles.courte": "Vous avez 5 cycles, jusqu'au Nebulous Festival, où vous livrerez la Beta.",
       "guide.intro.temps.courte": "Chaque cycle, c'est six temps : on décide, on fabrique, on vérifie, on publie… et les gamers jugent.",
@@ -1263,6 +1267,10 @@ window.SCENARIO = {
       "guide.c1.jetons": "At the helm, everyone has 4 hours per cycle, all tokens are equal. Coding an effort yourself takes 2 hours; everything else takes 1 hour.",
       // --- The short demo (index.html?demo=courte): the same key followed by ".courte" replaces the sentence. ---
       "accueil.demo.courte": "Press ▶ to start.",
+      "accueil.accroche.courte": "Run a video game studio… with AI agents.",
+      "accueil.chiffre.cycles.legende.courte": "to the festival",
+      "accueil.chiffre.agents.legende.courte": "on the team",
+      "accueil.histoire.courte": "5 cycles to ship your game: quality, on time and on budget. Your AI agents code in the blink of an eye. But who decides? And who checks?",
       "guide.intro.lecons.courte": "And with AI, coding takes just a moment. So what's the bottleneck? Keep an eye on these three boxes.",
       "guide.intro.cycles.courte": "You have 5 cycles, until the Nebulous Festival, where you'll deliver the Beta.",
       "guide.intro.temps.courte": "Each cycle has six steps: decide, build, check, release… and the gamers judge.",

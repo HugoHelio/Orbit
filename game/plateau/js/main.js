@@ -23,6 +23,7 @@
 
   // Le montage de la démo : la démo complète (par défaut) ou la démo courte (index.html?demo=courte).
   const montage = url.get("demo") === "courte" ? "courte" : null;
+  if (montage) document.body.classList.add("demo-" + montage);
 
   function sauver() { localStorage.setItem(MEMOIRE, JSON.stringify(prefs)); }
 
