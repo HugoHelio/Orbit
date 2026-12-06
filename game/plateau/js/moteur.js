@@ -97,6 +97,7 @@
       score: 0,
       maxGamers: 0,
       paliers: 0,              // les paliers de 100 gamers déjà atteints (une carte Feedback chacun)
+      heuresPosees: {},        // les heures du cycle, posées sur les stations : { build: ["programmeur", ...] }
       pixFaits: 0,             // efforts de PIX ce cycle
       scanFaits: 0,            // tests de SCAN ce cycle
       evenement: null,         // la carte Événement du cycle
@@ -149,6 +150,7 @@
 
   function depenser(etat, effets, role, n, station) {
     etat.heures[role] -= n;
+    for (let i = 0; i < n; i++) (etat.heuresPosees[station] = etat.heuresPosees[station] || []).push(role);
     effets.push({ type: "heures", role: role, n: n, station: station });
   }
 
@@ -723,6 +725,7 @@
   function nouveauCycle(etat, effets) {
     etat.cycle++;
     for (const r of ROLES) etat.heures[r] = R.heures;
+    etat.heuresPosees = {};
     etat.pixFaits = 0;
     etat.scanFaits = 0;
     etat.publiesDuCycle = [];
@@ -764,6 +767,7 @@
     agir: agir,
     // Lectures pratiques pour l'écran (elles ne changent rien).
     charger: charger,
+    regle: (etat, nom) => regle(etat, nom),
     resultat: (id) => resultat(id),
     mvp: (etat) => mvp(etat),
     gamersSiPublie: (etat) => calculerGamers(etat),

@@ -1,0 +1,136 @@
+/* L'écran du jeu (jeu.html) : ce qui s'ajoute au style de la démo (style.css).
+   Toutes les couleurs passent par les variables des deux thèmes (docs/jeu/direction-artistique.md). */
+
+/* --- Le cadre : le plateau à gauche, le panneau d'actions à droite ------------------------- */
+/* Le plateau garde toute sa hauteur ; le panneau réduit ne garde qu'une fine colonne. */
+
+.mode-jeu .plateau-cadre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 420px);
+}
+.mode-jeu .plateau-cadre:has(.jeu-panneau.reduit) { grid-template-columns: minmax(0, 1fr) 52px; }
+.mode-jeu .plateau { min-height: 0; min-width: 0; }
+.mode-jeu .couche-cartes { z-index: 2; }
+
+/* Pendant une animation, on attend : les boutons ne répondent pas. */
+.jeu-panneau.occupe .jeu-choix,
+.jeu-panneau.occupe .jeu-pied-bouton { pointer-events: none; opacity: 0.6; }
+
+/* Les tuiles et les tickets qu'on peut cliquer sur le plateau. */
+.mode-jeu .tuile, .mode-jeu .ticket { cursor: pointer; }
+
+/* --- Le panneau d'actions ------------------------------------------------------------------ */
+
+.jeu-panneau {
+  display: flex; flex-direction: column;
+  min-height: 0; min-width: 0;
+  background: var(--surface); color: var(--text);
+  border-left: 2px solid var(--line);
+  box-shadow: -6px 0 18px rgba(13, 35, 41, 0.08);
+}
+.jeu-panneau.reduit .jeu-corps,
+.jeu-panneau.reduit .jeu-pied,
+.jeu-panneau.reduit .jeu-aide,
+.jeu-panneau.reduit .jeu-entete-textes,
+.jeu-panneau.reduit .jeu-infos,
+.jeu-panneau.reduit .aig-icone { display: none; }
+.jeu-panneau.reduit .jeu-entete { padding: 10px; justify-content: center; }
+
+.jeu-entete {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 8px 10px;
+  padding: 12px 14px 10px; flex: none;
+}
+.jeu-entete-textes { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.jeu-aide { font-size: 12.5px; font-weight: 600; color: var(--text-muted); line-height: 1.3; }
+.jeu-infos { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 5px; }
+.jeu-info {
+  padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  background: var(--surface-2); font-size: 12px; font-weight: 700;
+  border-left: 4px solid var(--line-soft);
+}
+.jeu-info-heures { border-left-color: var(--sun); }
+.jeu-info-tokens, .jeu-info-pix { border-left-color: var(--agent); }
+.jeu-info-alerte { border-left-color: var(--danger); color: var(--danger); }
+.jeu-info-gamers, .jeu-info-score { border-left-color: var(--accent); }
+.jeu-info-note { border-left-color: var(--sun); }
+.jeu-replier {
+  flex: none; width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line-soft); background: var(--surface-2); color: var(--text);
+  font-size: 15px; font-weight: 900;
+}
+
+.jeu-corps {
+  overflow: auto; min-height: 0;
+  padding: 0 14px 12px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.jeu-section { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.jeu-section-titre {
+  margin: 4px 0 0; font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.jeu-vide { margin: 0; font-size: 12.5px; font-style: italic; color: var(--text-muted); }
+
+.jeu-ligne {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 6px; border-radius: 12px; background: var(--surface-2);
+}
+.jeu-ticket { flex: 1 1 100%; min-width: 0; background: var(--surface); }
+.jeu-ticket.gamer { border-style: dashed; }
+.jeu-marque {
+  margin-left: auto; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--danger); color: var(--sur-danger); font-size: 12px; font-weight: 900;
+}
+.jeu-boutons { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; width: 100%; }
+.jeu-boutons:empty { display: none; }
+
+.jeu-choix {
+  font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--line-soft); background: var(--surface); color: var(--text);
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+}
+.jeu-choix:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--line); }
+.jeu-choix-pix { border-color: var(--agent); }
+.jeu-choix-resp { border-color: var(--sun); }
+.jeu-choix-prompt { border-color: var(--accent); }
+.jeu-choix-fun { border-color: var(--fun); }
+.jeu-choix-corriger { border-color: var(--danger); }
+.jeu-choix-backlog { border-color: var(--accent); }
+.jeu-choix-pix:hover:not(:disabled) { background: var(--agent); color: var(--ink); }
+.jeu-choix-resp:hover:not(:disabled) { background: var(--sun); color: var(--ink); }
+.jeu-choix-prompt:hover:not(:disabled), .jeu-choix-backlog:hover:not(:disabled) { background: var(--accent); color: var(--sur-accent); }
+.jeu-choix-fun:hover:not(:disabled) { background: var(--fun); color: var(--sur-fun); }
+.jeu-choix-corriger:hover:not(:disabled) { background: var(--danger); color: var(--sur-danger); }
+/* La Release : Publier ou Garder, le choix en cours est plein. */
+.jeu-choix-publier.choisi { background: var(--sun); color: var(--ink); border-color: var(--ink); }
+.jeu-choix-garder.choisi { background: var(--surface-2); border-color: var(--line); }
+.jeu-choix.grise { opacity: 0.45; border-style: dashed; cursor: not-allowed; }
+
+.jeu-pied { display: flex; justify-content: center; gap: 10px; padding: 0 14px 12px; flex: none; }
+.jeu-pied-bouton { margin-bottom: 0; }
+.jeu-pied-bouton.secondaire { background: var(--surface-2); color: var(--text); }
+
+/* --- La barre du bas : K6, le chrono et le bouton « suivant » ------------------------------ */
+
+.jeu-controles { display: flex; align-items: center; gap: 8px; flex: none; }
+.chrono {
+  display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px 0 12px;
+  border-radius: 12px; background: var(--surface-2);
+  font-variant-numeric: tabular-nums; transition: background-color 0.3s, color 0.3s;
+}
+.chrono-icone { font-size: 15px; }
+.chrono-temps { font-size: 18px; font-weight: 900; min-width: 52px; text-align: right; }
+.chrono .chrono-pause { min-width: 30px; height: 30px; padding: 0 6px; background: var(--surface); font-size: 11px; }
+.chrono.arrete .chrono-temps { color: var(--text-muted); }
+.chrono.bientot { background: var(--danger); color: var(--sur-danger); }
+.chrono.bientot:not(.arrete) .chrono-temps { animation: chrono-bat 1s ease-in-out infinite; }
+@keyframes chrono-bat { 50% { opacity: 0.55; } }
+
+.barre-lecture .bouton-suivant {
+  padding: 0 18px; background: var(--accent); color: var(--sur-accent);
+  font-weight: 800; font-size: 14px;
+}
+.cache { display: none !important; }
+
+/* L'en-tête : les boutons restent sur une ligne. */
+.mode-jeu .barre-haut .bouton-texte { white-space: nowrap; }

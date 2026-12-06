@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helioso Orbit</title>
+  <script>
+    // Appliquer le thème gardé en mémoire avant l'affichage (pas de flash).
+    try {
+      var p = JSON.parse(localStorage.getItem("helioso-orbit-plateau") || "{}");
+      if (p.theme) document.documentElement.dataset.theme = p.theme;
+    } catch (e) {}
+  </script>
+  <!-- Polices de la direction artistique. Hors ligne, des polices système prennent le relais. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="jeu.css">
+</head>
+<!-- Le jeu (spécification : docs/jeu/spec-jeu-n1.md). Le même plateau que la démo, mais c'est l'équipe qui joue :
+     le moteur de règles (js/moteur.js) décide de ce qui est possible, l'écran (js/jeu.js) le montre. -->
+<body class="mode-jeu">
+  <div class="ecran">
+    <header class="barre-haut">
+      <div class="marque">
+        <span class="marque-logo" id="marque-logo" aria-hidden="true"></span>
+        <span class="marque-nom" data-texte="jeu.titre"></span>
+      </div>
+
+      <div class="temps" id="temps" aria-live="polite"></div>
+
+      <div class="boutons">
+        <div class="boucles-entete" id="boucles-entete"></div>
+        <button class="bouton bouton-texte" id="bouton-nouvelle" data-texte="bouton.nouvelle"></button>
+        <button class="bouton bouton-texte" id="bouton-glossaire" data-texte="bouton.glossaire"></button>
+        <button class="bouton bouton-texte" id="bouton-langue" data-texte="bouton.langue"></button>
+        <button class="bouton" id="bouton-son">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="icone-trait" d="M4 9h4l5-4v14l-5-4H4z"/>
+            <path class="icone-trait son-on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
+            <path class="icone-trait son-off" d="M16 9l5 6M21 9l-5 6"/>
+          </svg>
+        </button>
+        <button class="bouton" id="bouton-theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="theme-soleil">
+              <circle class="icone-trait" cx="12" cy="12" r="4.5"/>
+              <path class="icone-trait" d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+            </g>
+            <path class="icone-trait theme-lune" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="zone">
+      <div class="plateau-cadre">
+        <svg id="plateau" class="plateau" role="img" aria-label="Plateau de l'orbite d'itération"></svg>
+        <div id="couche-cartes" class="couche-cartes"></div>
+        <!-- Le panneau d'actions du temps en cours (js/panneau-jeu.js) : ce que l'équipe peut faire maintenant. -->
+        <section class="jeu-panneau" id="jeu-panneau" aria-live="polite"></section>
+      </div>
+      <aside class="tableau" id="tableau"></aside>
+    </main>
+
+    <footer class="barre-lecture barre-jeu">
+      <!-- K6, le maître de jeu : tuteur au cycle 1, discret ensuite. -->
+      <div class="guide">
+        <img class="guide-k6 pixel" id="guide-k6" src="../../assets/personnages/k6-visiere-tete.png" alt="">
+        <div class="guide-bulle">
+          <span class="guide-nom" data-texte="guide.nom"></span>
+          <span class="guide-texte" id="guide-texte"></span>
+        </div>
+      </div>
+      <div class="jeu-controles">
+        <!-- Le chrono du cycle : 25 min au cycle 1, puis 20 min. À la sonnerie, Release avec ce qui est prêt. -->
+        <div class="chrono" id="chrono">
+          <span class="chrono-icone" aria-hidden="true">⏱</span>
+          <span class="chrono-temps" id="chrono-temps">25:00</span>
+          <button class="bouton chrono-pause" id="chrono-pause"></button>
+        </div>
+        <button class="bouton bouton-texte" id="bouton-panneau" data-texte="jeu.panneau.ouvrir"></button>
+        <button class="bouton bouton-suivant" id="bouton-suivant"></button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/scenario-studio.js"></script>
+  <script src="js/plateau.js"></script>
+  <script src="js/schemas-feedback.js"></script>
+  <script src="js/logo-star-squadron.js"></script>
+  <script src="js/logo-orbit.js"></script>
+  <script src="js/glossaire.js"></script>
+  <script src="js/tableau-de-bord.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/moteur.js"></script>
+  <script src="js/panneau-jeu.js"></script>
+  <script src="js/jeu.js"></script>
+</body>
+</html>

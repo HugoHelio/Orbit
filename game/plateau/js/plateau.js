@@ -697,8 +697,9 @@
     if (!estCorrectif(f)) return base;
     return Object.assign({}, base, { efforts: 1, etoiles: 0, correctif: true, ideeGamer: false });
   }
-  function estCorrectif(f) { return /-c$/.test(f); }
-  function idBase(f) { return f.replace(/-c$/, ""); }
+  // Un correctif : « F06-c », puis « F06-c2 » si la même fonctionnalité en a un deuxième (moteur de règles).
+  function estCorrectif(f) { return /-c\d*$/.test(f); }
+  function idBase(f) { return f.replace(/-c\d*$/, ""); }
   function nomF(f) {
     return estCorrectif(f) ? t("ticket.correctif.nom").replace("{nom}", t("f." + idBase(f))) : t("f." + f);
   }
@@ -895,7 +896,9 @@
   // un effort de PIX, une carte du paquet Humain sous un effort humain (GDD 0.34), dans l'ordre.
   function indexEffortCarte(v, k) {
     const cartes = v.cartesTest || [];
-    const humaine = (c) => { const d = c && S.cartes.test.find((x) => x.id === c.id); return !!d && d.paquet === "humain"; };
+    // Le jeu (moteur de règles) dit lui-même sous quel effort est chaque carte.
+    if (cartes[k] && cartes[k].effort !== undefined) return cartes[k].effort;
+    const humaine =(c) => { const d = c && S.cartes.test.find((x) => x.id === c.id); return !!d && d.paquet === "humain"; };
     const genre = humaine(cartes[k]) ? "humain" : "pix";
     const rang = cartes.slice(0, k).filter((c) => humaine(c) === (genre === "humain")).length;
     const efforts = (v.efforts || []).map((q, i) => (q === genre ? i : -1)).filter((i) => i >= 0);
