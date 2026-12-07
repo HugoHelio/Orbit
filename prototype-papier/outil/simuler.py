@@ -287,7 +287,8 @@ class Partie:
             vise_must = not self.jouable() and f["id"] in self.cru_must
             if f["id"] in en_pix or self.done(f) or (not vise_must and self.r.random() > p["pix"]):
                 continue
-            detail = c > 1 and self.r.random() < p["detail"]
+            # GDD 0.38 : des specs détaillées seulement pour une fonctionnalité de 2 efforts ou plus.
+            detail = c > 1 and f["blocs"] >= 2 and self.r.random() < p["detail"]
             cb = 2 if detail else 1
             qui = "CP" if pa["CP"] >= cb else ("D" if pa["D"] - res["D"] >= cb else None)
             if not qui:

@@ -241,6 +241,21 @@ Avec 3 surprises dans un paquet de 27, une équipe en tire de 0,3 à 1 par parti
 
 **Ce qu'on en retient.** Le classement ne change pas (seuls les élèves sérieux et les perfectionnistes, très proches, échangent leur place). Les surprises aident un peu les équipes qui publient sans vérifier (leurs défauts finissent par être signalés et réparés) et coûtent un peu aux équipes prudentes (la carte surprise prend la place d'une carte utile et ne trouve rien) : de −4 % à +6 %. **Retenu : 3 cartes Surprise.** Leur nombre est un réglage commode pour la suite.
 
+## Étude v10 : des specs détaillées seulement pour les grosses fonctionnalités (7 décembre 2026, GDD 0.38)
+
+Les specs détaillées (2 heures, 2 cartes Qualité dont on garde la meilleure) ne sont plus possibles pour une fonctionnalité d'un seul effort : 2 heures de specs pour 2 heures de code n'ont pas de sens. 3 000 parties par stratégie :
+
+| Stratégie | Avant (0.37) | Après (0.38) | Écart |
+|---|---|---|---|
+| Les fonceurs | 1 289 | 1 270 | −1,5 % |
+| Les élèves sérieux | 2 666 | 2 655 | −0,4 % |
+| Les perfectionnistes | 2 625 | 2 638 | +0,5 % |
+| Le chef de projet débordé | 1 151 | 1 175 | +2,1 % |
+| Les artistes | 1 736 | 1 740 | +0,2 % |
+| L'équipe experte | 2 950 | 2 948 | −0,1 % |
+
+**Ce qu'on en retient.** Rien ne bouge au-delà du hasard, et le classement ne change pas : les équipes réservaient déjà, en pratique, leurs specs détaillées aux grosses fonctionnalités. La règle est plus logique pour les joueurs, sans coût d'équilibrage.
+
 ## Historique : la version 1 de l'étude
 
 La première étude utilisait des robots à stratégie fixe et a conduit à 4 réglages :

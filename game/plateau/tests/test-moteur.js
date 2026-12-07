@@ -46,6 +46,9 @@ console.log("1. La démo rejouée");
   faire(e, "passer");
   faire(e, "assigner", { ticket: "F09", par: "pix" });
   faire(e, "assigner", { ticket: "F13", par: "pix" });
+  // GDD 0.38 : des specs détaillées seulement pour une fonctionnalité de 2 efforts ou plus.
+  egal(Moteur.raison(e, "prompt", { ticket: "F09", niveau: "detaille", role: "chef" }), "raison.specsDetailleesPetit", "pas de specs détaillées pour F09 (1 effort)");
+  egal(Moteur.raison(e, "prompt", { ticket: "F13", niveau: "detaille", role: "chef" }), null, "specs détaillées possibles pour F13 (2 efforts)");
   for (const f of ["F02", "F07", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
   faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });

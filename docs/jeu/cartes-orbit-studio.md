@@ -134,7 +134,7 @@ Pour chaque effort produit par PIX, une carte Qualité est glissée **face cach�
 - *Bug bloquant :* « Le jeu plante au deuxième niveau. » / « Le jeu se fige quand on tire trop vite. »
 - *Bug mineur :* « Le score se fige, puis repart n'importe comment. » / « L'alien touché met une seconde à disparaître. » / « Le vaisseau traverse parfois les aliens. Comme un fantôme. »
 
-*Probabilités pour l'équilibrage : un effort de PIX a 25 % de risque de bug avec un prompt simple (5 sur 20), environ 6 % avec un prompt détaillé.*
+*Probabilités pour l'équilibrage : un effort de PIX a 25 % de risque de bug avec des specs et un prompt simples (5 sur 20), environ 6 % avec des specs détaillées (GDD 0.38 : seulement pour une fonctionnalité de 2 efforts ou plus).*
 
 ### Le paquet Contrôle Qualité développeurs (20 cartes, GDD 0.34)
 

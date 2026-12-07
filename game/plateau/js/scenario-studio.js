@@ -78,7 +78,9 @@ window.SCENARIO = {
     coutAgent: 1,              // un effort de PIX ou un test de SCAN coûte 1 token
     pixCapacite: 3,            // efforts de PIX par cycle (les efforts en trop attendent)
     scanCapacite: 4,           // tests de SCAN par cycle
-    prompt: { simple: 1, detaille: 2 },   // heures ; un prompt détaillé tire 2 cartes Qualité, on garde la meilleure
+    prompt: { simple: 1, detaille: 2 },   // heures ; des specs détaillées tirent 2 cartes Qualité, on garde la meilleure
+    specsDetailleesDes: 2,     // GDD 0.38 : specs détaillées seulement pour une fonctionnalité de 2 efforts ou plus
+                               // (4 ou 6 heures de code pour un développeur ; pour 2 heures de code, pas 2 heures de specs)
     triParHeure: 2,            // le chef de projet trie 2 cartes Feedback par heure
     // GDD 0.37 : un défaut publié se répare par un ticket correctif. Seul le bug bloquant (le crash) en crée un
     // tout de suite (« bloquant ») ; un bug mineur ou un Pas fun attend qu'une carte Feedback le signale.
@@ -314,7 +316,8 @@ window.SCENARIO = {
       "jeu.info.score": "Score : {n}",
       "jeu.detail.taille": "{efforts} effort(s) · {etoiles} · {lettre}",
       "jeu.detail.attendPrompt": "Pour PIX : il attend ses specs et son prompt.",
-      "jeu.detail.promptEcrit": "Prompt {niveau} écrit : PIX s'y mettra au Build.",
+      "jeu.detail.promptEcrit.simple": "Specs et prompt écrits : PIX s'y mettra au Build.",
+      "jeu.detail.promptEcrit.detaille": "Specs détaillées et prompt écrits : PIX s'y mettra au Build.",
       "jeu.niveau.simple": "simple",
       "jeu.niveau.detaille": "détaillé",
       "jeu.detail.avancement": "{faits} / {total} efforts codés",
@@ -365,8 +368,10 @@ window.SCENARIO = {
       "jeu.detail.efforts": "{n} effort(s)",
       "jeu.b.pix": "PIX · {n} token(s)",
       "jeu.b.resp": "{lettre} {nom} · {h} h",
-      "jeu.b.prompt.simple": "Prompt simple · {nom} · {h} h",
-      "jeu.b.prompt.detaille": "Prompt détaillé · {nom} · {h} h",
+      "jeu.b.prompt.simple": "Specs et prompt · {nom} · {h} h",
+      "jeu.b.prompt.detaille": "Specs détaillées · {nom} · {h} h",
+      "jeu.b.prompt.simple.titre": "Clarifier les specs de la fonctionnalité, puis écrire le prompt de PIX.",
+      "jeu.b.prompt.detaille.titre": "Des specs plus précises pour une grosse fonctionnalité : PIX fait moins de bugs.",
       "jeu.b.coder": "Coder un effort · {nom} · {h} h",
       "jeu.b.scan": "SCAN effort {n} · 1 token",
       "jeu.b.review": "Review effort {n} · {nom} · 1 h",
@@ -406,7 +411,7 @@ window.SCENARIO = {
       "jeu.k6.depart.1": "Bonjour, je suis K6. Je vous guide pendant ce premier cycle. Lisez la carte au centre, page par page, puis lancez le chrono.",
       "jeu.k6.depart": "Nouveau cycle. Lisez le message de Vera, puis lancez le chrono.",
       "jeu.k6.c1.brief": "Étape 1 sur 6 : le Brief. Objectif : choisir par quoi commencer. Vera veut un jeu jouable : mettez au Backlog les idées qui le rendent jouable (5 places, le haut part en premier). Prêts ? « Passer au Planning », en bas de la zone d'action.",
-      "jeu.k6.c1.planning": "Étape 2 sur 6 : le Planning. Objectif : décider qui fait quoi. Pour chaque ticket du Backlog, deux choix. PIX, l'agent codeur, va vite et coûte des tokens, mais il lui faut des specs et un prompt (1 ou 2 heures du chef de projet ou du designer). Ou son responsable, un développeur de l'équipe : 2 heures par effort.",
+      "jeu.k6.c1.planning": "Étape 2 sur 6 : le Planning. Objectif : décider qui fait quoi. Pour chaque ticket du Backlog, deux choix. PIX, l'agent codeur, va vite et coûte des tokens, mais il lui faut des specs et un prompt (1 heure du chef de projet ou du designer ; pour une grosse fonctionnalité, des specs détaillées en 2 heures le rendent plus fiable). Ou son responsable, un développeur de l'équipe : 2 heures par effort.",
       "jeu.k6.c1.build": "Étape 3 sur 6 : le Build. Objectif : coder les tickets. Chaque développeur clique sur « Coder » (ou sur le ticket) pour ses efforts, 2 heures chacun. PIX code tout seul les tickets qui ont leur prompt.",
       "jeu.k6.c1.test": "Étape 4 sur 6 : le Test. Objectif : vérifier, avant de publier, que ça marche et que c'est fun. Au premier cycle, tout ce qui est fini passe : vous apprendrez à vérifier au cycle 2.",
       "jeu.k6.c1.release": "Étape 5 sur 6 : la Release. Objectif : sortir une nouvelle version du jeu pour les gamers. Choisissez ce que vous publiez : ce qui n'est pas publié ne rapporte rien.",
@@ -429,6 +434,7 @@ window.SCENARIO = {
       "raison.dejaFini": "Tous les efforts sont déjà codés.",
       "raison.dejaTeste": "La version est déjà testée.",
       "raison.dejaUnPrompt": "Il a déjà un prompt.",
+      "raison.specsDetailleesPetit": "Des specs détaillées, seulement pour une fonctionnalité de 2 efforts ou plus.",
       "raison.dejaVerifie": "Déjà vérifié.",
       "raison.partieFinie": "La partie est finie.",
       "raison.pasAssezDHeures.chef": "Le chef de projet n'a plus assez d'heures.",
@@ -1147,7 +1153,8 @@ window.SCENARIO = {
       "jeu.info.score": "Score: {n}",
       "jeu.detail.taille": "{efforts} effort(s) · {etoiles} · {lettre}",
       "jeu.detail.attendPrompt": "For PIX: waiting for its specs and prompt.",
-      "jeu.detail.promptEcrit": "{niveau} prompt written: PIX will work on it at Build.",
+      "jeu.detail.promptEcrit.simple": "Specs and prompt written: PIX will work on it at Build.",
+      "jeu.detail.promptEcrit.detaille": "Detailed specs and prompt written: PIX will work on it at Build.",
       "jeu.niveau.simple": "Simple",
       "jeu.niveau.detaille": "Detailed",
       "jeu.detail.avancement": "{faits} / {total} efforts coded",
@@ -1198,8 +1205,10 @@ window.SCENARIO = {
       "jeu.detail.efforts": "{n} effort(s)",
       "jeu.b.pix": "PIX · {n} token(s)",
       "jeu.b.resp": "{lettre} {nom} · {h} h",
-      "jeu.b.prompt.simple": "Simple prompt · {nom} · {h} h",
-      "jeu.b.prompt.detaille": "Detailed prompt · {nom} · {h} h",
+      "jeu.b.prompt.simple": "Specs and prompt · {nom} · {h} h",
+      "jeu.b.prompt.detaille": "Detailed specs · {nom} · {h} h",
+      "jeu.b.prompt.simple.titre": "Clarify the feature's specs, then write PIX's prompt.",
+      "jeu.b.prompt.detaille.titre": "More precise specs for a big feature: PIX makes fewer bugs.",
       "jeu.b.coder": "Code one effort · {nom} · {h} h",
       "jeu.b.scan": "SCAN effort {n} · 1 token",
       "jeu.b.review": "Review effort {n} · {nom} · 1 h",
@@ -1238,7 +1247,7 @@ window.SCENARIO = {
       "jeu.k6.depart.1": "Hello, I'm K6. I'll guide you through this first cycle. Read the card in the middle, page by page, then start the timer.",
       "jeu.k6.depart": "New cycle. Read Vera's message, then start the timer.",
       "jeu.k6.c1.brief": "Step 1 of 6: the Brief. Goal: choose where to start. Vera wants a playable game: put the ideas that make it playable in the Backlog (5 slots, the top goes first). Ready? “Go to Planning”, at the bottom of the action zone.",
-      "jeu.k6.c1.planning": "Step 2 of 6: Planning. Goal: decide who does what. For each ticket in the Backlog, two choices. PIX, the coding agent, is fast and costs tokens, but it needs specs and a prompt (1 or 2 hours from the project manager or the designer). Or its owner, a developer on the team: 2 hours per effort.",
+      "jeu.k6.c1.planning": "Step 2 of 6: Planning. Goal: decide who does what. For each ticket in the Backlog, two choices. PIX, the coding agent, is fast and costs tokens, but it needs specs and a prompt (1 hour from the project manager or the designer; for a big feature, detailed specs in 2 hours make it more reliable). Or its owner, a developer on the team: 2 hours per effort.",
       "jeu.k6.c1.build": "Step 3 of 6: the Build. Goal: code the tickets. Each developer clicks “Code” (or the ticket) for their efforts, 2 hours each. PIX codes the tickets that have their prompt on its own.",
       "jeu.k6.c1.test": "Step 4 of 6: the Test. Goal: check, before publishing, that it works and that it's fun. In the first cycle, everything that's done passes: you'll learn to check in cycle 2.",
       "jeu.k6.c1.release": "Step 5 of 6: the Release. Goal: ship a new version of the game to the gamers. Choose what you publish: what isn't published earns nothing.",
@@ -1261,6 +1270,7 @@ window.SCENARIO = {
       "raison.dejaFini": "All efforts are already coded.",
       "raison.dejaTeste": "The version is already tested.",
       "raison.dejaUnPrompt": "It already has a prompt.",
+      "raison.specsDetailleesPetit": "Detailed specs only for a feature of 2 efforts or more.",
       "raison.dejaVerifie": "Already checked.",
       "raison.partieFinie": "The game is over.",
       "raison.pasAssezDHeures.chef": "The project manager doesn't have enough hours left.",

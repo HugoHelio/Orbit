@@ -393,14 +393,17 @@
     });
     const prompts = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => !tk.prompt).map((tk) => {
       const b = [];
-      ["simple", "detaille"].forEach((niveau) => ["chef", "designer"].forEach((role) => b.push({
+      // Des specs détaillées ne sont proposées que pour une grosse fonctionnalité (GDD 0.38).
+      const niveaux = tk.total >= R.specsDetailleesDes ? ["simple", "detaille"] : ["simple"];
+      niveaux.forEach((niveau) => ["chef", "designer"].forEach((role) => b.push({
         texte: t2("jeu.b.prompt." + niveau, { nom: NOM(role), h: R.prompt[niveau] }), genre: "prompt",
+        titre: t("jeu.b.prompt." + niveau + ".titre"),
         raison: peut("prompt", { ticket: tk.id, niveau, role }), action: () => agir("prompt", { ticket: tk.id, niveau, role })
       })));
       return ligneTicket(tk, t("jeu.detail.attendPrompt"), b);
     });
     const prets = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => tk.prompt)
-      .map((tk) => ligneTicket(tk, t2("jeu.detail.promptEcrit", { niveau: t("jeu.niveau." + tk.prompt) }), []));
+      .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + tk.prompt), []));
     const charge = chargePix();
     const infos = infosEquipe();
     infos.push({ texte: t2("jeu.info.pix", { n: charge, cap }), genre: charge > cap ? "alerte" : "pix" });

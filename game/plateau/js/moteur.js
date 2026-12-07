@@ -18,7 +18,7 @@
   "use strict";
 
   const TEMPS = ["brief", "planning", "build", "test", "release", "review"];
-  // Pour garder la meilleure de 2 cartes (prompt détaillé) : plus le rang est bas, mieux c'est.
+  // Pour garder la meilleure de 2 cartes (specs détaillées) : plus le rang est bas, mieux c'est.
   const RANG = { ok: 0, mineur: 1, bloquant: 2 };
   const ROLES = ["chef", "designer", "programmeur"];
 
@@ -375,6 +375,8 @@
       if (a.role !== "chef" && a.role !== "designer") return "raison.promptParChefOuDesigner";
       const cout = R.prompt[a.niveau];
       if (!cout) return "raison.choixInconnu";
+      // GDD 0.38 : des specs détaillées (2 heures) seulement pour une grosse fonctionnalité (2 efforts ou plus).
+      if (a.niveau === "detaille" && t.total < R.specsDetailleesDes) return "raison.specsDetailleesPetit";
       if (etat.heures[a.role] < cout) return "raison.plusDHeure." + a.role;
       return null;
     },
@@ -394,7 +396,7 @@
     const paquet = qui === "pix" ? "pix" : "humain";
     let carte = piocher(etat, paquet);
     if (detaille && carte) {
-      // Prompt détaillé : 2 cartes, on garde la meilleure ; l'autre retourne sous le paquet.
+      // Specs détaillées : 2 cartes, on garde la meilleure ; l'autre retourne sous le paquet.
       const autre = piocher(etat, paquet);
       if (autre) {
         if (RANG[resultat(autre)] < RANG[resultat(carte)]) {
