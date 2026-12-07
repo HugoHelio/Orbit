@@ -710,6 +710,8 @@
     const g = el("g", { class: "tuile " + classe + (d.ideeGamer ? " idee-gamer" : "") + (d.correctif ? " correctif" : ""), "data-f": f, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, parent);
     el("rect", { x: 0, y: 0, width: l, height: TUILE.h, rx: 8, class: "tuile-fond" }, g);
     el("path", { d: `M8,0 H32 V${TUILE.h} H8 Q0,${TUILE.h} 0,${TUILE.h - 8} V8 Q0,0 8,0 Z`, class: "tuile-talon" + (d.ideeGamer ? " gamer" : "") + (d.correctif ? " correctif" : "") }, g);
+    // La bordure par-dessus le talon : le talon coloré ne mord plus sur elle (comme le contour des tickets).
+    el("rect", { x: 0, y: 0, width: l, height: TUILE.h, rx: 8, class: "tuile-contour" }, g);
     el("text", { x: 16, y: 17, class: "tuile-id", "text-anchor": "middle", texte: idBase(f) }, g);
     el("text", { x: 16, y: 32, class: "tuile-lettre", "text-anchor": "middle", texte: t("role." + d.resp + ".court") }, g);
     el("text", { x: 39, y: 17, class: "tuile-nom", texte: abreger(nomF(f), l > 150 ? 17 : 15) }, g);

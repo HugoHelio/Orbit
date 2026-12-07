@@ -424,16 +424,17 @@ html, body {
 .plateau.glisse-en-cours .zone-fond { stroke: var(--agent); stroke-width: 3; stroke-dasharray: 8 6; }
 .plateau.depuis-backlog .couloir { opacity: 0.22; stroke: var(--agent); }
 .plateau .etiquette-file.aide { font-size: 11.5px; font-style: italic; }
-.tuile-fond { fill: var(--surface); stroke: var(--line); stroke-width: 1.6; }
-[data-theme="sombre"] .tuile-fond { stroke: var(--accent); }
+.tuile-fond { fill: var(--surface); }
+.tuile-contour { fill: none; stroke: var(--line); stroke-width: 1.6; }
+[data-theme="sombre"] .tuile-contour { stroke: var(--accent); }
 .tuile-talon { fill: var(--accent); }
 .plateau .tuile-id { font-size: 11px; font-weight: 900; fill: var(--sur-accent); }
 .plateau .tuile-lettre { font-size: 10px; font-weight: 900; fill: var(--sur-accent); }
 .plateau .tuile-nom { font-size: 12px; font-weight: 700; }
 .tuile-talon.gamer, .ticket-talon.gamer { fill: var(--sun); }
 .plateau .tuile-talon.gamer + .tuile-id, .plateau .ticket-talon.gamer ~ .ticket-id { fill: var(--ink); }
-.tuile:hover .tuile-fond, .tuile:focus .tuile-fond { stroke: var(--agent); stroke-width: 2.5; }
-.tuile.nouvelle .tuile-fond { stroke: var(--sun); stroke-width: 3; animation: pulsation-tuile 1.2s ease-in-out 4; }
+.tuile:hover .tuile-contour, .tuile:focus .tuile-contour { stroke: var(--agent); stroke-width: 2.5; }
+.tuile.nouvelle .tuile-contour { stroke: var(--sun); stroke-width: 3; animation: pulsation-tuile 1.2s ease-in-out 4; }
 @keyframes pulsation-tuile { 50% { stroke-width: 6; } }
 /* Pas de déplacement CSS sur les groupes SVG (il écraserait leur position) : un simple fondu. */
 .ticket.compact.nouveau { animation: fondu 0.4s ease-out; }
