@@ -5,14 +5,21 @@
 //
 // contenu = {
 //   titre, aide,                       // l'en-tête : le temps et ce qu'on y fait
-//   infos: [texte, ...],               // de petites pastilles (heures, tokens, PIX…)
+//   infos: [texte, ...],               // de petites pastilles (ce que le dashboard ne dit pas : la charge de PIX, les tests de SCAN)
 //   sections: [{ titre, vide, lignes: [{ id, nom, detail, correctif, gamer, marque,
-//                                       boutons: [{ texte, action, raison, genre, choisi }] }] }],
-//   pied: [{ texte, action, principal }]
+//                                       boutons: [{ texte, titre, action, raison, genre, choisi }] }] }],
+//   Une section « compacte » tient chaque ticket sur une ligne, pour voir toute la liste d'un coup :
+//   { compacte: true, lignes: [{ rang, id, nom, gamer, etoiles, efforts, lettre, action, raison, boutons }] }
+//   (action : un clic sur la ligne entière ; les boutons sont de petites pastilles à droite).
+//   pied: [{ texte, action, principal }],
+//   suivant: { texte, aide, action, raison }   // le bouton du temps suivant, toujours visible en bas du panneau
 // }
 
 (function () {
-  let racine, t, reduit = false, occupe = false;
+  let racine, t, reduit = false, occupe = false, attente = null;
+
+  // Les flèches pointent où va le bord du panneau : réduit, il se replie vers la droite, contre le dashboard.
+  const FLECHE = { ouvert: "›", reduit: "‹" };
 
   function h(tag, classe, texte, parent) {
     const e = document.createElement(tag);
@@ -35,27 +42,51 @@
 
   function bouton(parent, b) {
     const e = h("button", "jeu-choix" + (b.genre ? " jeu-choix-" + b.genre : "") + (b.choisi ? " choisi" : ""), b.texte, parent);
+    if (b.titre) e.title = b.titre;
     if (b.raison) {
       e.disabled = true;
       e.classList.add("grise");
-      e.title = b.raison;
+      if (b.raison.trim()) e.title = b.raison;
     } else {
-      e.addEventListener("click", () => { if (!occupe && b.action) b.action(); });
+      e.addEventListener("click", (evt) => { evt.stopPropagation(); if (!occupe && b.action) b.action(); });
     }
     return e;
+  }
+
+  // Une ligne compacte : [rang] [F09] Grille d'aliens ★★ ▭ P [pastilles]
+  function ligneCompacte(parent, l) {
+    const ligne = h("div", "jeu-compacte" + (l.gamer ? " gamer" : "") + (l.action && !l.raison ? " cliquable" : ""), undefined, parent);
+    if (l.rang) h("span", "jeu-compacte-rang", l.rang, ligne);
+    h("span", "jeu-compacte-id", l.id, ligne);
+    h("span", "jeu-compacte-nom", l.nom, ligne).title = l.nom;   // le nom entier au survol, s'il est coupé
+    const meta = h("span", "jeu-compacte-meta", undefined, ligne);
+    h("span", "jeu-compacte-etoiles", "★".repeat(l.etoiles || 0), meta);
+    const cases = h("span", "jeu-compacte-efforts", undefined, meta);
+    if (l.titreEfforts) cases.title = l.titreEfforts;
+    for (let i = 0; i < (l.efforts || 0); i++) h("span", "jeu-compacte-case", undefined, cases);
+    if (l.lettre) h("span", "jeu-compacte-lettre", l.lettre, meta);
+    const boutons = h("span", "jeu-compacte-boutons", undefined, ligne);
+    (l.boutons || []).forEach((b) => bouton(boutons, b).classList.add("pastille"));
+    if (l.action && !l.raison) {
+      ligne.tabIndex = 0;
+      ligne.setAttribute("role", "button");
+      const go = () => { if (!occupe) l.action(); };
+      ligne.addEventListener("click", go);
+      ligne.addEventListener("keydown", (evt) => { if (evt.key === "Enter" || evt.key === " ") { evt.preventDefault(); go(); } });
+    } else if (l.raison && l.raison.trim()) ligne.title = l.raison;
   }
 
   function montrer(c) {
     racine.innerHTML = "";
     racine.classList.toggle("reduit", reduit);
     const entete = h("div", "jeu-entete", undefined, racine);
-    h("span", "aig-icone", "⑂", entete);
     const textes = h("div", "jeu-entete-textes", undefined, entete);
+    h("span", "zone-etiquette", t("jeu.zone.action"), textes);
     h("span", "aig-titre", c.titre, textes);
     if (c.aide) h("span", "jeu-aide", c.aide, textes);
     const infos = h("div", "jeu-infos", undefined, entete);
     (c.infos || []).forEach((i) => h("span", "jeu-info" + (i.genre ? " jeu-info-" + i.genre : ""), i.texte, infos));
-    const replier = h("button", "jeu-replier", reduit ? "▴" : "▾", entete);
+    const replier = h("button", "jeu-replier", reduit ? FLECHE.reduit : FLECHE.ouvert, entete);
     replier.title = t(reduit ? "jeu.panneau.ouvrir" : "jeu.panneau.reduire");
     replier.addEventListener("click", () => basculer());
 
@@ -65,6 +96,11 @@
       if (s.titre) h("h3", "jeu-section-titre", s.titre, sec);
       if (!s.lignes || !s.lignes.length) {
         if (s.vide) h("p", "jeu-vide", s.vide, sec);
+        return;
+      }
+      if (s.compacte) {
+        const liste = h("div", "jeu-liste-compacte", undefined, sec);
+        s.lignes.forEach((l) => ligneCompacte(liste, l));
         return;
       }
       s.lignes.forEach((l) => {
@@ -79,6 +115,18 @@
         (l.boutons || []).forEach((b) => bouton(boutons, b));
       });
     });
+    // Le bouton du temps suivant : en bas, hors du défilement. Panneau réduit, il reste en flèche seule.
+    if (c.suivant) {
+      const zone = h("div", "jeu-suivant", undefined, racine);
+      if (c.suivant.aide) h("p", "jeu-suivant-aide", c.suivant.aide, zone);
+      const b = h("button", "couche-bouton jeu-suivant-bouton", c.suivant.texte, zone);
+      const court = h("button", "jeu-suivant-court", "→", racine);
+      court.title = c.suivant.texte;
+      [b, court].forEach((e) => {
+        if (c.suivant.raison) { e.disabled = true; e.title = c.suivant.raison; }
+        else e.addEventListener("click", () => { if (!occupe) c.suivant.action(); });
+      });
+    }
     if (c.pied && c.pied.length) {
       const pied = h("div", "jeu-pied", undefined, racine);
       c.pied.forEach((b) => {
@@ -86,15 +134,36 @@
         e.addEventListener("click", () => { if (!occupe && b.action) b.action(); });
       });
     }
+    dessinerAttente();
+  }
+
+  // Tant que le chrono n'est pas lancé (ou qu'il est en pause), un voile couvre le panneau : on voit les actions,
+  // mais l'équipe ne peut pas jouer. a = { texte, bouton: { texte, action } } ou null.
+  function attendre(a) {
+    attente = a;
+    dessinerAttente();
+  }
+
+  function dessinerAttente() {
+    racine.querySelectorAll(".jeu-attente").forEach((e) => e.remove());
+    racine.classList.toggle("en-attente", !!attente);
+    if (!attente) return;
+    const voile = h("div", "jeu-attente", undefined, racine);
+    const boite = h("div", "jeu-attente-boite", undefined, voile);
+    h("p", "jeu-attente-texte", attente.texte, boite);
+    if (attente.bouton) {
+      const b = h("button", "couche-bouton", attente.bouton.texte, boite);
+      b.addEventListener("click", attente.bouton.action);
+    }
   }
 
   function basculer(ouvrir) {
     reduit = ouvrir === undefined ? !reduit : !ouvrir;
     racine.classList.toggle("reduit", reduit);
     const r = racine.querySelector(".jeu-replier");
-    if (r) { r.textContent = reduit ? "▴" : "▾"; r.title = t(reduit ? "jeu.panneau.ouvrir" : "jeu.panneau.reduire"); }
+    if (r) { r.textContent = reduit ? FLECHE.reduit : FLECHE.ouvert; r.title = t(reduit ? "jeu.panneau.ouvrir" : "jeu.panneau.reduire"); }
     document.dispatchEvent(new CustomEvent("panneau:bascule", { detail: !reduit }));
   }
 
-  window.PanneauJeu = { init, montrer, basculer, verrouiller, estReduit: () => reduit };
+  window.PanneauJeu = { init, montrer, basculer, verrouiller, attendre, estReduit: () => reduit };
 })();

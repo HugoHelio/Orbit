@@ -22,6 +22,7 @@
 /* --- Le panneau d'actions ------------------------------------------------------------------ */
 
 .jeu-panneau {
+  position: relative;
   display: flex; flex-direction: column;
   min-height: 0; min-width: 0;
   background: var(--surface); color: var(--text);
@@ -33,11 +34,11 @@
 .jeu-panneau.reduit .jeu-aide,
 .jeu-panneau.reduit .jeu-entete-textes,
 .jeu-panneau.reduit .jeu-infos,
-.jeu-panneau.reduit .aig-icone { display: none; }
+.jeu-panneau.reduit .jeu-attente { display: none; }
 .jeu-panneau.reduit .jeu-entete { padding: 10px; justify-content: center; }
 
 .jeu-entete {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 8px 10px;
+  display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 8px 10px;
   padding: 12px 14px 10px; flex: none;
 }
 .jeu-entete-textes { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -56,11 +57,151 @@
 .jeu-replier {
   flex: none; width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
   border: 1px solid var(--line-soft); background: var(--surface-2); color: var(--text);
-  font-size: 15px; font-weight: 900;
+  font-size: 22px; font-weight: 900; line-height: 1; padding: 0 0 3px;
+}
+
+/* --- Les étiquettes des zones : « Zone d'action », « Dashboard » ---------------------------- */
+
+.zone-etiquette {
+  align-self: flex-start;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 2px 9px; border-radius: 999px;
+  background: var(--accent); color: var(--sur-accent);
+}
+.jeu-entete .zone-etiquette { margin-bottom: 4px; }
+.mode-jeu .tableau-entete { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Le dashboard se lit, on n'y clique pas : son étiquette est en encre, pas en couleur d'action. */
+.mode-jeu .tableau-entete .zone-etiquette { background: var(--text); color: var(--surface); }
+
+/* --- Le voile du panneau : tant que le chrono n'est pas lancé (ou en pause), on ne joue pas --- */
+
+.jeu-panneau.en-attente .jeu-corps { filter: grayscale(0.6); }
+.jeu-attente {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.jeu-attente-boite {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 16px 20px; border-radius: 16px; text-align: center;
+  background: var(--surface); box-shadow: var(--ombre); border: 1px solid var(--border);
+}
+.jeu-attente-texte { margin: 0; font-size: 15px; font-weight: 700; }
+.jeu-attente .couche-bouton { margin: 0; }
+
+/* --- La carte de départ d'un cycle, au centre du plateau ------------------------------------- */
+/* Elle ne couvre que la colonne du plateau : la zone d'action et le dashboard restent visibles. */
+
+.jeu-depart {
+  position: absolute; grid-column: 1 / 2; grid-row: 1 / 2; inset: 0; z-index: 4;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(13, 35, 41, 0.28);
+}
+.jeu-depart[hidden] { display: none; }
+.depart-carte {
+  width: min(640px, 100%); max-height: 100%; overflow: auto;
+  padding: 18px 30px 24px; border-radius: 22px; text-align: center;
+  background: var(--surface); color: var(--text); box-shadow: var(--ombre); border: 1px solid var(--border);
+  animation: avis-entree 0.4s ease-out;
+}
+.depart-intro { margin: 0 0 14px; font-size: 16px; line-height: 1.45; font-weight: 600; }
+.depart-sous-titre {
+  margin: 0 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.depart-zones {
+  list-style: none; margin: 0 0 12px; padding: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left;
+}
+.depart-zone { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
+.depart-zone div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.35; }
+.depart-zone strong { font-size: 14px; }
+.depart-sonnerie { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+
+/* Les repères numérotés : sur la carte, et sur chaque zone de l'écran pendant l'accueil du cycle 1. */
+.repere {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--sun); color: var(--ink); font-size: 14px; font-weight: 900;
+}
+.depart-c1 .jeu-depart::before,
+.depart-c1 .jeu-panneau::before,
+.depart-c1 .tableau::before,
+.depart-c1 .barre-jeu::before {
+  position: absolute; z-index: 5; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; box-shadow: var(--ombre);
+  background: var(--sun); color: var(--ink); font: 900 16px "Inter", sans-serif;
+}
+.depart-c1 .jeu-depart::before { content: "1"; top: 12px; right: 14px; }
+.depart-c1 .jeu-panneau::before { content: "2"; top: 10px; right: 54px; }
+.depart-c1 .tableau { position: relative; }
+.depart-c1 .tableau::before { content: "3"; top: 2px; right: 6px; }
+.depart-c1 .barre-jeu { position: relative; }
+.depart-c1 .barre-jeu::before { content: "4"; top: -12px; left: 12px; }
+
+/* Les pages suivantes : le message de Vera en grand, puis les idées et le Backlog. */
+.depart-vera { display: flex; gap: 18px; align-items: flex-start; margin: 10px 0 4px; text-align: left; }
+.depart-vera-portrait {
+  flex: none; width: 92px; height: 92px; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--accent); background: var(--surface-2);
+}
+.depart-vera-texte { margin: 0; padding: 14px 18px; border-radius: 4px 18px 18px 18px; background: var(--surface-2); }
+.depart-vera-texte p { margin: 0 0 8px; font-size: 19px; line-height: 1.45; font-weight: 600; }
+.depart-vera-qui { font-size: 13px; font-weight: 700; color: var(--accent-text); }
+.depart-defs { margin: 0 0 12px; display: grid; gap: 8px; text-align: left; }
+.depart-def { padding: 9px 14px; border-radius: 14px; background: var(--surface-2); }
+.depart-def dt { font-size: 15px; font-weight: 800; }
+.depart-def dd { margin: 2px 0 0; font-size: 14px; line-height: 1.4; }
+.depart-question { margin: 0; font-size: 16px; font-weight: 800; color: var(--accent-text); }
+.depart-pied { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; }
+.depart-pied .couche-bouton { margin: 0; }
+.depart-carte .depart-pied .annonce-appel { margin: 0; }
+.depart-retour { padding: 12px 18px; font-size: 15px; background: var(--surface-2); color: var(--text); }
+.depart-points { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.depart-point { width: 8px; height: 8px; border-radius: 50%; background: var(--line-soft); }
+.depart-point.actif { background: var(--accent); }
+
+/* --- Les lignes compactes (le Brief) : un ticket par ligne, toute la liste d'un coup d'œil --- */
+
+.jeu-liste-compacte { display: flex; flex-direction: column; gap: 4px; }
+.jeu-compacte {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 5px 6px 5px 8px; border-radius: 10px;
+  background: var(--surface-2); border: 1.5px solid transparent;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.jeu-compacte.cliquable { cursor: pointer; }
+.jeu-compacte.cliquable:hover, .jeu-compacte.cliquable:focus-visible { border-color: var(--accent); transform: translateX(-2px); outline: none; }
+.jeu-compacte-rang { flex: none; width: 16px; text-align: center; font-size: 12px; font-weight: 900; color: var(--text-muted); }
+.jeu-compacte-id {
+  flex: none; padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 800;
+  background: var(--accent); color: var(--sur-accent);
+}
+.jeu-compacte.gamer .jeu-compacte-id { background: var(--sun); color: var(--ink); }
+.jeu-compacte-nom { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jeu-compacte-meta { flex: none; display: flex; align-items: center; gap: 6px; }
+.jeu-compacte-etoiles { color: var(--sun); font-size: 12px; letter-spacing: -1px; }
+.jeu-compacte-efforts { display: flex; gap: 2px; }
+.jeu-compacte-case { width: 9px; height: 6px; border-radius: 2px; border: 1.5px solid var(--line); }
+.jeu-compacte-lettre {
+  min-width: 18px; height: 16px; padding: 0 3px; border-radius: 999px; display: grid; place-items: center;
+  font-size: 9.5px; font-weight: 900; border: 1.5px solid var(--sun);
+}
+.jeu-compacte-boutons { flex: none; display: flex; gap: 4px; }
+.jeu-choix.pastille { padding: 2px 8px; font-size: 12px; border-radius: 999px; border-width: 1.5px; }
+
+@media (max-height: 820px) {
+  .depart-vera-texte p { font-size: 17px; }
+  .depart-def { padding: 6px 12px; }
+  .depart-carte { padding: 12px 22px 16px; }
+  .depart-intro { font-size: 14px; margin-bottom: 10px; }
+  .depart-zone { padding: 7px 10px; }
+  .depart-pied { margin-top: 10px; }
+  .depart-carte .annonce-appel { padding: 10px 24px; font-size: 16px; }
 }
 
 .jeu-corps {
-  overflow: auto; min-height: 0;
+  flex: 1 1 auto; overflow: auto; min-height: 0;
   padding: 0 14px 12px;
   display: flex; flex-direction: column; gap: 12px;
 }
@@ -126,9 +267,22 @@
 .chrono.bientot:not(.arrete) .chrono-temps { animation: chrono-bat 1s ease-in-out infinite; }
 @keyframes chrono-bat { 50% { opacity: 0.55; } }
 
-.barre-lecture .bouton-suivant {
-  padding: 0 18px; background: var(--accent); color: var(--sur-accent);
-  font-weight: 800; font-size: 14px;
+/* --- Le bouton du temps suivant, en bas de la zone d'action ---------------------------------- */
+
+.jeu-suivant {
+  flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  padding: 10px 14px 14px; border-top: 1px solid var(--line-soft);
+}
+.jeu-suivant-aide { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); text-align: center; }
+.jeu-suivant .jeu-suivant-bouton { margin: 0; padding: 12px 18px; font-size: 16px; border-radius: 14px; }
+.jeu-suivant .jeu-suivant-bouton:disabled, .jeu-suivant-court:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Panneau réduit : la flèche seule, sous celle qui rouvre le panneau. */
+.jeu-suivant-court { display: none; }
+.jeu-panneau.reduit .jeu-suivant { display: none; }
+.jeu-panneau.reduit .jeu-suivant-court {
+  display: grid; place-items: center; align-self: center; margin-top: 6px;
+  width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--accent); color: var(--sur-accent); font-size: 18px; font-weight: 900;
 }
 .cache { display: none !important; }
 

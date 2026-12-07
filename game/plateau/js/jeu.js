@@ -70,8 +70,9 @@
     const options = { dernierCycle: R.chapitreGratuit };
     if (url.get("graine")) options.graine = +url.get("graine");
     etat = Moteur.nouvellePartie(S, options);
-    // Ce que l'écran garde avec la partie (le moteur l'ignore) : le chrono, ce que K6 a déjà dit, le choix de la Release.
-    etat.ecran = { chrono: dureeChrono(1), chronoEnPause: true, dits: [], selection: null };
+    // Ce que l'écran garde avec la partie (le moteur l'ignore) : le chrono, le dernier cycle dont le chrono a été lancé,
+    // ce que K6 a déjà dit, le choix de la Release.
+    etat.ecran = { chrono: dureeChrono(1), chronoEnPause: true, lance: 0, dits: [], selection: null };
     sauver();
   }
 
@@ -111,6 +112,14 @@
     Plateau.init(document.getElementById("plateau"), S, t);
     Plateau.basculerZones(zonesVoulues());
     TableauDeBord.init(document.getElementById("tableau"), S, t);
+    // Le dashboard se lit, on n'y clique pas : son étiquette le dit (la démo n'en a pas besoin).
+    const enteteTableau = document.querySelector("#tableau .tableau-entete");
+    if (enteteTableau) {
+      const e = document.createElement("span");
+      e.className = "zone-etiquette";
+      e.textContent = t("jeu.zone.dashboard");
+      enteteTableau.prepend(e);
+    }
 
     Plateau.poserIdees(etat.idees, cachees().length);
     Plateau.poserBacklog(etat.backlog);
@@ -147,8 +156,9 @@
     Plateau.majPioche("humain", etat.pioches.humain.length);
     Plateau.majPioche("fun", etat.pioches.fun.length);
 
-    // Vera parle au Brief.
-    Plateau.bulleVera(etat.temps === "brief" && !etat.fini && S.textes.fr["vera.V" + etat.cycle] ? "vera.V" + etat.cycle : null);
+    // Le message de Vera se lit en grand sur la carte de départ du cycle, pas dans une bulle du plateau
+    // (elle était trop petite pour être lue, et prenait la place des Idées).
+    Plateau.bulleVera(null);
 
     // Le tableau de bord et le bandeau du haut.
     TableauDeBord.afficherTemps(document.getElementById("temps"), etat.cycle, etat.temps);
@@ -164,7 +174,7 @@
     TableauDeBord.afficherBoucles(etat.historique.length, etat.fini ? null : etat.cycle);
 
     majPanneau();
-    majBarre();
+    majDepart();
   }
 
   // --- Agir : le moteur décide, l'écran anime, puis redessine -------------------------------
@@ -173,6 +183,7 @@
 
   async function agir(nom, args) {
     if (occupe) return;
+    if (bloque() && nom !== "sonnerie") return;
     const r = Moteur.agir(etat, nom, args);
     if (!r.ok) {
       avis(t(r.raison));
@@ -243,12 +254,14 @@
   function apresAction(nom, effets) {
     if (effets.some((e) => e.type === "temps" && e.temps === "brief")) {
       etat.ecran.chrono = dureeChrono(etat.cycle);
+      etat.ecran.chronoEnPause = true;
       etat.ecran.selection = null;
       sauver();
     }
     if (effets.some((e) => e.type === "fin")) etat.ecran.chronoEnPause = true;
     parlerDuTemps();
     majChrono();
+    majDepart();
   }
 
   // --- K6 : tuteur au cycle 1, discret ensuite ---------------------------------------------
@@ -257,7 +270,12 @@
   // ensuite, une phrase courte par temps.
   function messageK6() {
     if (etat.fini) return "jeu.k6.fin";
-    if (etat.temps === "review") return Moteur.mvp(etat) ? (etat.cycle === 1 ? "jeu.k6.c1.review.mvp" : "jeu.k6.review") : "jeu.k6.review.pasmvp";
+    if (!lance()) return etat.cycle === 1 ? "jeu.k6.depart.1" : "jeu.k6.depart";
+    // Au cycle 1, K6 présente chaque étape et son objectif (« Étape n sur 6 »), puis explique quoi faire.
+    if (etat.temps === "review") {
+      if (etat.cycle === 1) return Moteur.mvp(etat) ? "jeu.k6.c1.review.mvp" : "jeu.k6.c1.review.pasmvp";
+      return Moteur.mvp(etat) ? "jeu.k6.review" : "jeu.k6.review.pasmvp";
+    }
     if (etat.cycle === 1) return "jeu.k6.c1." + etat.temps;
     if (etat.cycle === 2 && t("jeu.k6.c2." + etat.temps) !== "jeu.k6.c2." + etat.temps) return "jeu.k6.c2." + etat.temps;
     return "jeu.k6." + etat.temps;
@@ -302,11 +320,9 @@
   const raison = (cle) => (cle ? t(cle) : null);
   const peut = (nom, args) => raison(Moteur.raison(etat, nom, args));
 
-  function infosEquipe() {
-    const infos = S.roles.map((r) => ({ texte: t2("jeu.info.heures", { nom: NOM(r), lettre: t("role." + r + ".court"), n: etat.heures[r] }), genre: "heures" }));
-    infos.push({ texte: t2("jeu.info.tokens", { n: etat.tokens, total: R.tokens }), genre: "tokens" });
-    return infos;
-  }
+  // Les pastilles du panneau ne répètent pas le dashboard (heures, tokens, gamers, note, score) :
+  // elles ne disent que ce qu'il ne montre pas (la charge de PIX au Planning, les tests de SCAN au Test).
+  function infosEquipe() { return []; }
 
   function ligneTicket(tk, detail, boutons) {
     const def = Plateau.def(tk.id || tk);
@@ -315,6 +331,14 @@
       id: Plateau.idBase(id), nom: Plateau.nomF(id), correctif: !!def.correctif, gamer: !!def.ideeGamer,
       detail: detail !== undefined ? detail : t2("jeu.detail.taille", { efforts: def.efforts, etoiles: "★".repeat(def.etoiles) || "—", lettre: t("role." + def.resp + ".court") }),
       boutons
+    };
+  }
+
+  function ligneCompacte(id) {
+    const d = Plateau.def(id);
+    return {
+      id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, etoiles: d.etoiles, efforts: d.efforts,
+      titreEfforts: t2("jeu.detail.efforts", { n: d.efforts }), lettre: t("role." + d.resp + ".court")
     };
   }
 
@@ -331,20 +355,24 @@
         }] : []
       });
     }
+    // Une ligne par ticket : on voit toutes les idées d'un coup. Un clic sur une idée l'envoie au Backlog.
     sections.push({
       titre: t2("jeu.section.backlog", { n: etat.backlog.length, max: R.backlogPlaces }),
-      vide: t("jeu.vide.backlog"),
-      lignes: etat.backlog.map((id, i) => ligneTicket(etat.tickets[id], undefined, [
-        { texte: "↑", raison: i === 0 ? " " : null, action: () => agir("ordonner", { ticket: id, place: i - 1 }) },
-        { texte: t("jeu.b.auxIdees"), raison: peut("versIdees", { ticket: id }), action: () => agir("versIdees", { ticket: id }) }
-      ]))
+      vide: t("jeu.vide.backlog"), compacte: true,
+      lignes: etat.backlog.map((id, i) => Object.assign(ligneCompacte(id), { rang: String(i + 1), boutons: [
+        { texte: "↑", titre: t("jeu.b.monter"), raison: i === 0 ? " " : null, action: () => agir("ordonner", { ticket: id, place: i - 1 }) },
+        { texte: t("jeu.b.auxIdees"), titre: t("jeu.b.auxIdees.titre"), raison: peut("versIdees", { ticket: id }), action: () => agir("versIdees", { ticket: id }) }
+      ] }))
     });
     sections.push({
       titre: t2("jeu.section.idees", { n: etat.idees.length }),
-      vide: t("jeu.vide.idees"),
-      lignes: etat.idees.map((f) => ligneTicket(f, undefined, [
-        { texte: t("jeu.b.auBacklog"), genre: "backlog", raison: peut("versBacklog", { f }), action: () => agir("versBacklog", { f }) }
-      ]))
+      vide: t("jeu.vide.idees"), compacte: true,
+      lignes: etat.idees.map((f) => {
+        const r = peut("versBacklog", { f }), action = () => agir("versBacklog", { f });
+        return Object.assign(ligneCompacte(f), { action, raison: r, boutons: [
+          { texte: t("jeu.b.auBacklog"), titre: t("jeu.b.auBacklog.titre"), genre: "backlog", raison: r, action }
+        ] });
+      })
     });
     return { titre: t("jeu.panneau.titre.brief"), aide: t("jeu.panneau.aide.brief"), infos: infosEquipe(), sections };
   }
@@ -449,7 +477,6 @@
       etat.ecran.selection = sel.includes(id) ? sel.filter((x) => x !== id) : sel.concat(id);
       sauver();
       majPanneau();
-      majBarre();
     };
     const lignes = pretsAPublier().map((tk) => {
       const pb = Moteur.problemesConnus(tk);
@@ -473,11 +500,7 @@
       const f = Plateau.idBase(id);
       return ligneTicket(id, t2("jeu.detail.etoilesLive", { n: Moteur.etoilesLive(etat, f) }), []);
     });
-    const infos = [
-      { texte: t2("jeu.info.gamers", { n: formater(etat.gamers) }), genre: "gamers" },
-      { texte: t2("jeu.info.note", { n: String(etat.note).replace(".", prefs.langue === "fr" ? "," : ".") }), genre: "note" },
-      { texte: t2("jeu.info.score", { n: formater(etat.score) }), genre: "score" }
-    ];
+    const infos = [];
     const nouvelles = etat.fileFeedback.length;
     const sections = [{ titre: t("jeu.section.publies"), vide: t("jeu.vide.publies"), lignes }];
     if (nouvelles) sections.push({ titre: t2("jeu.section.nouveauxFeedback", { n: nouvelles }), lignes: [], vide: t("jeu.feedback.prochainBrief") });
@@ -492,19 +515,21 @@
 
   const PANNEAUX = { brief: panneauBrief, planning: panneauPlanning, build: panneauBuild, test: panneauTest, release: panneauRelease, review: panneauReview };
 
-  function majPanneau() { PanneauJeu.montrer(PANNEAUX[etat.temps]()); }
-
-  // --- La barre du bas : le bouton « suivant » et le chrono ---------------------------------
-
-  function majBarre() {
-    const b = document.getElementById("bouton-suivant");
-    let cle = "jeu.suivant." + etat.temps;
-    if (etat.temps === "review" && etat.cycle >= etat.dernierCycle) cle = "jeu.suivant.fin";
-    if (etat.temps === "release") b.textContent = t2("jeu.suivant.release", { n: selection().length });
-    else b.textContent = t(cle);
-    b.disabled = etat.fini;
-    b.classList.toggle("cache", etat.fini);
+  function majPanneau() {
+    const c = PANNEAUX[etat.temps]();
+    if (!etat.fini) c.suivant = { texte: texteSuivant(), aide: t("jeu.suivant.aide." + etat.temps), action: suivant };
+    PanneauJeu.montrer(c);
   }
+
+  // --- Le bouton « suivant » (en bas de la zone d'action) et le chrono -----------------------
+
+  function texteSuivant() {
+    if (etat.temps === "release") return t2("jeu.suivant.release", { n: selection().length });
+    if (etat.temps === "review" && etat.cycle >= etat.dernierCycle) return t("jeu.suivant.fin");
+    return t("jeu.suivant." + etat.temps);
+  }
+
+  // Le bouton vit dans le panneau et se redessine avec lui ; tant qu'on ne joue pas, le voile du panneau le couvre.
 
   function suivant() {
     if (etat.temps === "release") agir("publier", { tickets: selection() });
@@ -513,6 +538,137 @@
 
   // Le chrono : il ne tourne que pendant les temps où l'on travaille (du Brief au Test).
   function chronoActif() { return !etat.fini && ["brief", "planning", "build", "test"].includes(etat.temps); }
+
+  // Le chrono du cycle a-t-il été lancé ? Tant qu'il ne l'est pas, ou qu'il est en pause, l'équipe ne joue pas.
+  function lance() { return (etat.ecran.lance || 0) >= etat.cycle; }
+  function bloque() { return chronoActif() && (!lance() || etat.ecran.chronoEnPause); }
+
+  function lancerChrono() {
+    etat.ecran.lance = etat.cycle;
+    etat.ecran.chronoEnPause = false;
+    sauver();
+    Sons.jouer("cycle");
+    majDepart();
+    majChrono();
+    parlerDuTemps();
+  }
+
+  function basculerPause() {
+    if (!lance()) return lancerChrono();
+    etat.ecran.chronoEnPause = !etat.ecran.chronoEnPause;
+    sauver();
+    majDepart();
+    majChrono();
+  }
+
+  // --- La carte de départ d'un cycle ---------------------------------------------------------
+  // Au cycle 1, elle accueille l'équipe et présente l'écran, zone par zone (des numéros s'affichent sur chaque zone).
+  // Aux cycles suivants, elle annonce la durée du cycle. Son bouton lance le chrono : alors seulement, on joue.
+
+  function element(tag, classe, texte, parent) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // La page de la carte de départ (cycle 1 : l'écran, le message de Vera, les idées et le Backlog).
+  let pageDepart = 0;
+
+  function messageVera() { return S.textes.fr["vera.V" + etat.cycle] ? t("vera.V" + etat.cycle) : null; }
+
+  function blocVera(parent) {
+    const msg = messageVera();
+    if (!msg) return;
+    const v = element("figure", "depart-vera", undefined, parent);
+    const img = element("img", "depart-vera-portrait pixel", undefined, v);
+    img.src = "../../assets/personnages/" + S.personnages.vera;
+    img.alt = "";
+    const txt = element("blockquote", "depart-vera-texte", undefined, v);
+    element("p", undefined, msg, txt);
+    element("figcaption", "depart-vera-qui", t("jeu.depart.vera.qui"), txt);
+  }
+
+  function boutonsDepart(parent, min, pages) {
+    const pied = element("div", "depart-pied", undefined, parent);
+    if (pageDepart > 0) {
+      const r = element("button", "couche-bouton secondaire depart-retour", "← " + t("jeu.depart.retour"), pied);
+      r.addEventListener("click", () => { pageDepart--; majDepart(true); });
+    }
+    if (pageDepart < pages - 1) {
+      const s = element("button", "couche-bouton annonce-appel", t("jeu.depart.suivant") + " →", pied);
+      s.addEventListener("click", () => { pageDepart++; majDepart(true); });
+    } else {
+      const b = element("button", "couche-bouton annonce-appel", t2("jeu.depart.lancer", { min }), pied);
+      b.addEventListener("click", () => { pageDepart = 0; lancerChrono(); });
+    }
+    if (pages > 1) {
+      const points = element("div", "depart-points", undefined, parent);
+      for (let i = 0; i < pages; i++) element("span", "depart-point" + (i === pageDepart ? " actif" : ""), undefined, points);
+    }
+  }
+
+  function majDepart(forcer) {
+    const carte = document.getElementById("jeu-depart");
+    const montrer = chronoActif() && !lance();
+    document.body.classList.toggle("depart-ouvert", montrer);
+    // Les numéros des zones ne s'affichent qu'avec la première page de l'accueil, qui les présente.
+    document.body.classList.toggle("depart-c1", montrer && etat.cycle === 1 && pageDepart === 0);
+    carte.hidden = !montrer;
+    PanneauJeu.attendre(!bloque() ? null : !lance()
+      ? { texte: t("jeu.attente.depart") }
+      : { texte: t("jeu.attente.pause"), bouton: { texte: t("jeu.attente.reprendre"), action: basculerPause } });
+    if (!montrer) { carte.replaceChildren(); return; }
+    if (!forcer && carte.dataset.cycle === String(etat.cycle) && carte.dataset.langue === prefs.langue && carte.childElementCount) return;
+    if (carte.dataset.cycle !== String(etat.cycle)) pageDepart = 0;
+    carte.dataset.cycle = etat.cycle;
+    carte.dataset.langue = prefs.langue;
+
+    const min = Math.round(dureeChrono(etat.cycle) / 60);
+    const boite = element("div", "depart-carte");
+    element("div", "accueil-etiquette", t2("jeu.depart.cycle", { n: etat.cycle, titre: t("cycle." + etat.cycle + ".titre") }), boite);
+    let pages = 1;
+    if (etat.cycle === 1) {
+      pages = 3;
+      if (pageDepart === 0) {
+        // 1. L'écran, zone par zone.
+        element("h2", "accueil-titre", t2("jeu.depart.titre.1", { studio: t("studio.nom") }), boite);
+        element("p", "depart-intro", t2("jeu.depart.intro.1", { min }), boite);
+        element("h3", "depart-sous-titre", t("jeu.depart.ecran"), boite);
+        const zones = element("ol", "depart-zones", undefined, boite);
+        ["plateau", "action", "dashboard", "barre"].forEach((z, i) => {
+          const li = element("li", "depart-zone", undefined, zones);
+          element("span", "repere", String(i + 1), li);
+          const txt = element("div", undefined, undefined, li);
+          element("strong", undefined, t("jeu.depart." + z + ".titre"), txt);
+          element("span", undefined, t("jeu.depart." + z + ".texte"), txt);
+        });
+        element("p", "depart-sonnerie", t("jeu.depart.sonnerie"), boite);
+      } else if (pageDepart === 1) {
+        // 2. La commande de Vera, en grand.
+        element("h2", "accueil-titre", t("jeu.depart.vera"), boite);
+        blocVera(boite);
+      } else {
+        // 3. Les idées de l'équipe, et ce qu'on attend d'elle : choisir par quoi commencer.
+        element("h2", "accueil-titre", t("jeu.depart.idees.titre"), boite);
+        element("p", "depart-intro", t2("jeu.depart.idees.intro", { n: etat.idees.length }), boite);
+        const defs = element("dl", "depart-defs", undefined, boite);
+        ["fonctionnalite", "ticket", "backlog"].forEach((d) => {
+          const bloc = element("div", "depart-def", undefined, defs);
+          element("dt", undefined, t("jeu.depart.def." + d + ".titre"), bloc);
+          element("dd", undefined, t("jeu.depart.def." + d + ".texte"), bloc);
+        });
+        element("p", "depart-question", t("jeu.depart.idees.question"), boite);
+      }
+    } else {
+      element("h2", "accueil-titre", t2("jeu.depart.titre", { min }), boite);
+      element("p", "depart-intro", t("jeu.depart.intro"), boite);
+      blocVera(boite);
+    }
+    boutonsDepart(boite, min, pages);
+    carte.replaceChildren(boite);
+  }
 
   function majChrono() {
     const s = Math.max(0, Math.round(etat.ecran.chrono));
@@ -542,7 +698,7 @@
   // --- Les clics sur le plateau : une idée va au Backlog, un ticket du Backlog revient aux Idées ---------
 
   document.getElementById("plateau").addEventListener("click", (evt) => {
-    if (!etat || etat.fini) return;
+    if (!etat || etat.fini || bloque()) return;
     const tuile = evt.target.closest(".tuile");
     if (tuile && etat.temps === "brief") {
       if (tuile.classList.contains("tuile-idee")) agir("versBacklog", { f: tuile.dataset.f });
@@ -564,13 +720,7 @@
     majChrono();
   }
 
-  document.getElementById("bouton-suivant").addEventListener("click", suivant);
-  document.getElementById("bouton-panneau").addEventListener("click", () => PanneauJeu.basculer());
-  document.getElementById("chrono-pause").addEventListener("click", () => {
-    etat.ecran.chronoEnPause = !etat.ecran.chronoEnPause;
-    sauver();
-    majChrono();
-  });
+  document.getElementById("chrono-pause").addEventListener("click", basculerPause);
   document.getElementById("bouton-nouvelle").addEventListener("click", recommencer);
   Glossaire.init({ scenario: S, traduire: t });
   document.getElementById("bouton-glossaire").addEventListener("click", () => Glossaire.ouvrir());
