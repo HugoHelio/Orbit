@@ -329,7 +329,7 @@ console.log("5. Une équipe raisonnable, 1 000 parties de 5 cycles");
   scores.sort((a, b) => a - b);
   const moyenne = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
   console.log(`  score moyen ${moyenne} (10 % pires ${scores[100]}, médiane ${scores[500]}, 10 % meilleurs ${scores[900]}) ; ` +
-              `simulateur, équipe experte : 2 941`);
+              `simulateur (GDD 0.39), équipe experte : 3 030`);
   vrai(c1.every((s) => s === 500), "l'équipe raisonnable atteint toujours le MVP au cycle 1 (score 500)");
   vrai(moyenne > 1500 && moyenne < 5000, "un score moyen du même ordre que le simulateur");
 }

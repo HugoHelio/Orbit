@@ -256,6 +256,21 @@ Les specs détaillées (2 heures, 2 cartes Qualité dont on garde la meilleure) 
 
 **Ce qu'on en retient.** Rien ne bouge au-delà du hasard, et le classement ne change pas : les équipes réservaient déjà, en pratique, leurs specs détaillées aux grosses fonctionnalités. La règle est plus logique pour les joueurs, sans coût d'équilibrage.
 
+## Étude v11 : le combat de boss devient une idée de gamer (7 décembre 2026, GDD 0.39)
+
+« Visuels, univers et ton » (3 efforts, 3 étoiles, une idée de départ) est supprimée ; F20 devient le combat de boss contre SpaceTron (3 efforts, 2 étoiles), une idée de gamer révélée par FB24. 11 idées au départ, 9 idées de gamers ; 37 efforts et 50 étoiles au maximum (au lieu de 51). 3 000 parties par stratégie :
+
+| Stratégie | Avant (0.38) | Après (0.39) | Écart |
+|---|---|---|---|
+| Les fonceurs | 1 270 | 1 288 | +1,4 % |
+| Les élèves sérieux | 2 655 | 2 717 | +2,3 % |
+| Les perfectionnistes | 2 638 | 2 656 | +0,7 % |
+| Le chef de projet débordé | 1 175 | 1 189 | +1,2 % |
+| Les artistes | 1 740 | 1 825 | +4,9 % |
+| L'équipe experte | 2 948 | 3 030 | +2,8 % |
+
+**Ce qu'on en retient.** Le classement ne change pas. Les scores montent un peu : une grosse fonctionnalité de départ, séduisante mais pas essentielle, disparaît, et le boss n'arrive que si FB24 sort, souvent tard. Les artistes, qui se laissaient tenter par les fonctionnalités d'ambiance, y gagnent le plus.
+
 ## Historique : la version 1 de l'étude
 
 La première étude utilisait des robots à stratégie fixe et a conduit à 4 réglages :

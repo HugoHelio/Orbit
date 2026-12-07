@@ -78,7 +78,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 | F01 | 3 types de vaisseaux | Vaisseau | 1 | ★★ | Design | Could | « Rapide, solide ou équilibré ? » | Départ |
 | F02 | Affichage du vaisseau | Vaisseau | 1 | ★★ | Prog | Must | « Sans vaisseau, c'est un fond d'écran. » | Départ |
 | F03 | Boucliers (vies) | Vaisseau | 2 | ★★ | Prog | Could | « Une deuxième chance, puis une troisième. » | Départ |
-| F04 | Puissance de feu (nombre de canons) | Vaisseau | 2 | ★★ | Design | Could | « Deux canons, c'est deux fois plus de fun. Ou pas. » | Départ |
+| F04 | 3 puissances de feu (1, 2 ou 3 canons) | Vaisseau | 2 | ★★ | Design | Could | « Deux canons, c'est deux fois plus de fun. Ou pas. » | Départ |
 | F05 | Collision alien / vaisseau | Gameplay | 3 | ★★★ | Prog | Should | « Le contact rapproché a enfin des conséquences. » | Départ |
 | F06 | Collision missile / alien ou vaisseau | Gameplay | 1 | ★★ | Design | Must | « Touché ! Enfin… en théorie. » | Départ |
 | F07 | Contrôles du vaisseau : bouger et tirer | Gameplay | 1 | ★★ | Prog | Must | « Gauche, droite, feu. Le reste, c'est du talent. » | Départ |
@@ -93,19 +93,20 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 | F16 | Victoire et récompense | Interface | 3 | ★★★ | Art | Should | « Gagner, c'est bien. Le sentir, c'est mieux. » | Idée de gamer |
 | F17 | Explosions | Immersion | 3 | ★★★ | Art | Should | « Boum. Enfin un peu de respect. » | Idée de gamer |
 | F18 | Fond étoilé défilant | Immersion | 1 | ★★★ | Art | Should | « Des étoiles. Beaucoup d'étoiles. » | Idée de gamer |
-| F19 | Rencontrer SpaceTron | Immersion | 3 | ★★ | Art | Could | « Il était temps qu'on se présente. » | Départ |
-| F20 | Visuels, univers et ton | Immersion | 3 | ★★★ | Design | Should | « Un jeu, c'est d'abord une ambiance. » | Départ |
+| F19 | Intro : SpaceTron, le boss alien | Immersion | 3 | ★★ | Art | Could | « Il était temps qu'on se présente. » | Départ |
+| F20 | Combat de boss contre SpaceTron | Aliens | 3 | ★★ | Prog | Could | « Toute une armée, et le chef reste à la maison ? » | Idée de gamer |
 
 ### Les idées de l'équipe et les idées de gamers
 
-- **Au départ, 12 fonctionnalités sont visibles** : la première liste assemblée par l'équipe pour son jeu, Star Squadron (on la donne aux joueurs pour simplifier le cycle 1 ; Vera n'a demandé qu'un jeu en pixel art dans l'esprit de Space Invaders). Elles sont posées, face visible, dans la zone **Idées** du plateau. Pendant le Planning, l'équipe choisit celles qu'elle veut faire et les range dans le **Backlog**, par ordre de priorité.
-- **Les 8 autres sont des idées de gamers** (colonne « Origine ») : F08 Réglage de la difficulté, F11 Grille jusqu'aux bords, F12 Nouvelles vagues, F14 Système de score, F15 Types de missiles, F16 Victoire et récompense, F17 Explosions, F18 Fond étoilé défilant. Elles restent **cachées** (pile face cachée) tant qu'un gamer ne les demande pas.
+- **Au départ, 11 fonctionnalités sont visibles** : la première liste assemblée par l'équipe pour son jeu, Star Squadron (on la donne aux joueurs pour simplifier le cycle 1 ; Vera n'a demandé qu'un jeu en pixel art dans l'esprit de Space Invaders). Elles sont posées, face visible, dans la zone **Idées** du plateau. Pendant le Planning, l'équipe choisit celles qu'elle veut faire et les range dans le **Backlog**, par ordre de priorité.
+- **Les 9 autres sont des idées de gamers** (colonne « Origine ») : F08 Réglage de la difficulté, F11 Grille jusqu'aux bords, F12 Nouvelles vagues, F14 Système de score, F15 Types de missiles, F16 Victoire et récompense, F17 Explosions, F18 Fond étoilé défilant, F20 Combat de boss contre SpaceTron (GDD 0.39 : demandé par la carte FB24, comme dans SpacePlan, où les playtesteurs l'ont réclamé après l'Alpha ; cher pour ce qu'il rapporte, 3 efforts pour 2 étoiles : « prenez leur feedback avec des pincettes »). Elles restent **cachées** (pile face cachée) tant qu'un gamer ne les demande pas.
 - **Quand le chef de projet trie une carte Feedback qui cite une idée de gamer encore cachée, cette fonctionnalité apparaît** : elle rejoint la zone Idées, face visible, et la carte Feedback se pose dessus (la note montera quand elle sera publiée). Plus le jeu a de gamers, plus il y a d'idées… et plus il y a à trier.
-- Le piège de la priorisation reste entier : parmi les 12 de départ, F05, F10 et F20 valent 3 étoiles, mais ne sont pas essentielles.
+- Le piège de la priorisation reste entier : parmi les 11 de départ, F05 et F10 valent 3 étoiles, mais ne sont pas essentielles.
+- *GDD 0.39 : « Visuels, univers et ton » (l'ancienne F20) est supprimée. Elle était floue (on ne savait pas ce qu'elle codait) et SpacePlan l'a abandonnée au Closing (« Context & tone in UI », annulée dans la build CL6). Le numéro F20 passe au combat de boss, une idée de gamer de la catégorie Aliens.*
 
 **Les 5 Must (la solution, pour l'animateur) :** F02 Affichage du vaisseau, F07 Contrôles du vaisseau, F09 Grille d'aliens, F06 Collision missile / alien ou vaisseau, F13 Défaite et redémarrage, soit 6 efforts et 10 étoiles (250 gamers).
 
-**Repères pour l'équilibrage :** 37 efforts au total (6 pour les Must, 23 pour les Should, 8 pour les Could) et 51 étoiles au maximum (1 275 gamers). Une équipe ne peut pas tout faire en 4 cycles : **elle doit choisir**.
+**Repères pour l'équilibrage :** 37 efforts au total (6 pour les Must, 20 pour les Should, 11 pour les Could) et 50 étoiles au maximum (1 250 gamers). Une équipe ne peut pas tout faire en 4 cycles : **elle doit choisir**.
 
 ---
 
@@ -203,7 +204,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | FB11 | Pas fun | « Que je gagne ou que je perde, la fin est décevante. » | F16 |
 | FB12 | Bug | « Je confonds les missiles des aliens et les miens. » | F15 |
 | FB13 | Idée | « On pourrait avoir un bouton pause ? » | Hors liste |
-| FB14 | Pas fun | « L'icône "Shield S", j'ai cru que c'était un 5. » | F20 |
+| FB14 | Pas fun | « L'icône "Shield S", j'ai cru que c'était un 5. » | F03 |
 | FB15 | Pas fun | « C'est dur au début, puis trop facile. Ça n'a pas de sens. » | F08 |
 | FB16 | Compliment | « Les graphismes sont cool ! Il y a du potentiel. » | Hors liste |
 | FB17 | Idée | « On pourrait avoir différents types d'aliens ? » | Hors liste |
@@ -213,7 +214,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | FB21 | Compliment | « La sensation de puissance du vaisseau est géniale ! » | Hors liste |
 | FB22 | Pas fun | « Finir le jeu avec le meilleur vaisseau, ce n'est pas vraiment gratifiant. Il est trop puissant. » | F16 |
 | FB23 | Idée | « Un classement en ligne, et je fais un live tous les soirs ! » | Hors liste (une idée pour plus tard) |
-| FB24 | Idée | « Un combat de boss pour finir en beauté ? » | Hors liste (une idée pour plus tard) |
+| FB24 | Idée | « Un combat de boss pour finir en beauté ? » | F20 |
 | FB25 | Surprise | « Depuis la dernière mise à jour, il y a un truc qui cloche… » | Un défaut de la dernière version, s'il y en a un |
 | FB26 | Surprise | « J'ai trouvé un problème dans la nouvelle version. Vous l'aviez vu ? » | Un défaut de la dernière version, s'il y en a un |
 | FB27 | Surprise | « C'était mieux avant, non ? Quelque chose ne va pas dans cette version. » | Un défaut de la dernière version, s'il y en a un |

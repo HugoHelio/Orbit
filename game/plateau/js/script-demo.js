@@ -63,8 +63,8 @@ window.DEMO_SCRIPT = {
     publiees: [],
     signalees: {},
     backlog: [],
-    idees: ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F09", "F10", "F13", "F19", "F20"],
-    ideesCachees: ["F08", "F11", "F12", "F14", "F15", "F16", "F17", "F18"],
+    idees: ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F09", "F10", "F13", "F19"],
+    ideesCachees: ["F08", "F11", "F12", "F14", "F15", "F16", "F17", "F18", "F20"],
     fileFeedback: [],
     files: { "prompt-build": 0, "build-test": 0 },
     agents: { pix: { actif: false, bulle: false }, scan: { actif: false, bulle: false } },
@@ -290,8 +290,7 @@ window.DEMO_SCRIPT = {
       { f: "F01", choix: "idees", detail: "aig.detail.plustard" },
       { f: "F03", choix: "idees", detail: "aig.detail.plustard" },
       { f: "F04", choix: "idees", detail: "aig.detail.plustard" },
-      { f: "F19", choix: "idees", detail: "aig.detail.plustard" },
-      { f: "F20", choix: "idees", detail: "aig.detail.plustard" }
+      { f: "F19", choix: "idees", detail: "aig.detail.plustard" }
     ] },
     { faire: "auBacklog", f: ["F17", "F18", "F10", "F05"] },
     // Le Planning commence par l'assignation des tâches : c'est l'aiguillage (le Y) qui s'allume.

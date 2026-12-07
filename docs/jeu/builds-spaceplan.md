@@ -52,7 +52,7 @@ Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta
 | F01 | 3 types de vaisseaux | PR7 (0.14) |
 | F02 | Affichage du vaisseau | Proto (C14) |
 | F03 | Boucliers | PR9 (0.15) |
-| F04 | Puissance de feu | PR7 (0.14) |
+| F04 | 3 puissances de feu | PR7 (0.14) |
 | F05 | Collision alien / vaisseau | PR4 (0.11) |
 | F06 | Collision missile / alien ou vaisseau | Proto (C13, C14) |
 | F07 | Contrôles du vaisseau | Proto (C14) |
@@ -67,10 +67,10 @@ Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta
 | F16 | Victoire et récompense | PR6 (0.13) |
 | F17 | Explosions | PoC (PP24) |
 | F18 | Fond étoilé défilant | PR5 (0.12) |
-| F19 | SpaceTron | CL6 (0.33) |
-| F20 | Visuels, univers et ton | CL6 (0.33), par petites touches avant |
+| F19 | Intro : SpaceTron, le boss alien | CL6 (0.33) |
+| F20 | Combat de boss contre SpaceTron | **Aucune** : à coder dans `game/spaceplan-builds/star-squadron.js` (priorité basse) |
 
-Bonne nouvelle : **les 20 fonctionnalités d'Orbit ont toutes une build où elles apparaissent.** La master feature list d'Orbit et l'histoire de SpacePlan sont bien la même.
+**19 des 20 fonctionnalités d'Orbit ont une build où elles apparaissent.** *Correction du 7 déc. 2026 (GDD 0.39), après vérification dans les sources de SpacePlan : l'ancienne F20 « Visuels, univers et ton » n'a **pas** été livrée en CL6. La tâche « 21. Context & tone in UI » y a été **annulée** (« We will not do more for 'Tone and Context' »). Elle est supprimée d'Orbit. Le numéro F20 passe au combat de boss contre SpaceTron, réclamé par les playtesteurs après l'Alpha mais coupé dans SpacePlan (« We already cut this feature ») : il n'existe dans aucune build. En attendant qu'on le code, une équipe qui le publie gagne ses étoiles sans le voir dans la build.*
 
 ## Inventaire des combinaisons par chapitre (26 nov. 2026, soir)
 
@@ -97,7 +97,7 @@ Bonne nouvelle : **les 20 fonctionnalités d'Orbit ont toutes une build où elle
 | Fonctionnalité | Dépend de | Pourquoi |
 |---|---|---|
 | F05 Collision alien / vaisseau | F10 Grille qui descend | Sans descente, les aliens ne touchent jamais le vaisseau |
-| F04 Puissance de feu | F01 3 types de vaisseaux | Dans le code, le nombre de canons dépend du type de vaisseau |
+| F04 3 puissances de feu | F01 3 types de vaisseaux | Dans le code, le nombre de canons dépend du type de vaisseau |
 | F08 Difficulté | F12 Nouvelles vagues | La difficulté monte de vague en vague |
 | Tout le reste | les 5 *Must* | Règle du MVP |
 

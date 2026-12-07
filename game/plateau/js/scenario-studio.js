@@ -196,7 +196,7 @@ window.SCENARIO = {
       { id: "FB11", type: "pasfun", cible: "F16" },
       { id: "FB12", type: "bug", cible: "F15" },
       { id: "FB13", type: "idee", cible: "hors" },
-      { id: "FB14", type: "pasfun", cible: "F20" },
+      { id: "FB14", type: "pasfun", cible: "F03" },   // l'icône du bouclier (GDD 0.39 : F20 « Visuels, univers et ton » supprimée)
       { id: "FB15", type: "pasfun", cible: "F08" },
       { id: "FB16", type: "compliment", cible: "hors" },
       { id: "FB17", type: "idee", cible: "hors" },
@@ -206,7 +206,7 @@ window.SCENARIO = {
       { id: "FB21", type: "compliment", cible: "hors" },
       { id: "FB22", type: "pasfun", cible: "F16" },
       { id: "FB23", type: "idee", cible: "plustard" },
-      { id: "FB24", type: "idee", cible: "plustard" },
+      { id: "FB24", type: "idee", cible: "F20" },     // GDD 0.39 : la demande des gamers fait apparaître le combat de boss
       // Les cartes surprises (GDD 0.37) : un gamer a trouvé un problème dans la dernière version.
       // Au tri, elles visent un défaut publié pas encore signalé (bug mineur ou Pas fun), le plus récent d'abord ;
       // s'il n'y en a pas, elles comptent comme un compliment.
@@ -225,7 +225,8 @@ window.SCENARIO = {
   },
   cycles: [1, 2, 3, 4, 5],
 
-  // Les 20 fonctionnalités (docs/jeu/cartes-orbit-studio.md). La priorité n'est pas affichée.
+  // Les 20 fonctionnalités (docs/jeu/cartes-orbit-studio.md) : 11 idées de l'équipe, 9 idées de gamers (GDD 0.39).
+  // La priorité n'est pas affichée.
   // resp : le rôle responsable (il la produit et la corrige ; la code review revient au programmeur).
   // ideeGamer : cachée au départ ; elle apparaît quand une carte Feedback triée la cite (GDD 0.19).
   fonctionnalites: {
@@ -238,7 +239,7 @@ window.SCENARIO = {
     F13: { efforts: 2, etoiles: 2, resp: "designer" }, F14: { efforts: 2, etoiles: 3, resp: "designer", ideeGamer: true },
     F15: { efforts: 1, etoiles: 3, resp: "designer", ideeGamer: true }, F16: { efforts: 3, etoiles: 3, resp: "designer", ideeGamer: true },
     F17: { efforts: 3, etoiles: 3, resp: "designer", ideeGamer: true }, F18: { efforts: 1, etoiles: 3, resp: "designer", ideeGamer: true },
-    F19: { efforts: 3, etoiles: 2, resp: "designer" }, F20: { efforts: 3, etoiles: 3, resp: "designer" }
+    F19: { efforts: 3, etoiles: 2, resp: "designer" }, F20: { efforts: 3, etoiles: 2, resp: "programmeur", ideeGamer: true }
   },
 
   // La voix de K6 lit certains mots anglais de travers : on lui donne une orthographe à prononcer
@@ -745,7 +746,7 @@ window.SCENARIO = {
       "f.F01": "3 types de vaisseaux",
       "f.F02": "Affichage du vaisseau",
       "f.F03": "Boucliers (vies)",
-      "f.F04": "Puissance de feu",
+      "f.F04": "3 puissances de feu",
       "f.F05": "Collision alien / vaisseau",
       "f.F06": "Collision missile / alien ou vaisseau",
       "f.F07": "Contrôles du vaisseau",
@@ -760,8 +761,8 @@ window.SCENARIO = {
       "f.F16": "Victoire et récompense",
       "f.F17": "Explosions",
       "f.F18": "Fond étoilé défilant",
-      "f.F19": "Rencontrer SpaceTron",
-      "f.F20": "Visuels, univers et ton",
+      "f.F19": "Intro : SpaceTron, le boss alien",
+      "f.F20": "Combat de boss contre SpaceTron",
 
       "tableau.titre": "Le studio",
       "tableau.cycle": "Cycle {n}",
@@ -1581,7 +1582,7 @@ window.SCENARIO = {
       "f.F01": "3 ship types",
       "f.F02": "Ship display",
       "f.F03": "Shields (lives)",
-      "f.F04": "Firepower",
+      "f.F04": "3 firepower levels",
       "f.F05": "Alien / ship collision",
       "f.F06": "Missile collision / alien or ship",
       "f.F07": "Ship controls",
@@ -1596,8 +1597,8 @@ window.SCENARIO = {
       "f.F16": "Victory and reward",
       "f.F17": "Explosions",
       "f.F18": "Scrolling starfield",
-      "f.F19": "Meet SpaceTron",
-      "f.F20": "Visuals, world and tone",
+      "f.F19": "Intro: SpaceTron, the alien boss",
+      "f.F20": "Boss fight against SpaceTron",
 
       "tableau.titre": "The studio",
       "tableau.cycle": "Cycle {n}",

@@ -26,8 +26,8 @@ window.VITRINE = {
   // et les idées de gamers encore cachées (elles apparaissent quand un feedback trié les cite).
   publiees: ["F02", "F06", "F07", "F09", "F13"],
   backlog: ["F05", "F12", "F03"],
-  idees: ["F01", "F04", "F16", "F19", "F20"],
-  ideesCachees: ["F08", "F11", "F15"],
+  idees: ["F01", "F04", "F16", "F19"],
+  ideesCachees: ["F08", "F11", "F15", "F20"],
 
   // Les cartes Feedback qui attendent d'être triées (file Feedback → Backlog), la plus ancienne d'abord.
   fileFeedback: ["FB15", "FB05", "FB09"],

@@ -104,6 +104,7 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Build Alpha à interrupteurs | S3 | À faire |
 | Build Beta à interrupteurs | Après le pilote | Optionnel |
 | Interrupteur « bug » par fonctionnalité (jouer une fonctionnalité publiée avec une carte Bug) | Après S3 | Idée |
+| **Coder le combat de boss contre SpaceTron** (F20, GDD 0.39) dans le moteur des builds (`game/spaceplan-builds/star-squadron.js`) : il n'existe dans aucune build de SpacePlan | Avec la build Beta | Priorité basse |
 | **Retouche des portraits en pixel art** (Vera, Max, Sam, Nora, et la réserve Bill) pour qu'ils soient uniques et issus de nos propres générations d'IA | Avant toute diffusion publique (S4, vidéo de démo) | À faire |
 | Feuille de score gamifiée du jeu numérique : score global, XP, niveau du studio, badges | S3 | Idée notée dans le GDD ; premier compteur dans le plateau |
 | ~~Impression finale du kit papier~~ | — | Abandonné (29 nov.) |
