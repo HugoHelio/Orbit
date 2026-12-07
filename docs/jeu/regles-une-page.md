@@ -68,7 +68,7 @@ Deux questions, deux sortes de cartes, trois façons de vérifier :
 Chaque effort se vérifie une fois (SCAN ou code review). **Une carte Fun qui n'est pas testée par le designer le sera par les gamers**, à la Release : le fun de toute fonctionnalité publiée est donc toujours testé.
 
 **Un problème trouvé ? (l'aiguillage à la sortie du Test)**
-- **Corriger** (1 heure du responsable, jamais PIX) : le ticket recule au Build, l'effort fautif (ou ce qui n'est pas fun) est refait, la carte est défaussée et le ticket revient au Test. S'il n'a plus d'heure, le ticket attend au Build le cycle suivant.
+- **Corriger** (1 heure du responsable, jamais PIX) : le ticket recule au Build, l'effort fautif (ou ce qui n'est pas fun) est refait : le problème est réglé, sa carte est retirée, et le ticket revient au Test. S'il n'a plus d'heure, le ticket attend au Build le cycle suivant.
 - **Publier quand même** : le ticket part à la Release avec son défaut, et l'effet s'applique.
 
 ### 5. Release

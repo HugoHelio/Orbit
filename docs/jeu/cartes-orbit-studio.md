@@ -87,7 +87,7 @@ Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cy
 | F10 | Grille qui descend | Aliens | 2 | ★★★ | Prog | Should | « Plus ils descendent, plus on transpire. » | Départ |
 | F11 | Grille qui va jusqu'aux bords | Aliens | 1 | ★★★ | Prog | Should | « Les aliens découvrent les côtés de l'écran. » | Idée de gamer |
 | F12 | Nouvelles vagues d'aliens | Aliens | 2 | ★★★ | Prog | Should | « Vous pensiez avoir gagné ? » | Idée de gamer |
-| F13 | Défaite et redémarrage | Interface | 2 | ★★ | Art | Must | « Game over. Encore une partie ? » | Départ |
+| F13 | Game over : on peut perdre | Interface | 2 | ★★ | Art | Must | « Game over. Encore une partie ? » | Départ |
 | F14 | Système de score | Interface | 2 | ★★★ | Design | Should | « Sans score, pas de rivalité. » | Idée de gamer |
 | F15 | Types de missiles | Interface | 1 | ★★★ | Art | Should | « Les miens sont bleus. Les leurs, rouges. Merci. » | Idée de gamer |
 | F16 | Victoire et récompense | Interface | 3 | ★★★ | Art | Should | « Gagner, c'est bien. Le sentir, c'est mieux. » | Idée de gamer |
@@ -104,7 +104,7 @@ Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cy
 - Le piège de la priorisation reste entier : parmi les 11 de départ, F05 et F10 valent 3 étoiles, mais ne sont pas essentielles.
 - *GDD 0.39 : « Visuels, univers et ton » (l'ancienne F20) est supprimée. Elle était floue (on ne savait pas ce qu'elle codait) et SpacePlan l'a abandonnée au Closing (« Context & tone in UI », annulée dans la build CL6). Le numéro F20 passe au combat de boss, une idée de gamer de la catégorie Aliens.*
 
-**Les 5 Must (la solution, pour l'animateur) :** F02 Affichage du vaisseau, F07 Contrôles du vaisseau, F09 Grille d'aliens, F06 Collision missile / alien ou vaisseau, F13 Défaite et redémarrage, soit 6 efforts et 10 étoiles (250 gamers).
+**Les 5 Must (la solution, pour l'animateur) :** F02 Affichage du vaisseau, F07 Contrôles du vaisseau, F09 Grille d'aliens, F06 Collision missile / alien ou vaisseau, F13 Game over : on peut perdre (la boucle de jeu complète : on joue, on peut perdre, on rejoue), soit 6 efforts et 10 étoiles (250 gamers).
 
 **Repères pour l'équilibrage :** 37 efforts au total (6 pour les Must, 20 pour les Should, 11 pour les Could) et 50 étoiles au maximum (1 250 gamers). Une équipe ne peut pas tout faire en 4 cycles : **elle doit choisir**.
 
@@ -128,12 +128,34 @@ Pour chaque effort produit par PIX, une carte Qualité est glissée **face cach�
 | T16 – T17 | **Bug bloquant** | 2 | SCAN, code review ou release | Elle ne marche pas : **0 étoile** et −0,5 de note. Sur un Must : **MVP cassé** |
 | T18 – T20 | **Bug mineur** | 3 | SCAN, code review ou release | On peut jouer : elle garde ses étoiles, mais **−0,5 de note** |
 
-**Corriger un bug révélé** coûte 1 heure au responsable de la fonctionnalité (jamais PIX) : le ticket recule au Build, l'effort fautif est refait, puis la carte Qualité est défaussée et le ticket revient au Test. Une fonctionnalité déjà publiée avec son défaut se corrige par un **ticket correctif** (voir la section 5).
+**Corriger un bug révélé** coûte 1 heure au responsable de la fonctionnalité (jamais PIX) : le ticket recule au Build, l'effort fautif est refait, le bug est réglé : la carte Qualité est retirée (défaussée) et le ticket revient au Test. Une fonctionnalité déjà publiée avec son défaut se corrige par un **ticket correctif** (voir la section 5).
 
 **Phrases d'ambiance** *(neutres : aucun personnage ne parle sur une carte Qualité ou Fun, car elle peut être révélée par SCAN, par un humain ou par les gamers ; elle décrit ce qu'on voit à l'écran)*
 - *OK :* « Ça marche. Vraiment. » / « Propre. Ça fonctionne bien. » / « Rien à signaler. On peut publier. »
-- *Bug bloquant :* « Le jeu plante au deuxième niveau. » / « Le jeu se fige quand on tire trop vite. »
-- *Bug mineur :* « Le score se fige, puis repart n'importe comment. » / « L'alien touché met une seconde à disparaître. » / « Le vaisseau traverse parfois les aliens. Comme un fantôme. »
+- *Un problème parle toujours de sa fonctionnalité* (7 déc. 2026, GDD 0.41 : un bug « le score se fige » sous les contrôles du vaisseau n'avait pas de sens). La carte dit seulement « bug bloquant », « bug mineur » ou « Pas fun » ; sa phrase dépend de la fonctionnalité sous laquelle elle tombe, jamais du hasard. Chaque fonctionnalité a donc ses trois phrases, dans le tableau ci-dessous (elles servent aussi au paquet des développeurs et au paquet Fun). Phrases de secours : « Le jeu plante sur cette fonctionnalité. » / « Ça marche, mais pas tout à fait. » / « Ça marche, mais ce n'est pas fun. »
+
+| Fonctionnalité | Bug bloquant | Bug mineur | Pas fun |
+|---|---|---|---|
+| F01 3 types de vaisseaux | « Le jeu plante quand on choisit le troisième vaisseau. » | « Le vaisseau à l'écran n'est pas celui qu'on a choisi. » | « Les trois vaisseaux se pilotent exactement pareil : choisir ne sert à rien. » |
+| F02 Affichage du vaisseau | « Le vaisseau n'apparaît pas : l'écran reste vide. » | « Le vaisseau clignote de temps en temps. » | « Le vaisseau est minuscule : on le perd de vue. » |
+| F03 Boucliers (vies) | « Le jeu plante quand on perd le premier bouclier. » | « Le compteur de vies ne baisse pas toujours. » | « On a tellement de vies qu'on ne craint plus rien. » |
+| F04 3 puissances de feu | « Le jeu se fige quand on passe à trois canons. » | « Le deuxième canon tire un peu de travers. » | « Un, deux ou trois canons : on ne sent aucune différence. » |
+| F05 Collision alien / vaisseau | « Le jeu plante quand un alien touche le vaisseau. » | « Le vaisseau traverse parfois les aliens. Comme un fantôme. » | « Toucher un alien ne fait presque rien : aucune tension. » |
+| F06 Collision missile / alien ou vaisseau | « Le jeu se fige quand un missile touche un alien. » | « Un tir sur le bord d'un alien passe au travers. » | « Les tirs des aliens sont impossibles à éviter. » |
+| F07 Contrôles du vaisseau | « Le vaisseau ne répond plus après quelques secondes. » | « Le vaisseau glisse encore un peu quand on lâche la touche. » | « Le vaisseau est lent et lourd à piloter. » |
+| F08 Réglage de la difficulté | « Le jeu plante quand on choisit le niveau difficile. » | « Le niveau choisi est oublié à la partie suivante. » | « On gagne trop rapidement et la difficulté n'est pas progressive. » |
+| F09 Grille d'aliens | « Les aliens n'apparaissent pas : rien à abattre. » | « Un alien de la grille reste décalé des autres. » | « Les aliens sont trop statiques et ne tirent pas assez : le jeu n'est pas gratifiant. » |
+| F10 Grille qui descend | « Le jeu plante quand la grille atteint le bas de l'écran. » | « La grille descend parfois de deux rangs d'un coup. » | « La grille descend si lentement qu'on ne sent aucune menace. » |
+| F11 Grille jusqu'aux bords | « La grille sort de l'écran et le jeu se fige. » | « La grille s'arrête un peu avant le bord droit. » | « La grille avance par à-coups : on décroche. » |
+| F12 Nouvelles vagues | « Le jeu plante au début de la deuxième vague. » | « La nouvelle vague arrive avant la fin de la précédente. » | « Chaque vague est identique à la précédente : on s'ennuie vite. » |
+| F13 Game over : on peut perdre | « Le jeu se fige quand le vaisseau est détruit. » | « Le message de game over s'affiche deux fois. » | « Le game over tombe sans prévenir : on ne comprend pas pourquoi on a perdu. » |
+| F14 Système de score | « Le jeu plante quand le score dépasse 1 000. » | « Le score se fige, puis repart n'importe comment. » | « Tous les aliens rapportent les mêmes points : aucune raison de viser. » |
+| F15 Types de missiles | « Le jeu se fige quand on tire trop vite. » | « Certains missiles des aliens ont encore la couleur des nôtres. » | « Les missiles se ressemblent tous : on ne sait pas lesquels éviter. » |
+| F16 Victoire et récompense | « Le jeu plante au moment de la victoire. » | « L'écran de victoire s'affiche alors qu'il reste un alien. » | « La victoire tombe à plat : un simple message, aucune récompense. » |
+| F17 Explosions | « Le jeu plante quand plusieurs aliens explosent en même temps. » | « L'alien touché met une seconde à disparaître. » | « Les explosions sont trop discrètes : on les voit à peine, aucun impact quand on touche un alien. » |
+| F18 Fond étoilé défilant | « Le jeu ralentit, puis se fige au bout d'une minute. » | « Le fond étoilé saute à chaque tour. » | « Les étoiles défilent trop vite : on en a mal aux yeux. » |
+| F19 Intro : SpaceTron, le boss alien | « Le jeu se fige à la fin de l'intro. » | « Le texte de l'intro déborde de l'écran. » | « L'intro est trop longue et on ne peut pas la passer. » |
+| F20 Combat de boss contre SpaceTron | « Le jeu plante quand SpaceTron apparaît. » | « SpaceTron reste parfois coincé dans un coin. » | « SpaceTron se bat comme un alien ordinaire : aucun frisson. » |
 
 *Probabilités pour l'équilibrage : un effort de PIX a 25 % de risque de bug avec des specs et un prompt simples (5 sur 20), environ 6 % avec des specs détaillées (GDD 0.38 : seulement pour une fonctionnalité de 2 efforts ou plus).*
 
@@ -151,7 +173,7 @@ Le dos des cartes est ambre, la couleur des humains ; celui du Contrôle Qualit�
 
 *Probabilités : un effort humain a 10 % de risque de bug (2 sur 20), un effort de PIX 25 % (5 sur 20).*
 
-**Phrases d'ambiance** : celles du paquet PIX (*OK :* « Ça marche. Vraiment. » ; *Bug bloquant :* « Le jeu se fige quand on tire trop vite. » ; *Bug mineur :* « L'alien touché met une seconde à disparaître. »).
+**Phrases d'ambiance** : celles du paquet PIX (une phrase OK au hasard ; un bug parle de sa fonctionnalité, voir le tableau).
 
 
 ### Le paquet Fun (20 cartes, GDD 0.35)
@@ -163,11 +185,11 @@ Quand une fonctionnalité est finie (toutes ses cases portent un pion Effort, d�
 | FN01 – FN16 | **Fun** | 16 | Test de la version par le designer, ou les gamers à la release | — |
 | FN17 – FN20 | **Pas fun** | 4 | Test de la version par le designer, ou les gamers à la release (**jamais par SCAN ni par la code review**) | La fonctionnalité **perd 1 étoile** tant qu'elle n'est pas corrigée |
 
-**Corriger un Pas fun** coûte 1 heure au responsable (jamais PIX) : le ticket recule au Build, ce qui n'est pas fun est repris, la carte est défaussée : la fonctionnalité est fun.
+**Corriger un Pas fun** coûte 1 heure au responsable (jamais PIX) : le ticket recule au Build, ce qui n'est pas fun est repris : le problème est réglé, la carte est retirée (défaussée) et la fonctionnalité est fun.
 
 **Phrases d'ambiance** *(un problème de gameplay concret, celui que le designer repère en jouant ; la réaction des gamers, elle, passe par les cartes Feedback)*
 - *Fun :* « On en redemande. » / « Ça donne envie de rejouer. » / « Les gamers vont adorer. »
-- *Pas fun :* « Les explosions sont trop discrètes : on les voit à peine, aucun impact quand on touche un alien. » / « Les aliens sont trop statiques et ne tirent pas assez : le jeu n'est pas gratifiant. » / « On gagne trop rapidement et la difficulté n'est pas progressive. » / « Chaque partie se joue de la même façon : on s'ennuie vite. »
+- *Pas fun :* la phrase de la fonctionnalité (voir le tableau du paquet PIX), par exemple pour F17 : « Les explosions sont trop discrètes : on les voit à peine, aucun impact quand on touche un alien. »
 
 *Probabilités : une fonctionnalité a 20 % de risque d'être pas fun (4 sur 20), qui qu'en soit l'auteur.*
 

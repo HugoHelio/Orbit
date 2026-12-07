@@ -188,6 +188,11 @@
   async function agir(nom, args) {
     if (occupe) return;
     if (bloque() && nom !== "sonnerie") return;
+    // Avant la publication, les problèmes que l'équipe connaît déjà (le moteur retire les tickets publiés).
+    if (etat.temps === "release") {
+      connusAvant = {};
+      Object.values(etat.tickets).forEach((tk) => (connusAvant[tk.id] = Moteur.problemesConnus(tk)));
+    }
     const r = Moteur.agir(etat, nom, args);
     if (!r.ok) {
       avis(t(r.raison));
@@ -205,6 +210,7 @@
 
   // Les animations déjà prêtes dans la démo. Elles ne changent rien à la partie : le redessin qui suit fait foi.
   async function animer(effets) {
+    const release = { decouvertes: [], correctifs: [], feedback: [], tableau: null, publies: [] };
     for (const e of effets) {
       if (e.type === "heures") {
         for (let i = 0; i < e.n; i++) await Anim.envolerHeure(e.role, e.station);
@@ -220,11 +226,23 @@
           Anim.remplirEffort(e.ticket, "humain");
           await Anim.pause(400);
         }
+        // La carte Qualité vole de sa pioche et se glisse sous l'effort, face cachée.
+        if (e.carte) {
+          const paquet = e.qui === "pix" ? "test" : "humain";
+          await Pioches.volerDos(paquet, Plateau.elementPioche(paquet), Plateau.elementTicket(e.ticket));
+        }
+      } else if (e.type === "carteFun") {
+        if (!Plateau.ticket(e.ticket)) continue;
+        await Pioches.volerDos("fun", Plateau.elementPioche("fun"), Plateau.elementTicket(e.ticket));
       } else if (e.type === "tokens") {
         TableauDeBord.afficherTokens(etat.tokens);
       } else if (e.type === "temps") {
+        // Le titre du temps change tout de suite (PIX se met au travail dès l'entrée du Build).
+        TableauDeBord.afficherTemps(document.getElementById("temps"), e.cycle, e.temps);
         await Anim.allumerStation(STATION[e.temps]);
+        if (e.temps === "test") await entrerAuTest();
       } else if (e.type === "publier") {
+        release.publies.push(e);
         if (Plateau.ticket(e.ticket)) await Anim.publierTicket(e.ticket);
       } else if (e.type === "auBacklog" || e.type === "auxIdees") {
         const zone = e.type === "auBacklog" ? "backlog" : "idees";
@@ -233,25 +251,273 @@
       } else if (e.type === "assigner") {
         if (Plateau.elementTuile(e.ticket)) await Anim.volerTuile(e.ticket, "cycle", 0, e.station);
       } else if (e.type === "verifier") {
-        const qui = { scan: "verif.qui.scan", review: "verif.qui.review", version: "verif.qui.version" }[e.par];
-        if (Plateau.ticket(e.ticket)) {
-          const arreter = e.par === "scan" ? Anim.travailler("scan", e.ticket) : Anim.examiner(e.ticket, e.par === "review" ? "review" : "version");
-          await Anim.pause(900);
-          arreter();
-        }
-        avis(t2("jeu.avis.verif", { qui: t(qui), f: Plateau.idBase(e.ticket), resultat: t("jeu.resultat." + e.resultat) }));
+        await montrerVerification(e);
       } else if (e.type === "corriger") {
-        if (Plateau.ticket(e.ticket)) {
-          const fleche = await Anim.reculerTicket(e.ticket, "build");
-          await Anim.pause(400);
-          await Anim.avancerTicket(e.ticket, "test");
-          if (fleche) fleche.remove();
-        }
+        await montrerCorrection(e);
+      } else if (e.type === "revelerGamers") {
+        release.decouvertes.push(e);
+      } else if (e.type === "correctifGamers") {
+        release.correctifs.push(e);
+      } else if (e.type === "feedback") {
+        release.feedback.push(e);
+      } else if (e.type === "tableau") {
+        release.tableau = e;
       } else if (e.type === "tri") {
         avis(t2("jeu.avis.tri." + e.issue, { carte: e.carte, f: e.cible }));
         await Anim.pause(500);
       }
     }
+    if (release.tableau) await apresRelease(release);
+  }
+
+  // --- Les explications : ce qu'on voit, montré en grand (le plateau est petit) ----------------
+
+  // Avant une pop-up : l'écran montre déjà le nouveau temps (plateau, zone d'action, K6), sans qu'on puisse y jouer.
+  function rafraichir() {
+    dessiner();
+    PanneauJeu.verrouiller(true);
+    parlerDuTemps();
+  }
+
+  // Chaque explication ne vient qu'une fois par partie.
+  function dejaVu(cle) {
+    etat.ecran.vus = etat.ecran.vus || [];
+    if (etat.ecran.vus.includes(cle)) return true;
+    etat.ecran.vus.push(cle);
+    sauver();
+    return false;
+  }
+
+  // À l'entrée du Test, la première fois : les cartes cachées sous les tickets, montrées en grand (une carte
+  // Contrôle Qualité de PIX, une carte Fun ; au cycle 2, une carte du Contrôle Qualité développeurs), puis la fiche du Test.
+  async function entrerAuTest() {
+    rafraichir();
+    const aTester = ticketsEnRoute().filter((tk) => tk.station === "test");
+    const carteDe = (qui) => {
+      for (const tk of aTester) {
+        const i = tk.efforts.findIndex((x) => x.carte && !x.connue && (qui === "pix" ? x.qui === "pix" : x.qui !== "pix"));
+        if (i >= 0) return { carte: tk.efforts[i].carte, ticket: tk.id };
+      }
+      return null;
+    };
+    const pix = carteDe("pix"), humain = carteDe("humain");
+    const fun = aTester.find((tk) => tk.fun && !tk.fun.connue);
+    if (pix && !dejaVu("qualite.test")) await expliquerCarte(pix.carte, pix.ticket, "jeu.ex.qualite.test");
+    if (humain && !dejaVu("qualite.humain")) await expliquerCarte(humain.carte, humain.ticket, "jeu.ex.qualite.humain");
+    if (fun && !dejaVu("fun")) await expliquerCarte(fun.fun.carte, fun.id, "jeu.ex.fun");
+    if (aTester.length && !dejaVu("test")) await ficheTest();
+  }
+
+  // Une carte cachée sous un ticket, montrée en grand, face cachée, avec ce qu'elle veut dire.
+  async function expliquerCarte(carte, ticket, cle) {
+    const f = Plateau.idBase(ticket);
+    await Pioches.montrerCarte({
+      id: carte, f, depuis: Plateau.elementCarteTest(carte) || Plateau.elementTicket(ticket), retourner: false, genre: cle === "jeu.ex.fun" ? "fun" : null,
+      titre: t(cle + ".titre"), texte: [t2(cle + ".texte", { f }), t(cle + ".cache")], suite: t(cle + ".suite")
+    });
+  }
+
+  // Une fiche au centre du plateau : un titre, une phrase, des lignes avec un portrait, et un schéma facultatif.
+  function h(tag, classe, texte, parent) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  async function fiche(o) {
+    const couche = document.getElementById("couche-cartes");
+    const fond = h("div", "couche-fond aig-fond fiche-fond jeu-fiche-fond");
+    fond.style.cursor = "default";
+    couche.insertBefore(fond, couche.firstChild);
+    const panneau = h("div", "aiguillage jeu-fiche", undefined, fond);
+    const entete = h("div", "aig-entete", undefined, panneau);
+    h("span", "aig-icone", o.icone || "?", entete);
+    h("span", "aig-titre", o.titre, entete);
+    if (o.question) h("div", "aig-question", o.question, panneau);
+    (o.blocs || []).forEach((b) => {
+      if (b.sous) h("div", "jeu-fiche-sous", b.sous, panneau);
+      const liste = h("div", "jeu-fiche-liste", undefined, panneau);
+      b.lignes.forEach((l) => {
+        const li = h("div", "jeu-fiche-ligne" + (l.genre ? " " + l.genre : ""), undefined, liste);
+        if (l.image) {
+          const img = h("img", "jeu-fiche-visage pixel", undefined, li);
+          img.src = "../../assets/personnages/" + l.image;
+          img.alt = "";
+        } else if (l.marque) h("span", "jeu-fiche-marque", l.marque, li);
+        const txt = h("div", "jeu-fiche-texte", undefined, li);
+        h("strong", "", l.titre, txt);
+        if (l.texte) h("span", "", l.texte, txt);
+      });
+      if (b.boucle) dessinerBoucle(panneau, b.boucle);
+    });
+    if (o.pied) h("p", "jeu-fiche-pied", o.pied, panneau);
+    const bouton = h("button", "couche-bouton aig-aide", t("pioche.continuer"), fond);
+    // Tout doit tenir sans barre de défilement : sur un petit écran, la fiche se réduit.
+    const place = fond.clientHeight - bouton.offsetHeight - 40;
+    if (panneau.offsetHeight > place) panneau.style.zoom = Math.max(0.6, place / panneau.offsetHeight);
+    requestAnimationFrame(() => fond.classList.add("visible"));
+    await new Promise((ok) => bouton.addEventListener("click", ok, { once: true }));
+    fond.classList.remove("visible");
+    await Anim.pause(250);
+    fond.remove();
+  }
+
+  // La boucle de correction en petit schéma : Test → (problème) → Build → Test.
+  function dessinerBoucle(parent, etapes) {
+    const b = h("div", "jeu-boucle", undefined, parent);
+    etapes.forEach((x, i) => {
+      if (i) h("span", "jeu-boucle-fleche", "→", b);
+      const e = h("div", "jeu-boucle-etape" + (x.genre ? " " + x.genre : ""), undefined, b);
+      h("strong", "", x.titre, e);
+      if (x.texte) h("span", "", x.texte, e);
+    });
+  }
+
+  // À l'entrée du Test, la première fois : ce qu'on vérifie, qui le vérifie, et la boucle de correction.
+  async function ficheTest() {
+    await fiche({
+      icone: "✓", titre: t("jeu.ex.test.titre"), question: t("jeu.ex.test.question"),
+      blocs: [{
+        sous: t("jeu.ex.test.sous.qualite"),
+        lignes: [
+          { image: "scan-portrait.png", titre: t("jeu.ex.test.scan.titre"), texte: t("jeu.ex.test.scan.texte") },
+          { image: "max-portrait.png", titre: t2("jeu.ex.test.review.titre", { nom: NOM("programmeur") }), texte: t("jeu.ex.test.review.texte") }
+        ]
+      }, {
+        sous: t("jeu.ex.test.sous.fun"),
+        lignes: [{ image: "sam-portrait.png", titre: t2("jeu.ex.test.version.titre", { nom: NOM("designer") }), texte: t("jeu.ex.test.version.texte") }]
+      }, {
+        sous: t("jeu.ex.test.sous.boucle"),
+        lignes: [],
+        boucle: [
+          { titre: t("jeu.ex.boucle.test"), texte: t("jeu.ex.boucle.test.texte"), genre: "probleme" },
+          { titre: t("jeu.ex.boucle.build"), texte: t("jeu.ex.boucle.build.texte") },
+          { titre: t("jeu.ex.boucle.retour"), texte: t("jeu.ex.boucle.retour.texte"), genre: "ok" }
+        ]
+      }],
+      pied: t(etat.cycle === 1 ? "jeu.ex.test.pied.c1" : "jeu.ex.test.pied")
+    });
+  }
+
+  // Une vérification : la carte vole au centre, se retourne, et la légende dit ce qu'elle veut dire et quoi faire.
+  async function montrerVerification(e) {
+    const f = Plateau.idBase(e.ticket);
+    const mini = Plateau.elementCarteTest(e.carte);
+    if (Plateau.ticket(e.ticket)) {
+      const arreter = e.par === "scan" ? Anim.travailler("scan", e.ticket) : Anim.examiner(e.ticket, e.par === "review" ? "review" : "version");
+      await Anim.pause(900);
+      arreter();
+    }
+    const probleme = e.resultat !== "ok" && e.resultat !== "fun";
+    const nom = NOM(respDe(e.ticket));
+    await Pioches.montrerCarte({
+      id: e.carte, f, depuis: mini, retourner: true,
+      genre: probleme ? "probleme" : e.resultat === "fun" ? "fun" : "ok",
+      titre: t2("jeu.ex.verif." + e.par, { f, n: e.effort === "fun" ? "" : e.effort + 1, nom: NOM(e.par === "version" ? "designer" : "programmeur") }),
+      texte: t("jeu.ex.resultat." + e.resultat),
+      suite: probleme ? t2(e.resultat === "pasfun" ? "jeu.ex.quefaire.pasfun" : "jeu.ex.quefaire", { f, nom }) : null,
+      duree: probleme ? 0 : 3000
+    });
+  }
+
+  // La boucle de correction : le ticket recule au Build, son responsable refait l'effort, il revient au Test.
+  async function montrerCorrection(e) {
+    const f = Plateau.idBase(e.ticket), nom = NOM(respDe(e.ticket));
+    avis(t2("jeu.avis.corriger", { f, nom }));
+    if (Plateau.ticket(e.ticket)) {
+      const fleche = await Anim.reculerTicket(e.ticket, "build");
+      await Anim.pause(1100);
+      await Anim.avancerTicket(e.ticket, "test");
+      await Anim.pause(500);
+      if (fleche) fleche.remove();
+    }
+    etat.ecran.k6 = { cle: "jeu.k6.boucle", valeurs: { f, nom }, temps: etat.temps + etat.cycle };
+  }
+
+  // Après la Release : ce que les gamers ont découvert, la boucle du feedback, puis la version jouable.
+  async function apresRelease(r) {
+    // Ce que l'écran garde pour la Review (son panneau le rappelle).
+    etat.ecran.decouvertes = problemesPublies(r);
+    etat.ecran.correctifs = r.correctifs.map((c) => c.f);
+    sauver();
+    TableauDeBord.afficherGamers(r.tableau.gamers);
+    TableauDeBord.afficherNote(r.tableau.note);
+    TableauDeBord.afficherScore(r.tableau.score);
+    TableauDeBord.afficherMvp(r.tableau.mvp);
+    rafraichir();
+    if (r.publies.length) await ficheGamers(r);
+    // La récompense : les gamers écrivent. Chaque carte Feedback arrive de la Communauté, se lit en grand,
+    // puis rejoint la file Feedback ; on la triera au prochain Brief.
+    for (let i = 0; i < r.feedback.length; i++) {
+      const premiere = !dejaVu("feedback.lu");
+      await Pioches.montrerCarte({
+        id: r.feedback[i].carte, retourner: true, genre: "feedback",
+        depuis: Plateau.elementPlanete("communaute"), vers: Plateau.elementFile("feedback-backlog"),
+        titre: t2("jeu.ex.feedback.titre", { n: i + 1, total: r.feedback.length }),
+        texte: premiere ? t2("jeu.ex.feedback.texte", { gamers: formater(r.tableau.gamers) }) : null,
+        suite: i === r.feedback.length - 1 ? t("jeu.ex.feedback.suite") : null
+      });
+    }
+    if (r.tableau.mvp && r.publies.length) await proposerBuild(r);
+  }
+
+  // Les problèmes de la version publiée : ceux que les gamers ont découverts, et ceux que l'équipe connaissait.
+  let connusAvant = {};
+  function problemesPublies(r) {
+    const liste = [];
+    r.publies.forEach((p) => {
+      const f = Plateau.idBase(p.ticket);
+      (connusAvant[p.ticket] || []).forEach((x) => liste.push({ f, effort: x.effort, resultat: x.type, decouvert: false }));
+      r.decouvertes.filter((d) => d.ticket === p.ticket && d.resultat !== "ok" && d.resultat !== "fun")
+        .forEach((d) => liste.push({ f, effort: d.effort, resultat: d.resultat, decouvert: true }));
+    });
+    return liste;
+  }
+
+  // Les gamers jouent à la nouvelle version : ce qu'ils découvrent, et ce qui revient vers l'équipe.
+  async function ficheGamers(r) {
+    const nomF = (f) => f + " · " + Plateau.nomF(f);
+    const problemes = problemesPublies(r);
+    const lignes = problemes.map((d) => ({
+      marque: "!", genre: "probleme",
+      titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t("jeu.resultat." + d.resultat).replace(/\s*!$/, "") }),
+      texte: t((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat)
+    }));
+    const fBons = [...new Set(r.publies.map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
+    if (fBons.length) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.gamers.bons", { liste: fBons.join(", ") }), texte: t("jeu.ex.gamers.bons.texte") });
+    if (!r.decouvertes.length && !problemes.length) lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.gamers.rien"), texte: t("jeu.ex.gamers.rien.texte") });
+    const boucle = [
+      { titre: t("jeu.ex.fb.release"), texte: t("jeu.ex.fb.release.texte") },
+      { titre: t("jeu.ex.fb.communaute"), texte: t2("jeu.ex.fb.communaute.texte", { n: r.feedback.length }) },
+      { titre: t("jeu.ex.fb.brief"), texte: t("jeu.ex.fb.brief.texte"), genre: "ok" }
+    ];
+    const blocs = [{ sous: t("jeu.ex.gamers.sous.decouvert"), lignes }];
+    const sousBoucle = r.correctifs.length
+      ? t2("jeu.ex.fb.correctif", { liste: r.correctifs.map((c) => c.f).join(", ") })
+      : t("jeu.ex.fb.sous");
+    blocs.push({ sous: sousBoucle, lignes: [], boucle });
+    await fiche({
+      icone: "★", titre: t2(r.tableau.mvp ? "jeu.ex.gamers.titre" : "jeu.ex.gamers.titre.pasmvp", { gamers: formater(r.tableau.gamers) }),
+      question: t(r.tableau.mvp ? "jeu.ex.gamers.question" : "jeu.ex.gamers.question.pasmvp"),
+      blocs, pied: t("jeu.ex.fb.pied")
+    });
+  }
+
+  // La version publiée, jouable : la build de Star Squadron avec les fonctionnalités live (les 5 Must, plus
+  // celles que le moteur des builds sait déjà jouer). Elle est proposée à chaque Review où le jeu est jouable.
+  const DANS_LA_BUILD = ["F17", "F18"];
+  async function proposerBuild(r) {
+    if (!dejaVu("mvp")) Sons.jouer("nouveau");
+    const enLigne = live();
+    const nouvelles = r.publies.filter((p) => !p.ticket.includes("-")).map((p) => p.f);
+    const extra = enLigne.filter((f) => DANS_LA_BUILD.includes(f));
+    await BuildJouable.montrer({
+      page: "../spaceplan-builds/1-mvp/index.html?f=" + extra.join(","),
+      f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [],
+      textes: etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
+      valeurs: { n: etat.cycle }
+    });
   }
 
   // Après une action : K6 parle quand il le faut, le chrono change de cycle.
@@ -274,6 +540,7 @@
   // ensuite, une phrase courte par temps.
   function messageK6() {
     if (etat.fini) return "jeu.k6.fin";
+    if (etat.ecran.k6 && etat.ecran.k6.temps === etat.temps + etat.cycle) return etat.ecran.k6.cle;
     if (!lance()) return etat.cycle === 1 ? "jeu.k6.depart.1" : "jeu.k6.depart";
     // Au cycle 1, K6 présente chaque étape et son objectif (« Étape n sur 6 »), puis explique quoi faire.
     if (etat.temps === "review") {
@@ -287,7 +554,8 @@
 
   function parlerDuTemps() {
     const cle = messageK6();
-    const texte = t2(cle, { score: formater(etat.score), gamers: formater(etat.gamers) });
+    const texte = t2(cle, Object.assign({ score: formater(etat.score), gamers: formater(etat.gamers) },
+      etat.ecran.k6 && etat.ecran.k6.cle === cle ? etat.ecran.k6.valeurs : {}));
     const el = document.getElementById("guide-texte");
     if (el.textContent === texte) return;
     el.textContent = texte;
@@ -516,6 +784,19 @@
     const infos = [];
     const nouvelles = etat.fileFeedback.length;
     const sections = [{ titre: t("jeu.section.publies"), vide: t("jeu.vide.publies"), lignes }];
+    // Ce que les gamers ont découvert (les cartes que l'équipe n'avait pas retournées), et ce qui revient vers l'équipe.
+    const problemes = etat.ecran.decouvertes || [];
+    if (lignes.length) {
+      sections.push({
+        titre: t("jeu.section.decouvertes"), vide: t("jeu.vide.decouvertes"),
+        lignes: problemes.map((d) => ({
+          id: d.f, nom: Plateau.nomF(d.f), marque: "!",
+          detail: t2(d.decouvert ? "jeu.detail.decouverte" : "jeu.detail.connu", { resultat: t("jeu.resultat." + d.resultat).replace(/\s*!$/, "") }) + " " +
+            t((etat.ecran.correctifs || []).includes(d.f) && d.resultat === "bloquant" ? "jeu.detail.correctifAuto" : "jeu.detail.attendFeedback"),
+          boutons: []
+        }))
+      });
+    }
     if (nouvelles) sections.push({ titre: t2("jeu.section.nouveauxFeedback", { n: nouvelles }), lignes: [], vide: t("jeu.feedback.prochainBrief") });
     if (etat.fini) {
       return {
@@ -764,6 +1045,9 @@
   etat = url.get("nouvelle") === "1" ? null : charger();
   if (!etat) nouvellePartie();
   PanneauJeu.init({ element: document.getElementById("jeu-panneau"), traduire: t });
+  // Les cartes en grand et la build jouable : les mêmes que dans la démo (js/pioches.js, js/build-jouable.js).
+  Pioches.initVue({ scenario: S, traduire: t, cadre: document.querySelector(".plateau-cadre"), couche: document.getElementById("couche-cartes") });
+  BuildJouable.init({ traduire: t, langue: () => prefs.langue });
   document.getElementById("marque-logo").replaceChildren(logoOrbit("logo-orbit-petit"));
   traduirePage();
   appliquerTheme();
@@ -772,5 +1056,5 @@
   parlerDuTemps();
   majChrono();
   // Pour les essais automatiques (tests/essai-jeu.py) : l'état de la partie.
-  window.Jeu = { etat: () => etat, agir, suivant };
+  window.Jeu = { etat: () => etat, agir, suivant, occupe: () => occupe };
 })();

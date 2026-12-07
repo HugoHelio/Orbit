@@ -213,6 +213,17 @@
     h("div", "carte-effet", t("carte." + c.id + ".effet"), bas);
   }
 
+  // La phrase d'une carte Qualité ou Fun. Un problème (bug bloquant, bug mineur, Pas fun) parle toujours
+  // de la fonctionnalité sous laquelle il tombe : chacune a sa phrase ; sinon, une phrase de secours.
+  // OK et Fun gardent leurs phrases d'ambiance, qui vont à toutes les fonctionnalités.
+  function phraseCarte(c, f) {
+    if (c.type === "ok" || c.type === "fun") return t("carte.phrase." + c.type + "." + c.phrase);
+    const k = "carte.phrase." + (c.gravite || c.type);
+    const cle = f ? k + "." + String(f).replace(/^(F\d+).*$/, "$1") : null;
+    const propre = cle ? t(cle) : cle;
+    return propre && propre !== cle ? propre : t(k);
+  }
+
   function rectoTest(recto, c, f) {
     recto.classList.add("recto-test", "test-" + c.type);
     bande(recto, t("pioche." + piocheQualite(c)), f || "", "bande-" + c.type);
@@ -220,7 +231,7 @@
     // Un bug est bloquant ou mineur (GDD 0.21) : son titre et son effet le disent.
     const k = c.gravite ? c.type + "." + c.gravite : c.type;
     h("div", "carte-verdict", t("carte.type." + k), corps);
-    h("div", "carte-citation", t("carte.phrase." + c.type + "." + c.phrase), corps);
+    h("div", "carte-citation", phraseCarte(c, f), corps);
     const bas = h("div", "carte-bas", undefined, corps);
     h("div", "carte-effet", t("carte.test.effet." + k), bas);
   }
@@ -577,5 +588,79 @@
     if (oui) attentes.forEach((a) => a.lancer());
   }
 
-  window.Pioches = { avis, init, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, poserCarteFun, reveler, deplacer, trier };
+
+  // --- Pour le jeu (js/jeu.js) : les mêmes cartes, sans les pioches ni les clics de la démo ----------
+
+  // Le jeu n'a besoin que de l'affichage : le scénario, les textes, le cadre et la couche des cartes.
+  function initVue(options) {
+    S = options.scenario;
+    t = options.traduire;
+    cadre = options.cadre;
+    couche = options.couche;
+    occupe = false;
+  }
+
+  // Le centre de la partie visible du plateau (dans le jeu, le panneau d'actions en couvre la droite).
+  function centrePlateau(decalage) {
+    const svg = Plateau.elementSvg().getBoundingClientRect(), c = cadre.getBoundingClientRect();
+    const panneau = document.getElementById("jeu-panneau");
+    const droite = panneau && !panneau.classList.contains("reduit") ? Math.min(svg.right, panneau.getBoundingClientRect().left) : svg.right;
+    const l = Math.min(L, (svg.height - 90) * L / H);
+    return { x: (svg.left + droite) / 2 - c.left - (decalage || 0), y: svg.top - c.top + svg.height / 2 - 20, l };
+  }
+
+  // Une carte (Qualité, Fun ou Feedback) montrée en grand, avec une légende à sa droite.
+  // o : { id, f (le ticket écrit sur sa face), depuis (l'élément d'où elle part), retourner (true : on la retourne),
+  //       titre, texte, suite (la légende), genre ("ok", "probleme" : la couleur de la légende),
+  //       duree (ms : elle se ferme seule ; sinon on attend « Continuer »), vers (l'élément où elle repart ; sinon d'où elle vient) }
+  async function montrerCarte(o) {
+    const carte = S.cartes.test.find((c) => c.id === o.id) || S.cartes.feedback.find((c) => c.id === o.id);
+    if (!carte) return;
+    const type = o.type || (S.cartes.feedback.includes(carte) ? "feedback" : piocheQualite(carte));
+    const fond = h("div", "couche-fond carte-jeu-fond");
+    fond.style.cursor = "default";
+    couche.insertBefore(fond, couche.firstChild);
+    requestAnimationFrame(() => fond.classList.add("visible"));
+    const el = creerCarte(type, carte, o.f);
+    const centre = centrePlateau(o.titre ? 170 : 0);
+    const depart = o.depuis ? centreDe(o.depuis) : Object.assign({}, centre, { y: centre.y + 40, l: 30 });
+    depart.l = Math.max(depart.l || 0, 20);
+    await voler(el, depart, centre, 550);
+    if (o.retourner) await retourner(el, true);
+    let legende = null;
+    if (o.titre) {
+      legende = h("div", "carte-legende" + (o.genre ? " legende-" + o.genre : ""), undefined, fond);
+      legende.style.left = centre.x + centre.l / 2 + 26 + "px";
+      legende.style.top = centre.y + "px";
+      h("div", "carte-legende-titre", o.titre, legende);
+      (Array.isArray(o.texte) ? o.texte : [o.texte]).filter(Boolean).forEach((x) => h("p", "carte-legende-texte", x, legende));
+      if (o.suite) h("p", "carte-legende-suite", o.suite, legende);
+    }
+    const bouton = h("button", "couche-bouton", t("pioche.continuer"), legende || fond);
+    await new Promise((ok) => {
+      bouton.addEventListener("click", ok, { once: true });
+      if (o.duree) setTimeout(ok, o.duree);
+    });
+    fond.classList.remove("visible");
+    const cible = o.vers || o.depuis;
+    const retour = cible && cible.isConnected ? Object.assign(centreDe(cible), { l: 20 }) : Object.assign({}, centre, { l: 30 });
+    await voler(el, centre, retour, 450, 0.2);
+    el.remove();
+    fond.remove();
+  }
+
+  // Une carte face cachée qui vole d'un élément du plateau à un autre (une carte Qualité vers son ticket,
+  // une carte Feedback de la Communauté vers sa file). type : "test", "humain", "fun" ou "feedback".
+  async function volerDos(type, de, vers) {
+    if (!de || !vers) return;
+    const el = creerCarte(type, type === "feedback" ? S.cartes.feedback[0] : S.cartes.test[0]);
+    const a = centreDe(de), b = Object.assign(centreDe(vers), { l: 22 });
+    const haut = Object.assign({}, a, { y: a.y - 90, l: Math.max(a.l, 20) * 1.8 });
+    Sons.jouer("carte");
+    await voler(el, a, haut, 320);
+    await voler(el, haut, b, 520, 0.4);
+    el.remove();
+  }
+
+  window.Pioches = { avis, init, initVue, montrerCarte, volerDos, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, poserCarteFun, reveler, deplacer, trier };
 })();

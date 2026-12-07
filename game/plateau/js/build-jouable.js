@@ -27,9 +27,9 @@
   function init(options) { t = options.traduire; langue = options.langue; }
 
   // Ouvre le jeu par-dessus tout le plateau.
-  function ouvrirJeu(id) {
+  // b : { page, version (le texte de l'en-tête) }.
+  function ouvrirJeu(b) {
     if (jeu) return fermeture;
-    const b = BUILDS[id];
     const relancer = !!(window.Lecteur && Lecteur.enLecture());
     if (relancer) Lecteur.pause();
     Voix.couper();
@@ -40,11 +40,11 @@
     boite.setAttribute("aria-modal", "true");
     const entete = h("div", "build-entete", undefined, boite);
     entete.appendChild(window.logoStarSquadron(t("jeu.video.ligne1"), t("jeu.video.ligne2")));
-    h("span", "build-version", t("build." + id + ".version"), entete);
+    h("span", "build-version", b.version, entete);
     const retour = h("button", "bouton bouton-texte build-retour", t("build.retour"), entete);
     const cadre = h("iframe", "build-cadre", undefined, boite);
-    cadre.title = t("build." + id + ".version");
-    cadre.src = b.page + "?lang=" + langue();
+    cadre.title = b.version;
+    cadre.src = b.page + (b.page.includes("?") ? "&" : "?") + "lang=" + langue();
     // Le clavier va au jeu dès qu'il est chargé.
     cadre.addEventListener("load", () => cadre.contentWindow.focus());
     requestAnimationFrame(() => fond.classList.add("visible"));
@@ -76,18 +76,24 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && jeu) { e.stopPropagation(); jeu.fermer(); } }, true);
 
   // L'étape « build » du script : o.build (l'id de la build), o.lire (le temps d'ouverture en ms à ×1).
+  // Le jeu (js/jeu.js) donne sa propre build : o.page, o.f (les fonctionnalités publiées), o.nouvelles,
+  // o.textes (le début des clés de ses textes : « .etiquette », « .titre », « .texte », « .jouer », « .version »)
+  // et o.valeurs (ce qui remplace {n}, {liste}… dans ces textes).
   async function montrer(o) {
-    const b = BUILDS[o.build];
+    const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles } : BUILDS[o.build];
+    const cle = o.textes || "build." + o.build;
+    const tx = (k) => Object.entries(o.valeurs || {}).reduce((x, [n, v]) => x.split("{" + n + "}").join(v), t(cle + "." + k));
+    b.version = tx("version");
     const couche = document.getElementById("couche-cartes");
     const fond = h("div", "couche-fond aig-fond annonce-fond");
     fond.style.cursor = "default";
     couche.insertBefore(fond, couche.firstChild);
     const carte = h("div", "annonce-cycle build-carte", undefined, fond);
-    h("div", "annonce-fini", t("build." + o.build + ".etiquette"), carte);
+    h("div", "annonce-fini", tx("etiquette"), carte);
     const logo = h("div", "build-carte-logo", undefined, carte);
     logo.appendChild(window.logoStarSquadron(t("jeu.video.ligne1"), t("jeu.video.ligne2")));
-    h("div", "annonce-titre", t("build." + o.build + ".titre"), carte);
-    h("p", "annonce-texte", t("build." + o.build + ".texte"), carte);
+    h("div", "annonce-titre", tx("titre"), carte);
+    h("p", "annonce-texte", tx("texte"), carte);
     // Ce que contient la build : les fonctionnalités publiées.
     const liste = h("ul", "build-liste", undefined, carte);
     b.f.forEach((f) => {
@@ -96,8 +102,8 @@
       h("span", "", t("f." + f), li);
       if ((b.nouvelles || []).includes(f)) { li.classList.add("nouvelle"); h("span", "build-nouveau", t("build.nouveau"), li); }
     });
-    const jouer = h("button", "couche-bouton build-jouer", t("build." + o.build + ".jouer"), carte);
-    jouer.addEventListener("click", () => ouvrirJeu(o.build));
+    const jouer = h("button", "couche-bouton build-jouer", tx("jouer"), carte);
+    jouer.addEventListener("click", () => ouvrirJeu(b));
     const continuer = h("button", "couche-bouton aig-aide build-continuer", t("pioche.continuer"), fond);
     requestAnimationFrame(() => fond.classList.add("visible"));
 

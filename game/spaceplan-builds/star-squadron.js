@@ -10,7 +10,7 @@
 // --- 1-mvp : le MVP, fin du cycle 1 de la démo ---
 // Les 5 Must publiés au cycle 1 (js/script-demo.js du plateau) :
 //   F02 Affichage du vaisseau · F07 Contrôles du vaisseau · F09 Grille d'aliens
-//   F06 Collision missile / alien ou vaisseau · F13 Défaite et redémarrage
+//   F06 Collision missile / alien ou vaisseau · F13 Game over : on peut perdre
 // Ses défauts sont voulus : ce sont ceux que les gamers signalent au Brief du cycle 2 de la démo.
 //   FB02 (bug de F06) : la boîte de collision des aliens est plus petite que l'alien : un tir sur son bord le traverse.
 //   FB18 (idée F17)  : pas d'explosions. Quand on touche un alien ou qu'on est touché, il disparaît, c'est tout.
@@ -29,7 +29,7 @@
 //   F18 Fond étoilé défilant (codée à la main par le designer) : sans défaut.
 // Ce qui ne change pas, comme dans la démo : le bug de F06 reste (son correctif attend le cycle 3) ;
 // la grille ne descend pas (F10 n'est pas finie) ; les missiles ont la même couleur (FB12, tirée à la fin du cycle 2) ;
-// on tire toujours sans arrêt. Pas de crash au deuxième niveau : le bug bloquant T16 a été corrigé avant la Release.
+// on tire toujours sans arrêt. Pas de crash quand plusieurs aliens explosent : le bug bloquant de F17 a été corrigé avant la Release.
 
 (function () {
   // --- Les textes : ceux du fichier du scénario (clés « build. »), dans la langue de l'adresse (?lang=en) ---

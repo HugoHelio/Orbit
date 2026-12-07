@@ -61,7 +61,7 @@ Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta
 | F10 | Grille qui descend | PR4 (0.11) |
 | F11 | Grille jusqu'aux bords | PoC (PP21) |
 | F12 | Nouvelles vagues | PR6 (0.13) |
-| F13 | Défaite et redémarrage | Proto (C14), écran complet en PR5 (0.12) |
+| F13 | Game over : on peut perdre (ex-« Défaite et redémarrage ») | Proto (C14), écran complet en PR5 (0.12) |
 | F14 | Score | PR5 (0.12) |
 | F15 | Types de missiles | PoC (PP24) |
 | F16 | Victoire et récompense | PR6 (0.13) |
