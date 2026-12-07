@@ -256,6 +256,40 @@ Les specs détaillées (2 heures, 2 cartes Qualité dont on garde la meilleure) 
 
 **Ce qu'on en retient.** Rien ne bouge au-delà du hasard, et le classement ne change pas : les équipes réservaient déjà, en pratique, leurs specs détaillées aux grosses fonctionnalités. La règle est plus logique pour les joueurs, sans coût d'équilibrage.
 
+## Étude v12 : un vrai Test dès le cycle 1 (7 décembre 2026, GDD 0.40)
+
+Au cycle 1, les efforts de PIX tirent leur carte Qualité et les fonctionnalités finies leur carte Fun ; on peut donc vérifier (SCAN, code review, test de la version) et corriger dès le cycle 1. 3 000 parties par stratégie.
+
+**Premier essai, le Test complet au cycle 1 (avec 4 heures et le paquet des développeurs) : trop dur.** L'équipe experte n'a plus le MVP au cycle 1 que dans 44 % des parties (100 % avant), et les scores baissent de 18 à 28 % ; l'équipe experte passe même derrière les élèves sérieux. La raison est arithmétique : les 5 Must font 6 efforts, PIX en code 3, les développeurs codent donc les 3 autres, soit 6 de leurs 8 heures. L'un des deux finit à 0 heure, et un bug bloquant trouvé sur sa fonctionnalité ne peut plus être corrigé : la fonctionnalité reste au Test, et le MVP est perdu.
+
+**Les allègements comparés** (score moyen de l'équipe experte, et part des parties avec le MVP au cycle 1) :
+
+| Règle du cycle 1 | Équipe experte | MVP au cycle 1 |
+|---|---|---|
+| Sans Test (GDD 0.39) | 3 015 | 100 % |
+| Test complet, 4 heures | 2 246 | 66 % |
+| 5 heures | 2 436 | 70 % |
+| 4 efforts de PIX au lieu de 3 | 2 232 | 66 % |
+| Le code des développeurs sans carte, 4 heures | 2 549 | 77 % |
+| **5 heures, et le code des développeurs sans carte (retenu)** | **2 816** | **90 %** |
+
+*(Dans ces essais, une équipe qui n'a pas encore le MVP publie un Must au bug mineur connu, qui ne casse pas le MVP, au lieu de le garder : c'est ce qu'une équipe qui comprend la règle ferait.)*
+
+**Le résultat, avec la règle retenue :**
+
+| Stratégie | Avant (0.39) | Après (0.40) | Écart | MVP au cycle 1 (avant → après) |
+|---|---|---|---|---|
+| Les fonceurs | 1 288 | 1 155 | −10,3 % | 9 % → 7 % |
+| Les élèves sérieux | 2 717 | 2 512 | −7,5 % | 41 % → 36 % |
+| Les perfectionnistes | 2 656 | 2 489 | −6,3 % | 72 % → 68 % |
+| Le chef de projet débordé | 1 189 | 1 065 | −10,4 % | 29 % → 25 % |
+| Les artistes | 1 825 | 1 657 | −9,2 % | 16 % → 13 % |
+| L'équipe experte | 3 030 | 2 804 | −7,5 % | 100 % → 90 % |
+
+Le temps d'une classe de 6 équipes (on attend la plus lente) passe de 131 à 136 minutes : le cycle 1 a maintenant un Test. Meilleur score trouvé : 5 125 (5 375 avant).
+
+**Ce qu'on en retient.** Le classement ne change pas, et les écarts entre stratégies restent nets. Les scores baissent un peu partout : des bugs arrivent dès le cycle 1, et les tokens dépensés par SCAN au cycle 1 manquent ensuite. Ce sont les équipes qui vérifient le moins qui perdent le plus. Un bug bloquant sur un Must peut maintenant coûter le MVP au cycle 1, même à une bonne équipe (1 partie sur 10) : c'est la leçon du Test, apprise dès le premier cycle. À surveiller en jouant : si les équipes débutantes échouent trop souvent au cycle 1, K6 peut conseiller de garder une heure pour corriger.
+
 ## Étude v11 : le combat de boss devient une idée de gamer (7 décembre 2026, GDD 0.39)
 
 « Visuels, univers et ton » (3 efforts, 3 étoiles, une idée de départ) est supprimée ; F20 devient le combat de boss contre SpaceTron (3 efforts, 2 étoiles), une idée de gamer révélée par FB24. 11 idées au départ, 9 idées de gamers ; 37 efforts et 50 étoiles au maximum (au lieu de 51). 3 000 parties par stratégie :

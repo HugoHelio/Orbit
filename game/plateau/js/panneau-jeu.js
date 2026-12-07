@@ -6,7 +6,7 @@
 // contenu = {
 //   titre, aide,                       // l'en-tête : le temps et ce qu'on y fait
 //   infos: [texte, ...],               // de petites pastilles (ce que le dashboard ne dit pas : la charge de PIX, les tests de SCAN)
-//   sections: [{ titre, vide, lignes: [{ id, nom, detail, correctif, gamer, marque,
+//   sections: [{ titre, vide, lignes: [{ id, nom, detail, correctif, gamer, marque, eteinte,
 //                                       boutons: [{ texte, titre, action, raison, genre, choisi }] }] }],
 //   Une section « compacte » tient chaque ticket sur une ligne, pour voir toute la liste d'un coup :
 //   { compacte: true, lignes: [{ rang, id, nom, gamer, etoiles, efforts, lettre, action, raison, boutons }] }
@@ -104,7 +104,7 @@
         return;
       }
       s.lignes.forEach((l) => {
-        const ligne = h("div", "jeu-ligne", undefined, sec);
+        const ligne = h("div", "jeu-ligne" + (l.eteinte ? " eteinte" : ""), undefined, sec);
         const ticket = h("div", "aig-ticket jeu-ticket" + (l.correctif ? " correctif" : "") + (l.gamer ? " gamer" : ""), undefined, ligne);
         const haut = h("div", "aig-ticket-haut", undefined, ticket);
         if (l.id) h("span", "aig-ticket-id", l.id, haut);

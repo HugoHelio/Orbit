@@ -72,7 +72,7 @@
     etat = Moteur.nouvellePartie(S, options);
     // Ce que l'écran garde avec la partie (le moteur l'ignore) : le chrono, le dernier cycle dont le chrono a été lancé,
     // ce que K6 a déjà dit, le choix de la Release.
-    etat.ecran = { chrono: dureeChrono(1), chronoEnPause: true, lance: 0, dits: [], selection: null };
+    etat.ecran = { chrono: dureeChrono(1), chronoEnPause: true, lance: 0, dits: [], desactivees: [] };
     sauver();
   }
 
@@ -133,7 +133,9 @@
     Plateau.remplirFile("feedback-backlog", etat.fileFeedback.length);
 
     // Les heures : celles qui sont posées sur les stations ont quitté le pilotage.
-    S.roles.forEach((r) => Plateau.utiliserHeures(r, R.heures - etat.heures[r]));
+    const heuresDuCycle = Moteur.heuresDuCycle(etat.cycle);
+    Plateau.nombreJetons(heuresDuCycle);
+    S.roles.forEach((r) => Plateau.utiliserHeures(r, heuresDuCycle - etat.heures[r]));
     for (const st in etat.heuresPosees) Plateau.poserHeures(st, etat.heuresPosees[st]);
 
     const parStation = {};
@@ -142,12 +144,14 @@
       Plateau.poserTicket(vueTicket(tk), i);
     });
 
-    // Les agents : PIX travaille au Build ; SCAN ne sert qu'à partir du cycle 2 (le cycle 1 n'a pas de carte Qualité).
+    // Les agents : PIX travaille au Build, SCAN au Test (dès le cycle 1, GDD 0.40).
     Plateau.activerAgent("pix", etat.temps === "build");
-    Plateau.activerAgent("scan", etat.temps === "test" && etat.cycle >= R.cartesQualiteDesLeCycle);
+    Plateau.activerAgent("scan", etat.temps === "test");
     document.querySelectorAll('[data-partie="arty"]').forEach((e) => e.classList.add("partie-cachee"));
-    if (etat.cycle < R.cartesQualiteDesLeCycle) {
-      ["pioche-test", "pioche-humain", "pioche-fun", "pioche-evenement", "pioche-feedback", "scan"].forEach((p) =>
+    // Au cycle 1, le Test est allégé : pas encore de paquet Contrôle Qualité développeurs, ni Événement, ni Feedback.
+    document.querySelectorAll(".partie-cachee[data-partie^='pioche-']").forEach((e) => e.classList.remove("partie-cachee"));
+    if (etat.cycle < R.paquetDeveloppeursDesLeCycle) {
+      ["pioche-humain", "pioche-evenement", "pioche-feedback"].forEach((p) =>
         document.querySelectorAll(`[data-partie="${p}"]`).forEach((e) => e.classList.add("partie-cachee")));
     }
     Plateau.majPioche("evenement", Object.keys(R.evenements).filter((c) => +c > etat.cycle).length);
@@ -255,7 +259,7 @@
     if (effets.some((e) => e.type === "temps" && e.temps === "brief")) {
       etat.ecran.chrono = dureeChrono(etat.cycle);
       etat.ecran.chronoEnPause = true;
-      etat.ecran.selection = null;
+      etat.ecran.desactivees = [];
       sauver();
     }
     if (effets.some((e) => e.type === "fin")) etat.ecran.chronoEnPause = true;
@@ -344,7 +348,7 @@
 
   function panneauBrief() {
     const sections = [];
-    if (etat.cycle >= R.cartesQualiteDesLeCycle || etat.fileFeedback.length) {
+    if (etat.cycle > 1 || etat.fileFeedback.length) {
       sections.push({
         titre: t2("jeu.section.feedback", { n: etat.fileFeedback.length }),
         vide: t("jeu.vide.feedback"),
@@ -445,55 +449,61 @@
   function panneauTest() {
     const lignes = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => {
       const b = [];
-      if (etat.cycle >= R.cartesQualiteDesLeCycle) {
-        tk.efforts.forEach((e, i) => {
-          if (!e.carte || e.connue) return;
-          b.push({ texte: t2("jeu.b.scan", { n: i + 1 }), genre: "pix", raison: peut("scanner", { ticket: tk.id, effort: i }), action: () => agir("scanner", { ticket: tk.id, effort: i }) });
-          b.push({ texte: t2("jeu.b.review", { n: i + 1, nom: NOM("programmeur") }), genre: "resp", raison: peut("codeReview", { ticket: tk.id, effort: i }), action: () => agir("codeReview", { ticket: tk.id, effort: i }) });
-        });
-        if (tk.fun && !tk.fun.connue) b.push({ texte: t2("jeu.b.version", { nom: NOM("designer") }), genre: "fun", raison: peut("testVersion", { ticket: tk.id }), action: () => agir("testVersion", { ticket: tk.id }) });
-        if (Moteur.problemesConnus(tk).length) b.push({ texte: t2("jeu.b.corriger", { nom: NOM(respDe(tk.id)) }), genre: "corriger", raison: peut("corriger", { ticket: tk.id }), action: () => agir("corriger", { ticket: tk.id }) });
-      }
+      tk.efforts.forEach((e, i) => {
+        if (!e.carte || e.connue) return;
+        b.push({ texte: t2("jeu.b.scan", { n: i + 1 }), genre: "pix", raison: peut("scanner", { ticket: tk.id, effort: i }), action: () => agir("scanner", { ticket: tk.id, effort: i }) });
+        b.push({ texte: t2("jeu.b.review", { n: i + 1, nom: NOM("programmeur") }), genre: "resp", raison: peut("codeReview", { ticket: tk.id, effort: i }), action: () => agir("codeReview", { ticket: tk.id, effort: i }) });
+      });
+      if (tk.fun && !tk.fun.connue) b.push({ texte: t2("jeu.b.version", { nom: NOM("designer") }), genre: "fun", raison: peut("testVersion", { ticket: tk.id }), action: () => agir("testVersion", { ticket: tk.id }) });
+      if (Moteur.problemesConnus(tk).length) b.push({ texte: t2("jeu.b.corriger", { nom: NOM(respDe(tk.id)) }), genre: "corriger", raison: peut("corriger", { ticket: tk.id }), action: () => agir("corriger", { ticket: tk.id }) });
       const cartes = tk.efforts.map((e, i) => t2("jeu.detail.effort", { n: i + 1, etat: etatCarte(e) })).join(" · ");
       const fun = tk.fun ? " · " + t2("jeu.detail.fun", { etat: tk.fun.corrigee ? t("jeu.carte.corrigee") : tk.fun.connue ? t("jeu.resultat." + Moteur.resultat(tk.fun.carte)) : t("jeu.carte.cachee") }) : "";
       return ligneTicket(tk, cartes + fun, b);
     });
     const infos = infosEquipe();
-    if (etat.cycle >= R.cartesQualiteDesLeCycle) infos.push({ texte: t2("jeu.info.scan", { n: Moteur.regle(etat, "scanCapacite") - etat.scanFaits }), genre: "pix" });
+    infos.push({ texte: t2("jeu.info.scan", { n: Moteur.regle(etat, "scanCapacite") - etat.scanFaits }), genre: "pix" });
     return {
       titre: t("jeu.panneau.titre.test"),
-      aide: t(etat.cycle >= R.cartesQualiteDesLeCycle ? "jeu.panneau.aide.test" : "jeu.panneau.aide.test.c1"),
+      aide: t(etat.cycle === 1 ? "jeu.panneau.aide.test.c1" : "jeu.panneau.aide.test"),
       infos, sections: [{ titre: t("jeu.section.atester"), vide: t("jeu.vide.atester"), lignes }]
     };
   }
 
   function pretsAPublier() { return ticketsEnRoute().filter((tk) => tk.station === "test" && Moteur.fini(tk)); }
 
+  // La Release publie la version entière : toutes les fonctionnalités finies, sauf celles que l'équipe a
+  // désactivées (feature flag). Seule une fonctionnalité qui a un problème connu peut l'être.
+  function desactivees() {
+    return (etat.ecran.desactivees || []).filter((id) => pretsAPublier().some((tk) => tk.id === id && Moteur.problemesConnus(tk).length));
+  }
+
   function selection() {
-    if (!etat.ecran.selection) etat.ecran.selection = pretsAPublier().map((tk) => tk.id);
-    return etat.ecran.selection;
+    const off = desactivees();
+    return pretsAPublier().map((tk) => tk.id).filter((id) => !off.includes(id));
   }
 
   function panneauRelease() {
-    const sel = selection();
+    const off = desactivees();
     const basculer = (id) => {
-      etat.ecran.selection = sel.includes(id) ? sel.filter((x) => x !== id) : sel.concat(id);
+      etat.ecran.desactivees = off.includes(id) ? off.filter((x) => x !== id) : off.concat(id);
       sauver();
       majPanneau();
     };
     const lignes = pretsAPublier().map((tk) => {
       const pb = Moteur.problemesConnus(tk);
+      const eteinte = off.includes(tk.id);
       const cachees = tk.efforts.filter((e) => e.carte && !e.connue).length + (tk.fun && !tk.fun.connue ? 1 : 0);
-      const detail = pb.length ? t2("jeu.detail.problemes", { liste: pb.map((p) => t("jeu.resultat." + p.type)).join(", ") })
+      const detail = eteinte ? t("jeu.detail.desactivee")
+        : pb.length ? t2("jeu.detail.problemes", { liste: pb.map((p) => t("jeu.resultat." + p.type)).join(", ") })
         : cachees ? t("jeu.detail.nonVerifie") : t("jeu.detail.verifie");
-      return Object.assign(ligneTicket(tk, detail, [
-        { texte: t("jeu.b.publier"), genre: "publier", choisi: sel.includes(tk.id), action: () => { if (!sel.includes(tk.id)) basculer(tk.id); } },
-        { texte: t("jeu.b.garder"), genre: "garder", choisi: !sel.includes(tk.id), action: () => { if (sel.includes(tk.id)) basculer(tk.id); } }
-      ]), { marque: pb.length ? "!" : null });
+      const boutons = pb.length ? [eteinte
+        ? { texte: t("jeu.b.reactiver"), genre: "publier", action: () => basculer(tk.id) }
+        : { texte: t("jeu.b.desactiver"), titre: t("jeu.b.desactiver.titre"), genre: "garder", action: () => basculer(tk.id) }] : [];
+      return Object.assign(ligneTicket(tk, detail, boutons), { marque: pb.length && !eteinte ? "!" : null, eteinte });
     });
     return {
       titre: t("jeu.panneau.titre.release"), aide: t("jeu.panneau.aide.release"), infos: infosEquipe(),
-      sections: [{ titre: t2("jeu.section.publier", { n: sel.length }), vide: t("jeu.vide.publier"), lignes }]
+      sections: [{ titre: t2("jeu.section.publier", { n: selection().length }), vide: t("jeu.vide.publier"), lignes }]
     };
   }
 

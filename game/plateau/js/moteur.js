@@ -116,7 +116,7 @@
       journal: [],
       historique: []           // une ligne par cycle : gamers, note, score, ce qui a été publié
     };
-    for (const r of ROLES) etat.heures[r] = R.heures;
+    for (const r of ROLES) etat.heures[r] = heuresDuCycle(1);
     for (const f of Object.keys(scenario.fonctionnalites)) {
       const cachee = !!scenario.fonctionnalites[f].ideeGamer;
       etat.fonct[f] = { zone: cachee ? "cachee" : "idee", feedbacks: [], live: null };
@@ -391,9 +391,11 @@
 
   // --- Build : les humains codent ; PIX code tout seul en entrant au Build ---------------
 
+  // GDD 0.40 : le Test dès le cycle 1. Un effort de PIX tire toujours une carte Qualité ; un effort d'un
+  // développeur, à partir du cycle 2 (au cycle 1, Test allégé : son code est réputé vérifié).
   function carteQualite(etat, qui, detaille) {
-    if (etat.cycle < R.cartesQualiteDesLeCycle) return null;
     const paquet = qui === "pix" ? "pix" : "humain";
+    if (paquet === "humain" && etat.cycle < R.paquetDeveloppeursDesLeCycle) return null;
     let carte = piocher(etat, paquet);
     if (detaille && carte) {
       // Specs détaillées : 2 cartes, on garde la meilleure ; l'autre retourne sous le paquet.
@@ -412,13 +414,13 @@
 
   function ajouterEffort(etat, t, qui, effets) {
     const carte = carteQualite(etat, qui, qui === "pix" && t.prompt === "detaille");
-    // Au cycle 1, pas de carte : l'effort est réputé vérifié.
+    // Sans carte (un développeur au cycle 1), l'effort est réputé vérifié.
     t.efforts.push({ qui: qui, carte: carte, connue: !carte, verifiee: !carte, corrigee: false });
     effets.push({ type: "effort", ticket: t.id, qui: qui, index: t.efforts.length - 1, carte: carte });
     if (fini(t)) {
       t.station = "test";
-      // La carte Fun, sous chaque fonctionnalité finie (dès le cycle 2) ; un correctif n'en a pas.
-      if (!t.correctif && etat.cycle >= R.cartesQualiteDesLeCycle) {
+      // La carte Fun, sous chaque fonctionnalité finie (dès le cycle 1) ; un correctif n'en a pas.
+      if (!t.correctif) {
         const fun = piocher(etat, "fun");
         if (fun) {
           t.fun = { carte: fun, connue: false, corrigee: false };
@@ -724,9 +726,14 @@
     if (temps === "build") pixTravaille(etat, effets);
   }
 
+  // Les heures de chaque joueur pour un cycle (GDD 0.40 : 5 au cycle 1, pour vérifier et corriger).
+  function heuresDuCycle(cycle) {
+    return (R.heuresParCycle && R.heuresParCycle[cycle]) || R.heures;
+  }
+
   function nouveauCycle(etat, effets) {
     etat.cycle++;
-    for (const r of ROLES) etat.heures[r] = R.heures;
+    for (const r of ROLES) etat.heures[r] = heuresDuCycle(etat.cycle);
     etat.heuresPosees = {};
     etat.pixFaits = 0;
     etat.scanFaits = 0;
@@ -772,6 +779,7 @@
     regle: (etat, nom) => regle(etat, nom),
     resultat: (id) => resultat(id),
     mvp: (etat) => mvp(etat),
+    heuresDuCycle: (cycle) => heuresDuCycle(cycle),
     gamersSiPublie: (etat) => calculerGamers(etat),
     etoilesLive: (etat, f) => etoilesLive(etat, f),
     problemesConnus: problemesConnus,

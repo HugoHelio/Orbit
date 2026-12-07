@@ -127,12 +127,19 @@
     let reste = 0;
     S.roles.forEach((role) => {
       const j = jetons[role] || { pris: [] };
+      // Autant de cases que de jetons ce cycle (5 au cycle 1 du jeu, GDD 0.40).
+      const cases = document.querySelector(`.heures-ligne[data-role="${role}"] .heures-jetons`);
+      if (cases && j.pris.length && cases.children.length !== j.pris.length) {
+        cases.innerHTML = "";
+        j.pris.forEach(() => h("span", "heure", undefined, cases));
+      }
       document.querySelectorAll(`.heures-ligne[data-role="${role}"] .heure`).forEach((e, i) => {
         e.classList.toggle("depensee", !!j.pris[i]);
         if (!j.pris[i]) reste++;
       });
     });
-    const total = S.roles.length * S.heuresParRole;
+    let total = 0;
+    S.roles.forEach((r) => (total += ((jetons[r] || {}).pris || []).length));
     document.getElementById("valeur-heures").textContent =
       t("tableau.heures.aide").replace("{n}", reste).replace("{total}", total);
   }

@@ -414,7 +414,7 @@
     });
   }
 
-  // Les jetons Heure d'un rôle au pilotage : 4 par cycle, tous égaux (GDD 0.23).
+  // Les jetons Heure d'un rôle au pilotage : 4 par cycle, tous égaux (GDD 0.23) ; 5 au cycle 1 du jeu (GDD 0.40).
   // Un jeton parti laisse sa place vide (il est posé sur une station).
   const JETON = { x0: 47, pas: 23, r: 11 };
   function dessinerJetons(role) {
@@ -574,6 +574,15 @@
   }
 
   // L'état de départ (vitrine) : n jetons de ce rôle sont déjà partis, en partant de la droite.
+  // Le nombre de jetons Heure de chaque rôle ce cycle (GDD 0.40 : 5 au cycle 1, 4 ensuite).
+  function nombreJetons(n) {
+    S.roles.forEach((r) => {
+      if (vu.pris[r].length === n) return;
+      vu.pris[r] = Array(n).fill(false);
+      dessinerJetons(r);
+    });
+  }
+
   function utiliserHeures(role, n) {
     vu.pris[role] = vu.pris[role].map((x, j) => j >= vu.pris[role].length - n);
     dessinerJetons(role);
@@ -1139,7 +1148,7 @@
   }
 
   window.Plateau = {
-    init, illuminerStation, remplirFile, utiliserHeures, poserHeures,
+    init, illuminerStation, remplirFile, nombreJetons, utiliserHeures, poserHeures,
     activerAgent, afficherBulle, poserTicket, viderTickets, majTicket, ticket, ticketsA,
     majPioche, poserEvenement, reduireEvenement, dessinerMotifDos, poserIdees, poserBacklog, retirerTicket, montrerLoupe, cacherLoupe,
     placeBacklogLibre, basculerZones, zoneSous, pointPlateau, creerFantome, viderFantome, montrerCibles,

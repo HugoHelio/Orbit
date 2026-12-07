@@ -218,6 +218,8 @@
 }
 .jeu-ticket { flex: 1 1 100%; min-width: 0; background: var(--surface); }
 .jeu-ticket.gamer { border-style: dashed; }
+/* Une fonctionnalité désactivée pour cette version (feature flag) : grisée, elle attend la suivante. */
+.jeu-ligne.eteinte .jeu-ticket { opacity: 0.55; border-style: dashed; }
 .jeu-marque {
   margin-left: auto; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
   background: var(--danger); color: var(--sur-danger); font-size: 12px; font-weight: 900;

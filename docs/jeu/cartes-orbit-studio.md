@@ -8,7 +8,7 @@
 
 ## 1. Les actions (reprises sur les fiches de rôle)
 
-Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la partie), tous égaux. **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** L'équipe a **23 tokens IA pour toute la partie**, dépensés dès le cycle 1.
+Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cycles de la partie, GDD 0.40), tous égaux. **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** L'équipe a **23 tokens IA pour toute la partie**, dépensés dès le cycle 1.
 
 *Pourquoi 2 heures : coder soi-même demande une longue plage de concentration. Un humain code donc au plus 2 efforts par cycle, et 1 s'il veut aussi vérifier. PIX, lui, produit jusqu'à 3 efforts par cycle.*
 
@@ -114,7 +114,7 @@ Chaque humain a **4 jetons Heure par cycle** (soit 20 sur les 5 cycles de la par
 
 Le Test pose deux questions, et chacune a sa carte :
 - **Est-ce que ça marche ?** La **carte Qualité**, une **sous chaque effort**. Paquet **Contrôle Qualité PIX** ou paquet **Contrôle Qualité développeurs**, selon qui a fait l'effort. Retournée par SCAN ou la code review ; sinon, à la release.
-- **Est-ce que c'est fun ?** La **carte Fun**, une **sous chaque fonctionnalité**, posée quand elle est finie (dès le cycle 2), qu'elle soit faite par PIX ou par l'équipe. Retournée par le test de la version du designer ; sinon, **par les gamers**, à la release. Le fun de toute fonctionnalité publiée est donc toujours testé.
+- **Est-ce que c'est fun ?** La **carte Fun**, une **sous chaque fonctionnalité**, posée quand elle est finie (dès le cycle 1, GDD 0.40), qu'elle soit faite par PIX ou par l'équipe. Retournée par le test de la version du designer ; sinon, **par les gamers**, à la release. Le fun de toute fonctionnalité publiée est donc toujours testé.
 
 **Quand une pioche est vide, on mélange sa défausse pour la reformer.**
 
@@ -156,7 +156,7 @@ Le dos des cartes est ambre, la couleur des humains ; celui du Contrôle Qualit�
 
 ### Le paquet Fun (20 cartes, GDD 0.35)
 
-Quand une fonctionnalité est finie (toutes ses cases portent un pion Effort, dès le cycle 2), une carte du **paquet Fun** est glissée face cachée sous elle, qu'elle soit faite par PIX ou par l'équipe. Un ticket correctif n'en reçoit pas : sa fonctionnalité a déjà la sienne.
+Quand une fonctionnalité est finie (toutes ses cases portent un pion Effort, dès le cycle 1, GDD 0.40), une carte du **paquet Fun** est glissée face cachée sous elle, qu'elle soit faite par PIX ou par l'équipe. Un ticket correctif n'en reçoit pas : sa fonctionnalité a déjà la sienne.
 
 | Id | Type | Nombre | Révélé par | Effet s'il part en release |
 |---|---|---|---|---|
@@ -251,12 +251,12 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 
 ---
 
-## 8. Le cycle 1 (libre, sans carte Qualité)
+## 8. Le cycle 1 (libre, avec un Test allégé, GDD 0.40)
 
-- Les **12 cartes Fonctionnalité de départ** sont posées dans la zone Idées, **mélangées**, sans indication de priorité. Les 8 idées de gamers restent cachées.
-- L'animateur lit le message de Vera (V1) : un jeu en pixel art dans l'esprit de Space Invaders, rien de plus. L'équipe reçoit sa **première liste de fonctionnalités** (les 12 de départ) : dans le récit, c'est elle qui l'a assemblée ; on la lui donne pour simplifier le cycle 1. Elle doit en déduire les 5 Must : qu'est-ce qui rend ce jeu jouable ?
-- Les actions sont les actions normales (heures, prompts, PIX), avec une exception pour ce cycle : **aucune carte Qualité**. Les efforts de PIX coûtent déjà 1 token chacun (au plus 3 : il en reste au moins 20 pour les cycles 2 à 5). Pas d'événement ni de feedback.
-- Capacité du cycle 1 : PIX produit jusqu'à 3 efforts (si le chef de projet écrit les prompts) et, comme il n'y a rien à tester ni à trier, **chaque humain peut produire 2 efforts** sur ses fonctionnalités. Soit 7 efforts pour les 6 efforts des Must : ils tiennent, **à condition de ne pas se disperser**.
+- Les **11 cartes Fonctionnalité de départ** sont posées dans la zone Idées, **mélangées**, sans indication de priorité. Les 9 idées de gamers restent cachées.
+- L'animateur lit le message de Vera (V1) : un jeu en pixel art dans l'esprit de Space Invaders, rien de plus. L'équipe reçoit sa **première liste de fonctionnalités** (les 11 de départ) : dans le récit, c'est elle qui l'a assemblée ; on la lui donne pour simplifier le cycle 1. Elle doit en déduire les 5 Must : qu'est-ce qui rend ce jeu jouable ?
+- Les actions sont les actions normales (heures, prompts, PIX, Test). **Le Test est allégé** : les efforts de PIX ont leur carte Qualité et les fonctionnalités finies leur carte Fun, mais le code des développeurs n'a pas encore de carte (le paquet Contrôle Qualité développeurs arrive au cycle 2). **Chaque joueur a 5 heures** au lieu de 4, pour avoir le temps de vérifier et de corriger. Les efforts de PIX coûtent déjà 1 token chacun (au plus 3). Pas d'événement ni de feedback.
+- Capacité du cycle 1 : PIX produit jusqu'à 3 efforts (si le chef de projet écrit les prompts) et **chaque développeur peut coder 2 efforts** sur ses fonctionnalités (4 de ses 5 heures). Les 6 efforts des Must tiennent, **à condition de ne pas se disperser**, et il reste une heure ici ou là pour vérifier et corriger un bug trouvé.
 - Release : si les 5 Must sont livrés, 10 étoiles = **250 gamers**, et le score du cycle vaut 250 × 2 (la note de départ) = 500. Sinon : **0 gamer et 0 point**, et l'animateur le fait remarquer au leaderboard.
 - Au cycle 2, une équipe à 250 gamers pioche **2 cartes Feedback**, plus 2 avec l'événement E1. Une équipe à 0 gamer ne pioche rien : personne ne parle d'un jeu qui n'existe pas.
 

@@ -57,6 +57,14 @@ REGLES = dict(
     # GDD 0.37 : des cartes Feedback « surprise » (un gamer a trouvé un problème dans la dernière version) :
     # elles visent un défaut publié pas encore signalé, et sinon comptent comme un compliment.
     surprises=3,
+    # GDD 0.40 : le cycle 1 a un vrai Test, comme les autres : cartes Qualité (paquets PIX et développeurs) et
+    # cartes Fun dès le cycle 1. False = l'ancienne règle (0.39) : au cycle 1, ni carte Qualité ni carte Fun.
+    verif_c1=True,
+    # GDD 0.40 : un Test allégé au cycle 1. Seuls les efforts de PIX ont une carte Qualité (le paquet Contrôle Qualité
+    # développeurs arrive au cycle 2), et chacun a 5 heures au lieu de 4 (le cycle 1 dure 25 minutes) : de quoi
+    # vérifier et corriger. Avec 4 heures, les 5 Must (6 efforts) laissent un développeur sans heure pour corriger.
+    heures_c1=5,
+    paquet_humain_c1=False,
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -216,10 +224,12 @@ class Partie:
     def cycle(self, c):
         p, R, D = self.p, self.R, DUREES
         self.temps = D["vera"] + D["planif"] + (D["decouverte_c1"] if c == 1 else 0) + D["retro"]
-        pa = {"CP": R["heures"], "D": R["heures"], "P": R["heures"]}
+        h = R.get("heures_c1", R["heures"]) if c == 1 else R["heures"]
+        pa = {"CP": h, "D": h, "P": h}
         pixcap = 4 if c == 3 else R["pix_cap"]
         hmax = R["humain_c1"] if c == 1 else (R["humain_c5"] if c == 5 else R["humain_max"])
         faits = {"D": 0, "P": 0}
+        verif = c > 1 or R.get("verif_c1")   # GDD 0.40 : le Test dès le cycle 1
         cout = 0 if c == 1 and not R["pix_c1_payant"] else 1
         # 1. tri du feedback
         while self.file and pa["CP"] > (1 if len(self.file) <= 2 else 0) and self.r.random() < p["tri"]:
@@ -265,7 +275,7 @@ class Partie:
                         self.reparer(f)
                     if f.get("bonus_att"):
                         f["bonus"] += f["bonus_att"]; f["bonus_att"] = 0
-        res = {"P": 1 if p["relire"] > 0.5 and c > 1 else 0, "D": 1 if p["playtest"] > 0.5 and c > 1 else 0}
+        res = {"P": 1 if p["relire"] > 0.5 and verif else 0, "D": 1 if p["playtest"] > 0.5 and verif else 0}
         ordre = self.ordre()
         en_pix = {x["id"] for x in self.pix_file}
         # 3a. les humains produisent (1 bloc, 2 au cycle 1) sur leurs fonctionnalités
@@ -274,7 +284,7 @@ class Partie:
                    and pa[f["resp"]] - res[f["resp"]] >= R["effort_humain"]):
                 faits[f["resp"]] += 1
                 if self.agit(pa, f["resp"], R["effort_humain"]):
-                    if R["paquet_humain"] and c > 1:
+                    if R["paquet_humain"] and (c > 1 or (verif and R.get("paquet_humain_c1"))):
                         f["blocks"].append(dict(by="H", c=self.defaut_humain(), k=False, s=False))
                     else:
                         f["blocks"].append(dict(by="H", c="none", k=True, s=True))
@@ -288,7 +298,7 @@ class Partie:
             if f["id"] in en_pix or self.done(f) or (not vise_must and self.r.random() > p["pix"]):
                 continue
             # GDD 0.38 : des specs détaillées seulement pour une fonctionnalité de 2 efforts ou plus.
-            detail = c > 1 and f["blocs"] >= 2 and self.r.random() < p["detail"]
+            detail = verif and f["blocs"] >= 2 and self.r.random() < p["detail"]
             cb = 2 if detail else 1
             qui = "CP" if pa["CP"] >= cb else ("D" if pa["D"] - res["D"] >= cb else None)
             if not qui:
@@ -300,13 +310,13 @@ class Partie:
         prod = 0
         for f in list(self.pix_file):
             while not self.done(f) and prod < pixcap and self.credits >= cout:
-                carte = "none" if c == 1 else self.defaut(f.get("detail"))
+                carte = self.defaut(f.get("detail")) if verif else "none"
                 f["blocks"].append(dict(by="PIX", c=carte, k=False, s=False))
                 self.credits -= cout; prod += 1; self.temps += D["bloc_pix"]; self.log["blocs_pix"] += 1
             if self.done(f):
                 self.pix_file.remove(f)
         # 4. vérification
-        if c > 1:
+        if verif:
             prets = [f for f in self.f.values() if not f["rel"] and self.done(f)]
             if R.get("carte_fun"):   # GDD 0.35 : une carte Fun sous chaque fonctionnalité finie
                 for f in prets:
@@ -354,7 +364,10 @@ class Partie:
         for f in self.f.values():
             if f["rel"] or not self.done(f):
                 continue
-            if any(b["c"] in BUGS and b["k"] for b in f["blocks"]) and self.r.random() < p["garder_bug"]:
+            connus = {b["c"] for b in f["blocks"] if b["c"] in BUGS and b["k"]}
+            if f["must"] and not self.jouable() and connus == {"bugM"}:
+                connus = set()   # sans MVP, on publie quand même un Must au bug mineur (il ne casse pas le MVP)
+            if connus and self.r.random() < p["garder_bug"]:
                 continue
             f["rel"] = True; sortis += 1; f["publie_au"] = c
             if f.get("fun") and not f["fun"]["k"]:   # pas testée fun : les gamers la testent

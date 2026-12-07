@@ -105,7 +105,7 @@
         retour[role] = (retour[role] || 0) + 1;
         // Chaque jeton revient à sa place ; sans place connue, dans les places vides, de gauche à droite.
         const depart = O.posHeurePosee(st, i);
-        const arrivee = O.posJetonSoleil(role, j.depuis !== null && j.depuis !== undefined ? j.depuis : S().heuresParRole - n + retour[role] - 1);
+        const arrivee = O.posJetonSoleil(role, j.depuis !== null && j.depuis !== undefined ? j.depuis : Plateau.jetons()[role].pris.length - n + retour[role] - 1);
         const c = controle(depart, arrivee, -0.18);
         const vol = O.badgeRole(glisse, role, depart.x, depart.y, 14, "heure-posee en-vol");
         vols.push(tween(900, (p) => {
