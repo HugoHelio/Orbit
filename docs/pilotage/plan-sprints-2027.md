@@ -1,12 +1,14 @@
 # Plan de sprints, décembre 2026 – juin 2027
 
-*Document vivant : mis à jour à chaque fin de sprint. Version 8, 27 novembre 2026. Scénarios du jeu : voir `docs/offre/scenarios-business-game.md`. Design du jeu : `docs/jeu/gdd-orbit-studio.md`. Prochaine étape : `docs/jeu/spec-prototype-plateau.md`. Builds de SpacePlan : `docs/jeu/builds-spaceplan.md`.*
+*Document vivant : mis à jour à chaque fin de sprint. Version 9, 8 décembre 2026. Scénarios du jeu : voir `docs/offre/scenarios-business-game.md`. Design du jeu : `docs/jeu/gdd-orbit-studio.md`. Étape en cours : `docs/jeu/spec-jeu-n1.md` (le jeu numérique). Démo animée : `docs/jeu/spec-prototype-plateau.md`. Builds de SpacePlan : `docs/jeu/builds-spaceplan.md`.*
 
 ## Où on en est (pour reprendre une session, y compris avec Claude Code)
 
-- **Fait :** GDD 0.20, cartes, règles sur une page, simulateur, kit papier v1, inventaire des builds SpacePlan par chapitre ; démo du plateau, étape 1 (plateau statique dans les deux thèmes, 26 nov.).
-- **En cours : la démo animée du plateau** (`docs/jeu/spec-prototype-plateau.md`) : étapes 1 et 2 faites (plateau, briques animées) ; **étape 3 (script des 2 boucles et barre de lecture) codée, à valider**. Puis l'étape 4 (gamification) et l'étape 5 (test auprès de 3 ou 4 personnes).
-- **Ensuite :** le moteur de règles numérique (qui pilote les mêmes animations), puis les builds SpacePlan (Mise à jour d'abord, puis MVP, page de lancement, Alpha).
+- **Fait :** GDD jusqu'à la 0.41, cartes, règles sur une page, simulateur ; **la démo animée du plateau** (`game/plateau/index.html`, 69 moments, son, voix de K6, les 3 leçons) et **la démo courte** (`index.html?demo=courte`, environ 3 min) ; les builds jouables **MVP** et **Mise à jour** de Star Squadron (`game/spaceplan-builds/`, moteur commun à interrupteurs) ; **le moteur de règles** et ses tests (6 déc., étape 1 de `docs/jeu/spec-jeu-n1.md`) ; **l'écran du jeu, cycle 1** (étape 2), revu en 12 séries de retours de l'utilisateur (6 au 8 déc.), jusqu'au MVP jouable en fin de cycle.
+- **En cours : l'étape 3 du jeu, le cycle 2** : le tri des cartes Feedback au Brief, la build jouable à chaque Release, la fin du chapitre gratuit.
+- **En parallèle :** montrer la démo à 3 ou 4 personnes.
+- **Ensuite :** la partie test des cycles 1 et 2 avec 2 ou 3 proches (étape 4), puis les cycles 3 à 5, le débrief et le cadenas (étape 5), puis la mise en ligne sur orbit.helioso.com (étape 6).
+- **En avance sur le plan :** le moteur de règles, prévu en S1, est fait ; les builds MVP et Mise à jour, prévues en S2, aussi.
 
 ## Cadre
 
@@ -61,8 +63,10 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 
 | Tâche | Définition du « terminé » |
 |---|---|
-| Démo, étapes 1 à 4 : plateau joli, briques animées, script des 2 boucles, gamification | La démo se joue en 2 à 3 minutes et donne envie de voir la boucle suivante |
-| Démo, étape 5 : la montrer à 3 ou 4 personnes sans rien expliquer, puis retoucher | 3 personnes sur 4 racontent le flux sans aide et notent l'envie de jouer à 4 sur 5 ou plus |
+| Démo, étapes 1 à 4 : plateau joli, briques animées, script des 2 boucles, gamification | **Fait** : démo complète et démo courte (environ 3 min) |
+| Démo, étape 5 : la montrer à 3 ou 4 personnes sans rien expliquer, puis retoucher | 3 personnes sur 4 racontent le flux sans aide et notent l'envie de jouer à 4 sur 5 ou plus. *Retouches faites ; le test reste à faire* |
+| Jeu N1, étapes 1 et 2 : moteur de règles, écran du jeu au cycle 1 | **Fait** (6 au 8 déc.) |
+| Jeu N1, étape 3 : le cycle 2 et la fin du chapitre gratuit | Une partie des cycles 1 et 2 se joue sans calcul à la main. *En cours* |
 | Relecture des règles + ~~mini-test papier~~ *(abandonné le 29 nov.)* | Liste des points incompris, corrections dans le GDD |
 
 **Fin décembre (fêtes, peu de temps), des tâches courtes, qu'on peut sauter :**
@@ -73,9 +77,9 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 
 | Sprint | Dates | Objectif | Production (≈ 12 h) | Prospection (≈ 6 h) |
 |---|---|---|---|---|
-| **S1** | 4 – 17 janv. | Plateau jouable | **Moteur de règles** (GDD section 0, mêmes calculs que le simulateur) branché sur les animations de la démo ; **première partie test** (cycles 1 et 2) avec 2 ou 3 proches | Premier message à l'ancienne école et à l'IUT proche |
-| **S2** | 18 – 31 janv. | Builds SpacePlan | Corrections après le test ; builds **Mise à jour** (3 interrupteurs) et **MVP** ; README des builds ; page de lancement branchée sur « Jouer à votre jeu » | Guide d'entretien ; 2 messages vers le réseau indirect |
-| **S3** | 1er – 14 févr. | Jeu complet | Build **Alpha** à interrupteurs ; partie test complète (cycles 1 à 5) ; feuille de score gamifiée | 2 ou 3 rendez-vous découverte, démo en main |
+| **S1** | 4 – 17 janv. | Chapitre gratuit testé | *(le moteur de règles est fait en décembre)* **Première partie test** (cycles 1 et 2) avec 2 ou 3 proches, puis les retouches (étape 4 de la spécification du jeu) | Premier message à l'ancienne école et à l'IUT proche |
+| **S2** | 18 – 31 janv. | Jeu complet | *(les builds MVP et Mise à jour sont faites en décembre)* Les **cycles 3 à 5**, le débrief (score, indicateurs de flux), le cadenas (étape 5) ; build **Alpha** à interrupteurs | Guide d'entretien ; 2 messages vers le réseau indirect |
+| **S3** | 1er – 14 févr. | En ligne | Partie test complète (cycles 1 à 5) ; **mise en ligne** sur orbit.helioso.com et page de présentation (étape 6) ; feuille de score gamifiée | 2 ou 3 rendez-vous découverte, démo en main |
 | **S4** | 15 – 28 févr. | Montrer | Corrections ; plusieurs équipes et leaderboard (N1) ; vidéo de démo de 2 min | 2 ou 3 rendez-vous de plus |
 | **S5** | 1er – 14 mars | Porte d'entrée | Kit D v0 : 3 activités pour les profs | 2 rendez-vous de plus ; repérer l'école la plus chaude |
 | **S6** | 15 – 28 mars | Préparer le pilote | Déroulé de la séance pilote ; supports ; **choix du scénario du pilote** (« Média local » à avancer si le pilote est en GEA, TC ou MMI) | Caler la date du pilote (gratuit ou petit prix) |
@@ -95,12 +99,13 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Kit papier v1 (plateau, cartes, fiches de rôle, livret), généré depuis les documents | En avance | Fait (26 nov.) ; sert au mini-test et au repli hors ligne |
 | Règles sur une page (`docs/jeu/regles-une-page.md`) et simulateur d'équilibrage (`docs/jeu/simulation-equilibrage.md`) | En avance | Fait (26 nov.) : règles validées par 2 000 parties simulées par stratégie |
 | Inventaire des builds par chapitre (`docs/jeu/builds-spaceplan.md`) | En avance | Fait (26 nov.) : Proto, PoC, Alpha à interrupteurs ; Beta optionnelle |
-| **Démo animée du plateau** (`docs/jeu/spec-prototype-plateau.md`), 5 étapes, sans règles | Début décembre | **En cours** : étapes 1 et 2 faites, étape 3 codée (27 nov.) |
+| **Démo animée du plateau** (`docs/jeu/spec-prototype-plateau.md`), 5 étapes, sans règles | Début décembre | Faite (démo complète et démo courte) ; reste le test auprès de 3 ou 4 personnes |
 | Corriger le script de la boucle 2 de la démo (il ne suit plus les règles 0.19 et 0.20) | Début de l'étape 3 | Fait (27 nov.) |
 | Remettre les sections 5 à 11 du GDD au vocabulaire de la section 0 (PA, blocs, carte défaut, brief…) | Avant le moteur de règles | À faire |
-| Moteur de règles numérique, qui pilote les animations de la démo | Décembre → S1, si la démo convainc | À faire |
+| Moteur de règles numérique, qui pilote les animations de la démo | Décembre → S1, si la démo convainc | Fait (6 déc.) : `game/plateau/js/moteur.js`, 6 048 vérifications |
+| **Jeu N1** (`docs/jeu/spec-jeu-n1.md`) : écran du jeu, cycles 1 et 2, puis 3 à 5 | Décembre → S2 | Cycle 1 fait (8 déc.), cycle 2 en cours |
 | ~~Mini-test papier~~ | — | Abandonné (29 nov.) |
-| Builds Mise à jour et MVP + README + page de lancement | S2 | À faire |
+| Builds Mise à jour et MVP + README + page de lancement | S2 | Builds MVP et Mise à jour faites (5 déc.), jouables dans la démo et dans le jeu ; reste la page de lancement |
 | Build Alpha à interrupteurs | S3 | À faire |
 | Build Beta à interrupteurs | Après le pilote | Optionnel |
 | Interrupteur « bug » par fonctionnalité (jouer une fonctionnalité publiée avec une carte Bug) | Après S3 | Idée |

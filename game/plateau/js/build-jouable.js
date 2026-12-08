@@ -27,7 +27,7 @@
   function init(options) { t = options.traduire; langue = options.langue; }
 
   // Ouvre le jeu par-dessus tout le plateau.
-  // b : { page, version (le texte de l'en-tête) }.
+  // b : { page, version (le texte de l'en-tête), retour (la clé du bouton de retour, « Retour à la démo » sinon) }.
   function ouvrirJeu(b) {
     if (jeu) return fermeture;
     const relancer = !!(window.Lecteur && Lecteur.enLecture());
@@ -41,7 +41,7 @@
     const entete = h("div", "build-entete", undefined, boite);
     entete.appendChild(window.logoStarSquadron(t("jeu.video.ligne1"), t("jeu.video.ligne2")));
     h("span", "build-version", b.version, entete);
-    const retour = h("button", "bouton bouton-texte build-retour", t("build.retour"), entete);
+    const retour = h("button", "bouton bouton-texte build-retour", t(b.retour || "build.retour"), entete);
     const cadre = h("iframe", "build-cadre", undefined, boite);
     cadre.title = b.version;
     cadre.src = b.page + (b.page.includes("?") ? "&" : "?") + "lang=" + langue();
@@ -79,11 +79,24 @@
   // Le jeu (js/jeu.js) donne sa propre build : o.page, o.f (les fonctionnalités publiées), o.nouvelles,
   // o.textes (le début des clés de ses textes : « .etiquette », « .titre », « .texte », « .jouer », « .version »)
   // et o.valeurs (ce qui remplace {n}, {liste}… dans ces textes).
-  async function montrer(o) {
-    const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles } : BUILDS[o.build];
+  // o.manquantes : les fonctionnalités de la build que l'équipe n'a pas encore publiées (une étiquette « À faire ») ;
+  // o.liste : un titre au-dessus de la liste (la clé « .liste ») ;
+  // o.obligatoire : on ne continue qu'après avoir joué (le bouton « Continuer » n'apparaît qu'au retour du jeu) ;
+  // o.retour : la clé du bouton qui ferme le jeu.
+  function laBuild(o) {
+    const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles, manquantes: o.manquantes } : Object.assign({}, BUILDS[o.build]);
     const cle = o.textes || "build." + o.build;
-    const tx = (k) => Object.entries(o.valeurs || {}).reduce((x, [n, v]) => x.split("{" + n + "}").join(v), t(cle + "." + k));
-    b.version = tx("version");
+    b.tx = (k) => Object.entries(o.valeurs || {}).reduce((x, [n, v]) => x.split("{" + n + "}").join(v), t(cle + "." + k));
+    b.version = b.tx("version");
+    b.retour = o.retour;
+    return b;
+  }
+
+  // Ouvre directement le jeu, sans la pop-up (par exemple depuis un bouton du panneau).
+  function jouer(o) { return ouvrirJeu(laBuild(o)); }
+
+  async function montrer(o) {
+    const b = laBuild(o), tx = b.tx;
     const couche = document.getElementById("couche-cartes");
     const fond = h("div", "couche-fond aig-fond annonce-fond");
     fond.style.cursor = "default";
@@ -94,17 +107,30 @@
     logo.appendChild(window.logoStarSquadron(t("jeu.video.ligne1"), t("jeu.video.ligne2")));
     h("div", "annonce-titre", tx("titre"), carte);
     h("p", "annonce-texte", tx("texte"), carte);
-    // Ce que contient la build : les fonctionnalités publiées.
+    // Ce que contient la build : les fonctionnalités publiées (ou, sans MVP, celles à viser).
+    if (o.liste) h("div", "build-liste-titre", tx("liste"), carte);
     const liste = h("ul", "build-liste", undefined, carte);
     b.f.forEach((f) => {
       const li = h("li", "", undefined, liste);
       h("span", "build-liste-id", f, li);
       h("span", "", t("f." + f), li);
       if ((b.nouvelles || []).includes(f)) { li.classList.add("nouvelle"); h("span", "build-nouveau", t("build.nouveau"), li); }
+      if ((b.manquantes || []).includes(f)) { li.classList.add("manquante"); h("span", "build-afaire", t("build.afaire"), li); }
     });
     const jouer = h("button", "couche-bouton build-jouer", tx("jouer"), carte);
-    jouer.addEventListener("click", () => ouvrirJeu(b));
     const continuer = h("button", "couche-bouton aig-aide build-continuer", t("pioche.continuer"), fond);
+    if (o.obligatoire) {
+      // Jouer d'abord : « Continuer » attend le retour du jeu.
+      const note = h("p", "build-obligatoire", t("build.obligatoire"), carte);
+      continuer.hidden = true;
+      jouer.addEventListener("click", () => ouvrirJeu(b).then(() => {
+        continuer.hidden = false;
+        note.remove();
+        jouer.textContent = tx("rejouer");
+      }));
+    } else {
+      jouer.addEventListener("click", () => ouvrirJeu(b));
+    }
     requestAnimationFrame(() => fond.classList.add("visible"));
 
     await Pioches.attendre(continuer, o.lire || 12000);
@@ -115,5 +141,5 @@
     fond.remove();
   }
 
-  window.BuildJouable = { init, montrer, estOuvert: () => !!jeu };
+  window.BuildJouable = { init, montrer, jouer, estOuvert: () => !!jeu };
 })();

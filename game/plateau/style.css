@@ -1366,9 +1366,16 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
 .build-liste li { display: flex; gap: 8px; align-items: baseline; }
 .build-liste li::before { content: "✓"; color: var(--accent); font-weight: 900; }
 .build-liste-id { color: var(--text-muted); font-size: 12px; }
+.build-liste-titre { margin: 14px 0 -8px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.build-liste li.manquante::before { content: "○"; color: var(--text-muted); }
+.build-afaire {
+  margin-left: auto; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  border: 1px solid var(--text-muted); color: var(--text-muted);
+}
 /* La démo courte : le bouton « Jouer à Orbit » de la carte de fin (un lien vers le site). */
 .couche-bouton.annonce-appel { display: inline-block; margin: 22px 0 0; padding: 14px 30px; font-size: 18px; text-decoration: none; }
 .couche-bouton.build-jouer { margin: 18px 0 0; padding: 12px 26px; font-size: 16px; }
+.build-obligatoire { margin: 10px 0 0; font-size: 13px; color: var(--text-muted); }
 .build-fond {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
   background: rgba(13, 35, 41, 0.7); opacity: 0; transition: opacity 0.2s;

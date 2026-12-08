@@ -459,7 +459,8 @@
         suite: i === r.feedback.length - 1 ? t("jeu.ex.feedback.suite") : null
       });
     }
-    if (r.tableau.mvp && r.publies.length) await proposerBuild(r);
+    // Au cycle 1, l'équipe essaie toujours le MVP : le sien, ou celui qu'elle visera au cycle 2.
+    if ((r.tableau.mvp && r.publies.length) || etat.cycle === 1) await proposerBuild(r);
   }
 
   // Les problèmes de la version publiée : ceux que les gamers ont découverts, et ceux que l'équipe connaissait.
@@ -506,18 +507,31 @@
 
   // La version publiée, jouable : la build de Star Squadron avec les fonctionnalités live (les 5 Must, plus
   // celles que le moteur des builds sait déjà jouer). Elle est proposée à chaque Review où le jeu est jouable.
+  // Au cycle 1, jouer au MVP est obligatoire : les fonctionnalités sont les mêmes pour toutes les équipes,
+  // donc une équipe qui atteint le MVP a toujours la même build ; on ne continue qu'après l'avoir essayée.
+  // Sans MVP, l'équipe essaie quand même le MVP : les 5 Must, ceux qui lui manquent marqués « À faire ».
   const DANS_LA_BUILD = ["F17", "F18"];
-  async function proposerBuild(r) {
-    if (!dejaVu("mvp")) Sons.jouer("nouveau");
+  function optionsBuild(nouvelles) {
+    if (!Moteur.mvp(etat)) {
+      return {
+        page: "../spaceplan-builds/1-mvp/index.html", f: R.musts,
+        manquantes: R.musts.filter((f) => etat.fonct[f].zone !== "live" || etat.fonct[f].live.bloquant),
+        textes: "jeu.build.viser", liste: true, retour: "jeu.build.retour", obligatoire: etat.cycle === 1
+      };
+    }
     const enLigne = live();
-    const nouvelles = r.publies.filter((p) => !p.ticket.includes("-")).map((p) => p.f);
     const extra = enLigne.filter((f) => DANS_LA_BUILD.includes(f));
-    await BuildJouable.montrer({
+    return {
       page: "../spaceplan-builds/1-mvp/index.html?f=" + extra.join(","),
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [],
       textes: etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
-      valeurs: { n: etat.cycle }
-    });
+      valeurs: { n: etat.cycle }, retour: "jeu.build.retour",
+      obligatoire: etat.cycle === 1
+    };
+  }
+  async function proposerBuild(r) {
+    if (Moteur.mvp(etat) && !dejaVu("mvp")) Sons.jouer("nouveau");
+    await BuildJouable.montrer(optionsBuild(r.publies.filter((p) => !p.ticket.includes("-")).map((p) => p.f)));
   }
 
   // Après une action : K6 parle quand il le faut, le chrono change de cycle.
@@ -804,7 +818,12 @@
         pied: [{ texte: t("bouton.nouvelle"), principal: true, action: recommencer }]
       };
     }
-    return { titre: t2("jeu.panneau.titre.review", { n: etat.cycle }), aide: t("jeu.panneau.aide.review"), infos, sections };
+    // Rejouer à la version en ligne, tant que la Review est ouverte.
+    const cleRejouer = !Moteur.mvp(etat) ? "jeu.build.viser.rejouer" : etat.cycle === 1 ? "jeu.build.mvp.rejouer" : "jeu.build.version.rejouer";
+    const pied = Moteur.mvp(etat) || etat.cycle === 1
+      ? [{ texte: t(cleRejouer), action: () => BuildJouable.jouer(optionsBuild([])) }]
+      : [];
+    return { titre: t2("jeu.panneau.titre.review", { n: etat.cycle }), aide: t("jeu.panneau.aide.review"), infos, sections, pied };
   }
 
   const PANNEAUX = { brief: panneauBrief, planning: panneauPlanning, build: panneauBuild, test: panneauTest, release: panneauRelease, review: panneauReview };
