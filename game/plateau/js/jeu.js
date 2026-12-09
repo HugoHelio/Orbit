@@ -100,6 +100,16 @@
   function cachees() { return Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "cachee"); }
   function ticketsEnRoute() { return Object.values(etat.tickets).filter((tk) => tk.station !== "backlog"); }
 
+  // Ce qui attend une personne : les tickets de PIX sans specs (avant le Build), et les cartes encore cachées
+  // sous le travail fini (après le Build : chacune attend SCAN, la code review ou le test de la version).
+  function enAttente() {
+    const route = ticketsEnRoute();
+    const specs = route.filter((tk) => tk.par === "pix" && tk.station === "prompt" && !tk.prompt).length;
+    const verif = route.filter((tk) => tk.station === "test").reduce((n, tk) =>
+      n + tk.efforts.filter((e) => e.carte && !e.connue).length + (tk.fun && !tk.fun.connue ? 1 : 0), 0);
+    return { specs, verif };
+  }
+
   // Les zones (Idées et Backlog) : ouvertes au Brief, le Backlog seul au Planning, fermées ensuite.
   function zonesVoulues() {
     if (etat.fini) return false;
@@ -126,11 +136,18 @@
     Plateau.illuminerStation(etat.fini ? null : STATION[etat.temps]);
     Plateau.poserEvenement(etat.evenement);
 
-    // Les files d'attente : les prompts qui attendent PIX, le travail qui attend au Test, le feedback à trier.
-    const route = ticketsEnRoute();
-    Plateau.remplirFile("prompt-build", route.filter((tk) => tk.station === "prompt").length);
-    Plateau.remplirFile("build-test", route.filter((tk) => tk.station === "test").length);
+    // Les files d'attente montrent le goulot : ce qui attend une personne (proposition A du 9 déc.).
+    // Avant le Build, les tickets de PIX qui attendent leurs specs ; après, les cartes qui attendent leur vérification.
+    // Une file n'est jamais « pleine » : ce qui dépasse s'affiche en « +n ».
+    const files = enAttente();
+    Plateau.remplirFile("prompt-build", files.specs, { calme: true });
+    Plateau.remplirFile("build-test", files.verif, { calme: true });
+    Plateau.etiqueterFile("prompt-build", t("file.specs"), t("file.specs.aide"));
+    Plateau.etiqueterFile("build-test", t("file.verif"), t("file.verif.aide"));
     Plateau.remplirFile("feedback-backlog", etat.fileFeedback.length);
+    // La réserve de PIX pour ce cycle : ses efforts faits ou prévus.
+    const capPix = Moteur.regle(etat, "pixCapacite");
+    Plateau.reserveAgent("pix", etat.pixFaits + chargePix(), capPix, t2("pix.reserve.aide", { cap: capPix }));
 
     // Les heures : celles qui sont posées sur les stations ont quitté le pilotage.
     const heuresDuCycle = Moteur.heuresDuCycle(etat.cycle);
@@ -139,7 +156,7 @@
     for (const st in etat.heuresPosees) Plateau.poserHeures(st, etat.heuresPosees[st]);
 
     const parStation = {};
-    route.forEach((tk) => {
+    ticketsEnRoute().forEach((tk) => {
       const i = (parStation[tk.station] = (parStation[tk.station] || 0) + 1) - 1;
       Plateau.poserTicket(vueTicket(tk), i);
     });
@@ -570,6 +587,19 @@
   }
 
   // Après une action : K6 parle quand il le faut, le chrono change de cycle.
+  // La première fois qu'une file d'attente se remplit, au cycle 1, K6 dit en une phrase ce qu'elle montre.
+  function presenterFiles() {
+    if (etat.cycle !== 1) return;
+    const vues = etat.ecran.filesVues || (etat.ecran.filesVues = []);
+    const files = enAttente();
+    ["specs", "verif"].forEach((id) => {
+      if (!files[id] || vues.includes(id)) return;
+      vues.push(id);
+      etat.ecran.k6 = { cle: "jeu.k6.file." + id, temps: etat.temps + etat.cycle };
+    });
+    sauver();
+  }
+
   function apresAction(nom, effets) {
     if (effets.some((e) => e.type === "temps" && e.temps === "brief")) {
       etat.ecran.chrono = dureeChrono(etat.cycle);
@@ -578,6 +608,7 @@
       sauver();
     }
     if (effets.some((e) => e.type === "fin")) etat.ecran.chronoEnPause = true;
+    presenterFiles();
     parlerDuTemps();
     majChrono();
     majDepart();
@@ -705,10 +736,13 @@
 
   function panneauPlanning() {
     const cap = Moteur.regle(etat, "pixCapacite");
+    const libre = Math.max(0, cap - etat.pixFaits - chargePix());
     const assigner = etat.backlog.map((id) => {
       const tk = etat.tickets[id], resp = respDe(id);
+      // PIX fait {cap} efforts par cycle : au-delà, le ticket attend le cycle suivant (le bouton le dit).
+      const quand = libre >= tk.total ? "" : libre > 0 ? ".partiel" : ".plein";
       return ligneTicket(tk, undefined, [
-        { texte: t2("jeu.b.pix", { n: tk.total }), genre: "pix", raison: peut("assigner", { ticket: id, par: "pix" }), action: () => agir("assigner", { ticket: id, par: "pix" }) },
+        { texte: t2("jeu.b.pix" + quand, { n: tk.total, libre, cycle: etat.cycle + 1 }), titre: t2("jeu.b.pix" + quand + ".titre", { cap, libre }), genre: "pix", raison: peut("assigner", { ticket: id, par: "pix" }), action: () => agir("assigner", { ticket: id, par: "pix" }) },
         { texte: t2("jeu.b.resp", { nom: NOM(resp), lettre: t("role." + resp + ".court"), h: tk.total * R.effortHumain }), genre: "resp", raison: peut("assigner", { ticket: id, par: "resp" }), action: () => agir("assigner", { ticket: id, par: "resp" }) }
       ]);
     });
@@ -725,9 +759,8 @@
     });
     const prets = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => tk.prompt)
       .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + tk.prompt), []));
-    const charge = chargePix();
+    // La charge de PIX se lit sur le plateau (sa réserve) et sur ses boutons : plus de pastille ici.
     const infos = infosEquipe();
-    infos.push({ texte: t2("jeu.info.pix", { n: charge, cap }), genre: charge > cap ? "alerte" : "pix" });
     return {
       titre: t("jeu.panneau.titre.planning"), aide: t("jeu.panneau.aide.planning"), infos,
       sections: [

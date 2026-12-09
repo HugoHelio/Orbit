@@ -259,6 +259,16 @@ html, body {
 [data-theme="sombre"] .case-file.pleine { stroke: var(--queue); }
 .etiquette-file { font-size: 13px; fill: var(--text-muted) !important; }
 .etiquette-file.forte { font-weight: 800; fill: var(--text) !important; font-size: 14px; }
+/* Le jeu : une file d'attente porte son nom ; ce qui dépasse s'affiche en « +n » (jamais de clignotement). */
+.etiquette-file.etiquette-file-jeu { font-size: 12px; font-weight: 700; }
+.plateau .file-plus { font-size: 15px; font-weight: 800; fill: var(--queue); transform-box: fill-box; transform-origin: center; }
+.plateau .file-plus.arrive { animation: case-arrive 0.5s cubic-bezier(.3, 1.6, .5, 1); }
+/* La réserve d'un agent pour le cycle (PIX : 3 efforts) */
+.reserve-case { fill: none; stroke: var(--agent); stroke-width: 2; transition: fill 0.3s; transform-box: fill-box; transform-origin: center; }
+.reserve-case.prise { fill: var(--agent); stroke: var(--ink); }
+[data-theme="sombre"] .reserve-case.prise { stroke: var(--agent); }
+.reserve-case.arrive { animation: case-arrive 0.5s cubic-bezier(.3, 1.6, .5, 1); }
+.plateau .reserve-plus { font-size: 13px; font-weight: 800; fill: var(--queue); }
 .file-principale .file-fond { stroke: var(--queue); stroke-width: 2; }
 
 /* Le soleil du pilotage */

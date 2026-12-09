@@ -550,7 +550,8 @@
   }
 
   // n peut dépasser la taille de la file : elle déborde (elle tremble et rougit).
-  function remplirFile(id, n) {
+  // o.calme (le jeu) : une file n'est jamais « pleine » ; ce qui dépasse s'affiche en « +n », sans clignoter.
+  function remplirFile(id, n, o = {}) {
     const g = svg.querySelector(`.file[data-file="${id}"]`);
     const avant = vu.files[id] || 0;
     vu.files[id] = n;
@@ -565,12 +566,73 @@
         c.classList.add("arrive");
       }
     });
+    if (o.calme) {
+      g.classList.remove("saturee", "deborde");
+      let plus = g.querySelector(".file-plus");
+      if (n > cases.length) {
+        if (!plus) {
+          const fond = g.querySelector(".file-fond").getBBox();
+          plus = el("text", { x: fond.x + fond.width + 6, y: fond.y + fond.height / 2 + 5, class: "file-plus" }, g);
+        }
+        if (plus.textContent !== "+" + (n - cases.length)) {
+          plus.textContent = "+" + (n - cases.length);
+          plus.classList.remove("arrive");
+          void plus.getBoundingClientRect();
+          plus.classList.add("arrive");
+        }
+      } else if (plus) plus.remove();
+      return;
+    }
     g.classList.toggle("saturee", n >= cases.length);
     if (n > cases.length && n > avant) {
       g.classList.remove("deborde");
       void g.getBoundingClientRect();
       g.classList.add("deborde");
     }
+  }
+
+  // Le nom d'une file, à côté d'elle (le jeu : « Attend ses specs », « Attend sa vérification »), avec une bulle d'aide.
+  function etiqueterFile(id, texte, aide) {
+    const g = svg.querySelector(`.file[data-file="${id}"]`);
+    if (!g) return;
+    let e = g.querySelector(".etiquette-file-jeu");
+    if (!e) {
+      const fond = g.querySelector(".file-fond").getBBox();
+      e = el("text", { x: fond.x + fond.width / 2, y: fond.y - 9, "text-anchor": "middle", class: "etiquette-file etiquette-file-jeu" }, g);
+    }
+    e.textContent = texte;
+    let titre = g.querySelector("title");
+    if (!titre) titre = el("title", {}, g);
+    titre.textContent = aide || texte;
+  }
+
+  // La réserve d'un agent pour ce cycle (PIX : 3 efforts) : des cases sous son nom, pleines quand elles sont prises.
+  // pris : les efforts déjà faits ou prévus ; ce qui dépasse la réserve attend le cycle suivant (« +n »).
+  function reserveAgent(id, pris, cap, aide) {
+    const g = svg.querySelector(`.satellite[data-agent="${id}"]`);
+    const p = G.places && G.places[id];
+    if (!g || !p) return;
+    let r = g.querySelector(".reserve");
+    if (r && +r.dataset.cap !== cap) { r.remove(); r = null; }
+    if (!r) {
+      r = el("g", { class: "reserve", "data-cap": cap }, g);
+      const c = 13, ecart = 5, larg = cap * c + (cap - 1) * ecart;
+      for (let i = 0; i < cap; i++) {
+        el("rect", { x: p.x - larg / 2 + i * (c + ecart), y: p.y + p.r + 60, width: c, height: c, rx: 3, class: "reserve-case", "data-index": i }, r);
+      }
+      el("text", { x: p.x + larg / 2 + 8, y: p.y + p.r + 71, class: "reserve-plus" }, r);
+      el("title", {}, r);
+    }
+    const avant = +(r.dataset.pris || 0);
+    r.dataset.pris = pris;
+    r.querySelectorAll(".reserve-case").forEach((c) => {
+      const i = +c.dataset.index;
+      c.classList.toggle("prise", i < pris);
+      c.classList.remove("arrive");
+      if (i < pris && i >= avant) { void c.getBoundingClientRect(); c.classList.add("arrive"); }
+    });
+    r.querySelector(".reserve-plus").textContent = pris > cap ? "+" + (pris - cap) : "";
+    r.querySelector("title").textContent = aide || "";
   }
 
   // L'état de départ (vitrine) : n jetons de ce rôle sont déjà partis, en partant de la droite.
@@ -1148,7 +1210,7 @@
   }
 
   window.Plateau = {
-    init, illuminerStation, remplirFile, nombreJetons, utiliserHeures, poserHeures,
+    init, illuminerStation, remplirFile, etiqueterFile, reserveAgent, nombreJetons, utiliserHeures, poserHeures,
     activerAgent, afficherBulle, poserTicket, viderTickets, majTicket, ticket, ticketsA,
     majPioche, poserEvenement, reduireEvenement, dessinerMotifDos, poserIdees, poserBacklog, retirerTicket, montrerLoupe, cacherLoupe,
     placeBacklogLibre, basculerZones, zoneSous, pointPlateau, creerFantome, viderFantome, montrerCibles,
