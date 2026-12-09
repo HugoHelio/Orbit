@@ -211,6 +211,9 @@
   text-transform: uppercase; color: var(--text-muted);
 }
 .jeu-vide { margin: 0; font-size: 12.5px; font-style: italic; color: var(--text-muted); }
+.jeu-section-note { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+/* Un bouton pour toute la section (« Tout coder ») : plein, en couleur des développeurs. */
+.jeu-choix.jeu-choix-section { padding: 9px 12px; font-size: 14px; background: var(--sun); color: var(--ink); }
 
 .jeu-ligne {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;

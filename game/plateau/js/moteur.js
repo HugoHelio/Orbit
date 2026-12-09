@@ -677,9 +677,17 @@
     noter(etat, "review", { gamers: etat.gamers, note: etat.note, score: etat.score });
   }
 
+  // Une carte Feedback ne parle que de ce que les gamers ont joué (GDD 0.42) : si sa phrase suppose une
+  // fonctionnalité pas encore en ligne (champ « requiert » du scénario), elle reste dans la pioche et
+  // on tire la suivante. Elle pourra sortir plus tard, une fois la fonctionnalité publiée.
+  function jouable(etat, id) {
+    return (CARTES[id].requiert || []).every((f) => etat.fonct[f] && etat.fonct[f].zone === "live");
+  }
+
   function tirerFeedback(etat, effets, pourquoi) {
-    const id = etat.pioches.feedback.shift();
-    if (!id) return;
+    const i = etat.pioches.feedback.findIndex((id) => jouable(etat, id));
+    if (i < 0) return;
+    const id = etat.pioches.feedback.splice(i, 1)[0];
     etat.fileFeedback.push(id);
     effets.push({ type: "feedback", carte: id, pourquoi: pourquoi });
     noter(etat, "feedback", { carte: id, pourquoi: pourquoi });

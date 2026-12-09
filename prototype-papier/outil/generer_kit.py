@@ -53,7 +53,17 @@ for l in tables_sous("règle du MVP"):
                       idee_gamer=len(l) > 8 and "gamer" in l[8].lower()))
 MUSTS = [f for f in feats if f["prio"] == "Must"]
 NOMS_F = {f["id"]: f["nom"] for f in feats}
-feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=l[3]) for l in tables_sous("27 cartes Feedback")]
+def lire_cible(brut):
+    """« F04 (suppose en ligne : F03 et F04) » → ("F04", ["F03", "F04"]) (GDD 0.42 : une carte Feedback ne parle
+    que de ce que les gamers ont joué ; elle reste dans la pioche tant que ces fonctionnalités ne sont pas publiées)."""
+    requiert = re.findall(r"F\d\d", brut.split("suppose en ligne", 1)[1]) if "suppose en ligne" in brut else []
+    cible = re.sub(r"\s*\(suppose en ligne[^)]*\)", "", brut)
+    cible = re.sub(r"\s*; suppose en ligne[^)]*", "", cible)
+    return cible, requiert
+
+
+feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=lire_cible(l[3])[0], requiert=lire_cible(l[3])[1])
+             for l in tables_sous("27 cartes Feedback")]
 events = [dict(id=l[0], type=l[1], cycle=l[2], texte=l[3], effet=l[4]) for l in tables_sous("cartes Événement")]
 veras = [dict(id=l[0], moment=l[1], msg=l[2]) for l in tables_sous("messages de Vera")]
 
@@ -70,7 +80,8 @@ def phrases(prefixe):
 
 PH = {"Aucun": phrases("OK"), "Bug bloquant": phrases("Bug bloquant"), "Bug mineur": phrases("Bug mineur"),
       "Pas fun": phrases("Pas fun")}
-dtab = {l[1].replace("*", ""): l for l in tables_sous("paquet PIX de cartes Qualité")}
+# Seules les lignes du paquet (T01…) : depuis le GDD 0.41, les phrases par fonctionnalité sont dans la même section.
+dtab = {l[1].replace("*", ""): l for l in tables_sous("paquet PIX de cartes Qualité") if l[0].startswith("T")}
 defauts = []
 for typ, cle in (("OK", "Aucun"), ("Bug bloquant", "Bug bloquant"), ("Bug mineur", "Bug mineur"), ("Pas fun", "Pas fun")):
     if typ not in dtab:   # GDD 0.35 : le Pas fun a quitté le paquet PIX (kit papier abandonné, non mis à jour)

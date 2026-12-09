@@ -16,7 +16,7 @@ import generer_kit as K  # noqa: E402
 
 FEATS = [dict(id=f["id"], blocs=f["blocs"], etoiles=f["etoiles"], must=f["prio"] == "Must",
               resp="P" if f["resp"] == "Prog" else "D") for f in K.feats]
-FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None)
+FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None, requiert=f["requiert"])
       for f in K.feedbacks if f["type"] != "Surprise"]   # les surprises : REGLES["surprises"], pour pouvoir en changer le nombre
 # Ancienne règle (GDD 0.34 et avant) : le paquet PIX, 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun. Depuis la 0.35 : REGLES["paquet_pix"] et REGLES["carte_fun"].
 DECK0 = ["none"] * 12 + ["bugB"] * 2 + ["bugM"] * 3 + ["pasfun"] * 3
@@ -38,6 +38,7 @@ REGLES = dict(
     note_depart=2.0,      # GDD 0.32 : la note des gamers commence à 2 (un premier jeu, encore très mince)
     note_min=1.0, note_max=5.0,
     fb_note=True,         # simplification : tout feedback traité rapporte de la note (au lieu d'étoiles)
+    fb_requiert=True,     # GDD 0.42 : une carte Feedback ne parle que de ce que les gamers ont joué
     pasfun_moins1=True,   # simplification : un Pas fun publié coûte 1 étoile (au lieu de la moitié)
     file_simple=True,     # simplification : à la release, plus de 4 cartes non triées = −0,5 (sans âge)
     e1_si_gamers=True,    # logique : E1 n'apporte du feedback que si le jeu a des gamers
@@ -107,7 +108,7 @@ class Partie:
         self.deck = list(regles.get("paquet_pix") or DECK0); rng.shuffle(self.deck); self.disc = []
         self.fdeck = list(regles.get("carte_fun") or []); rng.shuffle(self.fdeck); self.fdisc = []
         self.hdeck = list(regles["paquet_humain"] or []); rng.shuffle(self.hdeck); self.hdisc = []
-        self.fbdeck = FB[:] + [dict(id=f"FS{i + 1}", type="Surprise", cible=None) for i in range(regles.get("surprises") or 0)]
+        self.fbdeck = FB[:] + [dict(id=f"FS{i + 1}", type="Surprise", cible=None, requiert=[]) for i in range(regles.get("surprises") or 0)]
         rng.shuffle(self.fbdeck)
         self.file, self.pix_file = [], []
         self.credits, self.note, self.pioches, self.maxj, self.bonus_e1 = regles["tokens"], regles["note_depart"], 0, 0, 0
@@ -135,6 +136,14 @@ class Partie:
         self.hdisc.append(a)
         self.log["cartes_humaines"] += 1; self.log["defauts_humains"] += a != "none"
         return a
+
+    def tirer_feedback(self):
+        """La prochaine carte Feedback dont la phrase parle de ce que les gamers ont joué (GDD 0.42) :
+        une carte qui suppose une fonctionnalité pas encore publiée reste dans la pioche."""
+        for i in range(len(self.fbdeck) - 1, -1, -1):
+            if not self.R.get("fb_requiert", True) or all(self.f[x]["rel"] for x in self.fbdeck[i]["requiert"]):
+                return self.fbdeck.pop(i)
+        return None
 
     def tirer_fun(self):
         """GDD 0.35 : la carte Fun d'une fonctionnalité finie."""
@@ -414,8 +423,11 @@ class Partie:
         self.maxj = max(self.maxj, j)
         if c == 1 and (j > 0 or not R["e1_si_gamers"]):
             self.bonus_e1 = 2
-        while self.pioches < self.maxj // 100 + self.bonus_e1 and self.fbdeck:
-            self.file.append(self.fbdeck.pop()); self.pioches += 1; self.temps += D["pioche"]
+        while self.pioches < self.maxj // 100 + self.bonus_e1:
+            carte = self.tirer_feedback()
+            if not carte:
+                break
+            self.file.append(carte); self.pioches += 1; self.temps += D["pioche"]
         self.t.append(self.temps)
         return j
 

@@ -117,16 +117,17 @@
       if ((b.nouvelles || []).includes(f)) { li.classList.add("nouvelle"); h("span", "build-nouveau", t("build.nouveau"), li); }
       if ((b.manquantes || []).includes(f)) { li.classList.add("manquante"); h("span", "build-afaire", t("build.afaire"), li); }
     });
-    const jouer = h("button", "couche-bouton build-jouer", tx("jouer"), carte);
-    const continuer = h("button", "couche-bouton aig-aide build-continuer", t("pioche.continuer"), fond);
+    // Les deux boutons côte à côte, dans la carte : « Jouer » d'abord, puis « Continuer ».
+    const boutons = h("div", "build-boutons", undefined, carte);
+    const jouer = h("button", "couche-bouton build-jouer", tx("jouer"), boutons);
+    const continuer = h("button", "couche-bouton aig-aide bouton-continuer build-continuer", t("pioche.continuer"), boutons);
     if (o.obligatoire) {
-      // Jouer d'abord : « Continuer » attend le retour du jeu.
-      const note = h("p", "build-obligatoire", t("build.obligatoire"), carte);
+      // Jouer d'abord : « Continuer » attend le retour du jeu ; ensuite, c'est lui le bouton principal.
       continuer.hidden = true;
       jouer.addEventListener("click", () => ouvrirJeu(b).then(() => {
         continuer.hidden = false;
-        note.remove();
         jouer.textContent = tx("rejouer");
+        jouer.classList.add("secondaire");
       }));
     } else {
       jouer.addEventListener("click", () => ouvrirJeu(b));

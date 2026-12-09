@@ -74,7 +74,7 @@
       h("span", "", txt, li);
     });
 
-    const bouton = h("button", "couche-bouton aig-aide", t("pioche.continuer"), fond);
+    const bouton = h("button", "couche-bouton aig-aide bouton-continuer", t("pioche.continuer"), fond);
     requestAnimationFrame(() => fond.classList.add("visible"));
     await Pioches.attendre(bouton, o.lire || 12000);
     fond.classList.remove("visible");

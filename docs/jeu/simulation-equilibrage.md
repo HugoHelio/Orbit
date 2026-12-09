@@ -305,6 +305,21 @@ Le temps d'une classe de 6 équipes (on attend la plus lente) passe de 131 à 13
 
 **Ce qu'on en retient.** Le classement ne change pas. Les scores montent un peu : une grosse fonctionnalité de départ, séduisante mais pas essentielle, disparaît, et le boss n'arrive que si FB24 sort, souvent tard. Les artistes, qui se laissaient tenter par les fonctionnalités d'ambiance, y gagnent le plus.
 
+## Étude v13 : une carte Feedback ne parle que de ce que les gamers ont joué (9 décembre 2026, GDD 0.42)
+
+Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publiée reste dans la pioche (FB08 : F03 et F04 ; FB14 : F03 ; FB22 : F01 ; FB23 : F14) ; on tire la suivante. Option `fb_requiert` du simulateur. 3 000 parties par profil, score moyen :
+
+| Profil | Avant | Règle 0.42 | Écart |
+|---|---|---|---|
+| Les fonceurs | 1 155 | 1 191 | +3 % |
+| Les élèves sérieux | 2 512 | 2 609 | +4 % |
+| Les perfectionnistes | 2 489 | 2 552 | +3 % |
+| Le chef de projet débordé | 1 065 | 1 062 | 0 % |
+| Les artistes | 1 657 | 1 724 | +4 % |
+| L'équipe experte | 2 804 | 2 887 | +3 % |
+
+**Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
+
 ## Historique : la version 1 de l'étude
 
 La première étude utilisait des robots à stratégie fixe et a conduit à 4 réglages :

@@ -511,6 +511,17 @@ html, body {
 }
 .couche-bouton:hover { filter: brightness(1.08); }
 .couche-bouton.aig-aide { margin-bottom: 0; }
+/* « Continuer » : plus grand, cerclé d'un halo qui bat doucement, pour qu'on le trouve tout de suite. */
+.couche-bouton.bouton-continuer {
+  padding: 12px 30px; font-size: 17px;
+  box-shadow: 0 0 0 4px var(--halo-agent), var(--ombre);
+  animation: continuer-appel 1.8s ease-in-out 1s infinite;
+}
+.couche-bouton.bouton-continuer:hover { animation-play-state: paused; }
+@keyframes continuer-appel { 50% { box-shadow: 0 0 0 10px var(--halo-agent), var(--ombre); transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .couche-bouton.bouton-continuer { animation: none; } }
+/* Un bouton secondaire, à côté d'un « Continuer » (par exemple « Rejouer »). */
+.couche-bouton.secondaire { background: var(--surface-2); color: var(--text); }
 .avis {
   position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
   padding: 9px 18px; border-radius: 999px; background: var(--ink); color: var(--sur-encre);
@@ -589,8 +600,6 @@ html, body {
 .sch-sur-ok { fill: none; stroke: var(--ecran-fond); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .sch-etoile { fill: var(--ecran-texte); opacity: 0.6; }
 .sch-texte.sch-question { fill: var(--ecran-tir); }
-.sch-trait.sch-plafond { stroke: var(--ecran-vaisseau); stroke-dasharray: 5 3; stroke-width: 2.5; }
-.sch-barre { fill: var(--ecran-alien); }
 .sch-bouclier { fill: none; stroke: var(--ecran-boite); stroke-width: 3; }
 .sch-horloge { fill: none; stroke: var(--ecran-texte); stroke-width: 2.5; }
 .sch-panneau { fill: none; stroke: var(--ecran-texte); stroke-width: 2; }
@@ -1374,8 +1383,9 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
 }
 /* La démo courte : le bouton « Jouer à Orbit » de la carte de fin (un lien vers le site). */
 .couche-bouton.annonce-appel { display: inline-block; margin: 22px 0 0; padding: 14px 30px; font-size: 18px; text-decoration: none; }
-.couche-bouton.build-jouer { margin: 18px 0 0; padding: 12px 26px; font-size: 16px; }
-.build-obligatoire { margin: 10px 0 0; font-size: 13px; color: var(--text-muted); }
+.couche-bouton.build-jouer { margin: 0; padding: 12px 26px; font-size: 16px; }
+.build-boutons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin-top: 18px; }
+.build-boutons .couche-bouton.build-continuer { margin: 0; }
 .build-fond {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
   background: rgba(13, 35, 41, 0.7); opacity: 0; transition: opacity 0.2s;

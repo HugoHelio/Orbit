@@ -79,8 +79,8 @@
     FB05: (o) => { o.grille(64, 22, 5, 3, 18, 6, (i) => i === 0 || i === 4); for (let j = 0; j < 3; j++) { o.croix(64, 22 + j * 18, 4); o.croix(136, 22 + j * 18, 4); } o.fleche(58, 76, 16, 76, "sch-souhait"); o.fleche(142, 76, 184, 76, "sch-souhait"); o.vaisseau(100, 96, 0.8); },
     // Mon missile pourrait détruire celui de l'alien.
     FB06: (o) => { o.alien(100, 18, 10); o.vaisseau(100, 96); o.fleche(100, 82, 100, 62); o.fleche(100, 30, 100, 48, "sch-alien-trait"); o.explosion(100, 56, 13, "sch-souhait"); },
-    // Le meilleur score est plafonné : tout le monde a le même.
-    FB07: (o) => { o.trait("M28,26 H172", "sch-plafond"); [40, 70, 100, 130, 160].forEach((x) => el("rect", { x: x - 9, y: 26, width: 18, height: 70, class: "sch-barre" }, o.g)); o.texte(100, 20, "MAX 9999", 11); },
+    // Pas de score : deux joueurs, et impossible de savoir qui est le meilleur (GDD 0.42).
+    FB07: (o) => { o.etoiles(12); o.vaisseau(56, 80); o.vaisseau(144, 80); o.texte(100, 84, "VS", 15); o.texte(56, 38, "SCORE ?", 12); o.texte(144, 38, "SCORE ?", 12); o.texte(100, 40, "?", 26, "sch-question"); },
     // Plus de canons ET plus de boucliers ? Ce n'est pas logique.
     FB08: (o) => { o.vaisseau(70, 66, 1.3); o.tir(56, 46); o.tir(70, 40); o.tir(84, 46); o.texte(70, 100, "×3", 12); o.texte(102, 66, "+", 20); el("path", { d: "M136,46 L156,52 V68 Q156,82 136,90 Q116,82 116,68 V52 Z", class: "sch-bouclier" }, o.g); o.texte(136, 74, "×3", 12); o.texte(178, 70, "?", 26, "sch-question"); },
     // Le jeu est stable, rien n'a planté.

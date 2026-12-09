@@ -109,7 +109,7 @@
       fond.className = "couche-fond";
       // Un bouton « Continuer » : on voit où cliquer (un clic n'importe où marche aussi).
       const aide = document.createElement("button");
-      aide.className = "couche-bouton";
+      aide.className = "couche-bouton bouton-continuer";
       aide.textContent = t("pioche.continuer");
       fond.appendChild(aide);
       couche.insertBefore(fond, couche.firstChild);
@@ -636,7 +636,7 @@
       (Array.isArray(o.texte) ? o.texte : [o.texte]).filter(Boolean).forEach((x) => h("p", "carte-legende-texte", x, legende));
       if (o.suite) h("p", "carte-legende-suite", o.suite, legende);
     }
-    const bouton = h("button", "couche-bouton", t("pioche.continuer"), legende || fond);
+    const bouton = h("button", "couche-bouton bouton-continuer", t("pioche.continuer"), legende || fond);
     await new Promise((ok) => {
       bouton.addEventListener("click", ok, { once: true });
       if (o.duree) setTimeout(ok, o.duree);

@@ -65,7 +65,7 @@
       h("div", "annonce-titre", t("cycle." + o.cycle + ".titre"), carte);
       h("p", "annonce-texte", t("annonce.texte").replace("{n}", o.cycle), carte);
     }
-    const bouton = h("button", "couche-bouton aig-aide", t(o.fin ? "annonce.demo.fermer" : "pioche.continuer"), fond);
+    const bouton = h("button", "couche-bouton aig-aide bouton-continuer", t(o.fin ? "annonce.demo.fermer" : "pioche.continuer"), fond);
 
     // Le rond du cycle qui commence clignote, et le trait le relie à la carte.
     const rond = document.querySelectorAll("#anneaux .anneau")[o.cycle - 1];

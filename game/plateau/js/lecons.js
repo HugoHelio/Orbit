@@ -85,7 +85,7 @@
     h("div", "lecon-titre titre-police", t("lecon." + o.n + ".titre"), carte);
     h("p", "lecon-texte", t("lecon." + o.n + ".texte"), carte);
     carte.appendChild(tuyau({ classe: "lecons-tuyau-carte", allumees: o.n - 1, cible: o.n }));
-    const bouton = h("button", "couche-bouton aig-aide", t("pioche.continuer"), fond);
+    const bouton = h("button", "couche-bouton aig-aide bouton-continuer", t("pioche.continuer"), fond);
 
     Sons.jouer("nouveau");
     requestAnimationFrame(() => fond.classList.add("visible"));

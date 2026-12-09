@@ -6,7 +6,7 @@
 // contenu = {
 //   titre, aide,                       // l'en-tête : le temps et ce qu'on y fait
 //   infos: [texte, ...],               // de petites pastilles (ce que le dashboard ne dit pas : la charge de PIX, les tests de SCAN)
-//   sections: [{ titre, vide, lignes: [{ id, nom, detail, correctif, gamer, marque, eteinte,
+//   sections: [{ titre, vide, note (une phrase sous le titre), bouton (un bouton pour toute la section), lignes: [{ id, nom, detail, correctif, gamer, marque, eteinte,
 //                                       boutons: [{ texte, titre, action, raison, genre, choisi }] }] }],
 //   Une section « compacte » tient chaque ticket sur une ligne, pour voir toute la liste d'un coup :
 //   { compacte: true, lignes: [{ rang, id, nom, gamer, etoiles, efforts, lettre, action, raison, boutons }] }
@@ -94,6 +94,8 @@
     (c.sections || []).forEach((s) => {
       const sec = h("section", "jeu-section", undefined, corps);
       if (s.titre) h("h3", "jeu-section-titre", s.titre, sec);
+      if (s.note) h("p", "jeu-section-note", s.note, sec);
+      if (s.bouton) bouton(sec, s.bouton).classList.add("jeu-choix-section");
       if (!s.lignes || !s.lignes.length) {
         if (s.vide) h("p", "jeu-vide", s.vide, sec);
         return;

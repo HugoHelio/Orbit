@@ -87,7 +87,7 @@
 
     // Le bouton « Continuer » : le seul moyen de fermer le panneau plus tôt
     // (un clic ailleurs ne fait rien, pour ne pas le fermer par mégarde).
-    const aide = h("button", "couche-bouton aig-aide", t("pioche.continuer"), fond);
+    const aide = h("button", "couche-bouton aig-aide bouton-continuer", t("pioche.continuer"), fond);
     fond.style.cursor = "default";
     requestAnimationFrame(() => fond.classList.add("visible"));
 

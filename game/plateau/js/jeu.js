@@ -198,14 +198,49 @@
       avis(t(r.raison));
       return;
     }
+    await jouerEffets(nom, r.effets);
+  }
+
+  async function jouerEffets(nom, effets) {
     occupe = true;
     PanneauJeu.verrouiller(true);
     sauver();
-    try { await animer(r.effets); } catch (err) { console.warn("animation", err); }
+    try { await animer(effets); } catch (err) { console.warn("animation", err); }
     dessiner();
     PanneauJeu.verrouiller(false);
     occupe = false;
-    apresAction(nom, r.effets);
+    apresAction(nom, effets);
+  }
+
+  // « Tout coder » : chaque développeur code tous les efforts de ses tickets au Build, tant qu'il a les heures.
+  // Le moteur applique les actions une à une ; l'écran anime le tout d'un coup. e : l'état sur lequel jouer.
+  function codageComplet(e) {
+    const effets = [];
+    let n = 0;
+    Object.values(e.tickets).filter((tk) => tk.par === "resp" && tk.station === "build").forEach((tk) => {
+      while (!Moteur.raison(e, "coder", { ticket: tk.id })) {
+        const r = Moteur.agir(e, "coder", { ticket: tk.id });
+        if (!r.ok) break;
+        effets.push(...r.effets);
+        n++;
+      }
+    });
+    return { effets, n };
+  }
+
+  // Ce que ferait « Tout coder » (sur une copie de la partie) : combien d'efforts, et si tout tient dans les heures.
+  function simulerToutCoder() {
+    const copie = JSON.parse(JSON.stringify(etat));
+    const { n } = codageComplet(copie);
+    const restants = Object.values(copie.tickets).filter((tk) => tk.par === "resp" && tk.station === "build" && !Moteur.fini(tk)).length;
+    return { n, complet: restants === 0 };
+  }
+
+  async function toutCoder() {
+    if (occupe || bloque()) return;
+    const { effets, n } = codageComplet(etat);
+    if (!n) return;
+    await jouerEffets("coder", effets);
   }
 
   // Les animations déjà prêtes dans la démo. Elles ne changent rien à la partie : le redessin qui suit fait foi.
@@ -352,7 +387,7 @@
       if (b.boucle) dessinerBoucle(panneau, b.boucle);
     });
     if (o.pied) h("p", "jeu-fiche-pied", o.pied, panneau);
-    const bouton = h("button", "couche-bouton aig-aide", t("pioche.continuer"), fond);
+    const bouton = h("button", "couche-bouton aig-aide bouton-continuer", t("pioche.continuer"), fond);
     // Tout doit tenir sans barre de défilement : sur un petit écran, la fiche se réduit.
     const place = fond.clientHeight - bouton.offsetHeight - 40;
     if (panneau.offsetHeight > place) panneau.style.zoom = Math.max(0.6, place / panneau.offsetHeight);
@@ -703,19 +738,27 @@
   }
 
   function panneauBuild() {
+    // Si les heures suffisent pour tout, un seul bouton « Tout coder » (pas de vrai choix) ;
+    // sinon, l'équipe choisit ticket par ticket qui passe en premier.
+    const tout = simulerToutCoder();
+    const parTicket = !(tout.n > 0 && tout.complet);   // aussi quand plus personne ne peut coder : le bouton grisé dit pourquoi
     const humains = ticketsEnRoute().filter((tk) => tk.par === "resp" && tk.station === "build").map((tk) => {
       const resp = respDe(tk.id);
-      return ligneTicket(tk, t2("jeu.detail.avancement", { faits: tk.efforts.length, total: tk.total }), [
+      return ligneTicket(tk, t2("jeu.detail.avancement", { faits: tk.efforts.length, total: tk.total }), parTicket ? [
         { texte: t2("jeu.b.coder", { nom: NOM(resp), h: R.effortHumain }), genre: "resp", raison: peut("coder", { ticket: tk.id }), action: () => agir("coder", { ticket: tk.id }) }
-      ]);
+      ] : []);
     });
+    const sectionCoder = { titre: t("jeu.section.coder"), vide: t("jeu.vide.coder"), lignes: humains };
+    if (tout.n && tout.complet) {
+      sectionCoder.bouton = { texte: t2("jeu.b.toutCoder", { n: tout.n }), titre: t("jeu.b.toutCoder.titre"), genre: "resp", action: toutCoder };
+    } else if (tout.n) sectionCoder.note = t("jeu.note.choisirCoder");
     const pix = ticketsEnRoute().filter((tk) => tk.par === "pix" && tk.station !== "test")
       .map((tk) => ligneTicket(tk, t2(tk.prompt ? "jeu.detail.pixAttend" : "jeu.detail.sansPrompt", { faits: tk.efforts.length, total: tk.total }), []));
     const finis = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => ligneTicket(tk, t("jeu.detail.fini"), []));
     return {
       titre: t("jeu.panneau.titre.build"), aide: t("jeu.panneau.aide.build"), infos: infosEquipe(),
       sections: [
-        { titre: t("jeu.section.coder"), vide: t("jeu.vide.coder"), lignes: humains },
+        sectionCoder,
         { titre: t("jeu.section.pix"), vide: t("jeu.vide.pix"), lignes: pix },
         { titre: t("jeu.section.finis"), vide: t("jeu.vide.finis"), lignes: finis }
       ]
