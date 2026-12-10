@@ -180,7 +180,8 @@
 .jeu-compacte.gamer .jeu-compacte-id { background: var(--sun); color: var(--ink); }
 .jeu-compacte-nom { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jeu-compacte-meta { flex: none; display: flex; align-items: center; gap: 6px; }
-.jeu-compacte-etoiles { color: var(--sun); font-size: 12px; letter-spacing: -1px; }
+.jeu-compacte-valeur { display: inline-flex; gap: 1px; align-items: center; }
+.jeu-compacte-valeur .joystick-html { width: 16px; height: 15px; }
 .jeu-compacte-efforts { display: flex; gap: 2px; }
 .jeu-compacte-case { width: 9px; height: 6px; border-radius: 2px; border: 1.5px solid var(--line); }
 .jeu-compacte-lettre {

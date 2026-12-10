@@ -14,7 +14,7 @@ Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille ave
 
 | | Nom | Ce que c'est |
 |---|---|---|
-| ⭐ | **Étoile** | La valeur d'une fonctionnalité pour les gamers (les joueurs de votre jeu vidéo). **1 étoile = 25 gamers.** |
+| 🕹️ | **Joystick** | La valeur d'une fonctionnalité : les gamers (les joueurs de votre jeu vidéo) qu'elle attire une fois publiée. **1 joystick = 25 gamers.** Les étoiles ne servent qu'à la note sur 5. |
 | 🟩 | **Effort** | La quantité de travail d'une fonctionnalité : 1 à 3 cases grises sur sa carte. Quand un effort est fait, on pose un **pion Effort** sur une case. |
 | 🟠 | **Heure** | Le temps d'un joueur : **4 jetons par joueur et par cycle, 5 au cycle 1**, soit **21 sur la partie** (5 cycles). **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** On pose ses jetons sur la station où l'on agit. Les heures non utilisées sont perdues. |
 | 🔷 | **Token IA** | Le budget IA du studio, comme les tokens que l'on paie pour utiliser une IA : **23 pour toute la partie**, qui ne se rechargent pas. Chaque effort fait par PIX et chaque test de SCAN coûte 1 token, dès le cycle 1. On le suit avec un marqueur sur la piste. |
@@ -75,14 +75,14 @@ Chaque effort se vérifie une fois (SCAN ou code review). **Une carte Fun qui n'
 
 L'équipe **publie la version** : toutes les fonctionnalités prêtes partent ensemble. Seule une fonctionnalité qui a un problème connu peut être **désactivée pour cette version** (un *feature flag*) : elle reste dans le code, les gamers ne la voient pas, et elle attend la version suivante. Les cartes Qualité et Fun encore cachées sont retournées devant les gamers : ce sont eux qui testent ce que l'équipe n'a pas vérifié.
 
-- **Bug bloquant publié** : la fonctionnalité ne marche pas, elle rapporte 0 étoile, et la note baisse de 0,5. Sur une fonctionnalité Must, le MVP est cassé : 0 gamer.
-- **Bug mineur publié** : les gamers continuent de jouer ; la fonctionnalité garde ses étoiles, mais la note baisse de 0,5.
-- **Pas fun publié** : la fonctionnalité perd 1 étoile.
-- Pour corriger une fonctionnalité déjà live, il faut un **ticket correctif** (voir le Planning). **Un bug bloquant publié en crée un aussitôt** : un crash, toute la communauté le voit. Le correctif part de la Communauté vers le Backlog ; une fois publié, la fonctionnalité retrouve ses étoiles. **Un bug mineur ou un Pas fun publié reste** tant qu'une carte Feedback ne le signale pas.
+- **Bug bloquant publié** : la fonctionnalité ne marche pas, elle n'attire aucun gamer, et la note baisse de 0,5. Sur une fonctionnalité Must, le MVP est cassé : 0 gamer.
+- **Bug mineur publié** : les gamers continuent de jouer ; la fonctionnalité garde ses gamers, mais la note baisse de 0,5.
+- **Pas fun publié** : la fonctionnalité attire 25 gamers de moins (un joystick).
+- Pour corriger une fonctionnalité déjà live, il faut un **ticket correctif** (voir le Planning). **Un bug bloquant publié en crée un aussitôt** : un crash, toute la communauté le voit. Le correctif part de la Communauté vers le Backlog ; une fois publié, la fonctionnalité retrouve ses gamers. **Un bug mineur ou un Pas fun publié reste** tant qu'une carte Feedback ne le signale pas.
 
 ### 6. Review
 
-- **Gamers = étoiles du jeu publié × 25**, recalculés à chaque release.
+- **Gamers = joysticks du jeu publié × 25**, recalculés à chaque release.
 - **MVP (Minimum Viable Product) :** tant que les 5 fonctionnalités essentielles ne sont pas toutes publiées sans bug bloquant, **le jeu a 0 gamer**. Vera ne demande qu'un jeu en pixel art dans l'esprit de Space Invaders : à vous de trouver ce qui le rend jouable.
 - **Feedback :** une nouvelle carte à chaque palier de 100 gamers atteint pour la première fois.
 - **Communauté ignorée :** s'il reste plus de 4 cartes Feedback non triées, la note baisse de 0,5.

@@ -370,7 +370,12 @@ html, body {
 .plateau .ticket-id { fill: var(--sur-accent); font-size: 14px; font-weight: 900; letter-spacing: 0.02em; }
 .plateau .ticket-nom { font-size: 14px; font-weight: 700; }
 .plateau .ticket-effort { font-size: 11px; font-weight: 700; fill: var(--accent-text); }
-.ticket-etoile { fill: var(--sun); stroke: var(--ink); stroke-width: 0.8; }
+/* La valeur d'une fonctionnalité : des joysticks (1 = 25 gamers, GDD 0.45). Les étoiles sont pour la note. */
+.joystick-socle { fill: var(--text); }
+.joystick-manche { stroke: var(--text); stroke-width: 1.8; stroke-linecap: round; }
+.joystick-boule { fill: var(--danger); stroke: var(--text); stroke-width: 0.8; }
+.joystick-html { display: inline-block; width: 1em; height: 0.9em; vertical-align: -0.1em; }
+.aig-icone .joystick-html { width: 1.1em; height: 1em; }
 .case-effort { fill: none; stroke: var(--text-muted); stroke-width: 1.4; stroke-dasharray: 3 2; }
 .case-effort.faite { stroke: var(--ink); stroke-dasharray: none; }
 .case-effort.par-humain { fill: var(--sun); }
@@ -470,6 +475,8 @@ html, body {
 /* Les fonctionnalités publiées, sous le logo du jeu */
 .publiees-liste { display: flex; gap: 4px; flex-wrap: wrap; }
 .puce-publiee { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--accent); color: var(--sur-accent); }
+/* Finie mais pas publiée (feature flag) : en pointillés. */
+.puce-publiee.gardee { background: none; color: var(--text-muted); border: 1.5px dashed var(--text-muted); padding: 1px 5px; }
 
 /* --- Les pioches (sur le plateau) ----------------------------------------- */
 
@@ -521,14 +528,18 @@ html, body {
 }
 .couche-bouton:hover { filter: brightness(1.08); }
 .couche-bouton.aig-aide { margin-bottom: 0; }
-/* « Continuer » : plus grand, cerclé d'un halo qui bat doucement, pour qu'on le trouve tout de suite. */
+/* « Continuer » : plus grand, en ambre (la sarcelle se perdait sur le plateau assombri, retour du 10 déc.),
+   cerné d'encre, puis d'un anneau clair qui le détache du fond, et d'un halo ambre qui bat doucement. */
 .couche-bouton.bouton-continuer {
   padding: 12px 30px; font-size: 17px;
-  box-shadow: 0 0 0 4px var(--halo-agent), var(--ombre);
+  background: var(--sun); color: var(--ink); border: 2.5px solid var(--ink);
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 8px var(--halo-soleil), 0 6px 18px rgba(13, 35, 41, 0.35);
   animation: continuer-appel 1.8s ease-in-out 1s infinite;
 }
-.couche-bouton.bouton-continuer:hover { animation-play-state: paused; }
-@keyframes continuer-appel { 50% { box-shadow: 0 0 0 10px var(--halo-agent), var(--ombre); transform: scale(1.04); } }
+.couche-bouton.bouton-continuer:hover { animation-play-state: paused; filter: brightness(1.05); }
+@keyframes continuer-appel {
+  50% { box-shadow: 0 0 0 4px var(--surface), 0 0 0 15px var(--halo-soleil), 0 6px 18px rgba(13, 35, 41, 0.35); transform: scale(1.05); }
+}
 @media (prefers-reduced-motion: reduce) { .couche-bouton.bouton-continuer { animation: none; } }
 /* Un bouton secondaire, à côté d'un « Continuer » (par exemple « Rejouer »). */
 .couche-bouton.secondaire { background: var(--surface-2); color: var(--text); }
@@ -799,6 +810,12 @@ html, body {
   animation: trace-fond 0.9s ease-out forwards;
 }
 @keyframes trace-fond { from { opacity: 0.9; } to { opacity: 0; } }
+/* Les heures réservées sous un ticket (le jeu, au Planning et au Build) */
+.badge-role.heure-reservee .badge-role-fond { fill: var(--sun); stroke-width: 1.5; }
+.plateau .badge-role.heure-reservee .badge-role-lettre { fill: var(--ink); }
+.badge-role.heure-reservee.manque .badge-role-fond { fill: none; stroke: var(--ink); stroke-dasharray: 2.5 2.5; opacity: 0.6; }
+[data-theme="sombre"] .badge-role.heure-reservee.manque .badge-role-fond { stroke: var(--text); }
+.badge-role.heure-reservee.manque .badge-role-lettre { display: none; }
 .heure-posee.en-vol { filter: drop-shadow(0 5px 6px rgba(13, 35, 41, 0.35)); }
 .heure-posee.atterrit .badge-role-fond { animation: atterrit 0.5s ease-out; transform-box: fill-box; transform-origin: center; }
 @keyframes atterrit { 0% { transform: scale(1.6); } 60% { transform: scale(0.9); } 100% { transform: scale(1); } }

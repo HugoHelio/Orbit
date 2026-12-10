@@ -53,14 +53,16 @@
     return e;
   }
 
-  // Une ligne compacte : [rang] [F09] Grille d'aliens ★★ ▭ P [pastilles]
+  // Une ligne compacte : [rang] [F09] Grille d'aliens 🕹🕹 ▭ P [pastilles] (1 joystick = 25 gamers, GDD 0.45)
   function ligneCompacte(parent, l) {
     const ligne = h("div", "jeu-compacte" + (l.gamer ? " gamer" : "") + (l.action && !l.raison ? " cliquable" : ""), undefined, parent);
     if (l.rang) h("span", "jeu-compacte-rang", l.rang, ligne);
     h("span", "jeu-compacte-id", l.id, ligne);
     h("span", "jeu-compacte-nom", l.nom, ligne).title = l.nom;   // le nom entier au survol, s'il est coupé
     const meta = h("span", "jeu-compacte-meta", undefined, ligne);
-    h("span", "jeu-compacte-etoiles", "★".repeat(l.etoiles || 0), meta);
+    const valeur = h("span", "jeu-compacte-valeur", undefined, meta);
+    valeur.innerHTML = l.etoiles ? Plateau.joystickHTML(l.etoiles) : "";
+    if (l.titreValeur) valeur.title = l.titreValeur;
     const cases = h("span", "jeu-compacte-efforts", undefined, meta);
     if (l.titreEfforts) cases.title = l.titreEfforts;
     for (let i = 0; i < (l.efforts || 0); i++) h("span", "jeu-compacte-case", undefined, cases);

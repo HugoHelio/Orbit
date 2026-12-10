@@ -48,7 +48,8 @@ actions = [l for l in tables_sous("Les actions (reprises") ]
 refs = [l for l in tables_sous("fiches de rôle et les agents") if l[0].startswith("R")]
 feats = []
 for l in tables_sous("règle du MVP"):
-    feats.append(dict(id=l[0], nom=l[1], cat=l[2], blocs=int(l[3]), etoiles=l[4].count("★"),
+    # GDD 0.45 : la valeur se dessine en joysticks (🕹️) ; les anciennes étoiles (★) se comptent encore.
+    feats.append(dict(id=l[0], nom=l[1], cat=l[2], blocs=int(l[3]), etoiles=l[4].count("★") + l[4].count("🕹"),
                       resp=l[5], prio=l[6], phrase=nettoie(l[7]),
                       idee_gamer=len(l) > 8 and "gamer" in l[8].lower()))
 MUSTS = [f for f in feats if f["prio"] == "Must"]

@@ -145,6 +145,8 @@ Chaque étape se termine par un test dans le navigateur, une mise à jour de ce 
 
 *Note du 7 déc. 2026 (GDD 0.40) :* dans le jeu, le cycle 1 a maintenant un vrai Test, allégé (cartes Qualité sous le code de PIX, cartes Fun, 5 heures par joueur), et la Release publie la version entière (feature flag pour une fonctionnalité qui a un problème connu). **La démo reste simplifiée** : au cycle 1, ni carte Qualité ni carte Fun, et K6 le dit (« pour ce premier cycle, on simplifie ») ; à la Release, elle garde ses boutons. Rien n'y change.
 
+*Note du 10 déc. 2026 (GDD 0.45) :* la valeur d'une fonctionnalité ne se dit plus en étoiles mais **en gamers**, dessinés en **joysticks** (1 joystick = 25 gamers) ; les étoiles ne servent plus qu'à la note sur 5. Les tickets, les tuiles et les textes de la démo (guide, glossaire, pop-up) sont passés aux joysticks ; les mentions « étoiles » plus haut dans cette spécification sont historiques.
+
 **Estimation :** 4 à 5 sessions de 2 à 3 heures, soit 10 à 15 heures : la période libre de début décembre.
 
 ## 7. Comment on saura que ça marche (le test)

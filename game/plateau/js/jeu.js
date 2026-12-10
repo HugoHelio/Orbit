@@ -83,9 +83,10 @@
   // Un temps du cycle = une station (GDD 0.30).
   const STATION = { brief: "backlog", planning: "prompt", build: "build", test: "test", release: "release", review: "feedback" };
 
-  function vueTicket(tk) {
+  function vueTicket(tk, res) {
     return {
       f: tk.id,
+      heures: res && res.parTicket[tk.id],
       station: tk.station,
       par: tk.par === "pix" ? "pix" : "humain",
       // Un effort corrigé a été refait par le responsable : sa case devient ambre.
@@ -118,7 +119,33 @@
     return false;
   }
 
-  function dessiner() {
+  // Les heures réservées (retour du 10 déc.) : un ticket confié à un développeur réserve ses heures dès
+  // l'assignation (2 heures par effort qui reste à coder), au Planning et au Build. Les règles ne changent pas :
+  // les heures se dépensent au Build ; la réserve montre ce qui reste libre au pilotage, pour choisir en connaissance.
+  // Les heures libres vont aux tickets dans l'ordre de leur assignation ; celles qui manquent sont des cases vides.
+  // sauf : un ticket à laisser de côté (celui dont les heures vont s'envoler vers lui).
+  function reservations(sauf) {
+    const res = { parTicket: {}, total: {} };
+    S.roles.forEach((r) => (res.total[r] = 0));
+    if (etat.fini || (etat.temps !== "planning" && etat.temps !== "build")) return res;
+    const ordre = etat.journal.filter((j) => j.a === "assigner" && j.c === etat.cycle).map((j) => j.ticket);
+    const libres = Object.assign({}, etat.heures);
+    Object.values(etat.tickets)
+      .filter((tk) => tk.par === "resp" && tk.station === "build" && tk.id !== sauf && !Moteur.fini(tk))
+      .sort((a, b) => ordre.lastIndexOf(a.id) - ordre.lastIndexOf(b.id))
+      .forEach((tk) => {
+        const role = respDe(tk.id);
+        const n = (tk.total - tk.efforts.length) * R.effortHumain;
+        const ok = Math.max(0, Math.min(n, libres[role]));
+        libres[role] -= ok;
+        res.total[role] += ok;
+        res.parTicket[tk.id] = Array.from({ length: n }, (_, i) => ({ role, manque: i >= ok }));
+      });
+    return res;
+  }
+
+  function dessiner(sansReserve) {
+    const res = reservations(sansReserve);
     Plateau.init(document.getElementById("plateau"), S, t);
     Plateau.basculerZones(zonesVoulues());
     TableauDeBord.init(document.getElementById("tableau"), S, t);
@@ -148,17 +175,20 @@
     // La réserve de PIX pour ce cycle : ses efforts faits ou prévus.
     const capPix = Moteur.regle(etat, "pixCapacite");
     Plateau.reserveAgent("pix", etat.pixFaits + chargePix(), capPix, t2("pix.reserve.aide", { cap: capPix }));
+    // La réserve de SCAN : ses tests faits ce cycle.
+    const capScan = Moteur.regle(etat, "scanCapacite");
+    Plateau.reserveAgent("scan", etat.scanFaits, capScan, t2("scan.reserve.aide", { cap: capScan }));
 
-    // Les heures : celles qui sont posées sur les stations ont quitté le pilotage.
+    // Les heures : celles qui sont posées sur les stations, ou réservées sur un ticket, ont quitté le pilotage.
     const heuresDuCycle = Moteur.heuresDuCycle(etat.cycle);
     Plateau.nombreJetons(heuresDuCycle);
-    S.roles.forEach((r) => Plateau.utiliserHeures(r, heuresDuCycle - etat.heures[r]));
+    S.roles.forEach((r) => Plateau.utiliserHeures(r, Math.min(heuresDuCycle, heuresDuCycle - etat.heures[r] + res.total[r])));
     for (const st in etat.heuresPosees) Plateau.poserHeures(st, etat.heuresPosees[st]);
 
     const parStation = {};
     ticketsEnRoute().forEach((tk) => {
       const i = (parStation[tk.station] = (parStation[tk.station] || 0) + 1) - 1;
-      Plateau.poserTicket(vueTicket(tk), i);
+      Plateau.poserTicket(vueTicket(tk, res), i);
     });
 
     // Les agents : PIX travaille au Build, SCAN au Test (dès le cycle 1, GDD 0.40).
@@ -191,7 +221,7 @@
     TableauDeBord.afficherMvp(Moteur.mvp(etat));
     const signalees = {};
     live().forEach((f) => { if (etat.fonct[f].signale) signalees[f] = "bug"; });
-    TableauDeBord.afficherPubliees(live(), signalees);
+    TableauDeBord.afficherPubliees(live(), signalees, nonPubliees());
     TableauDeBord.afficherBoucles(etat.historique.length, etat.fini ? null : etat.cycle);
 
     majPanneau();
@@ -263,9 +293,15 @@
   // Les animations déjà prêtes dans la démo. Elles ne changent rien à la partie : le redessin qui suit fait foi.
   async function animer(effets) {
     const release = { decouvertes: [], correctifs: [], feedback: [], tableau: null, publies: [] };
-    for (const e of effets) {
+    for (let k = 0; k < effets.length; k++) {
+      const e = effets[k];
       if (e.type === "heures") {
-        for (let i = 0; i < e.n; i++) await Anim.envolerHeure(e.role, e.station);
+        // Coder au Build : les heures partent du ticket, où elles étaient réservées.
+        const suivant = effets[k + 1];
+        const code = e.station === "build" && suivant && suivant.type === "effort" && suivant.qui !== "pix" ? suivant.ticket : null;
+        for (let i = 0; i < e.n; i++) {
+          if (!(code && await heureReserveeVersBuild(e.role, code))) await Anim.envolerHeure(e.role, e.station);
+        }
         TableauDeBord.afficherHeures(Plateau.jetons());
       } else if (e.type === "effort") {
         if (!Plateau.ticket(e.ticket)) continue;
@@ -302,6 +338,7 @@
         if (Plateau.elementTuile(e.f)) await Anim.volerTuile(e.f, zone, index);
       } else if (e.type === "assigner") {
         if (Plateau.elementTuile(e.ticket)) await Anim.volerTuile(e.ticket, "cycle", 0, e.station);
+        if (e.par === "resp") await reserverHeures(e.ticket);
       } else if (e.type === "verifier") {
         await montrerVerification(e);
       } else if (e.type === "corriger") {
@@ -320,6 +357,50 @@
       }
     }
     if (release.tableau) await apresRelease(release);
+  }
+
+  // Un ticket confié à un développeur arrive au Build : ses heures quittent le pilotage et volent jusqu'à lui.
+  async function reserverHeures(id) {
+    const liste = reservations().parTicket[id] || [];
+    const libres = liste.filter((h) => !h.manque);
+    dessiner(id);                    // le ticket est à sa place, sans ses heures
+    PanneauJeu.verrouiller(true);
+    const O = Plateau.outils;
+    let posees = 0;
+    await Promise.all(libres.map(async (h, i) => {
+      await Anim.pause(i * 170);
+      const pris = Plateau.prendreJeton(h.role);
+      if (!pris) return;
+      TableauDeBord.afficherHeures(Plateau.jetons());
+      await Anim.volerJeton(h.role, O.posJetonSoleil(h.role, pris.index), O.posHeureTicket(id, i), 7.5);
+      posees++;
+      Plateau.majTicket(id, (v) => { v.heures = liste.slice(0, posees).concat(posees === libres.length ? liste.slice(posees) : []); });
+    }));
+    if (!libres.length) Plateau.majTicket(id, (v) => { v.heures = liste; });
+    await Anim.pause(250);
+  }
+
+  // Coder un effort : une heure réservée quitte le ticket (ou, à défaut, un autre ticket du même développeur)
+  // et se pose au Build. Renvoie false s'il n'y avait pas d'heure réservée à prendre.
+  async function heureReserveeVersBuild(role, f) {
+    const sur = (id) => {
+      const g = Plateau.elementTicket(id);
+      const j = g ? [...g.querySelectorAll(`.heure-reservee[data-role="${role}"]:not(.manque)`)] : [];
+      return j.length ? { id, index: +j[j.length - 1].dataset.index } : null;
+    };
+    let pris = sur(f);
+    if (!pris) {
+      for (const g of document.querySelectorAll(".ticket[data-f]")) if ((pris = sur(g.dataset.f))) break;
+    }
+    if (!pris) return false;
+    const O = Plateau.outils;
+    const depart = O.posHeureTicket(pris.id, pris.index);
+    Plateau.majTicket(pris.id, (v) => { v.heures = v.heures.filter((_, i) => i !== pris.index); });
+    const posees = Plateau.heuresPosees("build");
+    await Anim.volerJeton(role, depart, O.posHeurePosee("build", posees.length), 14);
+    Plateau.poserHeures("build", posees.concat({ role, depuis: null }));
+    Anim.rejouer(Plateau.elementHeurePosee("build", posees.length), "atterrit");
+    return true;
   }
 
   // --- Les explications : ce qu'on voit, montré en grand (le plateau est petit) ----------------
@@ -384,7 +465,8 @@
     couche.insertBefore(fond, couche.firstChild);
     const panneau = h("div", "aiguillage jeu-fiche", undefined, fond);
     const entete = h("div", "aig-entete", undefined, panneau);
-    h("span", "aig-icone", o.icone || "?", entete);
+    const icone = h("span", "aig-icone", o.icone || "?", entete);
+    if (o.iconeHTML) icone.innerHTML = o.iconeHTML;
     h("span", "aig-titre", o.titre, entete);
     if (o.question) h("div", "aig-question", o.question, panneau);
     (o.blocs || []).forEach((b) => {
@@ -551,7 +633,7 @@
       : t("jeu.ex.fb.sous");
     blocs.push({ sous: sousBoucle, lignes: [], boucle });
     await fiche({
-      icone: "★", titre: t2(r.tableau.mvp ? "jeu.ex.gamers.titre" : "jeu.ex.gamers.titre.pasmvp", { gamers: formater(r.tableau.gamers) }),
+      iconeHTML: Plateau.joystickHTML(1), titre: t2(r.tableau.mvp ? "jeu.ex.gamers.titre" : "jeu.ex.gamers.titre.pasmvp", { gamers: formater(r.tableau.gamers) }),
       question: t(r.tableau.mvp ? "jeu.ex.gamers.question" : "jeu.ex.gamers.question.pasmvp"),
       blocs, pied: t("jeu.ex.fb.pied")
     });
@@ -681,7 +763,7 @@
     const id = tk.id || tk;
     return {
       id: Plateau.idBase(id), nom: Plateau.nomF(id), correctif: !!def.correctif, gamer: !!def.ideeGamer,
-      detail: detail !== undefined ? detail : t2("jeu.detail.taille", { efforts: def.efforts, etoiles: "★".repeat(def.etoiles) || "—", lettre: t("role." + def.resp + ".court") }),
+      detail: detail !== undefined ? detail : t2("jeu.detail.taille", { efforts: def.efforts, gamers: def.etoiles * R.gamersParEtoile, lettre: t("role." + def.resp + ".court") }),
       boutons
     };
   }
@@ -690,6 +772,7 @@
     const d = Plateau.def(id);
     return {
       id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, etoiles: d.etoiles, efforts: d.efforts,
+      titreValeur: d.etoiles ? t2("jeu.detail.valeur", { gamers: d.etoiles * R.gamersParEtoile }) : "",
       titreEfforts: t2("jeu.detail.efforts", { n: d.efforts }), lettre: t("role." + d.resp + ".court")
     };
   }
@@ -737,13 +820,19 @@
   function panneauPlanning() {
     const cap = Moteur.regle(etat, "pixCapacite");
     const libre = Math.max(0, cap - etat.pixFaits - chargePix());
+    const res = reservations();
     const assigner = etat.backlog.map((id) => {
       const tk = etat.tickets[id], resp = respDe(id);
       // PIX fait {cap} efforts par cycle : au-delà, le ticket attend le cycle suivant (le bouton le dit).
       const quand = libre >= tk.total ? "" : libre > 0 ? ".partiel" : ".plein";
+      // Le développeur aussi : ses heures déjà réservées ne sont plus libres (le bouton le dit).
+      const h = tk.total * R.effortHumain;
+      const libresH = Math.max(0, etat.heures[resp] - res.total[resp]);
+      const quandH = libresH >= h ? "" : libresH > 0 ? ".partiel" : ".plein";
+      const valeursH = { nom: NOM(resp), lettre: t("role." + resp + ".court"), h, libre: quandH ? libresH : libresH - h };
       return ligneTicket(tk, undefined, [
         { texte: t2("jeu.b.pix" + quand, { n: tk.total, libre, cycle: etat.cycle + 1 }), titre: t2("jeu.b.pix" + quand + ".titre", { cap, libre }), genre: "pix", raison: peut("assigner", { ticket: id, par: "pix" }), action: () => agir("assigner", { ticket: id, par: "pix" }) },
-        { texte: t2("jeu.b.resp", { nom: NOM(resp), lettre: t("role." + resp + ".court"), h: tk.total * R.effortHumain }), genre: "resp", raison: peut("assigner", { ticket: id, par: "resp" }), action: () => agir("assigner", { ticket: id, par: "resp" }) }
+        { texte: t2("jeu.b.resp" + quandH, valeursH), titre: t2("jeu.b.resp" + quandH + ".titre", valeursH), genre: "resp", raison: peut("assigner", { ticket: id, par: "resp" }), action: () => agir("assigner", { ticket: id, par: "resp" }) }
       ]);
     });
     const prompts = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => !tk.prompt).map((tk) => {
@@ -777,7 +866,8 @@
     const parTicket = !(tout.n > 0 && tout.complet);   // aussi quand plus personne ne peut coder : le bouton grisé dit pourquoi
     const humains = ticketsEnRoute().filter((tk) => tk.par === "resp" && tk.station === "build").map((tk) => {
       const resp = respDe(tk.id);
-      return ligneTicket(tk, t2("jeu.detail.avancement", { faits: tk.efforts.length, total: tk.total }), parTicket ? [
+      // Qui code quoi : le nom du développeur reste sur la ligne, même quand « Tout coder » remplace les boutons.
+      return ligneTicket(tk, t2("jeu.detail.avancement.par", { nom: NOM(resp), lettre: t("role." + resp + ".court"), faits: tk.efforts.length, total: tk.total }), parTicket ? [
         { texte: t2("jeu.b.coder", { nom: NOM(resp), h: R.effortHumain }), genre: "resp", raison: peut("coder", { ticket: tk.id }), action: () => agir("coder", { ticket: tk.id }) }
       ] : []);
     });
@@ -830,9 +920,19 @@
   function pretsAPublier() { return ticketsEnRoute().filter((tk) => tk.station === "test" && Moteur.fini(tk)); }
 
   // La Release publie la version entière : toutes les fonctionnalités finies, sauf celles que l'équipe a
-  // désactivées (feature flag). Seule une fonctionnalité qui a un problème connu peut l'être.
+  // désactivées (feature flag). GDD 0.44 : toute fonctionnalité finie peut l'être (pas vérifiée, problème connu,
+  // ou simplement pas prête à montrer) ; elle attend la version suivante.
   function desactivees() {
-    return (etat.ecran.desactivees || []).filter((id) => pretsAPublier().some((tk) => tk.id === id && Moteur.problemesConnus(tk).length));
+    return (etat.ecran.desactivees || []).filter((id) => pretsAPublier().some((tk) => tk.id === id));
+  }
+
+  // Les fonctionnalités finies mais pas publiées : à la Release, celles qu'on désactive ; à la Review, celles
+  // qui ont attendu (elles restent au Test et repartent dans la version suivante).
+  function nonPubliees() {
+    if (etat.fini) return [];
+    if (etat.temps === "release") return desactivees();
+    if (etat.temps === "review") return pretsAPublier().map((tk) => tk.id);
+    return [];
   }
 
   function selection() {
@@ -854,9 +954,10 @@
       const detail = eteinte ? t("jeu.detail.desactivee")
         : pb.length ? t2("jeu.detail.problemes", { liste: pb.map((p) => t("jeu.resultat." + p.type)).join(", ") })
         : cachees ? t("jeu.detail.nonVerifie") : t("jeu.detail.verifie");
-      const boutons = pb.length ? [eteinte
-        ? { texte: t("jeu.b.reactiver"), genre: "publier", action: () => basculer(tk.id) }
-        : { texte: t("jeu.b.desactiver"), titre: t("jeu.b.desactiver.titre"), genre: "garder", action: () => basculer(tk.id) }] : [];
+      // Un interrupteur sur chaque fonctionnalité : l'équipe choisit ce qu'elle publie.
+      const boutons = [eteinte
+        ? { texte: t("jeu.b.reactiver"), titre: t("jeu.b.reactiver.titre"), genre: "publier", action: () => basculer(tk.id) }
+        : { texte: t("jeu.b.desactiver"), titre: t("jeu.b.desactiver.titre"), genre: "garder", action: () => basculer(tk.id) }];
       return Object.assign(ligneTicket(tk, detail, boutons), { marque: pb.length && !eteinte ? "!" : null, eteinte });
     });
     return {
@@ -869,7 +970,7 @@
     const h = etat.historique[etat.historique.length - 1] || {};
     const lignes = (h.publies || []).map((id) => {
       const f = Plateau.idBase(id);
-      return ligneTicket(id, t2("jeu.detail.etoilesLive", { n: Moteur.etoilesLive(etat, f) }), []);
+      return ligneTicket(id, t2(Moteur.mvp(etat) ? "jeu.detail.gamersLive" : "jeu.detail.gamersLive.pasmvp", { n: Moteur.etoilesLive(etat, f) * R.gamersParEtoile }), []);
     });
     const infos = [];
     const nouvelles = etat.fileFeedback.length;
@@ -907,7 +1008,20 @@
   function majPanneau() {
     const c = PANNEAUX[etat.temps]();
     if (!etat.fini) c.suivant = { texte: texteSuivant(), aide: t("jeu.suivant.aide." + etat.temps), action: suivant };
+    if (c.suivant && coderDAbord()) {
+      c.suivant.raison = t("raison.coderDAbord");
+      c.suivant.aide = t("jeu.suivant.aide.build.bloque");
+    }
     PanneauJeu.montrer(c);
+  }
+
+  // Retour du 10 déc. : au Build, « Passer au Test » reste grisé tant que les développeurs n'ont rien codé
+  // alors qu'ils le peuvent (sinon, un clic trop rapide sur le gros bouton, et seul PIX aurait travaillé).
+  // Après un premier effort codé, l'équipe peut garder des heures pour le Test (code review, test de la version).
+  function coderDAbord() {
+    if (etat.temps !== "build" || etat.fini) return false;
+    if (etat.journal.some((j) => j.a === "coder" && j.c === etat.cycle)) return false;
+    return Object.values(etat.tickets).some((tk) => tk.par === "resp" && tk.station === "build" && !Moteur.raison(etat, "coder", { ticket: tk.id }));
   }
 
   // --- Le bouton « suivant » (en bas de la zone d'action) et le chrono -----------------------

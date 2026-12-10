@@ -90,6 +90,24 @@
     return true;
   }
 
+  // Un jeton Heure vole d'un point à un autre du plateau (le jeu : du pilotage vers un ticket qui le réserve,
+  // puis du ticket vers le Build quand on code). r : la taille du jeton à l'arrivée.
+  async function volerJeton(role, depart, arrivee, r) {
+    const O = Plateau.outils;
+    const c = controle(depart, arrivee, 0.2);
+    const glisse = O.calque("glisse");
+    const trace = O.el("path", { d: `M${depart.x},${depart.y} Q${c.x},${c.y} ${arrivee.x},${arrivee.y}`, class: "trace-vol" }, glisse);
+    const vol = O.badgeRole(glisse, role, depart.x, depart.y, 12, "heure-posee en-vol");
+    const fin = (r || 12) / 12;
+    await tween(700, (p) => {
+      const q = bezier(depart, c, arrivee, p);
+      const echelle = (1 + 0.4 * Math.sin(Math.PI * p)) * (1 + (fin - 1) * p);
+      vol.setAttribute("transform", `translate(${q.x},${q.y}) scale(${echelle})`);
+    });
+    vol.remove();
+    setTimeout(() => trace.remove(), duree(700));
+  }
+
   // Fin du cycle : tous les jetons posés reviennent au pilotage, en même temps.
   async function rappelerHeures() {
     const O = Plateau.outils;
@@ -392,7 +410,7 @@
   }
 
   Object.assign(Anim, {
-    tween, pause, envolerHeure, rappelerHeures, allumerStation, avancerTicket, reculerTicket, publierTicket, volerTuile,
+    tween, pause, envolerHeure, volerJeton, rappelerHeures, allumerStation, avancerTicket, reculerTicket, publierTicket, volerTuile,
     arriverTuile, remplirEffort, examiner, travailler, changerFile, rejouer
   });
   window.Anim = Anim;

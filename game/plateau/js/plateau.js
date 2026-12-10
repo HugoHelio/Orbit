@@ -64,8 +64,23 @@
     build: "M-6,-11 L-15,0 L-6,11 M6,-11 L15,0 L6,11",
     test: "M-3,-3 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M4,4 L14,14",
     release: "M0,-15 C8,-8 8,4 5,9 H-5 C-8,4 -8,-8 0,-15 Z M-5,9 L-10,15 M5,9 L10,15 M0,-5 v0.1",
-    feedback: "M0,-14 L4,-4 L14,-4 L6,3 L9,13 L0,7 L-9,13 L-6,3 L-14,-4 L-4,-4 Z"
+    // Review et Feedback : une flèche qui revient (on regarde en arrière, les retours reviennent).
+    // Plus d'étoile ici (GDD 0.45) : l'étoile est réservée à la note des gamers.
+    feedback: "M-12.5,-6 A14,14 0 1,1 -14,3 M-15,-15 L-12.5,-6 L-3,-8.5"
   };
+
+  // La valeur d'une fonctionnalité (GDD 0.45) : des joysticks, 1 joystick = 25 gamers.
+  // Les étoiles ne servent plus qu'à la note des gamers sur 5. s : l'échelle (1 : environ 15 × 13).
+  function joystick(parent, x, y, s, classe) {
+    const g = el("g", { class: "joystick " + (classe || ""), transform: `translate(${x},${y}) scale(${s})` }, parent);
+    el("path", { d: JOYSTICK.socle, class: "joystick-socle" }, g);
+    el("line", { x1: 0, y1: 3, x2: 0, y2: -2.5, class: "joystick-manche" }, g);
+    el("circle", { cx: 0, cy: -3.6, r: 3.4, class: "joystick-boule" }, g);
+    return g;
+  }
+  const JOYSTICK = { socle: "M-6,3 H6 Q7.5,3 7.5,4.5 V6.5 H-7.5 V4.5 Q-7.5,3 -6,3 Z" };
+  // Le même joystick, à glisser dans du HTML (le panneau, les pop-up).
+  const JOYSTICK_HTML = `<svg class="joystick-html" viewBox="-8.5 -7.5 17 15" aria-hidden="true"><path class="joystick-socle" d="${JOYSTICK.socle}"/><line class="joystick-manche" x1="0" y1="3" x2="0" y2="-2.5"/><circle class="joystick-boule" cx="0" cy="-3.6" r="3.4"/></svg>`;
 
   // --- Les calques -----------------------------------------------------------
 
@@ -786,9 +801,7 @@
     el("text", { x: 16, y: 17, class: "tuile-id", "text-anchor": "middle", texte: idBase(f) }, g);
     el("text", { x: 16, y: 32, class: "tuile-lettre", "text-anchor": "middle", texte: t("role." + d.resp + ".court") }, g);
     el("text", { x: 39, y: 17, class: "tuile-nom", texte: abreger(nomF(f), l > 150 ? 17 : 15) }, g);
-    for (let i = 0; i < d.etoiles; i++) {
-      el("path", { d: "M0,-5 L1.5,-1.6 L5,-1.6 L2.2,0.7 L3.2,4.2 L0,2.1 L-3.2,4.2 L-2.2,0.7 L-5,-1.6 L-1.5,-1.6 Z", class: "ticket-etoile", transform: `translate(${44 + i * 11},29)` }, g);
-    }
+    for (let i = 0; i < d.etoiles; i++) joystick(g, 45 + i * 12, 29, 0.72, "ticket-valeur");
     for (let i = 0; i < d.efforts; i++) {
       el("rect", { x: l - 12 - (d.efforts - i) * 15, y: 25, width: 12, height: 6, rx: 3, class: "case-effort" }, g);
     }
@@ -879,7 +892,29 @@
     }
     poserCartesTest(g, v, x0, lc, ecart, H, true, R);
     poserAttente(g, v, R, H);
+    poserHeuresTicket(g, v);
     return g;
+  }
+
+  // Les heures réservées par le responsable pour coder le ticket (le jeu, au Planning et au Build) :
+  // une rangée de jetons sous le ticket. v.heures : [{ role, manque }] ; un jeton « manque » est une case vide
+  // (l'heure n'est pas disponible ce cycle).
+  const HEURE_TICKET = { x0: -COMPACT.l / 2 + 9, pas: 17, y: COMPACT.h / 2 + 10, r: 7.5 };
+  function poserHeuresTicket(g, v) {
+    if (!v.heures || !v.heures.length) return;
+    const r = el("g", { class: "heures-ticket" }, g);
+    v.heures.forEach((h, i) => {
+      badgeRole(r, h.role, HEURE_TICKET.x0 + i * HEURE_TICKET.pas, HEURE_TICKET.y, HEURE_TICKET.r,
+        "heure-reservee" + (h.manque ? " manque" : "")).dataset.index = i;
+    });
+    el("title", { texte: t("ticket.heures.aide") }, r);
+  }
+  // Où se pose le i-ème jeton réservé d'un ticket (coordonnées du plateau).
+  function posHeureTicket(f, i) {
+    const memo = tickets[f];
+    if (!memo) return null;
+    const p = placeCouloir(memo.v.station, memo.index);
+    return { x: p.x + HEURE_TICKET.x0 + i * HEURE_TICKET.pas, y: p.y + HEURE_TICKET.y };
   }
 
   // Ce qu'attend un ticket : PIX (un prompt, puis des tokens), son responsable (2 heures par effort,
@@ -938,12 +973,7 @@
 
     const x0 = T + 9;
     el("text", { x: x0, y: -11, class: "ticket-nom", texte: abreger(nomF(v.f), 17) }, g);
-    for (let i = 0; i < def.etoiles; i++) {
-      el("path", {
-        d: "M0,-6 L1.8,-1.9 L6,-1.9 L2.6,0.8 L3.8,5 L0,2.5 L-3.8,5 L-2.6,0.8 L-6,-1.9 L-1.8,-1.9 Z",
-        class: "ticket-etoile", transform: `translate(${x0 + 6 + i * 14},6)`
-      }, g);
-    }
+    for (let i = 0; i < def.etoiles; i++) joystick(g, x0 + 7 + i * 15, 5, 0.9, "ticket-valeur");
     const faits = (v.efforts || []).filter(Boolean).length;
     el("text", {
       x: R - 9, y: 10, class: "ticket-effort", "text-anchor": "end",
@@ -1013,10 +1043,11 @@
     }
   }
 
-  // Une petite carte Qualité ou Fun : « ? » cachée, « ✓ » OK, « ★ » Fun, « ! » Bug ou Pas fun.
+  // Une petite carte Qualité ou Fun : « ? » cachée, « ✓ » OK, « ♥ » Fun, « ! » Bug ou Pas fun.
+  // (Plus d'étoile ici, GDD 0.45 : l'étoile est réservée à la note des gamers.)
   function miniCarteTest(c, etat) {
     el("rect", { x: -8, y: -10, width: 16, height: 21, rx: 3, class: "carte-test-fond" }, c);
-    const lettre = etat === "cachee" ? t("carte.test.cachee") : etat === "ok" ? "✓" : etat === "fun" ? "★" : "!";
+    const lettre = etat === "cachee" ? t("carte.test.cachee") : etat === "ok" ? "✓" : etat === "fun" ? "♥" : "!";
     el("text", { x: 0, y: 4.5, class: "carte-test-texte", "text-anchor": "middle", texte: lettre }, c);
   }
 
@@ -1218,6 +1249,7 @@
     elementTuile, elementPileCachees,
     // Pour les animations (js/animations.js) : l'état visible et la géométrie.
     placerTicket, rangerTicket, rangTicket, reserverTicket, animerCase, elementHeurePosee, cibleTuile, bulleVera,
+    joystickHTML: (n) => JOYSTICK_HTML.repeat(n || 1),
     def, nomF, estCorrectif, idBase, prendreJeton, libererJetons, jetonsLibres, jetons: etatJetons,
     activerAiguillage, montrerVerifications, flecheRetour,
     stationActive: () => vu.station,
@@ -1227,7 +1259,7 @@
     heuresUtilisees: () => { const o = {}; S.roles.forEach((r) => (o[r] = vu.pris[r].filter(Boolean).length)); return o; },
     niveauFile: (id) => vu.files[id] || 0,
     outils: {
-      el, badgeRole, posJetonSoleil, posHeurePosee, placeCouloir, posStation,
+      el, badgeRole, joystick, posJetonSoleil, posHeurePosee, posHeureTicket, placeCouloir, posStation,
       angleStation: (id) => station(id).angle,
       surOrbite, G, COULOIR, decalageCouloir, places: () => G.places, calque: (nom) => calques[nom]
     }

@@ -30,7 +30,7 @@ Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cy
 - **À la sortie du Backlog : qui produit ?** C'est l'assignation des tâches. « PIX » : le ticket va à la station Planning et prompt, où l'on écrit ses specs et son prompt pendant le Planning, puis PIX produit au Build. « Le responsable » : le ticket va droit au Build, où le responsable le code (2 heures par effort ; une carte du paquet Humain sous chaque effort, 4 fois moins risqué).
 - **À la sortie du Test, si un problème est trouvé : corriger ou publier ?** « Corriger » : 1 heure du responsable, le ticket recule au Build, l'effort fautif est refait, puis il revient au Test ; sans heure libre, il attend au Build le cycle suivant. « Publier quand même » : il part à la Release avec son défaut, et l'effet s'applique.
 
-**La note et le score.** La note du jeu est **sur 5** et commence à **2** (GDD 0.32). Elle baisse de 0,5 par bug publié (bloquant ou mineur), et quand la communauté se sent ignorée. Elle monte quand l'équipe **livre ce que les gamers demandent** : +0,5 par carte Feedback traitée. **Elle reste entre 1 et 5.** **Gamers = étoiles du jeu publié × 25**, recalculés à chaque release. **Score = gamers × note.** Sans MVP, il n'y a pas de gamers : le score vaut 0.
+**La note et le score.** La note du jeu est **sur 5** et commence à **2** (GDD 0.32). Elle baisse de 0,5 par bug publié (bloquant ou mineur), et quand la communauté se sent ignorée. Elle monte quand l'équipe **livre ce que les gamers demandent** : +0,5 par carte Feedback traitée. **Elle reste entre 1 et 5.** **Gamers = joysticks du jeu publié × 25**, recalculés à chaque release. **Score = gamers × note.** Sans MVP, il n'y a pas de gamers : le score vaut 0.
 
 ---
 
@@ -63,50 +63,50 @@ Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cy
 
 ## 3. Les 20 cartes Fonctionnalité (la master feature list de SpacePlan)
 
-**Taille :** charge *Low* = 1 effort, *Medium* = 2 efforts, *High* = 3 efforts. **Valeur :** *Must* = 2 étoiles, *Should* = 3 étoiles, *Could* = 2 étoiles. **Chaque étoile livrée = 25 gamers.**
+**Taille :** charge *Low* = 1 effort, *Medium* = 2 efforts, *High* = 3 efforts. **Valeur (GDD 0.45, en joysticks : les étoiles sont réservées à la note) :** *Must* = 2 joysticks, *Should* = 3 joysticks, *Could* = 2 joysticks. **Chaque joystick livré = 25 gamers.**
 
 ### La règle du MVP (premier jouable)
 
 - **Tant que les 5 fonctionnalités Must ne sont pas toutes livrées, et sans bug bloquant révélé, le jeu ne rapporte aucun gamer.** Un jeu où l'on ne peut ni bouger, ni tirer, ni toucher un alien n'a pas de gamers, même avec de superbes explosions.
-- Les étoiles des autres fonctionnalités déjà livrées sont **en attente** : elles comptent dès que le MVP est atteint.
+- Les gamers des autres fonctionnalités déjà livrées sont **en attente** : elles comptent dès que le MVP est atteint.
 - Si un bug bloquant est révélé plus tard sur une fonctionnalité Must, le MVP est **cassé** : le jeu retombe à 0 gamer jusqu'à la publication de son ticket correctif. Un bug mineur, lui, ne casse pas le MVP.
-- **La priorité (Must, Should, Could) n'est pas imprimée sur les cartes.** Vera ne demande qu'un jeu en pixel art dans l'esprit de Space Invaders (V1) : les équipes doivent retrouver elles-mêmes les 5 Must, en se demandant **ce qui rend un jeu de ce genre jouable**. C'est le premier exercice de priorisation. Les Should valent plus d'étoiles que les Must : c'est un piège voulu (la valeur n'est pas la nécessité).
+- **La priorité (Must, Should, Could) n'est pas imprimée sur les cartes.** Vera ne demande qu'un jeu en pixel art dans l'esprit de Space Invaders (V1) : les équipes doivent retrouver elles-mêmes les 5 Must, en se demandant **ce qui rend un jeu de ce genre jouable**. C'est le premier exercice de priorisation. Les Should attirent plus de gamers que les Must : c'est un piège voulu (la valeur n'est pas la nécessité).
 - Les numéros suivent les catégories, pas les priorités : on ne peut pas deviner les Must à leur numéro.
 
-| Id | Fonctionnalité | Catégorie | Efforts | Étoiles | Responsable | Priorité (non imprimée) | Phrase d'ambiance | Origine |
+| Id | Fonctionnalité | Catégorie | Efforts | Valeur (joysticks) | Responsable | Priorité (non imprimée) | Phrase d'ambiance | Origine |
 |---|---|---|---|---|---|---|---|---|
-| F01 | 3 types de vaisseaux | Vaisseau | 1 | ★★ | Design | Could | « Rapide, solide ou équilibré ? » | Départ |
-| F02 | Affichage du vaisseau | Vaisseau | 1 | ★★ | Prog | Must | « Sans vaisseau, c'est un fond d'écran. » | Départ |
-| F03 | Boucliers (vies) | Vaisseau | 2 | ★★ | Prog | Could | « Une deuxième chance, puis une troisième. » | Départ |
-| F04 | 3 puissances de feu (1, 2 ou 3 canons) | Vaisseau | 2 | ★★ | Design | Could | « Deux canons, c'est deux fois plus de fun. Ou pas. » | Départ |
-| F05 | Collision alien / vaisseau | Gameplay | 3 | ★★★ | Prog | Should | « Le contact rapproché a enfin des conséquences. » | Départ |
-| F06 | Collision missile / alien ou vaisseau | Gameplay | 1 | ★★ | Design | Must | « Touché ! Enfin… en théorie. » | Départ |
-| F07 | Contrôles du vaisseau : bouger et tirer | Gameplay | 1 | ★★ | Prog | Must | « Gauche, droite, feu. Le reste, c'est du talent. » | Départ |
-| F08 | Réglage de la difficulté | Gameplay | 2 | ★★★ | Design | Should | « Ni trop facile, ni impossible. Le plus dur à coder. » | Idée de gamer |
-| F09 | Grille d'aliens : apparition, mouvement, tirs | Aliens | 1 | ★★ | Prog | Must | « Ils arrivent. En rang, et très polis. » | Départ |
-| F10 | Grille qui descend | Aliens | 2 | ★★★ | Prog | Should | « Plus ils descendent, plus on transpire. » | Départ |
-| F11 | Grille qui va jusqu'aux bords | Aliens | 1 | ★★★ | Prog | Should | « Les aliens découvrent les côtés de l'écran. » | Idée de gamer |
-| F12 | Nouvelles vagues d'aliens | Aliens | 2 | ★★★ | Prog | Should | « Vous pensiez avoir gagné ? » | Idée de gamer |
-| F13 | Game over : on peut perdre | Interface | 2 | ★★ | Art | Must | « Game over. Encore une partie ? » | Départ |
-| F14 | Système de score | Interface | 2 | ★★★ | Design | Should | « Sans score, pas de rivalité. » | Idée de gamer |
-| F15 | Types de missiles | Interface | 1 | ★★★ | Art | Should | « Les miens sont bleus. Les leurs, rouges. Merci. » | Idée de gamer |
-| F16 | Victoire et récompense | Interface | 3 | ★★★ | Art | Should | « Gagner, c'est bien. Le sentir, c'est mieux. » | Idée de gamer |
-| F17 | Explosions | Immersion | 3 | ★★★ | Art | Should | « Boum. Enfin un peu de respect. » | Idée de gamer |
-| F18 | Fond étoilé défilant | Immersion | 1 | ★★★ | Art | Should | « Des étoiles. Beaucoup d'étoiles. » | Idée de gamer |
-| F19 | Intro : SpaceTron, le boss alien | Immersion | 3 | ★★ | Art | Could | « Il était temps qu'on se présente. » | Départ |
-| F20 | Combat de boss contre SpaceTron | Aliens | 3 | ★★ | Prog | Could | « Toute une armée, et le chef reste à la maison ? » | Idée de gamer |
+| F01 | 3 types de vaisseaux | Vaisseau | 1 | 🕹️🕹️ | Design | Could | « Rapide, solide ou équilibré ? » | Départ |
+| F02 | Affichage du vaisseau | Vaisseau | 1 | 🕹️🕹️ | Prog | Must | « Sans vaisseau, c'est un fond d'écran. » | Départ |
+| F03 | Boucliers (vies) | Vaisseau | 2 | 🕹️🕹️ | Prog | Could | « Une deuxième chance, puis une troisième. » | Départ |
+| F04 | 3 puissances de feu (1, 2 ou 3 canons) | Vaisseau | 2 | 🕹️🕹️ | Design | Could | « Deux canons, c'est deux fois plus de fun. Ou pas. » | Départ |
+| F05 | Collision alien / vaisseau | Gameplay | 3 | 🕹️🕹️🕹️ | Prog | Should | « Le contact rapproché a enfin des conséquences. » | Départ |
+| F06 | Collision missile / alien ou vaisseau | Gameplay | 1 | 🕹️🕹️ | Design | Must | « Touché ! Enfin… en théorie. » | Départ |
+| F07 | Contrôles du vaisseau : bouger et tirer | Gameplay | 1 | 🕹️🕹️ | Prog | Must | « Gauche, droite, feu. Le reste, c'est du talent. » | Départ |
+| F08 | Réglage de la difficulté | Gameplay | 2 | 🕹️🕹️🕹️ | Design | Should | « Ni trop facile, ni impossible. Le plus dur à coder. » | Idée de gamer |
+| F09 | Grille d'aliens : apparition, mouvement, tirs | Aliens | 1 | 🕹️🕹️ | Prog | Must | « Ils arrivent. En rang, et très polis. » | Départ |
+| F10 | Grille qui descend | Aliens | 2 | 🕹️🕹️🕹️ | Prog | Should | « Plus ils descendent, plus on transpire. » | Départ |
+| F11 | Grille qui va jusqu'aux bords | Aliens | 1 | 🕹️🕹️🕹️ | Prog | Should | « Les aliens découvrent les côtés de l'écran. » | Idée de gamer |
+| F12 | Nouvelles vagues d'aliens | Aliens | 2 | 🕹️🕹️🕹️ | Prog | Should | « Vous pensiez avoir gagné ? » | Idée de gamer |
+| F13 | Game over : on peut perdre | Interface | 2 | 🕹️🕹️ | Art | Must | « Game over. Encore une partie ? » | Départ |
+| F14 | Système de score | Interface | 2 | 🕹️🕹️🕹️ | Design | Should | « Sans score, pas de rivalité. » | Idée de gamer |
+| F15 | Types de missiles | Interface | 1 | 🕹️🕹️🕹️ | Art | Should | « Les miens sont bleus. Les leurs, rouges. Merci. » | Idée de gamer |
+| F16 | Victoire et récompense | Interface | 3 | 🕹️🕹️🕹️ | Art | Should | « Gagner, c'est bien. Le sentir, c'est mieux. » | Idée de gamer |
+| F17 | Explosions | Immersion | 3 | 🕹️🕹️🕹️ | Art | Should | « Boum. Enfin un peu de respect. » | Idée de gamer |
+| F18 | Fond étoilé défilant | Immersion | 1 | 🕹️🕹️🕹️ | Art | Should | « Des étoiles. Beaucoup d'étoiles. » | Idée de gamer |
+| F19 | Intro : SpaceTron, le boss alien | Immersion | 3 | 🕹️🕹️ | Art | Could | « Il était temps qu'on se présente. » | Départ |
+| F20 | Combat de boss contre SpaceTron | Aliens | 3 | 🕹️🕹️ | Prog | Could | « Toute une armée, et le chef reste à la maison ? » | Idée de gamer |
 
 ### Les idées de l'équipe et les idées de gamers
 
 - **Au départ, 11 fonctionnalités sont visibles** : la première liste assemblée par l'équipe pour son jeu, Star Squadron (on la donne aux joueurs pour simplifier le cycle 1 ; Vera n'a demandé qu'un jeu en pixel art dans l'esprit de Space Invaders). Elles sont posées, face visible, dans la zone **Idées** du plateau. Pendant le Planning, l'équipe choisit celles qu'elle veut faire et les range dans le **Backlog**, par ordre de priorité.
 - **Les 9 autres sont des idées de gamers** (colonne « Origine ») : F08 Réglage de la difficulté, F11 Grille jusqu'aux bords, F12 Nouvelles vagues, F14 Système de score, F15 Types de missiles, F16 Victoire et récompense, F17 Explosions, F18 Fond étoilé défilant, F20 Combat de boss contre SpaceTron (GDD 0.39 : demandé par la carte FB24, comme dans SpacePlan, où les playtesteurs l'ont réclamé après l'Alpha ; cher pour ce qu'il rapporte, 3 efforts pour 2 étoiles : « prenez leur feedback avec des pincettes »). Elles restent **cachées** (pile face cachée) tant qu'un gamer ne les demande pas.
 - **Quand le chef de projet trie une carte Feedback qui cite une idée de gamer encore cachée, cette fonctionnalité apparaît** : elle rejoint la zone Idées, face visible, et la carte Feedback se pose dessus (la note montera quand elle sera publiée). Plus le jeu a de gamers, plus il y a d'idées… et plus il y a à trier.
-- Le piège de la priorisation reste entier : parmi les 11 de départ, F05 et F10 valent 3 étoiles, mais ne sont pas essentielles.
+- Le piège de la priorisation reste entier : parmi les 11 de départ, F05 et F10 valent 3 joysticks (75 gamers), mais ne sont pas essentielles.
 - *GDD 0.39 : « Visuels, univers et ton » (l'ancienne F20) est supprimée. Elle était floue (on ne savait pas ce qu'elle codait) et SpacePlan l'a abandonnée au Closing (« Context & tone in UI », annulée dans la build CL6). Le numéro F20 passe au combat de boss, une idée de gamer de la catégorie Aliens.*
 
 **Les 5 Must (la solution, pour l'animateur) :** F02 Affichage du vaisseau, F07 Contrôles du vaisseau, F09 Grille d'aliens, F06 Collision missile / alien ou vaisseau, F13 Game over : on peut perdre (la boucle de jeu complète : on joue, on peut perdre, on rejoue), soit 6 efforts et 10 étoiles (250 gamers).
 
-**Repères pour l'équilibrage :** 37 efforts au total (6 pour les Must, 20 pour les Should, 11 pour les Could) et 50 étoiles au maximum (1 250 gamers). Une équipe ne peut pas tout faire en 4 cycles : **elle doit choisir**.
+**Repères pour l'équilibrage :** 37 efforts au total (6 pour les Must, 20 pour les Should, 11 pour les Could) et 50 joysticks au maximum (1 250 gamers). Une équipe ne peut pas tout faire en 4 cycles : **elle doit choisir**.
 
 ---
 
@@ -125,8 +125,8 @@ Pour chaque effort produit par PIX, une carte Qualité est glissée **face cach�
 | Id | Type | Nombre | Révélé par | Effet s'il part en release |
 |---|---|---|---|---|
 | T01 – T15 | **OK** | 15 | SCAN, code review ou release | — |
-| T16 – T17 | **Bug bloquant** | 2 | SCAN, code review ou release | Elle ne marche pas : **0 étoile** et −0,5 de note. Sur un Must : **MVP cassé** |
-| T18 – T20 | **Bug mineur** | 3 | SCAN, code review ou release | On peut jouer : elle garde ses étoiles, mais **−0,5 de note** |
+| T16 – T17 | **Bug bloquant** | 2 | SCAN, code review ou release | Elle ne marche pas : **aucun gamer** et −0,5 de note. Sur un Must : **MVP cassé** |
+| T18 – T20 | **Bug mineur** | 3 | SCAN, code review ou release | On peut jouer : elle garde ses gamers, mais **−0,5 de note** |
 
 **Corriger un bug révélé** coûte 1 heure au responsable de la fonctionnalité (jamais PIX) : le ticket recule au Build, l'effort fautif est refait, le bug est réglé : la carte Qualité est retirée (défaussée) et le ticket revient au Test. Une fonctionnalité déjà publiée avec son défaut se corrige par un **ticket correctif** (voir la section 5).
 
@@ -183,7 +183,7 @@ Quand une fonctionnalité est finie (toutes ses cases portent un pion Effort, d�
 | Id | Type | Nombre | Révélé par | Effet s'il part en release |
 |---|---|---|---|---|
 | FN01 – FN16 | **Fun** | 16 | Test de la version par le designer, ou les gamers à la release | — |
-| FN17 – FN20 | **Pas fun** | 4 | Test de la version par le designer, ou les gamers à la release (**jamais par SCAN ni par la code review**) | La fonctionnalité **perd 1 étoile** tant qu'elle n'est pas corrigée |
+| FN17 – FN20 | **Pas fun** | 4 | Test de la version par le designer, ou les gamers à la release (**jamais par SCAN ni par la code review**) | La fonctionnalité **attire 25 gamers de moins** (un joystick) tant qu'elle n'est pas corrigée |
 
 **Corriger un Pas fun** coûte 1 heure au responsable (jamais PIX) : le ticket recule au Build, ce qui n'est pas fun est repris : le problème est réglé, la carte est retirée (défaussée) et la fonctionnalité est fun.
 
@@ -205,7 +205,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 - **Hors liste / Compliment :** on l'écarte. Savoir dire non, c'est aussi du pilotage.
 - **Surprise** (GDD 0.37) : un gamer a trouvé un problème dans la dernière version, sans dire lequel. Au tri, la carte vise **un défaut publié pas encore signalé** (bug mineur ou Pas fun ; le plus récemment publié d'abord) : un ticket correctif part vers le Backlog, comme pour un bug signalé. S'il n'y a aucun défaut à signaler, elle compte comme un **compliment** et s'écarte.
 
-**Ce que les gamers font remonter tout seuls (GDD 0.37).** Un **bug bloquant publié** (le crash) se voit tout de suite : un ticket correctif part aussitôt de la Communauté vers le Backlog, sans carte, et rend ses étoiles à la fonctionnalité une fois publié (sans bonus de note). Un **bug mineur** ou un **Pas fun** publié reste tant qu'aucune carte Feedback ne le signale : c'est le rôle des cartes Feedback, et de leurs surprises. SCAN ne teste jamais une fonctionnalité déjà publiée : il suit son plan de test sur le travail du cycle.
+**Ce que les gamers font remonter tout seuls (GDD 0.37).** Un **bug bloquant publié** (le crash) se voit tout de suite : un ticket correctif part aussitôt de la Communauté vers le Backlog, sans carte, et rend ses gamers à la fonctionnalité une fois publié (sans bonus de note). Un **bug mineur** ou un **Pas fun** publié reste tant qu'aucune carte Feedback ne le signale : c'est le rôle des cartes Feedback, et de leurs surprises. SCAN ne teste jamais une fonctionnalité déjà publiée : il suit son plan de test sur le travail du cycle.
 
 **Une carte ne parle que de ce que les gamers ont joué (GDD 0.42).** Si la phrase d'une carte suppose une fonctionnalité pas encore publiée (« suppose en ligne », dans la dernière colonne), la carte reste dans la pioche : on tire la suivante, et elle sortira plus tard, une fois la fonctionnalité publiée.
 
@@ -281,7 +281,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 - L'animateur lit le message de Vera (V1) : un jeu en pixel art dans l'esprit de Space Invaders, rien de plus. L'équipe reçoit sa **première liste de fonctionnalités** (les 11 de départ) : dans le récit, c'est elle qui l'a assemblée ; on la lui donne pour simplifier le cycle 1. Elle doit en déduire les 5 Must : qu'est-ce qui rend ce jeu jouable ?
 - Les actions sont les actions normales (heures, prompts, PIX, Test). **Le Test est allégé** : les efforts de PIX ont leur carte Qualité et les fonctionnalités finies leur carte Fun, mais le code des développeurs n'a pas encore de carte (le paquet Contrôle Qualité développeurs arrive au cycle 2). **Chaque joueur a 5 heures** au lieu de 4, pour avoir le temps de vérifier et de corriger. Les efforts de PIX coûtent déjà 1 token chacun (au plus 3). Pas d'événement ni de feedback.
 - Capacité du cycle 1 : PIX produit jusqu'à 3 efforts (si le chef de projet écrit les prompts) et **chaque développeur peut coder 2 efforts** sur ses fonctionnalités (4 de ses 5 heures). Les 6 efforts des Must tiennent, **à condition de ne pas se disperser**, et il reste une heure ici ou là pour vérifier et corriger un bug trouvé.
-- Release : si les 5 Must sont livrés, 10 étoiles = **250 gamers**, et le score du cycle vaut 250 × 2 (la note de départ) = 500. Sinon : **0 gamer et 0 point**, et l'animateur le fait remarquer au leaderboard.
+- Release : si les 5 Must sont livrés, 10 joysticks = **250 gamers**, et le score du cycle vaut 250 × 2 (la note de départ) = 500. Sinon : **0 gamer et 0 point**, et l'animateur le fait remarquer au leaderboard.
 - Au cycle 2, une équipe à 250 gamers pioche **2 cartes Feedback**, plus 2 avec l'événement E1. Une équipe à 0 gamer ne pioche rien : personne ne parle d'un jeu qui n'existe pas.
 
 ---
