@@ -177,8 +177,26 @@
     if (type === "feedback") rectoFeedback(recto, carte);
     else if (type === "evenement") rectoEvenement(recto, carte);
     else rectoTest(recto, carte, f);       // une carte Qualité (Contrôle Qualité PIX ou développeurs) ou une carte Fun
+    ajusterTexte(recto);
     return el;
   }
+
+  // Tout le texte doit tenir sur la carte : si la phrase déborde, elle rapetisse (jusqu'à 11 px),
+  // puis le schéma d'une carte Feedback se réduit. La carte reste nette, quelle que soit la longueur du texte.
+  function ajusterTexte(recto) {
+    if (!recto.clientHeight) return;   // pas encore mise en page : rien à mesurer
+    const deborde = () => recto.scrollHeight > recto.clientHeight + 1;
+    const phrase = recto.querySelector(".carte-citation");
+    const schema = recto.querySelector(".schema-feedback");
+    let taille = phrase ? parseFloat(getComputedStyle(phrase).fontSize) : 0, largeur = 100;
+    // Tour à tour : la phrase perd un demi-pixel (pas sous 12 px), le schéma 5 % (pas sous 65 %).
+    while (deborde() && ((phrase && taille > 12) || (schema && largeur > 65))) {
+      if (phrase && taille > 12) { taille -= 0.5; phrase.style.fontSize = taille + "px"; }
+      if (schema && largeur > 65 && deborde()) { largeur -= 5; schema.style.width = largeur + "%"; schema.style.margin = "0 auto"; }
+    }
+    while (phrase && deborde() && taille > 10) { taille -= 0.5; phrase.style.fontSize = taille + "px"; }
+  }
+
 
   function bande(parent, gauche, droite, classe) {
     const b = h("div", "carte-bande " + (classe || ""), undefined, parent);

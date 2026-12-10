@@ -145,8 +145,9 @@
   }
 
   function dessiner(sansReserve) {
-    const res = reservations(sansReserve);
+    // Le plateau d'abord : les heures réservées se calculent avec ses fiches (au rechargement d'une partie aussi).
     Plateau.init(document.getElementById("plateau"), S, t);
+    const res = reservations(sansReserve);
     Plateau.basculerZones(zonesVoulues());
     TableauDeBord.init(document.getElementById("tableau"), S, t);
     // Le dashboard se lit, on n'y clique pas : son étiquette le dit (la démo n'en a pas besoin).
@@ -174,7 +175,7 @@
     Plateau.remplirFile("feedback-backlog", etat.fileFeedback.length);
     // La réserve de PIX pour ce cycle : ses efforts faits ou prévus.
     const capPix = Moteur.regle(etat, "pixCapacite");
-    Plateau.reserveAgent("pix", etat.pixFaits + chargePix(), capPix, t2("pix.reserve.aide", { cap: capPix }));
+    Plateau.reserveAgent("pix", Moteur.pixCharge(etat), capPix, t2("pix.reserve.aide", { cap: capPix }));
     // La réserve de SCAN : ses tests faits ce cycle.
     const capScan = Moteur.regle(etat, "scanCapacite");
     Plateau.reserveAgent("scan", etat.scanFaits, capScan, t2("scan.reserve.aide", { cap: capScan }));
@@ -214,7 +215,7 @@
     // Le tableau de bord et le bandeau du haut.
     TableauDeBord.afficherTemps(document.getElementById("temps"), etat.cycle, etat.temps);
     TableauDeBord.afficherGamers(etat.gamers);
-    TableauDeBord.afficherNote(etat.note);
+    TableauDeBord.afficherNote(etat.note, noteVisible());
     TableauDeBord.afficherScore(etat.score);
     TableauDeBord.afficherHeures(Plateau.jetons());
     TableauDeBord.afficherTokens(etat.tokens);
@@ -446,7 +447,7 @@
     const f = Plateau.idBase(ticket);
     await Pioches.montrerCarte({
       id: carte, f, depuis: Plateau.elementCarteTest(carte) || Plateau.elementTicket(ticket), retourner: false, genre: cle === "jeu.ex.fun" ? "fun" : null,
-      titre: t(cle + ".titre"), texte: [t2(cle + ".texte", { f }), t(cle + ".cache")], suite: t(cle + ".suite")
+      titre: t2(cle + ".titre", { f }), texte: [t2(cle + ".texte", { f }), t(cle + ".cache")], suite: t(cle + ".suite")
     });
   }
 
@@ -569,6 +570,10 @@
     etat.ecran.k6 = { cle: "jeu.k6.boucle", valeurs: { f, nom }, temps: etat.temps + etat.cycle };
   }
 
+  // La note n'existe qu'à partir du MVP (GDD 0.49) : avant, le dashboard montre 0 / 5 et « pas encore de note ».
+  // Une fois le MVP publié, elle reste visible, même si un bug bloquant le casse ensuite.
+  function noteVisible() { return Moteur.mvp(etat) || etat.historique.some((h) => h.mvp); }
+
   // Après la Release : ce que les gamers ont découvert, la boucle du feedback, puis la version jouable.
   async function apresRelease(r) {
     // Ce que l'écran garde pour la Review (son panneau le rappelle).
@@ -576,7 +581,7 @@
     etat.ecran.correctifs = r.correctifs.map((c) => c.f);
     sauver();
     TableauDeBord.afficherGamers(r.tableau.gamers);
-    TableauDeBord.afficherNote(r.tableau.note);
+    TableauDeBord.afficherNote(r.tableau.note, noteVisible());
     TableauDeBord.afficherScore(r.tableau.score);
     TableauDeBord.afficherMvp(r.tableau.mvp);
     rafraichir();
@@ -633,7 +638,7 @@
       : t("jeu.ex.fb.sous");
     blocs.push({ sous: sousBoucle, lignes: [], boucle });
     await fiche({
-      iconeHTML: Plateau.joystickHTML(1), titre: t2(r.tableau.mvp ? "jeu.ex.gamers.titre" : "jeu.ex.gamers.titre.pasmvp", { gamers: formater(r.tableau.gamers) }),
+      iconeHTML: Plateau.silhouetteHTML(), titre: t2(r.tableau.mvp ? "jeu.ex.gamers.titre" : "jeu.ex.gamers.titre.pasmvp", { gamers: formater(r.tableau.gamers) }),
       question: t(r.tableau.mvp ? "jeu.ex.gamers.question" : "jeu.ex.gamers.question.pasmvp"),
       blocs, pied: t("jeu.ex.fb.pied")
     });
@@ -691,6 +696,13 @@
     }
     if (effets.some((e) => e.type === "fin")) etat.ecran.chronoEnPause = true;
     presenterFiles();
+    // Au cycle 1, la première fois que PIX est plein, K6 dit à qui confier la suite (GDD 0.49).
+    if (nom === "assigner" && etat.cycle === 1 && etat.temps === "planning" && !etat.ecran.pixPleinDit
+        && Moteur.pixLibre(etat) === 0 && etat.backlog.length) {
+      etat.ecran.pixPleinDit = true;
+      etat.ecran.k6 = { cle: "jeu.k6.pixPlein", temps: etat.temps + etat.cycle, valeurs: { cap: Moteur.regle(etat, "pixCapacite") } };
+      sauver();
+    }
     parlerDuTemps();
     majChrono();
     majDepart();
@@ -771,7 +783,7 @@
   function ligneCompacte(id) {
     const d = Plateau.def(id);
     return {
-      id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, etoiles: d.etoiles, efforts: d.efforts,
+      id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, gamers: d.etoiles * R.gamersParEtoile, efforts: d.efforts,
       titreValeur: d.etoiles ? t2("jeu.detail.valeur", { gamers: d.etoiles * R.gamersParEtoile }) : "",
       titreEfforts: t2("jeu.detail.efforts", { n: d.efforts }), lettre: t("role." + d.resp + ".court")
     };
@@ -812,26 +824,26 @@
     return { titre: t("jeu.panneau.titre.brief"), aide: t("jeu.panneau.aide.brief"), infos: infosEquipe(), sections };
   }
 
-  // Les efforts que PIX a déjà à faire (tickets qui lui sont confiés et pas finis).
-  function chargePix() {
-    return etat.filePix.reduce((n, id) => n + etat.tickets[id].total - etat.tickets[id].efforts.length, 0);
-  }
-
   function panneauPlanning() {
     const cap = Moteur.regle(etat, "pixCapacite");
-    const libre = Math.max(0, cap - etat.pixFaits - chargePix());
+    const libre = Moteur.pixLibre(etat);
     const res = reservations();
     const assigner = etat.backlog.map((id) => {
       const tk = etat.tickets[id], resp = respDe(id);
       // PIX fait {cap} efforts par cycle : au-delà, le ticket attend le cycle suivant (le bouton le dit).
-      const quand = libre >= tk.total ? "" : libre > 0 ? ".partiel" : ".plein";
+      // Au cycle 1 (GDD 0.49), un ticket qui n'entre pas en entier chez PIX ne peut pas lui être confié : le bouton
+      // se grise et dit pourquoi (« confiez-le à un développeur »).
+      const raisonPix = peut("assigner", { ticket: id, par: "pix" });
+      const clePix = Moteur.raison(etat, "assigner", { ticket: id, par: "pix" });
+      const bloque = clePix === "raison.pixPlein" || clePix === "raison.pixPresquePlein";
+      const quand = libre >= tk.total ? "" : bloque ? ".bloque" : libre > 0 ? ".partiel" : ".plein";
       // Le développeur aussi : ses heures déjà réservées ne sont plus libres (le bouton le dit).
       const h = tk.total * R.effortHumain;
       const libresH = Math.max(0, etat.heures[resp] - res.total[resp]);
       const quandH = libresH >= h ? "" : libresH > 0 ? ".partiel" : ".plein";
       const valeursH = { nom: NOM(resp), lettre: t("role." + resp + ".court"), h, libre: quandH ? libresH : libresH - h };
       return ligneTicket(tk, undefined, [
-        { texte: t2("jeu.b.pix" + quand, { n: tk.total, libre, cycle: etat.cycle + 1 }), titre: t2("jeu.b.pix" + quand + ".titre", { cap, libre }), genre: "pix", raison: peut("assigner", { ticket: id, par: "pix" }), action: () => agir("assigner", { ticket: id, par: "pix" }) },
+        { texte: t2("jeu.b.pix" + quand, { n: tk.total, libre, cycle: etat.cycle + 1 }), titre: t2("jeu.b.pix" + quand + ".titre", { cap, libre }), genre: "pix", raison: raisonPix, action: () => agir("assigner", { ticket: id, par: "pix" }) },
         { texte: t2("jeu.b.resp" + quandH, valeursH), titre: t2("jeu.b.resp" + quandH + ".titre", valeursH), genre: "resp", raison: peut("assigner", { ticket: id, par: "resp" }), action: () => agir("assigner", { ticket: id, par: "resp" }) }
       ]);
     });
@@ -844,8 +856,15 @@
         titre: t("jeu.b.prompt." + niveau + ".titre"),
         raison: peut("prompt", { ticket: tk.id, niveau, role }), action: () => agir("prompt", { ticket: tk.id, niveau, role })
       })));
+      b.push(boutonAnnuler(tk));
       return ligneTicket(tk, t("jeu.detail.attendPrompt"), b);
     });
+    // Les tickets confiés aux développeurs ce Planning : on peut encore annuler (GDD 0.49).
+    const chezDevs = ticketsEnRoute().filter((tk) => tk.par === "resp" && tk.station === "build" && !tk.efforts.length)
+      .map((tk) => {
+        const resp = respDe(tk.id);
+        return ligneTicket(tk, t2("jeu.detail.chezDev", { nom: NOM(resp), lettre: t("role." + resp + ".court"), h: tk.total * R.effortHumain }), [boutonAnnuler(tk)]);
+      });
     const prets = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => tk.prompt)
       .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + tk.prompt), []));
     // La charge de PIX se lit sur le plateau (sa réserve) et sur ses boutons : plus de pastille ici.
@@ -855,8 +874,14 @@
       sections: [
         { titre: t("jeu.section.assigner"), vide: t("jeu.vide.assigner"), lignes: assigner },
         { titre: t("jeu.section.prompts"), vide: t("jeu.vide.prompts"), lignes: prompts.concat(prets) }
-      ]
+      ].concat(chezDevs.length ? [{ titre: t2("jeu.section.chezDevs", { n: chezDevs.length }), lignes: chezDevs }] : [])
     };
+  }
+
+  // Annuler une assignation (GDD 0.49) : le ticket revient en tête du Backlog.
+  function boutonAnnuler(tk) {
+    return { texte: t("jeu.b.annuler"), titre: t("jeu.b.annuler.titre"), genre: "garder",
+             raison: peut("desassigner", { ticket: tk.id }), action: () => agir("desassigner", { ticket: tk.id }) };
   }
 
   function panneauBuild() {
@@ -954,11 +979,12 @@
       const detail = eteinte ? t("jeu.detail.desactivee")
         : pb.length ? t2("jeu.detail.problemes", { liste: pb.map((p) => t("jeu.resultat." + p.type)).join(", ") })
         : cachees ? t("jeu.detail.nonVerifie") : t("jeu.detail.verifie");
-      // Un interrupteur sur chaque fonctionnalité : l'équipe choisit ce qu'elle publie.
-      const boutons = [eteinte
-        ? { texte: t("jeu.b.reactiver"), titre: t("jeu.b.reactiver.titre"), genre: "publier", action: () => basculer(tk.id) }
-        : { texte: t("jeu.b.desactiver"), titre: t("jeu.b.desactiver.titre"), genre: "garder", action: () => basculer(tk.id) }];
-      return Object.assign(ligneTicket(tk, detail, boutons), { marque: pb.length && !eteinte ? "!" : null, eteinte });
+      // Un petit interrupteur On / Off sur chaque fonctionnalité, dans sa ligne : l'équipe choisit ce qu'elle publie.
+      const interrupteur = {
+        allume: !eteinte, on: t("jeu.interrupteur.on"), off: t("jeu.interrupteur.off"),
+        titre: t(eteinte ? "jeu.interrupteur.titre.off" : "jeu.interrupteur.titre.on"), action: () => basculer(tk.id)
+      };
+      return Object.assign(ligneTicket(tk, detail, []), { marque: pb.length && !eteinte ? "!" : null, eteinte, interrupteur });
     });
     return {
       titre: t("jeu.panneau.titre.release"), aide: t("jeu.panneau.aide.release"), infos: infosEquipe(),
@@ -1118,6 +1144,7 @@
     document.body.classList.toggle("depart-ouvert", montrer);
     // Les numéros des zones ne s'affichent qu'avec la première page de l'accueil, qui les présente.
     document.body.classList.toggle("depart-c1", montrer && etat.cycle === 1 && pageDepart === 0);
+    if (!document.body.classList.contains("depart-c1")) delete document.body.dataset.zoneVue;
     carte.hidden = !montrer;
     PanneauJeu.attendre(!bloque() ? null : !lance()
       ? { texte: t("jeu.attente.depart") }
@@ -1142,6 +1169,9 @@
         const zones = element("ol", "depart-zones", undefined, boite);
         ["plateau", "action", "dashboard", "barre"].forEach((z, i) => {
           const li = element("li", "depart-zone", undefined, zones);
+          // Survoler une zone de la carte fait briller la même zone à l'écran.
+          li.addEventListener("mouseenter", () => { document.body.dataset.zoneVue = String(i + 1); });
+          li.addEventListener("mouseleave", () => { delete document.body.dataset.zoneVue; });
           element("span", "repere", String(i + 1), li);
           const txt = element("div", undefined, undefined, li);
           element("strong", undefined, t("jeu.depart." + z + ".titre"), txt);
@@ -1266,4 +1296,15 @@
   majChrono();
   // Pour les essais automatiques (tests/essai-jeu.py) : l'état de la partie.
   window.Jeu = { etat: () => etat, agir, suivant, occupe: () => occupe };
+  // Pour revoir une explication du Test sans rejouer (essais) : jeu.html?apercu=test, qualite ou fun.
+  const apercu = url.get("apercu");
+  if (apercu) setTimeout(() => {
+    const tk = Object.values(etat.tickets).filter((x) => x.station === "test" || x.station === "build");
+    const pix = tk.map((x) => ({ x, e: x.efforts.find((e) => e.carte && e.qui === "pix") })).find((o) => o.e);
+    const fun = tk.find((x) => x.fun);
+    if (apercu === "test") ficheTest();
+    else if (apercu === "qualite" && pix) expliquerCarte(pix.e.carte, pix.x.id, "jeu.ex.qualite.test");
+    else if (apercu === "fun" && fun) expliquerCarte(fun.fun.carte, fun.id, "jeu.ex.fun");
+    else if (/^FB\d+$/.test(apercu)) Pioches.montrerCarte({ id: apercu, retourner: true });   // une carte Feedback (jeu.html?apercu=FB01)
+  }, 300);
 })();

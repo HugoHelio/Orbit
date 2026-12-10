@@ -57,6 +57,9 @@
       h("span", "note-etoile-pleine", undefined, e);
     }
     h("div", "note-valeur", "3", ligne).id = "valeur-note";
+    const aideNote = h("div", "bloc-aide", t("tableau.note.pasEncore"), note);
+    aideNote.id = "note-aide";
+    aideNote.hidden = true;
 
 
     // Les heures de l'équipe : 4 jetons par personne et par cycle, tous égaux (GDD 0.23).
@@ -107,7 +110,13 @@
   function afficherGamers(n) { document.getElementById("valeur-gamers").textContent = formater(n); }
   function afficherScore(n) { document.getElementById("valeur-score").textContent = formater(n); }
 
-  function afficherNote(note) {
+  // GDD 0.49 : un jeu qui n'a pas encore de MVP n'a pas de note (0 / 5, étoiles vides) ; elle apparaît avec le MVP.
+  // affichee : false pour la cacher (par défaut, on l'affiche : la démo ne change pas).
+  function afficherNote(note, affichee) {
+    const sans = affichee === false;
+    if (sans) note = 0;
+    const aide = document.getElementById("note-aide");
+    if (aide) aide.hidden = !sans;
     document.getElementById("valeur-note").textContent =
       note.toLocaleString(document.documentElement.lang || "fr", { maximumFractionDigits: 1 });
     document.querySelectorAll("#note-etoiles .note-etoile-pleine").forEach((e, i) => {

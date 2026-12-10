@@ -51,7 +51,7 @@
     const reperes = [
       { n: 1, x: 66, y: -8 },             // le numéro et le nom
       { n: 2, x: -6, y: 33 },             // la lettre du responsable
-      { n: 3, x: 44 + def.etoiles * 5, y: 44 },   // les joysticks (la valeur)
+      { n: 3, x: 54, y: 44 },             // la valeur : les gamers qu'elle attire
       { n: 4, x: xEfforts, y: 44 }        // les cases d'effort
     ];
     reperes.forEach((r) => {

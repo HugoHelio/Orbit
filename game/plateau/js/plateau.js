@@ -69,18 +69,19 @@
     feedback: "M-12.5,-6 A14,14 0 1,1 -14,3 M-15,-15 L-12.5,-6 L-3,-8.5"
   };
 
-  // La valeur d'une fonctionnalité (GDD 0.45) : des joysticks, 1 joystick = 25 gamers.
-  // Les étoiles ne servent plus qu'à la note des gamers sur 5. s : l'échelle (1 : environ 15 × 13).
-  function joystick(parent, x, y, s, classe) {
-    const g = el("g", { class: "joystick " + (classe || ""), transform: `translate(${x},${y}) scale(${s})` }, parent);
-    el("path", { d: JOYSTICK.socle, class: "joystick-socle" }, g);
-    el("line", { x1: 0, y1: 3, x2: 0, y2: -2.5, class: "joystick-manche" }, g);
-    el("circle", { cx: 0, cy: -3.6, r: 3.4, class: "joystick-boule" }, g);
+  // La valeur d'une fonctionnalité (GDD 0.47) : le nombre de gamers qu'elle attire, écrit en clair
+  // (« +50 ») à côté d'une silhouette de gamer. Plus d'unité à apprendre (les joysticks de la 0.45 ne se
+  // comprenaient pas). Les étoiles ne servent qu'à la note des gamers sur 5. s : l'échelle.
+  const SILHOUETTE = { tete: { cx: 0, cy: -3.4, r: 2.7 }, corps: "M-4.8,5 Q-4.8,-0.2 0,-0.2 Q4.8,-0.2 4.8,5 Z" };
+  function valeurGamers(parent, x, y, gamers, s, classe) {
+    const g = el("g", { class: "valeur-gamers " + (classe || ""), transform: `translate(${x},${y}) scale(${s})` }, parent);
+    el("circle", Object.assign({ class: "silhouette" }, SILHOUETTE.tete), g);
+    el("path", { d: SILHOUETTE.corps, class: "silhouette" }, g);
+    el("text", { x: 6.5, y: 4.2, class: "valeur-gamers-texte", texte: "+" + gamers }, g);
     return g;
   }
-  const JOYSTICK = { socle: "M-6,3 H6 Q7.5,3 7.5,4.5 V6.5 H-7.5 V4.5 Q-7.5,3 -6,3 Z" };
-  // Le même joystick, à glisser dans du HTML (le panneau, les pop-up).
-  const JOYSTICK_HTML = `<svg class="joystick-html" viewBox="-8.5 -7.5 17 15" aria-hidden="true"><path class="joystick-socle" d="${JOYSTICK.socle}"/><line class="joystick-manche" x1="0" y1="3" x2="0" y2="-2.5"/><circle class="joystick-boule" cx="0" cy="-3.6" r="3.4"/></svg>`;
+  // La même silhouette, à glisser dans du HTML (le panneau, les pop-up).
+  const SILHOUETTE_HTML = `<svg class="silhouette-html" viewBox="-6 -7 12 12.5" aria-hidden="true"><circle class="silhouette" cx="0" cy="-3.4" r="2.7"/><path class="silhouette" d="${SILHOUETTE.corps}"/></svg>`;
 
   // --- Les calques -----------------------------------------------------------
 
@@ -801,7 +802,7 @@
     el("text", { x: 16, y: 17, class: "tuile-id", "text-anchor": "middle", texte: idBase(f) }, g);
     el("text", { x: 16, y: 32, class: "tuile-lettre", "text-anchor": "middle", texte: t("role." + d.resp + ".court") }, g);
     el("text", { x: 39, y: 17, class: "tuile-nom", texte: abreger(nomF(f), l > 150 ? 17 : 15) }, g);
-    for (let i = 0; i < d.etoiles; i++) joystick(g, 45 + i * 12, 29, 0.72, "ticket-valeur");
+    if (d.etoiles) valeurGamers(g, 44, 29, d.etoiles * S.regles.gamersParEtoile, 0.9, "ticket-valeur");
     for (let i = 0; i < d.efforts; i++) {
       el("rect", { x: l - 12 - (d.efforts - i) * 15, y: 25, width: 12, height: 6, rx: 3, class: "case-effort" }, g);
     }
@@ -973,7 +974,7 @@
 
     const x0 = T + 9;
     el("text", { x: x0, y: -11, class: "ticket-nom", texte: abreger(nomF(v.f), 17) }, g);
-    for (let i = 0; i < def.etoiles; i++) joystick(g, x0 + 7 + i * 15, 5, 0.9, "ticket-valeur");
+    if (def.etoiles) valeurGamers(g, x0 + 6, 5, def.etoiles * S.regles.gamersParEtoile, 1.05, "ticket-valeur");
     const faits = (v.efforts || []).filter(Boolean).length;
     el("text", {
       x: R - 9, y: 10, class: "ticket-effort", "text-anchor": "end",
@@ -1249,7 +1250,8 @@
     elementTuile, elementPileCachees,
     // Pour les animations (js/animations.js) : l'état visible et la géométrie.
     placerTicket, rangerTicket, rangTicket, reserverTicket, animerCase, elementHeurePosee, cibleTuile, bulleVera,
-    joystickHTML: (n) => JOYSTICK_HTML.repeat(n || 1),
+    silhouetteHTML: () => SILHOUETTE_HTML,
+    valeurHTML: (gamers) => `<span class="valeur-html">${SILHOUETTE_HTML}+${gamers}</span>`,
     def, nomF, estCorrectif, idBase, prendreJeton, libererJetons, jetonsLibres, jetons: etatJetons,
     activerAiguillage, montrerVerifications, flecheRetour,
     stationActive: () => vu.station,
@@ -1259,7 +1261,7 @@
     heuresUtilisees: () => { const o = {}; S.roles.forEach((r) => (o[r] = vu.pris[r].filter(Boolean).length)); return o; },
     niveauFile: (id) => vu.files[id] || 0,
     outils: {
-      el, badgeRole, joystick, posJetonSoleil, posHeurePosee, posHeureTicket, placeCouloir, posStation,
+      el, badgeRole, valeurGamers, posJetonSoleil, posHeurePosee, posHeureTicket, placeCouloir, posStation,
       angleStation: (id) => station(id).angle,
       surOrbite, G, COULOIR, decalageCouloir, places: () => G.places, calque: (nom) => calques[nom]
     }

@@ -14,14 +14,14 @@ Vous dirigez **Orbital Studio**, un petit studio de jeu vidéo qui travaille ave
 
 | | Nom | Ce que c'est |
 |---|---|---|
-| 🕹️ | **Joystick** | La valeur d'une fonctionnalité : les gamers (les joueurs de votre jeu vidéo) qu'elle attire une fois publiée. **1 joystick = 25 gamers.** Les étoiles ne servent qu'à la note sur 5. |
+| 👤 +50 | **Valeur** | Les gamers (les joueurs de votre jeu vidéo) qu'une fonctionnalité attire une fois publiée, écrits sur son ticket : **+50** ou **+75**. Les étoiles ne servent qu'à la note sur 5. |
 | 🟩 | **Effort** | La quantité de travail d'une fonctionnalité : 1 à 3 cases grises sur sa carte. Quand un effort est fait, on pose un **pion Effort** sur une case. |
 | 🟠 | **Heure** | Le temps d'un joueur : **4 jetons par joueur et par cycle, 5 au cycle 1**, soit **21 sur la partie** (5 cycles). **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** On pose ses jetons sur la station où l'on agit. Les heures non utilisées sont perdues. |
 | 🔷 | **Token IA** | Le budget IA du studio, comme les tokens que l'on paie pour utiliser une IA : **23 pour toute la partie**, qui ne se rechargent pas. Chaque effort fait par PIX et chaque test de SCAN coûte 1 token, dès le cycle 1. On le suit avec un marqueur sur la piste. |
 | 🟥 | **Carte Qualité** | Est-ce que ça marche ? Cachée sous chaque effort, de PIX (paquet **Contrôle Qualité PIX**) ou d'un développeur de l'équipe (paquet **Contrôle Qualité développeurs**, moins de bugs) : *OK*, *Bug bloquant* ou *Bug mineur*. Personne ne la regarde avant de tester. |
 | 🟪 | **Carte Fun** | Est-ce que c'est fun ? Cachée sous chaque fonctionnalité finie, qui que soit son auteur : *Fun* ou *Pas fun*. Le designer la teste ; sinon, ce sont les gamers. |
 | 🟨 | **Carte Feedback** | Ce que dit la communauté des gamers, de façon anonyme, à trier. |
-| 📈 | **Note** | La qualité du jeu aux yeux des gamers, de 1 à 5. Elle commence à 2. |
+| 📈 | **Note** | La qualité du jeu aux yeux des gamers, de 1 à 5. Pas de note avant le MVP : elle commence à 2 quand il est publié. |
 
 ## Un cycle en 6 temps
 
@@ -51,7 +51,7 @@ L'animateur lit le message de Vera et retourne la carte Événement du cycle. So
 ### 3. Build
 
 - **Écrire un prompt pour PIX** (le chef de projet ou le designer) : un prompt couvre une fonctionnalité entière. Il coûte 1 heure. Pour une grosse fonctionnalité (2 efforts ou plus, soit 4 ou 6 heures de code pour un développeur), on peut écrire des **specs détaillées** : 2 heures. Ce temps sert d'abord à clarifier et lister les **specs** de la fonctionnalité (ce qu'elle doit faire), qui servent aussi à établir le plan de test ; puis à écrire le prompt.
-- **PIX fait jusqu'à 3 efforts par cycle**, pour 1 token chacun. Pour chaque effort, glissez une carte Qualité face cachée sous la carte Fonctionnalité. Specs et prompt (1 heure) : on tire 1 carte. Specs détaillées (2 heures) : on en tire 2 et on garde la meilleure. Les efforts en trop attendent le cycle suivant.
+- **PIX fait jusqu'à 3 efforts par cycle**, pour 1 token chacun. Pour chaque effort, glissez une carte Qualité face cachée sous la carte Fonctionnalité. Specs et prompt (1 heure) : on tire 1 carte. Specs détaillées (2 heures) : on en tire 2 et on garde la meilleure. Les efforts en trop attendent le cycle suivant (au cycle 1, on ne confie à PIX qu'une fonctionnalité qui entre en entier dans ses 3 efforts). Pendant le Planning, une assignation s'annule tant que ni les specs ni le code n'ont commencé.
 - **Un humain code un effort en 2 heures**, et seulement sur ses fonctionnalités : 2 efforts par cycle au plus, 1 s'il veut aussi vérifier. Les humains aussi font des bugs : à partir du cycle 2, pour chaque effort, glissez une carte du **Contrôle Qualité développeurs** face cachée. Elle se vérifie et se corrige comme celle de PIX.
 - Une carte Fonctionnalité dont toutes les cases portent un pion Effort est **prête pour la release**. Glissez alors une **carte Fun** face cachée sous elle, qu'elle soit faite par PIX ou par l'équipe. Un ticket correctif n'en reçoit pas : sa fonctionnalité a déjà la sienne.
 
@@ -73,16 +73,16 @@ Chaque effort se vérifie une fois (SCAN ou code review). **Une carte Fun qui n'
 
 ### 5. Release
 
-L'équipe **publie la version** : toutes les fonctionnalités prêtes partent ensemble. Seule une fonctionnalité qui a un problème connu peut être **désactivée pour cette version** (un *feature flag*) : elle reste dans le code, les gamers ne la voient pas, et elle attend la version suivante. Les cartes Qualité et Fun encore cachées sont retournées devant les gamers : ce sont eux qui testent ce que l'équipe n'a pas vérifié.
+L'équipe **publie la version** : toutes les fonctionnalités prêtes partent ensemble. Chaque fonctionnalité finie a un **interrupteur On / Off** : sur **Off** (pas vérifiée, problème connu, pas prête), elle reste dans le code, les gamers ne la voient pas, et elle attend la version suivante (les développeurs disent *feature flag*). Les cartes Qualité et Fun encore cachées sont retournées devant les gamers : ce sont eux qui testent ce que l'équipe n'a pas vérifié.
 
 - **Bug bloquant publié** : la fonctionnalité ne marche pas, elle n'attire aucun gamer, et la note baisse de 0,5. Sur une fonctionnalité Must, le MVP est cassé : 0 gamer.
 - **Bug mineur publié** : les gamers continuent de jouer ; la fonctionnalité garde ses gamers, mais la note baisse de 0,5.
-- **Pas fun publié** : la fonctionnalité attire 25 gamers de moins (un joystick).
+- **Pas fun publié** : la fonctionnalité attire 25 gamers de moins.
 - Pour corriger une fonctionnalité déjà live, il faut un **ticket correctif** (voir le Planning). **Un bug bloquant publié en crée un aussitôt** : un crash, toute la communauté le voit. Le correctif part de la Communauté vers le Backlog ; une fois publié, la fonctionnalité retrouve ses gamers. **Un bug mineur ou un Pas fun publié reste** tant qu'une carte Feedback ne le signale pas.
 
 ### 6. Review
 
-- **Gamers = joysticks du jeu publié × 25**, recalculés à chaque release.
+- **Gamers = somme des valeurs des fonctionnalités publiées**, recalculés à chaque release.
 - **MVP (Minimum Viable Product) :** tant que les 5 fonctionnalités essentielles ne sont pas toutes publiées sans bug bloquant, **le jeu a 0 gamer**. Vera ne demande qu'un jeu en pixel art dans l'esprit de Space Invaders : à vous de trouver ce qui le rend jouable.
 - **Feedback :** une nouvelle carte à chaque palier de 100 gamers atteint pour la première fois.
 - **Communauté ignorée :** s'il reste plus de 4 cartes Feedback non triées, la note baisse de 0,5.

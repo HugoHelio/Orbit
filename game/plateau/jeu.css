@@ -138,6 +138,34 @@
 .depart-c1 .tableau::before { content: "3"; top: 2px; right: 6px; }
 .depart-c1 .barre-jeu { position: relative; }
 .depart-c1 .barre-jeu::before { content: "4"; top: -12px; left: 12px; }
+/* Les numéros s'allument l'un après l'autre (1, 2, 3, 4), pour que l'œil les trouve ; chaque zone de l'écran
+   (2, 3, 4) est cernée d'un trait pointillé. Survoler une ligne de la carte fait briller sa zone. */
+.depart-c1 .jeu-depart::before, .depart-c1 .jeu-panneau::before,
+.depart-c1 .tableau::before, .depart-c1 .barre-jeu::before { animation: repere-allume 4s ease-in-out infinite; }
+.depart-c1 .jeu-panneau::before { animation-delay: 1s; }
+.depart-c1 .tableau::before { animation-delay: 2s; }
+.depart-c1 .barre-jeu::before { animation-delay: 3s; }
+@keyframes repere-allume {
+  0%, 30%, 100% { transform: scale(1); box-shadow: var(--ombre); }
+  12% { transform: scale(1.35); box-shadow: 0 0 0 6px color-mix(in srgb, var(--sun) 35%, transparent), 0 0 22px 6px var(--sun); }
+}
+.depart-c1 .jeu-depart, .depart-c1 .jeu-panneau, .depart-c1 .tableau, .depart-c1 .barre-jeu {
+  outline: 2px dashed color-mix(in srgb, var(--sun) 70%, transparent); outline-offset: -4px;
+  transition: outline-color 0.2s, box-shadow 0.2s;
+}
+.depart-c1[data-zone-vue="1"] .jeu-depart, .depart-c1[data-zone-vue="2"] .jeu-panneau, .depart-c1[data-zone-vue="3"] .tableau, .depart-c1[data-zone-vue="4"] .barre-jeu {
+  outline: 3px solid var(--sun); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--sun) 25%, transparent), 0 0 24px var(--sun);
+}
+.depart-c1[data-zone-vue="1"] .jeu-depart::before, .depart-c1[data-zone-vue="2"] .jeu-panneau::before,
+.depart-c1[data-zone-vue="3"] .tableau::before, .depart-c1[data-zone-vue="4"] .barre-jeu::before {
+  animation: none; transform: scale(1.35); box-shadow: 0 0 22px 6px var(--sun);
+}
+.depart-zone { cursor: default; transition: background 0.2s; }
+.depart-zone:hover { background: color-mix(in srgb, var(--sun) 22%, var(--surface-2)); }
+@media (prefers-reduced-motion: reduce) {
+  .depart-c1 .jeu-depart::before, .depart-c1 .jeu-panneau::before,
+  .depart-c1 .tableau::before, .depart-c1 .barre-jeu::before { animation: none; }
+}
 
 /* Les pages suivantes : le message de Vera en grand, puis les idées et le Backlog. */
 .depart-vera { display: flex; gap: 18px; align-items: flex-start; margin: 10px 0 4px; text-align: left; }
@@ -181,7 +209,7 @@
 .jeu-compacte-nom { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jeu-compacte-meta { flex: none; display: flex; align-items: center; gap: 6px; }
 .jeu-compacte-valeur { display: inline-flex; gap: 1px; align-items: center; }
-.jeu-compacte-valeur .joystick-html { width: 16px; height: 15px; }
+.jeu-compacte-valeur { font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
 .jeu-compacte-efforts { display: flex; gap: 2px; }
 .jeu-compacte-case { width: 9px; height: 6px; border-radius: 2px; border: 1.5px solid var(--line); }
 .jeu-compacte-lettre {
@@ -222,10 +250,26 @@
 }
 .jeu-ticket { flex: 1 1 100%; min-width: 0; background: var(--surface); }
 .jeu-ticket.gamer { border-style: dashed; }
-/* Une fonctionnalité désactivée pour cette version (feature flag) : grisée, elle attend la suivante. */
-.jeu-ligne.eteinte .jeu-ticket { opacity: 0.55; border-style: dashed; }
+/* Une fonctionnalité retenue pour cette version (Off) : grisée, elle attend la suivante. L'interrupteur reste net. */
+.jeu-ligne.eteinte .jeu-ticket { border-style: dashed; }
+.jeu-ligne.eteinte .jeu-ticket > *:not(.aig-ticket-haut), .jeu-ligne.eteinte .aig-ticket-haut > *:not(.jeu-interrupteur) { opacity: 0.5; }
+/* L'interrupteur On / Off, à droite du nom du ticket. */
+.jeu-interrupteur {
+  flex: none; margin-left: auto; position: relative; width: 50px; height: 22px; padding: 0 7px;
+  border-radius: 999px; border: 2px solid var(--line-soft); background: var(--surface-2); color: var(--text-muted);
+  font: 800 10.5px "Inter", sans-serif; letter-spacing: 0.04em; cursor: pointer;
+  display: flex; align-items: center; justify-content: flex-end; transition: background 0.2s, border-color 0.2s;
+}
+.jeu-marque + .jeu-interrupteur { margin-left: 6px; }
+.jeu-interrupteur-bouton {
+  position: absolute; left: 2px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%;
+  background: var(--text-muted); transition: left 0.2s, background 0.2s;
+}
+.jeu-interrupteur.allume { justify-content: flex-start; background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.jeu-interrupteur.allume .jeu-interrupteur-bouton { left: calc(100% - 16px); background: var(--surface); }
+.jeu-interrupteur:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .jeu-marque {
-  margin-left: auto; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  margin-left: auto; flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
   background: var(--danger); color: var(--sur-danger); font-size: 12px; font-weight: 900;
 }
 .jeu-boutons { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; width: 100%; }

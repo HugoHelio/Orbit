@@ -108,7 +108,10 @@ class Partie:
         self.deck = list(regles.get("paquet_pix") or DECK0); rng.shuffle(self.deck); self.disc = []
         self.fdeck = list(regles.get("carte_fun") or []); rng.shuffle(self.fdeck); self.fdisc = []
         self.hdeck = list(regles["paquet_humain"] or []); rng.shuffle(self.hdeck); self.hdisc = []
-        self.fbdeck = FB[:] + [dict(id=f"FS{i + 1}", type="Surprise", cible=None, requiert=[]) for i in range(regles.get("surprises") or 0)]
+        # GDD 0.46 : les surprises parlent d'une version précédente (« c'était mieux avant ») : pas avant la 2e version.
+        self.fbdeck = FB[:] + [dict(id=f"FS{i + 1}", type="Surprise", cible=None, requiert=[], versions_min=2)
+                               for i in range(regles.get("surprises") or 0)]
+        self.versions = 0
         rng.shuffle(self.fbdeck)
         self.file, self.pix_file = [], []
         self.credits, self.note, self.pioches, self.maxj, self.bonus_e1 = regles["tokens"], regles["note_depart"], 0, 0, 0
@@ -141,7 +144,9 @@ class Partie:
         """La prochaine carte Feedback dont la phrase parle de ce que les gamers ont joué (GDD 0.42) :
         une carte qui suppose une fonctionnalité pas encore publiée reste dans la pioche."""
         for i in range(len(self.fbdeck) - 1, -1, -1):
-            if not self.R.get("fb_requiert", True) or all(self.f[x]["rel"] for x in self.fbdeck[i]["requiert"]):
+            carte = self.fbdeck[i]
+            if not self.R.get("fb_requiert", True) or (all(self.f[x]["rel"] for x in carte["requiert"])
+                                                        and self.versions >= carte.get("versions_min", 0)):
                 return self.fbdeck.pop(i)
         return None
 
@@ -390,6 +395,7 @@ class Partie:
                     self.note -= 1.0 if c == 5 else 0.5
                     if c == 4 and f["must"]:
                         self.note -= 0.5
+        self.versions += sortis > 0
         # Un défaut vu par les gamers renvoie un ticket correctif : seulement le bug bloquant (0.37), ou tout défaut (0.36).
         mode = R.get("correctif_auto")
         if mode:

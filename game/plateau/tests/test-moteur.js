@@ -144,6 +144,27 @@ console.log("1 bis. Une carte surprise sans défaut à signaler");
 }
 
 // ------------------------------------------------------------------ 2. le MVP cassé, puis réparé
+console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0.49)");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 2 });
+  for (const f of ["F02", "F07", "F09", "F05", "F13"]) faire(e, "versBacklog", { f });
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F13", par: "pix" });                // 2 efforts : il reste 1 place chez PIX
+  egal(Moteur.raison(e, "assigner", { ticket: "F06", par: "pix" }), "raison.pasAuBacklog", "F06 n'est pas au Backlog");
+  faire(e, "assigner", { ticket: "F09", par: "pix" });                // 1 effort : PIX est plein
+  egal(Moteur.pixLibre(e), 0, "PIX a ses 3 efforts");
+  egal(Moteur.raison(e, "assigner", { ticket: "F02", par: "pix" }), "raison.pixPlein", "cycle 1 : on ne confie plus rien à PIX");
+  egal(Moteur.raison(e, "assigner", { ticket: "F02", par: "resp" }), null, "mais un développeur peut le prendre");
+  faire(e, "desassigner", { ticket: "F09" });
+  egal([e.backlog[0], e.tickets.F09.par, e.filePix], ["F09", null, ["F13"]], "F09 revient en tête du Backlog");
+  egal(Moteur.raison(e, "assigner", { ticket: "F05", par: "pix" }), "raison.pixPresquePlein", "1 place libre, F05 en demande 3");
+  faire(e, "assigner", { ticket: "F02", par: "resp" });
+  faire(e, "desassigner", { ticket: "F02" });
+  egal(e.backlog[0], "F02", "une assignation à un développeur s'annule aussi");
+  faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
+  egal(Moteur.raison(e, "desassigner", { ticket: "F13" }), "raison.dejaCommence", "specs écrites : on n'annule plus");
+}
+
 console.log("2. Le MVP cassé, puis réparé");
 {
   const e = Moteur.nouvellePartie(S, { graine: 2 });
@@ -234,6 +255,7 @@ function joueurAuHasard(graine) {
     }
     for (const id of ids) {
       c.push(["prompt", { ticket: id, niveau: r() < 0.7 ? "simple" : "detaille", role: r() < 0.6 ? "chef" : "designer" }]);
+      if (r() < 0.2) c.push(["desassigner", { ticket: id }]);
       c.push(["coder", { ticket: id }]);
       c.push(["testVersion", { ticket: id }]);
       c.push(["corriger", { ticket: id }]);
@@ -329,11 +351,21 @@ function equipeRaisonnable(e) {
 console.log("5. Une équipe raisonnable, 1 000 parties de 5 cycles");
 {
   const scores = [], c1 = [];
+  let tirees = 0;
   for (let g = 0; g < 1000; g++) {
     const e = equipeRaisonnable(Moteur.nouvellePartie(S, { graine: 5000 + g }));
     scores.push(e.score);
     c1.push(e.historique[0].score);
+    // GDD 0.46 : les cartes Surprise (FB25 à FB27) parlent d'une version précédente : jamais avant
+    // une 2e version publiée (jamais à la Review du MVP).
+    let versions = 0, dernier = 0;
+    for (const j of e.journal) {
+      if (j.a === "publier" && j.c !== dernier) { versions++; dernier = j.c; }
+      if (j.a === "feedback" && ["FB25", "FB26", "FB27"].includes(j.carte)) { tirees++; if (versions < 2) { echecs++; console.log(`  ✗ partie ${g} : ${j.carte} tirée à la version ${versions}`); } }
+    }
   }
+  verifs++;
+  console.log(`  cartes Surprise tirées : ${tirees}, toutes après la 2e version`);
   scores.sort((a, b) => a - b);
   const moyenne = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
   console.log(`  score moyen ${moyenne} (10 % pires ${scores[100]}, médiane ${scores[500]}, 10 % meilleurs ${scores[900]}) ; ` +

@@ -96,6 +96,7 @@
       gamers: 0,
       score: 0,
       maxGamers: 0,
+      versions: 0,       // le nombre de versions publiées (une Release qui publie au moins une fonctionnalité)
       paliers: 0,              // les paliers de 100 gamers déjà atteints (une carte Feedback chacun)
       heuresPosees: {},        // les heures du cycle, posées sur les stations : { build: ["programmeur", ...] }
       pixFaits: 0,             // efforts de PIX ce cycle
@@ -342,12 +343,22 @@
 
   // --- Planning : l'assignation des tâches, puis les specs et les prompts -------------------
 
+  // Les efforts que PIX peut encore prendre ce cycle (sa capacité, moins ce qu'il a fait et ce qu'on lui a confié).
+  function pixCharge(etat) {   // ce que PIX a fait ce cycle, plus ce qu'on lui a confié et qu'il n'a pas fait
+    return etat.pixFaits + etat.filePix.reduce((n, id) => n + etat.tickets[id].total - etat.tickets[id].efforts.length, 0);
+  }
+  function pixLibre(etat) { return Math.max(0, regle(etat, "pixCapacite") - pixCharge(etat)); }
+
   ACTIONS.assigner = {
     temps: ["planning"],
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
       if (!t || t.station !== "backlog") return "raison.pasAuBacklog";
       if (a.par !== "pix" && a.par !== "resp") return "raison.choixInconnu";
+      // GDD 0.49 : au cycle 1, un ticket qui n'entre pas en entier chez PIX va à un développeur.
+      if (a.par === "pix" && etat.cycle <= (R.pixSansDebordJusquAuCycle || 0) && pixLibre(etat) < t.total - t.efforts.length) {
+        return pixLibre(etat) > 0 ? "raison.pixPresquePlein" : "raison.pixPlein";
+      }
       return null;
     },
     faire(etat, a, effets) {
@@ -363,6 +374,30 @@
       }
       effets.push({ type: "assigner", ticket: t.id, par: a.par, station: t.station });
       noter(etat, "assigner", { ticket: t.id, par: a.par });
+    }
+  };
+
+  // GDD 0.49 : pendant le Planning, une assignation s'annule tant que rien n'est fait (ni specs ni prompt pour
+  // PIX, aucun effort codé) : le ticket revient en tête du Backlog. Un clic trop rapide se rattrape.
+  ACTIONS.desassigner = {
+    temps: ["planning"],
+    verif(etat, a) {
+      const t = etat.tickets[a.ticket];
+      if (!t || !t.par || t.station === "backlog") return "raison.pasAssigne";
+      if (t.prompt || t.efforts.length) return "raison.dejaCommence";
+      if (etat.backlog.length >= R.backlogPlaces) return "raison.backlogPlein";
+      return null;
+    },
+    faire(etat, a, effets) {
+      const t = etat.tickets[a.ticket];
+      const i = etat.filePix.indexOf(t.id);
+      if (i >= 0) etat.filePix.splice(i, 1);
+      t.par = null;
+      t.station = "backlog";
+      if (!t.correctif) etat.fonct[t.f].zone = "backlog";
+      etat.backlog.unshift(t.id);
+      effets.push({ type: "desassigner", ticket: t.id });
+      noter(etat, "desassigner", { ticket: t.id });
     }
   };
 
@@ -658,6 +693,7 @@
     }
     etat.note = Math.max(R.noteMin, Math.min(R.noteMax, etat.note));
     etat.publiesDuCycle = publies;
+    if (publies.length) etat.versions = (etat.versions || 0) + 1;
   }
 
   function review(etat, effets) {
@@ -680,8 +716,12 @@
   // Une carte Feedback ne parle que de ce que les gamers ont joué (GDD 0.42) : si sa phrase suppose une
   // fonctionnalité pas encore en ligne (champ « requiert » du scénario), elle reste dans la pioche et
   // on tire la suivante. Elle pourra sortir plus tard, une fois la fonctionnalité publiée.
+  // De même, une carte qui parle d'une version précédente (« C'était mieux avant ») attend qu'il y en ait une
+  // (GDD 0.46, champ « versionsMin ») : jamais au MVP, la première version publiée.
   function jouable(etat, id) {
-    return (CARTES[id].requiert || []).every((f) => etat.fonct[f] && etat.fonct[f].zone === "live");
+    const c = CARTES[id];
+    return (c.requiert || []).every((f) => etat.fonct[f] && etat.fonct[f].zone === "live")
+      && (etat.versions || 0) >= (c.versionsMin || 0);
   }
 
   function tirerFeedback(etat, effets, pourquoi) {
@@ -791,6 +831,8 @@
     gamersSiPublie: (etat) => calculerGamers(etat),
     etoilesLive: (etat, f) => etoilesLive(etat, f),
     problemesConnus: problemesConnus,
+    pixLibre: (etat) => pixLibre(etat),
+    pixCharge: (etat) => pixCharge(etat),
     fini: fini
   };
 

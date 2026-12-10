@@ -53,7 +53,7 @@
     return e;
   }
 
-  // Une ligne compacte : [rang] [F09] Grille d'aliens 🕹🕹 ▭ P [pastilles] (1 joystick = 25 gamers, GDD 0.45)
+  // Une ligne compacte : [rang] [F09] Grille d'aliens 👤+50 ▭ P [pastilles] (les gamers qu'elle attire, GDD 0.47)
   function ligneCompacte(parent, l) {
     const ligne = h("div", "jeu-compacte" + (l.gamer ? " gamer" : "") + (l.action && !l.raison ? " cliquable" : ""), undefined, parent);
     if (l.rang) h("span", "jeu-compacte-rang", l.rang, ligne);
@@ -61,7 +61,7 @@
     h("span", "jeu-compacte-nom", l.nom, ligne).title = l.nom;   // le nom entier au survol, s'il est coupé
     const meta = h("span", "jeu-compacte-meta", undefined, ligne);
     const valeur = h("span", "jeu-compacte-valeur", undefined, meta);
-    valeur.innerHTML = l.etoiles ? Plateau.joystickHTML(l.etoiles) : "";
+    valeur.innerHTML = l.gamers ? Plateau.valeurHTML(l.gamers) : "";
     if (l.titreValeur) valeur.title = l.titreValeur;
     const cases = h("span", "jeu-compacte-efforts", undefined, meta);
     if (l.titreEfforts) cases.title = l.titreEfforts;
@@ -76,6 +76,18 @@
       ligne.addEventListener("click", go);
       ligne.addEventListener("keydown", (evt) => { if (evt.key === "Enter" || evt.key === " ") { evt.preventDefault(); go(); } });
     } else if (l.raison && l.raison.trim()) ligne.title = l.raison;
+  }
+
+  // Un interrupteur On / Off (la Release : publier ou retenir une fonctionnalité). i = { allume, on, off, titre, action }
+  function interrupteur(parent, i) {
+    const b = h("button", "jeu-interrupteur" + (i.allume ? " allume" : ""), undefined, parent);
+    b.setAttribute("role", "switch");
+    b.setAttribute("aria-checked", i.allume ? "true" : "false");
+    b.title = i.titre;
+    h("span", "jeu-interrupteur-texte", i.allume ? i.on : i.off, b);
+    h("span", "jeu-interrupteur-bouton", undefined, b);
+    b.addEventListener("click", (evt) => { evt.stopPropagation(); if (!occupe) i.action(); });
+    return b;
   }
 
   function montrer(c) {
@@ -114,6 +126,7 @@
         if (l.id) h("span", "aig-ticket-id", l.id, haut);
         h("span", "aig-ticket-nom", l.nom, haut);
         if (l.marque) h("span", "jeu-marque", l.marque, haut);
+        if (l.interrupteur) interrupteur(haut, l.interrupteur);
         if (l.detail) h("div", "aig-ticket-detail", l.detail, ticket);
         const boutons = h("div", "jeu-boutons", undefined, ligne);
         (l.boutons || []).forEach((b) => bouton(boutons, b));
