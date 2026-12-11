@@ -239,6 +239,7 @@
     if (bloque() && nom !== "sonnerie") return;
     // Avant la publication, les problèmes que l'équipe connaît déjà (le moteur retire les tickets publiés).
     if (etat.temps === "release") {
+      noteAvant = etat.note;
       connusAvant = {};
       Object.values(etat.tickets).forEach((tk) => (connusAvant[tk.id] = Moteur.problemesConnus(tk)));
     }
@@ -623,7 +624,7 @@
     const f = e.cible, nom = S.fonctionnalites[f] ? Plateau.nomF(f) : "";
     const carte = S.cartes.feedback.find((c) => c.id === e.carte) || {};
     const issue = e.revelee ? "idee" : e.issue === "ecartee"
-      ? (e.surprise ? "surprise" : carte.type === "compliment" ? "compliment" : carte.cible === "plustard" ? "plustard" : "ecartee")
+      ? (e.surprise ? "surprise" : e.dejaLivree ? "dejaLivree" : carte.type === "compliment" ? "compliment" : carte.cible === "plustard" ? "plustard" : "ecartee")
       : e.issue === "correctif" && !e.nouveau ? "rejoint" : e.issue;
     const vers = () => issue === "idee" ? Plateau.elementZone("idees")
       : issue === "correctif" || issue === "rejoint" ? Plateau.elementZone("backlog")
@@ -638,6 +639,7 @@
 
   // Les problèmes de la version publiée : ceux que les gamers ont découverts, et ceux que l'équipe connaissait.
   let connusAvant = {};
+  let noteAvant = null;   // la note juste avant la Release : la fiche des gamers dit si elle a bougé, et pourquoi
   function problemesPublies(r) {
     const liste = [];
     r.publies.forEach((p) => {
@@ -669,6 +671,13 @@
     const fBons = [...new Set(r.publies.map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
     if (fBons.length) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.gamers.bons", { liste: fBons.join(", ") }), texte: t("jeu.ex.gamers.bons.texte") });
     if (!r.decouvertes.length && !problemes.length) lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.gamers.rien"), texte: t("jeu.ex.gamers.rien.texte") });
+    // Retour du 11 déc. : la note ne monte que quand on livre ce que les gamers ont demandé (une carte Feedback
+    // livrée) ; de nouvelles fonctionnalités apportent des gamers, pas de note. La fiche le dit quand la note ne
+    // bouge pas (sans problème publié : sinon, les problèmes listés au-dessus parlent déjà), ou quand elle monte.
+    if (r.tableau.mvp && noteAvant !== null && noteVisible()) {
+      if (r.tableau.note > noteAvant) lignes.push({ marque: "★", genre: "ok", titre: t("jeu.ex.note.monte"), texte: t("jeu.ex.note.monte.texte") });
+      else if (r.tableau.note === noteAvant && !problemes.length && etat.historique.slice(0, -1).some((h) => h.mvp)) lignes.push({ marque: "★", titre: t("jeu.ex.note.stable"), texte: t("jeu.ex.note.stable.texte") });
+    }
     const boucle = [
       { titre: t("jeu.ex.fb.release"), texte: t("jeu.ex.fb.release.texte") },
       { titre: t("jeu.ex.fb.communaute"), texte: t2("jeu.ex.fb.communaute.texte", { n: r.feedback.length }) },
@@ -710,7 +719,9 @@
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [],
       textes: etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
       valeurs: { n: etat.cycle }, retour: "jeu.build.retour",
-      obligatoire: etat.cycle === 1
+      // Retour du 11 déc. : à chaque version, « Continuer » n'apparaît qu'après avoir joué (un clic trop rapide
+      // sur « Continuer » faisait passer la version du cycle 2).
+      obligatoire: true
     };
   }
   async function proposerBuild(r) {
@@ -991,7 +1002,8 @@
       titre: t("jeu.panneau.titre.build"), aide: t("jeu.panneau.aide.build"), infos: infosEquipe(),
       sections: [
         sectionCoder,
-        { titre: t("jeu.section.pix"), vide: t("jeu.vide.pix"), lignes: pix },
+        // Retour du 11 déc. : la section PIX n'apparaît que s'il a du travail en cours (« PIX n'a rien en cours » prenait de la place).
+        ...(pix.length ? [{ titre: t("jeu.section.pix"), lignes: pix }] : []),
         { titre: t("jeu.section.finis"), vide: t("jeu.vide.finis"), lignes: finis }
       ]
     };
@@ -1132,6 +1144,10 @@
       c.suivant.raison = t("raison.rienEnCours." + etat.temps);
       c.suivant.aide = t("jeu.suivant.aide." + etat.temps + ".bloque");
     }
+    if (c.suivant && verifierDAbord()) {
+      c.suivant.raison = t("raison.verifierDAbord");
+      c.suivant.aide = t("jeu.suivant.aide.test.bloque");
+    }
     if (c.suivant && coderDAbord()) {
       c.suivant.raison = t("raison.coderDAbord");
       c.suivant.aide = t("jeu.suivant.aide.build.bloque");
@@ -1158,6 +1174,16 @@
     if (Object.values(etat.tickets).some((tk) => ["prompt", "build", "test"].includes(tk.station))) return false;
     if (etat.temps === "brief") return !etat.backlog.length && (etat.idees.length > 0 || etat.fileFeedback.length > 0);
     return etat.backlog.length > 0;
+  }
+
+  // Retour du 11 déc. : au Test du cycle 1, « Passer à la Release » reste grisé tant que l'équipe n'a rien vérifié
+  // (SCAN, code review ou test de la version) alors qu'elle le peut : le cycle 1 apprend à vérifier avant de publier.
+  function verifierDAbord() {
+    if (etat.temps !== "test" || etat.cycle !== 1 || etat.fini) return false;
+    if (etat.journal.some((j) => ["scanner", "codeReview", "testVersion"].includes(j.a) && j.c === etat.cycle)) return false;
+    return Object.values(etat.tickets).some((tk) => tk.station === "test" && (
+      !Moteur.raison(etat, "testVersion", { ticket: tk.id }) ||
+      tk.efforts.some((e, i) => !Moteur.raison(etat, "scanner", { ticket: tk.id, effort: i }) || !Moteur.raison(etat, "codeReview", { ticket: tk.id, effort: i }))));
   }
 
   // --- Le bouton « suivant » (en bas de la zone d'action) et le chrono -----------------------
@@ -1356,6 +1382,11 @@
     element("p", "depart-question", t("jeu.fin.suite"), boite);
     const pied = element("div", "depart-pied", undefined, boite);
     const voir = element("button", "couche-bouton depart-retour", t("jeu.fin.voir"), pied);
+    // Retour du 11 déc. : après le bilan, on peut encore jouer à la version publiée.
+    if (Moteur.mvp(etat)) {
+      const jouer = element("button", "couche-bouton depart-retour", t("jeu.fin.jouer"), pied);
+      jouer.addEventListener("click", () => BuildJouable.jouer(optionsBuild([])));
+    }
     voir.addEventListener("click", () => { etat.ecran.finVue = true; sauver(); majDepart(); });
     const nouvelle = element("button", "couche-bouton annonce-appel", t("bouton.nouvelle"), pied);
     nouvelle.addEventListener("click", recommencer);

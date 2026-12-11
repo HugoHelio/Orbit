@@ -150,7 +150,7 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 
 | Id | Fonctionnalité | Fun | Pas fun (la phrase de sa carte) |
 |---|---|---|---|
-| F01 | 3 types de vaisseaux | Choix avant la partie : Éclaireur (rapide, petit), Chasseur, Croiseur (lent, large) | Les trois se pilotent exactement pareil |
+| F01 | 3 types de vaisseaux | Choix avant la partie : Éclaireur (rapide, petit), Chasseur, Croiseur (lent, large). La puissance vient du nombre de boucliers et de canons ; le gros vaisseau est ralenti et le petit un peu accéléré (SpacePlan ne le faisait pas ; décision du 12 déc. 2026) | Les trois se pilotent exactement pareil |
 | F03 | Boucliers (vies) | 3 boucliers ; touché, le vaisseau clignote et en perd un | 9 boucliers : on ne craint plus rien |
 | F04 | 3 puissances de feu | Touches 1, 2, 3 : un, deux ou trois canons | Le nombre change, un seul missile part |
 | F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | L'alien disparaît, rien d'autre |

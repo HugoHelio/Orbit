@@ -320,6 +320,23 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v18 : les gamers demandent aussi les idées de l'équipe (12 décembre 2026, GDD 0.56)
+
+12 cartes Feedback de plus (FB32 à FB43 dans `cartes-orbit-studio.md`, que le simulateur relit), **deux par idée de l'équipe** qui n'est pas un Must (F01, F03, F04, F05, F10, F19). Une telle carte reste dans la pioche si l'idée est déjà publiée ou pas encore arrivée (`fb_demandes` dans `simuler.py` ; False = la règle 0.55). Étude complète (3 000 parties par profil), même graine. (Un premier essai à une carte par idée donnait de −1 à +1 % : trop peu visible en jouant.)
+
+| Profil | Règle 0.55 | Règle 0.56 | Écart | Note finale | Gamers |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 327 | 1 262 | −5 % | 1,99 → 1,94 | 645 → 632 |
+| Les élèves sérieux | 2 811 | 2 805 | 0 % | 3,80 → 3,93 | 733 → 707 |
+| Les perfectionnistes | 2 771 | 2 800 | +1 % | 4,12 → 4,26 | 668 → 653 |
+| Le chef de projet débordé | 1 181 | 1 139 | −4 % | 1,82 → 1,79 | 624 → 615 |
+| Les artistes | 1 926 | 1 908 | −1 % | 2,80 → 2,84 | 676 → 661 |
+| L'équipe experte | 3 131 | 3 137 | 0 % | 4,18 → 4,36 | 745 → 717 |
+
+**Effet faible sur les profils, classement inchangé.** Les équipes qui trient leur feedback gagnent de la note ; elles perdent un peu de gamers, car les nouvelles cartes prennent la place des cartes qui révèlent les idées de gamers (plus rentables). Les équipes qui trient peu (fonceurs, chef débordé) perdent un peu : plus de cartes dans la pioche, ce sont surtout des demandes qu'elles ne servent pas, et quelques-unes arrivent trop tard (idée déjà publiée au moment du tri : 0,3 carte par partie).
+
+**Le cas du retour de l'utilisateur : une équipe qui ne livre que ses propres idées.** Mesuré avec le moteur du jeu (1 000 parties, l'équipe raisonnable des tests, mais sans jamais d'idée de gamer) : note finale moyenne 2,74 → 3,10, note au-dessus de 2 dans 79 → 90 % des parties, score 1 457 → 1 642 (+13 %). Elle reste loin derrière l'équipe raisonnable qui livre aussi les idées des gamers (2 491 → 2 415) : écouter sa communauté reste la meilleure stratégie.
+
 ## Étude v17 : Game over passe à 1 effort (11 décembre 2026, GDD 0.55)
 
 F13 « Game over : on peut perdre » passe de 2 efforts à 1 (dans `cartes-orbit-studio.md`, que le simulateur relit) : les 5 Must font 5 efforts au lieu de 6. Étude complète (3 000 parties par profil), même graine, avec la règle 0.54 (l'intro au cycle 2) des deux côtés.

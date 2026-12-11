@@ -207,6 +207,52 @@ console.log("1 sexies. L'intro (F19) n'arrive qu'au cycle 2");
   egal(e.fonct.F19.arrivee, 2, "F19 est marquée arrivée au cycle 2 (la carte de départ l'annonce)");
 }
 
+// ------------------------------------------------------------------ 1 septies. la communauté demande ce que l'équipe a prévu (GDD 0.56)
+console.log("1 septies. Les gamers demandent les idées de l'équipe");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 4 });
+  dessus(e, "pix", ["T01", "T02", "T03"]);
+  dessus(e, "fun", ["FN01", "FN02", "FN03", "FN04", "FN05", "FN06"]);
+  dessus(e, "humain", ["H01", "H02"]);
+  // FB37 attend l'arrivée de F19 (cycle 2), FB34 attend la grille qui descend (F10) ; FB32 et FB36 sortent.
+  dessus(e, "feedback", ["FB37", "FB34", "FB32", "FB36"]);
+  for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(e, "versBacklog", { f });
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F02", par: "pix" });
+  faire(e, "assigner", { ticket: "F13", par: "pix" });
+  for (const f of ["F07", "F09", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  faire(e, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
+  faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
+  faire(e, "passer");
+  for (const f of ["F07", "F09", "F06"]) faire(e, "coder", { ticket: f });
+  faire(e, "passer");
+  faire(e, "passer");
+  faire(e, "publier", { tickets: ["F02", "F13", "F07", "F09", "F06"] });
+  egal(e.fileFeedback, ["FB32", "FB36"], "FB37 (F19 pas encore arrivée) et FB34 (F10 pas en ligne) restent dans la pioche");
+  egal(e.note, 2, "note 2 au MVP");
+  faire(e, "passer");                                   // cycle 2 : E1 tire 2 cartes de plus
+  egal(e.fileFeedback.slice(0, 3), ["FB32", "FB36", "FB37"], "F19 est arrivée : FB37 peut sortir");
+  e.fileFeedback = ["FB32", "FB36"];
+  const tri = faire(e, "trier").effets.filter((x) => x.type === "tri");
+  egal(tri.map((x) => [x.carte, x.issue]), [["FB32", "attachee"], ["FB36", "attachee"]], "les deux cartes attendent leur idée");
+  faire(e, "versBacklog", { f: "F01" });
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F01", par: "resp" });
+  faire(e, "passer");
+  faire(e, "coder", { ticket: "F01" });
+  faire(e, "passer");
+  faire(e, "passer");
+  faire(e, "publier", { tickets: ["F01"] });
+  egal(e.note, 2.5, "F01 publiée : la carte qui la demandait fait monter la note");
+
+  const d = Moteur.nouvellePartie(S, { graine: 4 });
+  d.fonct.F04.zone = "live";
+  d.fileFeedback = ["FB35"];
+  const t2 = faire(d, "trier").effets.find((x) => x.type === "tri");
+  egal([t2.issue, t2.dejaLivree], ["ecartee", true], "une demande d'une idée publiée entre-temps est écartée");
+  vrai(!Object.keys(d.tickets).some((id) => id.startsWith("F04")), "pas de correctif pour une demande déjà livrée");
+}
+
 // ------------------------------------------------------------------ 2. le MVP cassé, puis réparé
 console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0.49)");
 {

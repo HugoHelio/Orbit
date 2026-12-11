@@ -259,7 +259,13 @@
           res.cible = f || "aucune";
           res.surprise = true;
         }
-        if (!S.fonctionnalites[f]) {
+        if (S.fonctionnalites[f] && (carte.manque || []).includes(f) && etat.fonct[f].zone === "live") {
+          // GDD 0.56 : la carte demandait une idée de l'équipe, publiée depuis (la carte a attendu au tri) :
+          // il n'y a plus rien à faire, elle est écartée comme un compliment.
+          etat.ecartes.push(id);
+          res.issue = "ecartee";
+          res.dejaLivree = true;
+        } else if (!S.fonctionnalites[f]) {
           // Hors liste, compliment, idée pour plus tard : savoir dire non.
           etat.ecartes.push(id);
           res.issue = "ecartee";
@@ -746,9 +752,12 @@
   // on tire la suivante. Elle pourra sortir plus tard, une fois la fonctionnalité publiée.
   // De même, une carte qui parle d'une version précédente (« C'était mieux avant ») attend qu'il y en ait une
   // (GDD 0.46, champ « versionsMin ») : jamais au MVP, la première version publiée.
+  // GDD 0.56 : une carte qui demande une idée de l'équipe (champ « manque ») ne réclame pas ce qui existe déjà :
+  // elle reste dans la pioche si cette idée est déjà en ligne, ou pas encore arrivée dans les Idées (F19 au cycle 1).
   function jouable(etat, id) {
     const c = CARTES[id];
     return (c.requiert || []).every((f) => etat.fonct[f] && etat.fonct[f].zone === "live")
+      && (c.manque || []).every((f) => etat.fonct[f] && etat.fonct[f].zone !== "live" && etat.fonct[f].zone !== "plustard")
       && (etat.versions || 0) >= (c.versionsMin || 0);
   }
 

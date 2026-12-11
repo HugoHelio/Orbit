@@ -16,7 +16,8 @@ import generer_kit as K  # noqa: E402
 
 FEATS = [dict(id=f["id"], blocs=f["blocs"], etoiles=f["etoiles"], must=f["prio"] == "Must",
               resp="P" if f["resp"] == "Prog" else "D") for f in K.feats]
-FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None, requiert=f["requiert"])
+FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None, requiert=f["requiert"],
+           manque=f["manque"])
       for f in K.feedbacks if f["type"] != "Surprise"]   # les surprises : REGLES["surprises"], pour pouvoir en changer le nombre
 # Ancienne règle (GDD 0.34 et avant) : le paquet PIX, 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun. Depuis la 0.35 : REGLES["paquet_pix"] et REGLES["carte_fun"].
 DECK0 = ["none"] * 12 + ["bugB"] * 2 + ["bugM"] * 3 + ["pasfun"] * 3
@@ -72,6 +73,9 @@ REGLES = dict(
     # GDD 0.54 : une idée de l'équipe qui n'arrive qu'au début d'un cycle (F19, l'intro, au cycle 2 : au cycle 1, elle
     # faisait croire qu'elle faisait partie de la boucle de jeu). {} = l'ancienne règle (0.53) : 11 idées au départ.
     arrivees={"F19": 2},
+    # GDD 0.56 : 6 cartes Feedback où les gamers demandent les idées de l'équipe (FB32 à FB37) ; une telle carte reste
+    # dans la pioche si l'idée est déjà publiée ou pas encore arrivée. False = l'ancienne règle (0.55) : pas de ces cartes.
+    fb_demandes=True,
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -117,7 +121,7 @@ class Partie:
         self.pasfun_c1 = 0                      # GDD 0.53 : les Pas fun tirés au cycle 1
         self.hdeck = list(regles["paquet_humain"] or []); rng.shuffle(self.hdeck); self.hdisc = []
         # GDD 0.46 : les surprises parlent d'une version précédente (« c'était mieux avant ») : pas avant la 2e version.
-        self.fbdeck = FB[:] + [dict(id=f"FS{i + 1}", type="Surprise", cible=None, requiert=[], versions_min=2)
+        self.fbdeck = [x for x in FB if regles.get("fb_demandes", True) or not x["manque"]] + [dict(id=f"FS{i + 1}", type="Surprise", cible=None, requiert=[], versions_min=2)
                                for i in range(regles.get("surprises") or 0)]
         self.versions = 0
         rng.shuffle(self.fbdeck)
@@ -154,6 +158,8 @@ class Partie:
         for i in range(len(self.fbdeck) - 1, -1, -1):
             carte = self.fbdeck[i]
             if not self.R.get("fb_requiert", True) or (all(self.f[x]["rel"] for x in carte["requiert"])
+                                                        and all(not self.f[x]["rel"] and self.f[x]["visible"]
+                                                                for x in carte.get("manque", []))
                                                         and self.versions >= carte.get("versions_min", 0)):
                 return self.fbdeck.pop(i)
         return None
@@ -280,6 +286,9 @@ class Partie:
                     if f is None:
                         self.log["cartes_triees"] += 1; continue
                     self.log["surprises_utiles"] += 1
+                if f and f["rel"] and f["id"] in carte.get("manque", []):
+                    # GDD 0.56 : l'idée demandée a été publiée entre le tirage et le tri : la carte est écartée.
+                    self.log["demandes_deja_livrees"] += 1; self.log["cartes_triees"] += 1; continue
                 if f and not f["visible"]:
                     # Une idée de gamer : la carte triée la fait entrer dans les idées de l'équipe.
                     f["visible"] = True; self.log["idees_revelees"] += 1

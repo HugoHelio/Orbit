@@ -59,13 +59,21 @@ NOMS_F = {f["id"]: f["nom"] for f in feats}
 def lire_cible(brut):
     """« F04 (suppose en ligne : F03 et F04) » → ("F04", ["F03", "F04"]) (GDD 0.42 : une carte Feedback ne parle
     que de ce que les gamers ont joué ; elle reste dans la pioche tant que ces fonctionnalités ne sont pas publiées)."""
-    requiert = re.findall(r"F\d\d", brut.split("suppose en ligne", 1)[1]) if "suppose en ligne" in brut else []
-    cible = re.sub(r"\s*\(suppose en ligne[^)]*\)", "", brut)
+    avant, _, apres = brut.partition("pas encore en ligne")
+    requiert = re.findall(r"F\d\d", avant.split("suppose en ligne", 1)[1]) if "suppose en ligne" in avant else []
+    cible = re.sub(r"\s*\((suppose|pas encore) en ligne[^)]*\)", "", brut)
     cible = re.sub(r"\s*; suppose en ligne[^)]*", "", cible)
     return cible, requiert
 
 
-feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=lire_cible(l[3])[0], requiert=lire_cible(l[3])[1])
+def lire_manque(brut):
+    """GDD 0.56 : « F03 (suppose en ligne : F13 ; pas encore en ligne : F03) » → ["F03"]. La carte demande une idée
+    de l'équipe : elle reste dans la pioche si cette idée est déjà publiée (ou pas encore arrivée)."""
+    return re.findall(r"F\d\d", brut.split("pas encore en ligne", 1)[1]) if "pas encore en ligne" in brut else []
+
+
+feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=lire_cible(l[3])[0], requiert=lire_cible(l[3])[1],
+                  manque=lire_manque(l[3]))
              for l in tables_sous("cartes Feedback")]   # « ## 5. Les NN cartes Feedback » (le nombre change)
 events = [dict(id=l[0], type=l[1], cycle=l[2], texte=l[3], effet=l[4]) for l in tables_sous("cartes Événement")]
 veras = [dict(id=l[0], moment=l[1], msg=l[2]) for l in tables_sous("messages de Vera")]
