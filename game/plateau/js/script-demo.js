@@ -63,7 +63,7 @@ window.DEMO_SCRIPT = {
     publiees: [],
     signalees: {},
     backlog: [],
-    idees: ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F09", "F10", "F13", "F19"],
+    idees: ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F09", "F10", "F13"],
     ideesCachees: ["F08", "F11", "F12", "F14", "F15", "F16", "F17", "F18", "F20"],
     fileFeedback: [],
     files: { "prompt-build": 0, "build-test": 0 },
@@ -156,7 +156,7 @@ window.DEMO_SCRIPT = {
     // lire : le panneau reste ouvert longtemps, le temps de lire le message de K6 et le panneau.
     { faire: "aiguiller", sortie: "backlog", lire: 15000, courte: { lire: 10000 }, lignes: [
       { f: "F02", choix: "resp" },
-      { f: "F07", choix: "resp" },
+      { f: "F07", choix: "pix" },
       { f: "F09", choix: "pix" },
       { f: "F06", choix: "resp" },
       { f: "F13", choix: "pix" }
@@ -166,6 +166,7 @@ window.DEMO_SCRIPT = {
     { faire: "zoom", backlog: false },
     { faire: "station", id: "prompt" },
     { faire: "guide", texte: "guide.c1.voies", sansAttendre: true, courte: false },
+    { faire: "heure", role: "chef", station: "prompt" },
     { faire: "heure", role: "chef", station: "prompt" },
     { faire: "heure", role: "chef", station: "prompt" },
     // Le temps de finir de lire le message des deux voies (les heures volent pendant qu'on lit).
@@ -178,14 +179,14 @@ window.DEMO_SCRIPT = {
 
     // Le Build est un moment important : la comète file vers le Build pendant que K6 parle ; on laisse le temps de lire.
     { faire: "temps", temps: "build", station: "build", guide: "guide.c1.build", ms: 8500, courte: { ms: 2500 } },
-    { faire: "avancer", f: ["F09", "F13"] },
+    { faire: "avancer", f: ["F09", "F13", "F07"] },
     { faire: "guide", texte: "guide.c1.pix", ms: 6500, courte: { ms: 2000 } },
     { faire: "effort", f: "F09", qui: "pix", sansCarte: true },
     { faire: "effort", f: "F13", qui: "pix", sansCarte: true },
-    { faire: "effort", f: "F13", qui: "pix", sansCarte: true },
+    { faire: "effort", f: "F07", qui: "pix", sansCarte: true },
+    // GDD 0.55 : Game over (F13) ne fait plus qu'un effort ; Max et Sam codent un effort chacun et gardent 3 heures.
     { faire: "guide", texte: "guide.c1.prod", ms: 1500 },
     { faire: "effort", f: "F02", qui: "humain" },
-    { faire: "effort", f: "F07", qui: "humain" },
     { faire: "effort", f: "F06", qui: "humain" },
     // Leçon 2 : au milieu, le code va vite (PIX en un clin d'œil, les humains en 2 heures par effort).
     { faire: "guide", texte: "guide.lecon.2", sansAttendre: true },
@@ -289,8 +290,7 @@ window.DEMO_SCRIPT = {
       { f: "F05", choix: "backlog", detail: "aig.detail.equipe" },
       { f: "F01", choix: "idees", detail: "aig.detail.plustard" },
       { f: "F03", choix: "idees", detail: "aig.detail.plustard" },
-      { f: "F04", choix: "idees", detail: "aig.detail.plustard" },
-      { f: "F19", choix: "idees", detail: "aig.detail.plustard" }
+      { f: "F04", choix: "idees", detail: "aig.detail.plustard" }
     ] },
     { faire: "auBacklog", f: ["F17", "F18", "F10", "F05"] },
     // Le Planning commence par l'assignation des tâches : c'est l'aiguillage (le Y) qui s'allume.

@@ -28,6 +28,9 @@
   background: var(--surface); color: var(--text);
   border-left: 2px solid var(--line);
   box-shadow: -6px 0 18px rgba(13, 35, 41, 0.08);
+  /* Les coins de droite suivent l'arrondi du cadre du plateau (22 px, moins son trait de 1 px) : un contour ou
+     un halo de la zone d'action n'est pas coupé dans les coins. */
+  border-radius: 0 21px 21px 0;
 }
 .jeu-panneau.reduit .jeu-corps,
 .jeu-panneau.reduit .jeu-pied,
@@ -239,6 +242,17 @@
   text-transform: uppercase; color: var(--text-muted);
 }
 .jeu-vide { margin: 0; font-size: 12.5px; font-style: italic; color: var(--text-muted); }
+/* Au Brief du cycle 1, la zone d'action brille pour attirer l'œil, jusqu'à la première idée choisie. */
+/* Le trait est une ombre intérieure (et non un outline) : il suit les coins arrondis. Il est dessiné sur un calque
+   posé par-dessus le panneau (sans capter les clics), pour passer aussi au-dessus de la barre de défilement. */
+.zone-action-appel .jeu-panneau::after {
+  content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit;
+  animation: zone-action-appel 1.8s ease-in-out infinite;
+}
+@keyframes zone-action-appel {
+  0%, 100% { box-shadow: inset 0 0 0 3px var(--sun), inset 0 0 6px 3px color-mix(in srgb, var(--sun) 30%, transparent); }
+  50% { box-shadow: inset 0 0 0 3px var(--sun), inset 0 0 26px 8px color-mix(in srgb, var(--sun) 45%, transparent); }
+}
 .jeu-section-note { margin: 0; font-size: 12.5px; color: var(--text-muted); }
 /* Un bouton pour toute la section (« Tout coder ») : plein, en couleur des développeurs. */
 .jeu-choix.jeu-choix-section { padding: 9px 12px; font-size: 14px; background: var(--sun); color: var(--ink); }

@@ -69,6 +69,9 @@ REGLES = dict(
     # GDD 0.53 : au cycle 1, une seule carte Pas fun au plus (un Pas fun de trop retourne sous la pioche,
     # on tire la suivante). None = l'ancienne règle (0.52) : autant de Pas fun que la pioche en donne.
     pasfun_max_c1=1,
+    # GDD 0.54 : une idée de l'équipe qui n'arrive qu'au début d'un cycle (F19, l'intro, au cycle 2 : au cycle 1, elle
+    # faisait croire qu'elle faisait partie de la boucle de jeu). {} = l'ancienne règle (0.53) : 11 idées au départ.
+    arrivees={"F19": 2},
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -106,7 +109,8 @@ class Partie:
     def __init__(self, prof, rng, regles=REGLES):
         self.p, self.r, self.R = dict(prof), rng, regles
         self.f = {x["id"]: dict(x, blocks=[], rel=False, bonus=0, attente_note=0.0, travail=0,
-                                visible=not (regles["idees_gamers"] and x["id"] in IDEES_GAMERS))
+                                visible=not (regles["idees_gamers"] and x["id"] in IDEES_GAMERS)
+                                and (regles.get("arrivees") or {}).get(x["id"], 1) <= 1)
                   for x in FEATS}
         self.deck = list(regles.get("paquet_pix") or DECK0); rng.shuffle(self.deck); self.disc = []
         self.fdeck = list(regles.get("carte_fun") or []); rng.shuffle(self.fdeck); self.fdisc = []
@@ -248,6 +252,9 @@ class Partie:
 
     def cycle(self, c):
         p, R, D = self.p, self.R, DUREES
+        for fid, cy in (R.get("arrivees") or {}).items():   # GDD 0.54 : une nouvelle idée de l'équipe arrive
+            if c >= cy and not self.f[fid]["visible"]:
+                self.f[fid]["visible"] = True
         self.temps = D["vera"] + D["planif"] + (D["decouverte_c1"] if c == 1 else 0) + D["retro"]
         h = R.get("heures_c1", R["heures"]) if c == 1 else R["heures"]
         pa = {"CP": h, "D": h, "P": h}

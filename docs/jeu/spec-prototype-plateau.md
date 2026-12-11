@@ -149,6 +149,10 @@ Chaque étape se termine par un test dans le navigateur, une mise à jour de ce 
 
 *Note du 11 déc. 2026 (GDD 0.51, les chiffres et la parole) :* la démo complète suit la règle, sans changer ses moments. À la Release du cycle 2 (`guide.c2.dette`), K6 dit qu'un crash arrive en rapport de crash et revient tout seul, alors qu'un Pas fun ou un petit bug ne se voit que dans les chiffres, et qu'une carte Feedback dira pourquoi. Pour F18 (`guide.c2.fungamers`), « Pas fun, on ne l'aurait vu que dans les chiffres ». Au tri du cycle 2 (`guide.c2.correctif`), la carte Feedback sur F06 « dit pourquoi ». Le cycle 1 de la démo reste simplifié (pas de cartes Qualité) : la démo courte n'est pas touchée.
 
+*Note du 11 déc. 2026 (GDD 0.54, l'intro arrive au cycle 2) :* les deux démos partent de 10 idées (`js/script-demo.js`, `depart.idees`) ; F19 quitte aussi le choix des idées au Brief du cycle 2. Les moments ne changent pas. Le plateau statique (`js/vitrine.js`, au cycle 3) garde F19 dans les Idées, arrivée au cycle 2.
+
+*Note du 11 déc. 2026 (GDD 0.55, Game over à 1 effort) :* au cycle 1 des deux démos, PIX code F09, F13 et F07 (toujours 3 efforts, 3 tokens), Max code F02 et Sam F06 ; le chef de projet passe 3 heures aux prompts. Les textes de K6 suivent (`guide.c1.prompt`, `guide.c1.pix`, `guide.c1.prod`, `guide.lecon.1`, `guide.lecon.2`, et leurs versions courtes). Les moments ne changent pas.
+
 **Estimation :** 4 à 5 sessions de 2 à 3 heures, soit 10 à 15 heures : la période libre de début décembre.
 
 ## 7. Comment on saura que ça marche (le test)

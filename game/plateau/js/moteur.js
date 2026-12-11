@@ -119,11 +119,13 @@
     };
     for (const r of ROLES) etat.heures[r] = heuresDuCycle(1);
     for (const f of Object.keys(scenario.fonctionnalites)) {
-      const cachee = !!scenario.fonctionnalites[f].ideeGamer;
-      etat.fonct[f] = { zone: cachee ? "cachee" : "idee", feedbacks: [], live: null };
-      if (!cachee) etat.idees.push(f);
+      const d = scenario.fonctionnalites[f];
+      // GDD 0.54 : une idée de l'équipe qui arrive plus tard (arriveAuCycle) attend de côté, hors des idées de gamers.
+      const zone = d.ideeGamer ? "cachee" : (d.arriveAuCycle || 1) > 1 ? "plustard" : "idee";
+      etat.fonct[f] = { zone: zone, feedbacks: [], live: null };
+      if (zone === "idee") etat.idees.push(f);
     }
-    // Les 12 idées de départ sont mélangées : leur ordre ne trahit pas les Must.
+    // Les idées de départ sont mélangées : leur ordre ne trahit pas les Must.
     melanger(etat, etat.idees);
     for (const c of scenario.cartes.test) etat.pioches[c.paquet || "pix"].push(c.id);
     for (const c of scenario.cartes.feedback) etat.pioches.feedback.push(c.id);
@@ -814,6 +816,16 @@
     etat.publiesDuCycle = [];
     const ev = R.evenements[etat.cycle];
     etat.evenement = ev ? ev.carte : null;
+    // GDD 0.54 : une nouvelle idée de l'équipe rejoint les Idées au début de son cycle (F19, l'intro, au cycle 2).
+    for (const f in etat.fonct) {
+      const fo = etat.fonct[f];
+      if (fo.zone !== "plustard" || (S.fonctionnalites[f].arriveAuCycle || 1) > etat.cycle) continue;
+      fo.zone = "idee";
+      fo.arrivee = etat.cycle;
+      etat.idees.push(f);
+      effets.push({ type: "nouvelleIdee", f: f });
+      noter(etat, "nouvelleIdee", { f: f });
+    }
     entrer(etat, "brief", effets);
     if (ev) {
       effets.push({ type: "evenement", carte: ev.carte });

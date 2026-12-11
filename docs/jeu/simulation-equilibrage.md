@@ -320,6 +320,36 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v17 : Game over passe à 1 effort (11 décembre 2026, GDD 0.55)
+
+F13 « Game over : on peut perdre » passe de 2 efforts à 1 (dans `cartes-orbit-studio.md`, que le simulateur relit) : les 5 Must font 5 efforts au lieu de 6. Étude complète (3 000 parties par profil), même graine, avec la règle 0.54 (l'intro au cycle 2) des deux côtés.
+
+| Profil | Avant (v16) | Règle 0.55 | Écart | Jouable au cycle 1 | Bugs publiés |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 222 | 1 327 | +9 % | 8 → 17 % | 2,7 → 2,6 |
+| Les élèves sérieux | 2 592 | 2 811 | +8 % | 37 → 52 % | 1,4 → 1,3 |
+| Les perfectionnistes | 2 561 | 2 771 | +8 % | 68 → 78 % | 0,2 → 0,2 |
+| Le chef de projet débordé | 1 133 | 1 181 | +4 % | 24 → 43 % | 1,7 → 1,6 |
+| Les artistes | 1 730 | 1 926 | +11 % | 13 → 27 % | 2,0 → 1,9 |
+| L'équipe experte | 2 903 | 3 131 | +8 % | 90 → 98 % | 1,3 → 1,2 |
+
+**Le cycle 1 devient nettement plus accessible, le classement ne change pas.** La durée du cycle 1 bouge à peine (de 33 à 36 minutes selon les profils) ; une classe de 6 équipes joue la partie en 135 minutes environ (p90 : 139). Meilleur score trouvé : 5 125 (plafond théorique 6 250). Comme pour la v16, le simulateur tire l'erreur de choix des Must au hasard : le gain réel pour des novices devrait être plus grand.
+
+## Étude v16 : l'intro arrive au cycle 2 (11 décembre 2026, GDD 0.54)
+
+F19 n'est plus visible au départ : elle rejoint les idées au cycle 2 (`arrivees={"F19": 2}` dans `simuler.py`). Étude complète (3 000 parties par profil), même graine.
+
+| Profil | Avant (v15) | Règle 0.54 | Écart | Jouable au cycle 1 (avant → après) |
+|---|---|---|---|---|
+| Les fonceurs | 1 233 | 1 222 | −1 % | 7 → 8 % |
+| Les élèves sérieux | 2 600 | 2 592 | 0 % | 36 → 37 % |
+| Les perfectionnistes | 2 552 | 2 561 | 0 % | 66 → 68 % |
+| Le chef de projet débordé | 1 110 | 1 133 | +2 % | 24 → 24 % |
+| Les artistes | 1 744 | 1 730 | −1 % | 14 → 13 % |
+| L'équipe experte | 2 918 | 2 903 | −1 % | 90 → 90 % |
+
+**Effet faible, classement inchangé.** Attention : le simulateur tire l'erreur de choix des Must au hasard (`must` du profil), avec la même probabilité quel que soit le nombre d'idées ; il ne mesure donc pas ce que la règle vise (moins d'équipes trompées par « Intro »). À vérifier en jouant.
+
 ## Étude v15 : un seul Pas fun au cycle 1, FB15 retirée (11 décembre 2026, GDD 0.53)
 
 Au cycle 1, une seule carte Pas fun au plus (`pasfun_max_c1=1` dans `simuler.py` : un Pas fun de trop retourne sous la pioche, on tire la carte Fun suivante) ; FB15 quitte le paquet Feedback (30 cartes). Étude complète (3 000 parties par profil), même graine. Avant la règle, avec 5 Must et 4 Pas fun sur 20 cartes Fun, environ une partie sur quatre tirait au moins 2 Pas fun au cycle 1 (calcul : 1 − P(0) − P(1) ≈ 25 %).

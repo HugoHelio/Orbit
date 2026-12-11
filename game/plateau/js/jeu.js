@@ -220,6 +220,7 @@
     TableauDeBord.afficherHeures(Plateau.jetons());
     TableauDeBord.afficherTokens(etat.tokens);
     TableauDeBord.afficherMvp(Moteur.mvp(etat), etat.versions);
+    majAppelZoneAction();
     const signalees = {};
     live().forEach((f) => { if (etat.fonct[f].signale) signalees[f] = "bug"; });
     TableauDeBord.afficherPubliees(live(), signalees, nonPubliees());
@@ -857,7 +858,9 @@
     // Une ligne par ticket : on voit toutes les idées d'un coup. Un clic sur une idée l'envoie au Backlog.
     sections.push({
       titre: t2("jeu.section.backlog", { n: etat.backlog.length, max: R.backlogPlaces }),
-      vide: t("jeu.vide.backlog"), compacte: true,
+      // Au cycle 1, la phrase sous le titre dit déjà quoi faire : pas besoin de « Le Backlog est vide ».
+      vide: etat.cycle === 1 ? undefined : t("jeu.vide.backlog"), compacte: true,
+      note: etat.cycle === 1 ? t2("jeu.note.backlog.mvp", { n: R.backlogPlaces }) : undefined,
       lignes: etat.backlog.map((id, i) => Object.assign(ligneCompacte(id), { rang: String(i + 1), boutons: [
         { texte: "↑", titre: t("jeu.b.monter"), raison: i === 0 ? " " : null, action: () => agir("ordonner", { ticket: id, place: i - 1 }) },
         { texte: t("jeu.b.auxIdees"), titre: t("jeu.b.auxIdees.titre"), raison: peut("versIdees", { ticket: id }), action: () => agir("versIdees", { ticket: id }) }
@@ -1124,6 +1127,11 @@
         c.suivant = { texte: t("jeu.suivant.prompts"), aide: t("jeu.suivant.aide.planning"), action: () => allerAuxPrompts(true) };
       }
     }
+    const vide = rienEnCours();
+    if (c.suivant && vide) {
+      c.suivant.raison = t("raison.rienEnCours." + etat.temps);
+      c.suivant.aide = t("jeu.suivant.aide." + etat.temps + ".bloque");
+    }
     if (c.suivant && coderDAbord()) {
       c.suivant.raison = t("raison.coderDAbord");
       c.suivant.aide = t("jeu.suivant.aide.build.bloque");
@@ -1139,6 +1147,17 @@
     if (etat.temps !== "build" || etat.fini) return false;
     if (etat.journal.some((j) => j.a === "coder" && j.c === etat.cycle)) return false;
     return Object.values(etat.tickets).some((tk) => tk.par === "resp" && tk.station === "build" && !Moteur.raison(etat, "coder", { ticket: tk.id }));
+  }
+
+  // Retour du 11 déc. : au Brief et au Planning, le bouton du temps suivant reste grisé tant que l'équipe n'a rien
+  // fait avancer (sinon, on passe au Build sans aucune fonctionnalité). Au Brief : tant que le Backlog est vide
+  // alors qu'il reste des idées ou du feedback ; au Planning : tant qu'aucun ticket n'est confié alors que le
+  // Backlog en a. Un ticket déjà en route (specs, Build, Test, d'un cycle précédent) suffit pour avancer.
+  function rienEnCours() {
+    if (etat.fini || !["brief", "planning"].includes(etat.temps)) return false;
+    if (Object.values(etat.tickets).some((tk) => ["prompt", "build", "test"].includes(tk.station))) return false;
+    if (etat.temps === "brief") return !etat.backlog.length && (etat.idees.length > 0 || etat.fileFeedback.length > 0);
+    return etat.backlog.length > 0;
   }
 
   // --- Le bouton « suivant » (en bas de la zone d'action) et le chrono -----------------------
@@ -1229,6 +1248,13 @@
     }
   }
 
+  // Au Brief du cycle 1, la zone d'action brille jusqu'à la première idée mise au Backlog : c'est là qu'on joue.
+  // Appelée au dessin du plateau et quand la carte de départ se ferme (le chrono se lance sans redessiner).
+  function majAppelZoneAction() {
+    document.body.classList.toggle("zone-action-appel",
+      etat.cycle === 1 && etat.temps === "brief" && !etat.backlog.length && !etat.fini && !bloque());
+  }
+
   function majDepart(forcer) {
     const carte = document.getElementById("jeu-depart");
     // À la fin du chapitre gratuit, la même place accueille la carte de fin (jusqu'à « Voir le plateau »).
@@ -1239,6 +1265,7 @@
     document.body.classList.toggle("depart-c1", montrer && etat.cycle === 1 && pageDepart === 0);
     if (!document.body.classList.contains("depart-c1")) delete document.body.dataset.zoneVue;
     carte.hidden = !montrer;
+    majAppelZoneAction();
     PanneauJeu.attendre(!bloque() ? null : !lance()
       ? { texte: t("jeu.attente.depart") }
       : { texte: t("jeu.attente.pause"), bouton: { texte: t("jeu.attente.reprendre"), action: basculerPause } });
@@ -1293,6 +1320,10 @@
       element("h2", "accueil-titre", t2("jeu.depart.titre", { min }), boite);
       element("p", "depart-intro", t("jeu.depart.intro"), boite);
       blocVera(boite);
+      // GDD 0.54 : une nouvelle idée de l'équipe arrive avec le cycle (F19 au cycle 2) ; la carte l'annonce.
+      Object.keys(etat.fonct).filter((f) => etat.fonct[f].arrivee === etat.cycle).forEach((f) => {
+        element("p", "depart-intro", t2("jeu.depart.nouvelleIdee", { nom: Plateau.nomF(f) }), boite);
+      });
     }
     boutonsDepart(boite, min, pages);
     carte.replaceChildren(boite);
