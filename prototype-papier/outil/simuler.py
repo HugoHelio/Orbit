@@ -66,6 +66,9 @@ REGLES = dict(
     # vérifier et corriger. Avec 4 heures, les 5 Must (6 efforts) laissent un développeur sans heure pour corriger.
     heures_c1=5,
     paquet_humain_c1=False,
+    # GDD 0.53 : au cycle 1, une seule carte Pas fun au plus (un Pas fun de trop retourne sous la pioche,
+    # on tire la suivante). None = l'ancienne règle (0.52) : autant de Pas fun que la pioche en donne.
+    pasfun_max_c1=1,
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -107,6 +110,7 @@ class Partie:
                   for x in FEATS}
         self.deck = list(regles.get("paquet_pix") or DECK0); rng.shuffle(self.deck); self.disc = []
         self.fdeck = list(regles.get("carte_fun") or []); rng.shuffle(self.fdeck); self.fdisc = []
+        self.pasfun_c1 = 0                      # GDD 0.53 : les Pas fun tirés au cycle 1
         self.hdeck = list(regles["paquet_humain"] or []); rng.shuffle(self.hdeck); self.hdisc = []
         # GDD 0.46 : les surprises parlent d'une version précédente (« c'était mieux avant ») : pas avant la 2e version.
         self.fbdeck = FB[:] + [dict(id=f"FS{i + 1}", type="Surprise", cible=None, requiert=[], versions_min=2)
@@ -150,12 +154,19 @@ class Partie:
                 return self.fbdeck.pop(i)
         return None
 
-    def tirer_fun(self):
-        """GDD 0.35 : la carte Fun d'une fonctionnalité finie."""
+    def tirer_fun(self, c=None):
+        """GDD 0.35 : la carte Fun d'une fonctionnalité finie. GDD 0.53 : au cycle 1, un seul Pas fun au plus."""
         if not self.fdeck:
             self.fdeck, self.fdisc = self.fdisc, []
             self.r.shuffle(self.fdeck)
         a = self.fdeck.pop() if self.fdeck else "fun"
+        maxi = self.R.get("pasfun_max_c1")
+        if c == 1 and maxi is not None and a == "pasfun" and self.pasfun_c1 >= maxi and "fun" in self.fdeck:
+            self.fdeck.insert(0, a)                     # le Pas fun de trop retourne sous la pioche
+            k = max(i for i, x in enumerate(self.fdeck) if x == "fun")
+            a = self.fdeck.pop(k)
+        if c == 1 and a == "pasfun":
+            self.pasfun_c1 += 1
         self.log["cartes_fun"] += 1; self.log["pasfun_tires"] += a == "pasfun"
         return a
 
@@ -335,7 +346,7 @@ class Partie:
             if R.get("carte_fun"):   # GDD 0.35 : une carte Fun sous chaque fonctionnalité finie
                 for f in prets:
                     if not f.get("fun"):
-                        f["fun"] = dict(c=self.tirer_fun(), k=False)
+                        f["fun"] = dict(c=self.tirer_fun(c), k=False)
             tests = 0
             for f in prets:
                 for b in f["blocks"]:

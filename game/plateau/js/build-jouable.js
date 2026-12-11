@@ -36,6 +36,8 @@
 
     const fond = h("div", "build-fond", undefined, document.body);
     const boite = h("div", "build-boite", undefined, fond);
+    // Une build qui ajoute des fonctionnalités au MVP a un panneau d'interrupteurs à gauche du jeu : la boîte s'élargit.
+    if (/[?&]f=[^&]/.test(b.page) || b.page.includes("2-update")) boite.classList.add("large");
     boite.setAttribute("role", "dialog");
     boite.setAttribute("aria-modal", "true");
     const entete = h("div", "build-entete", undefined, boite);

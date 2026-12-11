@@ -449,6 +449,25 @@
     return carte;
   }
 
+  // La carte Fun d'une fonctionnalité finie. GDD 0.53 : au cycle 1, une seule carte Pas fun au plus ;
+  // un Pas fun de trop retourne sous la pioche et l'on tire la suivante (la pioche garde ses cartes).
+  function piocherFun(etat) {
+    const max = etat.cycle === 1 ? regle(etat, "pasFunMaxCycle1") : undefined;
+    const deja = (etat.pasFunTires || {})[etat.cycle] || 0;
+    let carte = piocher(etat, "fun");
+    if (max !== undefined && deja >= max) {
+      for (let essais = etat.pioches.fun.length; carte && resultat(carte) === "pasfun" && essais > 0; essais--) {
+        etat.pioches.fun.push(carte);
+        carte = piocher(etat, "fun");
+      }
+    }
+    if (carte && resultat(carte) === "pasfun") {
+      etat.pasFunTires = etat.pasFunTires || {};
+      etat.pasFunTires[etat.cycle] = deja + 1;
+    }
+    return carte;
+  }
+
   function ajouterEffort(etat, t, qui, effets) {
     const carte = carteQualite(etat, qui, qui === "pix" && t.prompt === "detaille");
     // Sans carte (un développeur au cycle 1), l'effort est réputé vérifié.
@@ -458,7 +477,7 @@
       t.station = "test";
       // La carte Fun, sous chaque fonctionnalité finie (dès le cycle 1) ; un correctif n'en a pas.
       if (!t.correctif) {
-        const fun = piocher(etat, "fun");
+        const fun = piocherFun(etat);
         if (fun) {
           t.fun = { carte: fun, connue: false, corrigee: false };
           effets.push({ type: "carteFun", ticket: t.id, carte: fun });

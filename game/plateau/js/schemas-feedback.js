@@ -96,7 +96,6 @@
     // L'icône « Shield S » ressemble à un 5.
     FB14: (o) => { el("path", { d: "M70,26 L94,34 V58 Q94,80 70,90 Q46,80 46,58 V34 Z", class: "sch-bouclier" }, o.g); o.texte(70, 68, "S", 26); o.texte(110, 66, "=", 22); o.texte(146, 72, "5", 40, "sch-question"); },
     // Dur au début, puis trop facile : la courbe de difficulté monte puis retombe.
-    FB15: (o) => { o.trait("M24,92 H180 M24,92 V14", "sch-axe"); o.trait("M24,88 C50,20 70,18 90,40 S140,86 178,84", "sch-courbe"); o.fleche(60, 98, 170, 30, "sch-souhait"); },
     // Les graphismes sont vraiment cool.
     FB16: (o) => { o.etoiles(26, 7); o.grille(46, 22, 7, 2, 18, 6); o.vaisseau(100, 90); o.explosion(160, 70, 9); o.ok(30, 84); },
     // Différents types d'aliens.

@@ -8,6 +8,8 @@
   --build-accent: #ffb701;
   --build-sur-accent: #0d2329;
   --build-voile: rgba(5, 8, 13, 0.78);
+  --build-pasfun: #c79bff;
+  --build-cadre: #e8edf2;
 }
 
 html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(--build-texte); font-family: "Inter", system-ui, sans-serif; }
@@ -16,6 +18,9 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 /* L'écran du jeu garde ses proportions (680 × 600) et occupe la place disponible. */
 .build-ecran { position: relative; height: calc(100% - 40px); aspect-ratio: 680 / 600; max-width: 100%; }
 .build-ecran canvas { display: block; width: 100%; height: 100%; }
+/* Le cadre autour de l'écran du jeu, toujours là (avant, seul le focus du canvas le dessinait, après « Rejouer »). */
+.build-ecran { outline: 2px solid var(--build-cadre); outline-offset: 0; }
+.build-ecran canvas:focus { outline: none; }
 
 /* Le compte à rebours (3, 2, 1) avant que les aliens tirent. */
 .build-compte { position: absolute; left: 50%; top: 45%; width: 22%; transform: translate(-50%, -50%); pointer-events: none; display: none; }
@@ -34,3 +39,65 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 }
 
 .build-controles { margin: 0; font-size: 14px; color: var(--build-texte-doux); }
+
+/* --- Les écrans par-dessus le jeu : l'intro (F19), le choix du vaisseau (F01), la victoire (F16) --- */
+.build-voile {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 32px; text-align: center; background: var(--build-voile);
+}
+.build-voile[hidden] { display: none; }
+.build-voile p { margin: 0; }
+.build-intro-titre { font-size: 30px; font-weight: 900; color: var(--build-accent); letter-spacing: 0.02em; }
+.build-intro-texte { max-width: 460px; font-size: 17px; line-height: 1.5; }
+.build-intro-passer { font-size: 13px; color: var(--build-texte-doux); }
+.build-choix-rangee { display: flex; gap: 12px; }
+.build-choix-vaisseau {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 150px; padding: 14px 10px;
+  border: 2px solid var(--build-texte-doux); border-radius: 14px; cursor: pointer;
+  background: transparent; color: var(--build-texte); font: 600 13px "Inter", system-ui, sans-serif;
+}
+.build-choix-vaisseau strong { font-size: 17px; }
+.build-choix-vaisseau:hover, .build-choix-vaisseau.choisi { border-color: var(--build-accent); }
+.build-choix-touche {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--build-accent); color: var(--build-sur-accent); font-weight: 900;
+}
+.build-victoire { background: transparent; }
+.build-victoire-titre { font-size: 44px; font-weight: 900; color: var(--build-accent); text-shadow: 0 0 24px var(--build-accent); }
+.build-victoire-etoiles { font-size: 34px; letter-spacing: 0.2em; color: var(--build-accent); }
+.build-victoire-texte { font-size: 18px; font-weight: 700; }
+.build-victoire.plate { background: var(--build-voile); }
+.build-victoire.plate .build-victoire-titre { font-size: 20px; font-weight: 600; color: var(--build-texte); text-shadow: none; }
+.build-victoire [hidden] { display: none; }
+.build-victoire button {
+  padding: 10px 22px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--build-accent); color: var(--build-sur-accent); font: 800 16px "Inter", system-ui, sans-serif;
+}
+
+/* --- Les interrupteurs : les fonctionnalités publiées en plus du MVP, On ou Off --- */
+.avec-interrupteurs .build { flex-direction: row; gap: 20px; padding: 0 16px; box-sizing: border-box; }
+.build-colonne { height: 100%; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.build-interrupteurs { flex: 0 0 230px; max-height: 100%; overflow: auto; font-size: 13px; }
+.build-interrupteurs-titre { margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--build-accent); }
+.build-interrupteurs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.build-interrupteur { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.build-interrupteur input { position: absolute; opacity: 0; pointer-events: none; }
+.build-interrupteur-curseur {
+  flex: none; position: relative; width: 34px; height: 20px; border-radius: 999px;
+  background: var(--build-texte-doux); transition: background 0.2s;
+}
+.build-interrupteur-curseur::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--build-fond); transition: transform 0.2s;
+}
+.build-interrupteur input:checked + .build-interrupteur-curseur { background: var(--build-accent); }
+.build-interrupteur input:checked + .build-interrupteur-curseur::after { transform: translateX(14px); }
+.build-interrupteur input:focus-visible + .build-interrupteur-curseur { outline: 2px solid var(--build-texte); outline-offset: 2px; }
+.build-interrupteur-texte { display: flex; flex-wrap: wrap; gap: 0 6px; line-height: 1.3; }
+.build-interrupteur-id { font-weight: 800; color: var(--build-accent); }
+.build-interrupteur-pasfun, .build-interrupteur-note { flex-basis: 100%; font-size: 11.5px; color: var(--build-texte-doux); }
+.build-interrupteur-pasfun { color: var(--build-pasfun); }
+.build-interrupteur.absent { cursor: default; opacity: 0.55; }
+/* À côté du panneau, l'écran du jeu garde ses proportions : sa largeur suit la hauteur disponible. */
+.avec-interrupteurs .build-ecran { height: auto; width: min(100%, calc((100vh - 56px) * 680 / 600)); }
+.avec-interrupteurs .build-controles { text-align: center; }

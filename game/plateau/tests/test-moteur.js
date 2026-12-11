@@ -170,6 +170,24 @@ console.log("1 quater. Un Pas fun publié sans test : la carte Feedback qui le s
   egal([tri.cible, tri.issue, tri.pourquoi], ["F13", "correctif", [{ carte: "FN20", type: "pasfun" }]], "la carte Feedback dit pourquoi");
 }
 
+// ------------------------------------------------------------------ 1 quinquies. un seul Pas fun au cycle 1 (GDD 0.53)
+console.log("1 quinquies. Au cycle 1, une seule carte Pas fun au plus");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 6 });
+  dessus(e, "pix", ["T01", "T02", "T03"]);
+  dessus(e, "fun", ["FN17", "FN18", "FN01", "FN02", "FN03", "FN04"]);
+  for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(e, "versBacklog", { f });
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F02", par: "pix" });
+  faire(e, "assigner", { ticket: "F13", par: "pix" });
+  for (const f of ["F07", "F09", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  faire(e, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
+  faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
+  faire(e, "passer");
+  egal([e.tickets.F02.fun.carte, e.tickets.F13.fun.carte], ["FN17", "FN01"], "le 2e Pas fun est passé : F13 reçoit la carte suivante");
+  egal(e.pioches.fun[e.pioches.fun.length - 1], "FN18", "le Pas fun de trop est retourné sous la pioche");
+}
+
 // ------------------------------------------------------------------ 2. le MVP cassé, puis réparé
 console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0.49)");
 {
@@ -326,6 +344,7 @@ console.log("4. 2 000 parties au hasard");
     parties++;
     maxScore = Math.max(maxScore, e.score);
     if (e.historique.some((h) => h.mvp)) avecMvp++;
+    vrai(((e.pasFunTires || {})[1] || 0) <= 1, `partie ${g} : un seul Pas fun au plus au cycle 1`);
     // Le score affiché est toujours gamers × note, et les gamers suivent les étoiles publiées.
     egal(e.score, Math.round(e.gamers * e.note), `partie ${g} : score = gamers × note`);
     egal(e.gamers, Moteur.gamersSiPublie(e), `partie ${g} : gamers recalculés`);

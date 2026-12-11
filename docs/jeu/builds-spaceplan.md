@@ -142,6 +142,33 @@ Une fonctionnalité publiée dont la dépendance manque **compte au score mais n
 2. **Les builds sont linéaires, les équipes d'Orbit ne le sont pas.** D'où une base par chapitre avec des interrupteurs (ci-dessus).
 3. **Pour le prototype papier**, pas besoin de code : l'animateur montre la démo la plus proche (MVP, Mise à jour, Alpha ou Beta) selon la règle « quelle base montrer ».
 
+## La build du jeu, selon les choix de l'équipe (11 déc. 2026)
+
+Dans le jeu (`game/plateau/jeu.html`), la build jouable n'est plus une build fixe : à chaque Review, elle contient **les fonctionnalités que l'équipe a publiées**, et chacune joue **son Pas fun** s'il est parti avec elle. Le moteur commun (`game/spaceplan-builds/star-squadron.js`) reçoit la liste dans l'adresse de la page du MVP : `1-mvp/index.html?f=F03,F12&pasfun=F12`.
+
+Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font dans la build :
+
+| Id | Fonctionnalité | Fun | Pas fun (la phrase de sa carte) |
+|---|---|---|---|
+| F01 | 3 types de vaisseaux | Choix avant la partie : Éclaireur (rapide, petit), Chasseur, Croiseur (lent, large) | Les trois se pilotent exactement pareil |
+| F03 | Boucliers (vies) | 3 boucliers ; touché, le vaisseau clignote et en perd un | 9 boucliers : on ne craint plus rien |
+| F04 | 3 puissances de feu | Touches 1, 2, 3 : un, deux ou trois canons | Le nombre change, un seul missile part |
+| F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | L'alien disparaît, rien d'autre |
+| F08 | Réglage de la difficulté | Les aliens vont plus vite et tirent plus souvent, vague après vague et avec le temps | Ils tirent moins, et ça ne monte jamais |
+| F10 | Grille qui descend | Un cran à chaque bord | Un cran minuscule : aucune menace |
+| F11 | Grille jusqu'aux bords | La grille va jusqu'aux bords quand un côté est vidé | Elle avance par à-coups |
+| F12 | Nouvelles vagues | Une grille vidée, et la vague suivante arrive, plus grande | Chaque vague est identique |
+| F14 | Système de score | Score en haut à droite ; les aliens du haut rapportent plus, « +30 » s'envole | Tous les aliens rapportent pareil |
+| F15 | Types de missiles | Les missiles des aliens deviennent un trait vert | Presque la même couleur que les nôtres |
+| F16 | Victoire et récompense | Après la 3e vague (la 1re sans F12) : « Victoire ! », étoiles, score, confettis | « Gagné. », rien de plus |
+| F17 | Explosions | 16 éclats qui jaillissent | 4 éclats minuscules (la démo) |
+| F18 | Fond étoilé défilant | Étoiles qui descendent lentement | Elles filent et scintillent |
+| F19 | Intro : SpaceTron | Une phrase, Espace pour passer, une fois | Trois paragraphes, 14 s, impossible à passer, à chaque partie |
+
+F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau, grisée, « Pas encore dans cette build ». Les bugs mineurs publiés ne changent pas encore la build, et le bug de F06 du MVP reste.
+
+**Les interrupteurs :** dès qu'une fonctionnalité s'ajoute au MVP, un panneau à gauche du jeu les liste, chacune avec un interrupteur On / Off ; en éteindre une relance la partie sans elle. Une fonctionnalité éteinte à la Release n'est pas publiée : elle n'est pas dans la build.
+
 ## À décider
 
 - Vérifier les droits : le code et les visuels de SpacePlan appartiennent à Helioso, mais certains visuels ont été générés par IA (même passe de vérification que pour les portraits).

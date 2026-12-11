@@ -1423,6 +1423,7 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
   height: min(92vh, 860px); aspect-ratio: 680 / 700; max-width: 96vw; display: flex; flex-direction: column;
   border-radius: 18px; overflow: hidden; background: var(--surface); border: 3px solid var(--accent); box-shadow: var(--ombre);
 }
+.build-boite.large { aspect-ratio: 960 / 700; }
 .build-entete { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 .build-entete .logo-jeu { width: 130px; height: auto; }
 .build-version { font-weight: 800; font-size: 15px; }

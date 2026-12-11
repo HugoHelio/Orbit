@@ -30,7 +30,7 @@ window.VITRINE = {
   ideesCachees: ["F08", "F11", "F15", "F20"],
 
   // Les cartes Feedback qui attendent d'être triées (file Feedback → Backlog), la plus ancienne d'abord.
-  fileFeedback: ["FB15", "FB05", "FB09"],
+  fileFeedback: ["FB10", "FB05", "FB09"],
 
   // Remplissage des files d'attente.
   files: { "prompt-build": 1, "build-test": 2 },

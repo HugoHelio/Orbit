@@ -1,56 +1,78 @@
-// Star Squadron, le moteur des builds jouables de la démo : le jeu tel que l'équipe le publie à chaque fin de cycle.
+// Star Squadron, le moteur des builds jouables : le jeu tel que l'équipe le publie à chaque fin de cycle.
 // Repris du prototype de SpacePlan (SP-C14-Proto-SpacePlan-Playtest, sous licence Helioso) :
 // le gameplay est le même ; on a seulement retiré la plateforme SpacePlan autour (menus, résultats du playtest).
 // Le fichier d'origine reste dans l'historique git (game/spaceplan-builds/1-mvp/game.js, commit 51b04bc).
 //
-// Chaque build (son index.html) dit quelles fonctionnalités publiées elle ajoute au MVP :
-//   window.BUILD = { f: ["F17", "F18"] }   (sans BUILD, ou f vide : le MVP seul)
-// On peut aussi les passer dans l'adresse, pour essayer : index.html?f=F17,F18
+// Chaque build (son index.html) dit quelles fonctionnalités publiées elle ajoute au MVP, et lesquelles
+// sont parties avec leur Pas fun (la carte Fun « Pas fun » sous le ticket, GDD 0.35) :
+//   window.BUILD = { f: ["F17", "F18"], pasfun: ["F17"] }   (sans BUILD, ou f vide : le MVP seul)
+// On peut aussi les passer dans l'adresse : index.html?f=F03,F12&pasfun=F12
+// Le jeu (game/plateau/js/jeu.js) ouvre la page du MVP avec les fonctionnalités que l'équipe a publiées.
+// Dès qu'il y a une fonctionnalité en plus du MVP, un panneau d'interrupteurs (On / Off) permet de les éteindre
+// une à une, pour sentir ce que chacune apporte.
 //
-// --- 1-mvp : le MVP, fin du cycle 1 de la démo ---
-// Les 5 Must publiés au cycle 1 (js/script-demo.js du plateau) :
-//   F02 Affichage du vaisseau · F07 Contrôles du vaisseau · F09 Grille d'aliens
+// --- 1-mvp : le MVP, fin du cycle 1 ---
+// Les 5 Must : F02 Affichage du vaisseau · F07 Contrôles du vaisseau · F09 Grille d'aliens
 //   F06 Collision missile / alien ou vaisseau · F13 Game over : on peut perdre
-// Ses défauts sont voulus : ce sont ceux que les gamers signalent au Brief du cycle 2 de la démo.
+// Ses défauts sont voulus : ce sont ceux que les gamers signalent au Brief du cycle 2.
 //   FB02 (bug de F06) : la boîte de collision des aliens est plus petite que l'alien : un tir sur son bord le traverse.
 //   FB18 (idée F17)  : pas d'explosions. Quand on touche un alien ou qu'on est touché, il disparaît, c'est tout.
 //   FB19 (idée F18)  : l'espace est statique, un fond noir sans étoiles.
-//   Et d'autres, que la démo ne tire pas encore mais que le joueur sentira :
+//   Et d'autres, que le joueur sentira :
 //   on tire sans arrêt en gardant Espace enfoncé (chaque répétition de la touche tire un missile) ;
 //   les missiles des aliens et les nôtres ont la même couleur (FB12, F15) ;
 //   la grille ne va pas jusqu'aux bords quand on tue les aliens d'un côté (F11) ;
 //   la boîte de collision du vaisseau est trop large (FB01) ;
 //   pas de score (F14), pas de victoire (F16), pas de nouvelle vague avant longtemps (F12).
 //
-// --- 2-update : la première mise à jour, fin du cycle 2 de la démo ---
-// Le MVP + les deux fonctionnalités publiées au cycle 2 :
-//   F17 Explosions (codée par PIX), publiée avec son Pas fun FN17 (sa carte Fun) : « Les explosions sont trop discrètes » :
-//       toutes petites, trop peu de particules, trop lentes.
-//   F18 Fond étoilé défilant (codée à la main par le designer) : sans défaut.
-// Ce qui ne change pas, comme dans la démo : le bug de F06 reste (son correctif attend le cycle 3) ;
-// la grille ne descend pas (F10 n'est pas finie) ; les missiles ont la même couleur (FB12, tirée à la fin du cycle 2) ;
-// on tire toujours sans arrêt. Pas de crash quand plusieurs aliens explosent : le bug bloquant de F17 a été corrigé avant la Release.
+// --- 2-update : la première mise à jour de la démo, fin du cycle 2 ---
+// Le MVP + F17 Explosions, publiée avec son Pas fun FN17 (« trop discrètes »), et F18 Fond étoilé défilant.
+//
+// --- Les fonctionnalités du cycle 2 (11 déc. 2026) ---
+// Ce qu'une équipe peut publier au cycle 2 : les idées de l'équipe qui restent après le MVP (F01, F03, F04, F05,
+// F10, F12, F19) et les idées de gamers que les cartes Feedback révèlent (F08, F11, F14, F15, F16, F17, F18).
+// Chacune a sa version « Pas fun », qui joue la phrase de sa carte (carte.phrase.pasfun.Fxx du scénario).
+// F20 (le combat de boss) n'est pas encore là : 3 efforts, une idée de gamer qui arrive tard.
+// Les bugs mineurs publiés ne changent pas encore la build ; le bug de F06 du MVP reste.
 
 (function () {
-  // --- Les textes : ceux du fichier du scénario (clés « build. »), dans la langue de l'adresse (?lang=en) ---
+  // --- Les textes : ceux du fichier du scénario (clés « build. » et « f. »), dans la langue de l'adresse (?lang=en) ---
   const S = window.SCENARIO;
-  const langue = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
+  const adresse = new URLSearchParams(location.search);
+  const langue = adresse.get("lang") === "en" ? "en" : "fr";
   const t = (cle) => (S.textes[langue] || {})[cle] || S.textes.fr[cle] || "";
+  const t2 = (cle, v) => Object.entries(v).reduce((x, [k, val]) => x.split("{" + k + "}").join(val), t(cle));
   document.documentElement.lang = langue;
   document.querySelectorAll("[data-texte]").forEach((e) => (e.textContent = t(e.dataset.texte)));
 
-  // --- Les fonctionnalités publiées en plus du MVP (les interrupteurs) ---
-  const dansAdresse = new URLSearchParams(location.search).get("f");
-  const publiees = new Set(dansAdresse !== null ? dansAdresse.split(",").filter(Boolean) : ((window.BUILD || {}).f || []));
-  const avec = (f) => publiees.has(f);
+  // --- Les fonctionnalités publiées en plus du MVP (et les interrupteurs) ---
+  // Celles que ce moteur sait jouer ; une autre, publiée, apparaît dans le panneau comme « pas encore dans la build ».
+  const SAIT = ["F01", "F03", "F04", "F05", "F08", "F10", "F11", "F12", "F14", "F15", "F16", "F17", "F18", "F19"];
+  const liste = (nom) => {
+    const v = adresse.get(nom);
+    return v !== null ? v.split(",").filter(Boolean) : ((window.BUILD || {})[nom] || []);
+  };
+  const publiees = liste("f");
+  const pasFun = new Set(liste("pasfun"));
+  const actives = new Set(publiees.filter((f) => SAIT.includes(f)));
+  const avec = (f) => actives.has(f);
+  const fun = (f) => avec(f) && !pasFun.has(f);      // la fonctionnalité est là, et elle est fun
 
   // --- Les couleurs du jeu (son dessin, pas l'interface d'Orbit) ---
   const ART = {
     fond: "black",
     vaisseau: "red",
+    vaisseaux: { eclaireur: "#ff5c5c", chasseur: "red", croiseur: "#b80000" },   // F01
     alien: "rgb(4, 236, 62)",
     etoile: "white",
-    missile: "orange"        // le même pour tout le monde : les types de missiles (F15) viendront plus tard
+    missile: "orange",          // le missile du vaisseau (et, sans F15, celui des aliens aussi)
+    missileAlien: "#b6ff3b",    // F15 : le trait vert des aliens
+    missileAlienTerne: "#ff9a1f",   // F15 Pas fun : presque la même couleur que les nôtres
+    hud: "#e8edf2",
+    hudDoux: "#8a96a3",
+    bouclier: "#3fd8ff",        // F03
+    points: "#ffd84d",          // F14
+    confettis: ["#ffd84d", "#3fd8ff", "#ff5c5c", "#b6ff3b", "#ffffff"]   // F16
   };
 
   const canvas = document.getElementById("jeu");
@@ -58,12 +80,23 @@
   canvas.width = 680;
   canvas.height = 600;
 
+  // --- F01 : les trois vaisseaux (en Pas fun, ils se pilotent exactement pareil) ---
+  const VAISSEAUX = {
+    eclaireur: { largeur: 46, vitesse: 10 },
+    chasseur: { largeur: 64, vitesse: 7 },
+    croiseur: { largeur: 86, vitesse: 4.5 }
+  };
+  let modele = "chasseur";
+
   // --- Les objets du jeu ---
 
-  // F02 : le vaisseau, un triangle rouge.
+  // F02 : le vaisseau, un triangle rouge (sa largeur et sa vitesse dépendent du modèle choisi, F01).
   class Player {
     constructor() {
-      this.width = 64;
+      const m = fun("F01") ? VAISSEAUX[modele] : VAISSEAUX.chasseur;
+      this.width = m.largeur;
+      this.vitesse = m.vitesse;
+      this.couleur = avec("F01") ? ART.vaisseaux[modele] : ART.vaisseau;
       this.height = 60;
       this.position = { x: canvas.width / 2, y: canvas.height - 50 };
       this.velocity = { x: 0, y: 0 };
@@ -72,10 +105,13 @@
     draw() {
       c.save();
       c.globalAlpha = this.opacity;
-      c.fillStyle = ART.vaisseau;
+      // F03 : touché, le vaisseau clignote le temps de son invulnérabilité.
+      if (invulnerable > 0 && Math.floor(invulnerable / 6) % 2) c.globalAlpha = 0.25;
+      c.fillStyle = this.couleur;
+      const d = this.width / 2;
       c.beginPath();
-      c.moveTo(this.position.x - 32, this.position.y + 30);
-      c.lineTo(this.position.x + 32, this.position.y + 30);
+      c.moveTo(this.position.x - d, this.position.y + 30);
+      c.lineTo(this.position.x + d, this.position.y + 30);
       c.lineTo(this.position.x, this.position.y - 30);
       c.closePath();
       c.fill();
@@ -87,17 +123,23 @@
     }
   }
 
-  // Un missile, du vaisseau ou d'un alien : un rond orange (les mêmes pour les deux camps).
+  // Un missile : un rond orange. F15 : ceux des aliens deviennent un trait vert (Pas fun : un rond presque orange).
   class Projectile {
-    constructor({ position, velocity }) {
+    constructor({ position, velocity, alien }) {
       this.position = position;
       this.velocity = velocity;
       this.radius = 5;
+      this.alien = !!alien;
     }
     draw() {
+      if (this.alien && fun("F15")) {
+        c.fillStyle = ART.missileAlien;
+        c.fillRect(this.position.x - 2, this.position.y - 9, 4, 18);
+        return;
+      }
       c.beginPath();
       c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
-      c.fillStyle = ART.missile;
+      c.fillStyle = this.alien && avec("F15") ? ART.missileAlienTerne : ART.missile;
       c.fill();
     }
     update() {
@@ -107,11 +149,12 @@
     }
   }
 
-  // F09 : un alien, un rond vert.
+  // F09 : un alien, un rond vert. F14 : il rapporte des points (plus haut dans la grille, plus de points).
   class Invader {
-    constructor({ position }) {
+    constructor({ position, points }) {
       this.position = { x: position.x, y: position.y };
       this.radius = 36;
+      this.points = points;
     }
     draw() {
       c.fillStyle = ART.alien;
@@ -127,37 +170,68 @@
     shoot(invaderProjectiles) {
       invaderProjectiles.push(new Projectile({
         position: { x: this.position.x, y: this.position.y + this.radius },
-        velocity: { x: 0, y: 3 }
+        velocity: { x: 0, y: 3 + (fun("F08") ? niveau() * 0.3 : 0) },
+        alien: true
       }));
     }
   }
 
   // F09 : la grille, 4 aliens sur 2 rangs (8 aliens), qui va et vient de gauche à droite.
   // (11 déc. 2026 : 3 aliens sur un rang ne faisaient pas une grille.)
-  // Elle ne descend pas (F10) et garde sa largeur quand des aliens meurent (F11).
+  // F12 : chaque vague est plus grande (Pas fun : toutes identiques). F10 : elle descend à chaque bord.
+  // F11 : elle va jusqu'aux bords quand des aliens meurent sur un côté (Pas fun : par à-coups).
   class Grid {
-    constructor() {
+    constructor(numero) {
       this.position = { x: 0, y: 0 };
-      this.velocity = { x: 3, y: 0 };
+      this.velocity = { x: 3 + (fun("F08") ? niveau() * 0.5 : 0), y: 0 };
+      this.pas = { x: 0, y: 0 };            // le déplacement de cette image (les aliens le suivent)
+      this.attente = 0;                     // F11 Pas fun : les images accumulées avant l'à-coup
       this.invaders = [];
-      const columns = 4, rows = 2;
+      const grandir = fun("F12") ? numero - 1 : 0;
+      const columns = Math.min(4 + Math.ceil(grandir / 2), 6), rows = Math.min(2 + Math.floor(grandir / 2), 4);
       this.width = columns * 92;
       for (let x = 0; x < columns; x++) {
         for (let y = 0; y < rows; y++) {
-          this.invaders.push(new Invader({ position: { x: x * 92 + 36, y: y * 92 + 46 } }));
+          const points = fun("F14") ? (rows - y) * 10 : 10;
+          // Avec un tableau de bord en haut (boucliers, vague, score), la grille commence un peu plus bas.
+          const haut = avec("F03") || avec("F12") || avec("F14") ? 34 : 0;
+          this.invaders.push(new Invader({ position: { x: x * 92 + 36, y: y * 92 + 46 + haut }, points }));
         }
       }
     }
-    update() {
-      this.position.x += this.velocity.x;
-      this.position.y += this.velocity.y;
-      if (this.position.x + this.width - 20 >= canvas.width || this.position.x <= 2) {
-        this.velocity.x = -this.velocity.x;
+    // Les bords de la grille : ceux de ses aliens vivants (F11), ou sa largeur de départ (le MVP).
+    bords() {
+      if (avec("F11") && this.invaders.length) {
+        const xs = this.invaders.map((i) => i.position.x);
+        return { gauche: Math.min(...xs) - 36, droite: Math.max(...xs) + 36 };
       }
+      return { gauche: this.position.x - 2, droite: this.position.x + this.width - 20 };
+    }
+    update() {
+      let dx = this.velocity.x, dy = 0;
+      // F11 Pas fun : la grille avance par à-coups (toutes les 10 images, d'un grand pas).
+      if (avec("F11") && !fun("F11")) {
+        this.attente++;
+        if (this.attente < 10) dx = 0;
+        else { dx *= 10; this.attente = 0; }
+      }
+      const b = this.bords();
+      if (b.droite + dx >= canvas.width || b.gauche + dx <= 0) {
+        this.velocity.x = -this.velocity.x;
+        dx = -dx;
+        // F10 : la grille descend d'un cran à chaque bord (Pas fun : de si peu qu'on ne la voit pas descendre).
+        if (avec("F10")) dy = fun("F10") ? 26 : 3;
+        // Elle s'arrête au-dessus du vaisseau (sans F05, les aliens ne peuvent pas le toucher).
+        const bas = Math.max(...this.invaders.map((i) => i.position.y + i.radius), 0);
+        if (!avec("F05") && bas + dy > player.position.y - 40) dy = 0;
+      }
+      this.pas = { x: dx, y: dy };
+      this.position.x += dx;
+      this.position.y += dy;
     }
   }
 
-  // F17 et F18 : une particule (un éclat d'explosion, ou une étoile du fond).
+  // F17 et F18 : une particule (un éclat d'explosion, une étoile du fond, un confetti de la victoire).
   class Particle {
     constructor({ position, velocity, radius, color, fades, fondu }) {
       this.position = position;
@@ -170,7 +244,7 @@
     }
     draw() {
       c.save();
-      c.globalAlpha = this.opacity;
+      c.globalAlpha = Math.max(0, this.opacity);
       c.beginPath();
       c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
       c.fillStyle = this.color;
@@ -186,12 +260,14 @@
   }
 
   // F18 : 85 étoiles qui descendent lentement ; arrivées en bas, elles repartent d'en haut.
+  // Pas fun : elles filent à toute vitesse et scintillent (« on en a mal aux yeux »).
   function creerEtoiles() {
     const etoiles = [];
+    const vite = !fun("F18");
     for (let i = 0; i < 85; i++) {
       etoiles.push(new Particle({
         position: { x: Math.random() * canvas.width, y: Math.random() * canvas.height },
-        velocity: { x: 0, y: 0.3 },
+        velocity: { x: 0, y: vite ? 6 + Math.random() * 6 : 0.3 },
         radius: Math.random() * 2,
         color: ART.etoile
       }));
@@ -199,27 +275,39 @@
     return etoiles;
   }
 
-  // F17, avec son Pas fun FN17 (« trop discrètes ») : 4 éclats seulement (14 dans SpacePlan),
-  // minuscules, qui s'écartent à peine et s'éteignent lentement : une petite tache qui traîne, sans impact.
+  // F17 : les explosions. Fun : 16 éclats qui jaillissent et s'éteignent vite.
+  // Pas fun (FN17, « trop discrètes ») : 4 éclats minuscules, qui s'écartent à peine et traînent.
   function exploser(objet, couleur) {
     if (!avec("F17")) return;      // dans le MVP : rien ne se passe (FB18)
-    for (let i = 0; i < 4; i++) {
+    const belle = fun("F17");
+    for (let i = 0; i < (belle ? 16 : 4); i++) {
       eclats.push(new Particle({
         position: { x: objet.position.x, y: objet.position.y },
-        velocity: { x: (Math.random() - 0.5) * 0.5, y: (Math.random() - 0.5) * 0.5 },
-        radius: Math.random() * 1.2 + 0.6,
+        velocity: belle
+          ? { x: (Math.random() - 0.5) * 6, y: (Math.random() - 0.5) * 6 }
+          : { x: (Math.random() - 0.5) * 0.5, y: (Math.random() - 0.5) * 0.5 },
+        radius: belle ? Math.random() * 3 + 1.5 : Math.random() * 1.2 + 0.6,
         color: couleur,
         fades: true,
-        fondu: 0.006
+        fondu: belle ? 0.025 : 0.006
       }));
     }
   }
 
   // --- L'état d'une partie ---
   let player, projectiles, invaderProjectiles, grids, frames, randomInterval, game, gameStarted;
-  let eclats = [];                                   // F17 : les éclats des explosions
-  const etoiles = avec("F18") ? creerEtoiles() : []; // F18 : le fond étoilé (gardé d'une partie à l'autre)
+  let eclats = [];             // F17 : les éclats des explosions
+  let etoiles = [];            // F18 : le fond étoilé
+  let vies = 1, invulnerable = 0;          // F03
+  let canons = 1;                          // F04
+  let score = 0, gains = [];               // F14 : le score, et les « +30 » qui s'envolent
+  let vague = 1, pause = 0, banniere = 0;  // F12 : la vague en cours, l'attente avant la suivante, son annonce
+  let images = 0;                          // F08 : le temps de jeu (en images)
+  let introVue = false;                    // F19 : l'intro, une fois par session (Pas fun : à chaque partie)
   const keys = { gauche: false, droite: false };
+
+  // F08 : le niveau de difficulté monte avec les vagues (F12) et avec le temps (toutes les 25 secondes).
+  function niveau() { return (avec("F12") ? vague - 1 : 0) + Math.floor(images / (60 * 25)); }
 
   function retirer(liste, objet) {
     const k = liste.indexOf(objet);
@@ -239,8 +327,123 @@
   // F06 : un missile alien touche le vaisseau dans tout le rectangle autour du triangle (trop large : FB01).
   function toucheVaisseau(p) {
     return p.position.y + p.radius >= player.position.y - 30 &&
-           p.position.x + p.radius >= player.position.x - 32 &&
+           p.position.y - p.radius <= player.position.y + 30 &&
+           p.position.x + p.radius >= player.position.x - player.width / 2 &&
            p.position.x <= player.position.x + player.width / 2;
+  }
+
+  // F05 : un alien touche le vaisseau (le rond de l'alien entre dans le rectangle du vaisseau).
+  function alienTouche(invader) {
+    const x = Math.max(player.position.x - player.width / 2, Math.min(invader.position.x, player.position.x + player.width / 2));
+    const y = Math.max(player.position.y - 30, Math.min(invader.position.y, player.position.y + 30));
+    return Math.hypot(invader.position.x - x, invader.position.y - y) < invader.radius;
+  }
+
+  // Le vaisseau est touché. F03 : il perd un bouclier et clignote ; sans bouclier, c'est la défaite (F13).
+  function touche() {
+    if (game.over || invulnerable > 0) return;
+    if (avec("F03") && vies > 1) {
+      vies--;
+      invulnerable = 90;
+      exploser(player, ART.bouclier);
+      return;
+    }
+    vies = 0;
+    exploser(player, player.couleur);
+    player.opacity = 0;
+    game.over = true;
+    setTimeout(() => {
+      game.active = false;
+      document.getElementById("build-perdu").hidden = false;
+      document.getElementById("build-rejouer").focus();
+    }, 700);
+  }
+
+  // F16 : la victoire. Fun : un écran de victoire, des étoiles, le score, des confettis.
+  // Pas fun (« tombe à plat ») : un simple message, aucune récompense.
+  function gagner() {
+    game.over = true;
+    const belle = fun("F16");
+    if (belle) {
+      for (let i = 0; i < 120; i++) {
+        eclats.push(new Particle({
+          position: { x: canvas.width / 2, y: canvas.height / 2 },
+          velocity: { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.8) * 10 },
+          radius: Math.random() * 3 + 2,
+          color: ART.confettis[i % ART.confettis.length], fades: true, fondu: 0.008
+        }));
+      }
+    }
+    setTimeout(() => {
+      game.active = belle;      // les confettis continuent de tomber derrière l'écran de victoire
+      const v = ecranVictoire;
+      v.classList.toggle("plate", !belle);
+      v.querySelector(".build-victoire-titre").textContent = t(belle ? "build.victoire.titre" : "build.victoire.plate");
+      v.querySelector(".build-victoire-etoiles").hidden = !belle;
+      const texte = v.querySelector(".build-victoire-texte");
+      texte.hidden = !belle;
+      texte.textContent = avec("F14") ? t2("build.victoire.score", { score }) : t("build.victoire.texte");
+      v.hidden = false;
+      v.querySelector("button").focus();
+    }, belle ? 400 : 200);
+  }
+
+  // Le vaisseau tire. F04 : 1, 2 ou 3 canons (Pas fun : un seul missile part, quel que soit le nombre de canons).
+  function tirer() {
+    const y = player.position.y - 37;
+    const n = fun("F04") ? canons : 1;
+    const ecarts = n === 1 ? [0] : n === 2 ? [-14, 14] : [-20, 0, 20];
+    ecarts.forEach((dx) => projectiles.push(new Projectile({
+      position: { x: player.position.x + dx, y },
+      velocity: { x: n === 3 ? dx / 20 : 0, y: -4 }
+    })));
+  }
+
+  // Le tableau de bord du jeu, dans le canvas : boucliers (F03), score (F14), vague (F12), canons (F04).
+  function hud() {
+    c.save();
+    c.font = "700 17px Inter, system-ui, sans-serif";
+    c.textBaseline = "top";
+    if (avec("F03")) {
+      for (let i = 0; i < Math.max(vies, 0); i++) {
+        c.fillStyle = ART.bouclier;
+        c.beginPath();
+        c.arc(22 + i * 24, 22, 8, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+    if (avec("F14")) {
+      c.fillStyle = ART.hud;
+      c.textAlign = "right";
+      c.fillText(t2("build.hud.score", { score }), canvas.width - 14, 12);
+    }
+    if (avec("F12")) {
+      c.fillStyle = ART.hudDoux;
+      c.textAlign = "center";
+      c.fillText(t2("build.hud.vague", { n: vague }), canvas.width / 2, 12);
+    }
+    if (avec("F04")) {
+      c.fillStyle = ART.hudDoux;
+      c.textAlign = "left";
+      c.fillText(t2("build.hud.canons", { n: canons }), 14, canvas.height - 28);
+    }
+    // F12 : l'annonce d'une nouvelle vague.
+    if (banniere > 0) {
+      c.globalAlpha = Math.min(1, banniere / 30);
+      c.fillStyle = ART.hud;
+      c.textAlign = "center";
+      c.font = "900 40px Inter, system-ui, sans-serif";
+      c.fillText(t2("build.hud.vague", { n: vague }), canvas.width / 2, canvas.height / 2 - 40);
+    }
+    // F14 : les points gagnés s'envolent au-dessus de l'alien.
+    c.font = "800 18px Inter, system-ui, sans-serif";
+    c.textAlign = "center";
+    gains.forEach((g) => {
+      c.globalAlpha = Math.max(0, g.vie / 50);
+      c.fillStyle = ART.points;
+      c.fillText("+" + g.points, g.x, g.y);
+    });
+    c.restore();
   }
 
   // Un pas de jeu (1/60 de seconde).
@@ -248,75 +451,97 @@
     c.fillStyle = ART.fond;
     c.fillRect(0, 0, canvas.width, canvas.height);
 
-    // F18 : les étoiles défilent.
+    // F18 : les étoiles défilent (Pas fun : elles scintillent aussi).
     etoiles.forEach((e) => {
       if (e.position.y - e.radius >= canvas.height) {
         e.position.x = Math.random() * canvas.width;
         e.position.y = -e.radius;
       }
+      if (!fun("F18")) e.opacity = Math.random() < 0.5 ? 1 : 0.2;
       e.update();
     });
-    // F17 : les éclats des explosions, jusqu'à ce qu'ils s'éteignent.
+    // F17 : les éclats des explosions (et les confettis de F16), jusqu'à ce qu'ils s'éteignent.
     eclats = eclats.filter((e) => e.opacity > 0);
     eclats.forEach((e) => e.update());
 
     player.update();
+    if (invulnerable > 0) invulnerable--;
+    if (gameStarted && !game.over) images++;
 
     // Les missiles des aliens.
     [...invaderProjectiles].forEach((p) => {
-      if (p.position.y + p.radius >= canvas.height) retirer(invaderProjectiles, p);
+      if (p.position.y - p.radius >= canvas.height) retirer(invaderProjectiles, p);
       else p.update();
-
       if (!game.over && toucheVaisseau(p)) {
-        // F13 : le vaisseau disparaît (sans explosion dans le MVP : FB18), puis la défaite.
         retirer(invaderProjectiles, p);
-        exploser(player, ART.vaisseau);
-        player.opacity = 0;
-        game.over = true;
-        setTimeout(() => {
-          game.active = false;
-          document.getElementById("build-perdu").hidden = false;
-          document.getElementById("build-rejouer").focus();
-        }, 700);
+        touche();
       }
     });
 
     // Les missiles du vaisseau.
     [...projectiles].forEach((p) => {
-      if (p.position.y + p.radius <= 0) retirer(projectiles, p);
+      if (p.position.y + p.radius <= 0 || p.position.x < 0 || p.position.x > canvas.width) retirer(projectiles, p);
       else p.update();
     });
 
+    // Les aliens tirent : un au hasard, toutes les 100 images (F08 : plus souvent à chaque niveau ;
+    // Pas fun : on gagne trop facilement, ils tirent moins et la difficulté ne monte pas).
+    const cadence = !avec("F08") ? 100 : fun("F08") ? Math.max(40, 100 - niveau() * 12) : 160;
     grids.forEach((grid) => {
       grid.update();
-      // Un alien au hasard tire, toutes les 100 images, une fois le compte à rebours fini.
-      if (frames % 100 === 0 && grid.invaders.length >= 1 && gameStarted) {
+      if (frames % cadence === 0 && grid.invaders.length >= 1 && gameStarted && !game.over) {
         grid.invaders[Math.floor(Math.random() * grid.invaders.length)].shoot(invaderProjectiles);
       }
       [...grid.invaders].forEach((invader) => {
-        invader.update({ velocity: grid.velocity });
+        invader.update({ velocity: grid.pas });
         const p = projectiles.find((q) => toucheAlien(q, invader));
         if (p) {
-          // L'alien disparaît (sans explosion dans le MVP : FB18).
           exploser(invader, ART.alien);
           retirer(grid.invaders, invader);
           retirer(projectiles, p);
+          if (avec("F14")) {
+            score += invader.points;
+            if (fun("F14")) gains.push({ x: invader.position.x, y: invader.position.y - 10, points: invader.points, vie: 50 });
+          }
+        } else if (avec("F05") && !game.over && alienTouche(invader)) {
+          // F05 : un alien percute le vaisseau (Pas fun : l'alien disparaît, et rien d'autre ne se passe).
+          exploser(invader, ART.alien);
+          retirer(grid.invaders, invader);
+          if (fun("F05")) touche();
         }
       });
     });
+    gains.forEach((g) => { g.y -= 1; g.vie--; });
+    gains = gains.filter((g) => g.vie > 0);
 
-    // F07 : les flèches déplacent le vaisseau.
-    if (keys.gauche && player.position.x >= 6) player.velocity.x = -7;
-    else if (keys.droite && player.position.x + 5 <= canvas.width) player.velocity.x = 7;
+    // F07 : les flèches déplacent le vaisseau (F01 : à la vitesse du modèle choisi).
+    if (!game.over && keys.gauche && player.position.x >= 6) player.velocity.x = -player.vitesse;
+    else if (!game.over && keys.droite && player.position.x + 5 <= canvas.width) player.velocity.x = player.vitesse;
     else player.velocity.x = 0;
 
-    // Une grille apparaît au début ; la suivante, seulement près de 3 minutes plus tard (pas encore de vagues : F12).
-    if (frames % randomInterval === 0) {
-      grids.push(new Grid());
+    if (avec("F12") || avec("F16")) {
+      // F12 : une grille vidée, et la vague suivante arrive (F16 : la victoire, après la 3e vague ou, sans F12, la 1re).
+      const vide = grids.length && grids.every((g) => !g.invaders.length);
+      if (vide && !game.over && !pause) {
+        const derniere = avec("F12") ? 3 : 1;
+        if (avec("F16") && vague >= derniere) gagner();
+        else if (avec("F12")) pause = 90;
+      }
+      if (pause > 0 && --pause === 0) {
+        vague++;
+        grids = [new Grid(vague)];
+        banniere = 90;
+      }
+      if (!grids.length) grids.push(new Grid(vague));
+    } else if (frames % randomInterval === 0) {
+      // Le MVP : une grille apparaît au début ; la suivante, seulement près de 3 minutes plus tard (pas de vagues : F12).
+      grids.push(new Grid(1));
       randomInterval = Math.floor(Math.random() * 600 + 10000);
       frames = 0;
     }
+    if (banniere > 0) banniere--;
     frames++;
+    hud();
   }
 
   // Le jeu avance à 60 pas par seconde, quel que soit l'écran (certains affichent 120 images par seconde).
@@ -346,41 +571,133 @@
     compte.push(setTimeout(() => { img.classList.remove("visible"); gameStarted = true; }, 2800));
   }
 
-  // F13 : une nouvelle partie (au chargement, et par « Rejouer »).
+  // --- Les écrans par-dessus le jeu : l'intro (F19), le choix du vaisseau (F01), la victoire (F16) ---
+  const ecran = document.querySelector(".build-ecran");
+  function h(tag, classe, texte, parent) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const voile = (classe) => { const v = h("div", "build-voile " + classe, undefined, ecran); v.hidden = true; return v; };
+
+  const ecranIntro = voile("build-intro");
+  const ecranChoix = voile("build-choix");
+  const ecranVictoire = voile("build-victoire");
+  h("p", "build-victoire-titre", "", ecranVictoire);
+  h("p", "build-victoire-etoiles", "★ ★ ★", ecranVictoire);
+  h("p", "build-victoire-texte", "", ecranVictoire);
+  h("button", undefined, t("build.rejouer"), ecranVictoire).addEventListener("click", () => nouvellePartie());
+
+  let etape = null;            // l'écran ouvert avant la partie : « intro », « choix » ou null
+  let finIntro = null;
+
+  // F19 : l'intro. Fun : courte, Espace pour la passer, une fois par session.
+  // Pas fun (« trop longue et on ne peut pas la passer ») : trois paragraphes, 14 secondes, à chaque partie.
+  function montrerIntro(ensuite) {
+    etape = "intro";
+    ecranIntro.replaceChildren();
+    h("p", "build-intro-titre", t("build.intro.titre"), ecranIntro);
+    const longue = !fun("F19");
+    (longue ? ["build.intro.long1", "build.intro.long2", "build.intro.long3"] : ["build.intro.texte"])
+      .forEach((k) => h("p", "build-intro-texte", t(k), ecranIntro));
+    if (!longue) h("p", "build-intro-passer", t("build.intro.passer"), ecranIntro);
+    ecranIntro.hidden = false;
+    // Une intro interrompue (un interrupteur basculé, « Rejouer ») ne doit pas fermer la suivante : chacune a sa fin.
+    const fin = () => { if (finIntro !== fin) return; finIntro = null; ecranIntro.hidden = true; introVue = true; ensuite(); };
+    finIntro = fin;
+    setTimeout(fin, longue ? 14000 : 6000);
+  }
+
+  // F01 : le choix du vaisseau, avant chaque partie (touches 1, 2, 3, ou un clic).
+  function montrerChoix(ensuite) {
+    etape = "choix";
+    ecranChoix.replaceChildren();
+    h("p", "build-intro-titre", t("build.choix.titre"), ecranChoix);
+    const rangee = h("div", "build-choix-rangee", undefined, ecranChoix);
+    Object.keys(VAISSEAUX).forEach((m, i) => {
+      const b = h("button", "build-choix-vaisseau" + (m === modele ? " choisi" : ""), undefined, rangee);
+      h("span", "build-choix-touche", String(i + 1), b);
+      h("strong", undefined, t("build.vaisseau." + m), b);
+      h("span", undefined, t("build.vaisseau." + m + ".texte"), b);
+      b.addEventListener("click", () => choisir(m));
+    });
+    ecranChoix.hidden = false;
+    choisir = (m) => { modele = m; ecranChoix.hidden = true; choisir = null; ensuite(); };
+  }
+  let choisir = null;
+
+  // F13 : une nouvelle partie (au chargement, par « Rejouer », ou quand on bascule un interrupteur).
   function nouvellePartie() {
-    player = new Player();
+    compte.forEach(clearTimeout);
+    etape = null;
+    finIntro = null;
+    choisir = null;
+    [ecranIntro, ecranChoix, ecranVictoire].forEach((v) => (v.hidden = true));
+    document.getElementById("build-perdu").hidden = true;
     projectiles = [];
     invaderProjectiles = [];
     eclats = [];
+    gains = [];
     grids = [];
     frames = 0;
+    images = 0;
+    vague = 1; pause = 0; banniere = 0;
+    vies = avec("F03") ? (fun("F03") ? 3 : 9) : 1;   // F03 Pas fun : tellement de vies qu'on ne craint plus rien
+    invulnerable = 0;
+    canons = 1;
+    score = 0;
+    etoiles = avec("F18") ? creerEtoiles() : [];
     randomInterval = Math.floor(Math.random() * 600 + 1000);
-    game = { over: false, active: true };
-    gameStarted = false;
     keys.gauche = keys.droite = false;
-    document.getElementById("build-perdu").hidden = true;
-    compteARebours();
+    player = new Player();
+    game = { over: false, active: false };
+    gameStarted = false;
+    const jouer = () => {
+      etape = null;
+      player = new Player();          // le modèle choisi (F01)
+      game.active = true;
+      compteARebours();
+    };
+    const choix = () => (avec("F01") ? montrerChoix(jouer) : jouer());
+    // L'intro (F19) : fun, une fois par session ; Pas fun, à chaque partie.
+    if (avec("F19") && (!introVue || !fun("F19"))) montrerIntro(choix);
+    else choix();
+    // On dessine l'écran une fois (le fond, les étoiles) derrière l'intro ou le choix.
+    tickImmobile();
     window.focus();
+  }
+
+  function tickImmobile() {
+    c.fillStyle = ART.fond;
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    etoiles.forEach((e) => e.draw());
   }
 
   // --- Le clavier ---
   addEventListener("keydown", (event) => {
-    // Échap : dans la démo, on revient au plateau.
+    // Échap : dans Orbit, on revient au plateau.
     if (event.key === "Escape" && window.parent !== window) {
       window.parent.postMessage({ orbitBuild: "fermer" }, "*");
       return;
     }
     if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
-    if (game.over) return;
+    if (etape === "intro") { if (event.key === " " && fun("F19") && finIntro) finIntro(); return; }
+    if (etape === "choix") {
+      const m = Object.keys(VAISSEAUX)[Number(event.key) - 1];
+      if (m && choisir) choisir(m);
+      return;
+    }
+    if (!game || game.over || !game.active) return;
     if (event.key === "ArrowLeft") keys.gauche = true;
     else if (event.key === "ArrowRight") keys.droite = true;
     else if (event.key === " ") {
-      // Chaque appui tire un missile, y compris les répétitions quand on garde la touche enfoncée :
-      // on peut tirer sans arrêt, sans viser (pas de cadence de tir dans ce MVP).
-      projectiles.push(new Projectile({
-        position: { x: player.position.x, y: player.position.y - 37 },
-        velocity: { x: 0, y: -4 }
-      }));
+      // Chaque appui tire, y compris les répétitions quand on garde la touche enfoncée :
+      // on peut tirer sans arrêt, sans viser (pas de cadence de tir dans Star Squadron pour l'instant).
+      tirer();
+    } else if (avec("F04") && ["1", "2", "3"].includes(event.key)) {
+      canons = Number(event.key);
     }
   });
   addEventListener("keyup", (event) => {
@@ -392,6 +709,52 @@
   canvas.tabIndex = 0;
   canvas.addEventListener("pointerdown", () => window.focus());
 
+  // --- Les interrupteurs : une ligne par fonctionnalité publiée en plus du MVP, On ou Off ---
+  // Basculer un interrupteur relance une partie avec la nouvelle version.
+  function majControles() {
+    const p = document.querySelector(".build-controles");
+    if (!p) return;
+    p.textContent = t("build.controles") + (avec("F04") ? " · " + t("build.controles.canons") : "");
+  }
+
+  function panneau() {
+    if (!publiees.length) return;
+    document.body.classList.add("avec-interrupteurs");
+    const main = document.querySelector(".build");
+    const colonne = h("div", "build-colonne");
+    main.insertBefore(colonne, ecran);
+    colonne.appendChild(ecran);
+    const controles = document.querySelector(".build-controles");
+    if (controles) colonne.appendChild(controles);
+    const aside = h("aside", "build-interrupteurs");
+    main.insertBefore(aside, colonne);
+    h("p", "build-interrupteurs-titre", t("build.interrupteurs.titre"), aside);
+    const ul = h("ul", undefined, undefined, aside);
+    publiees.forEach((f) => {
+      const li = h("li", undefined, undefined, ul);
+      const sait = SAIT.includes(f);
+      const label = h("label", "build-interrupteur" + (sait ? "" : " absent"), undefined, li);
+      const box = h("input", undefined, undefined, label);
+      box.type = "checkbox";
+      box.checked = sait;
+      box.disabled = !sait;
+      h("span", "build-interrupteur-curseur", undefined, label);
+      const txt = h("span", "build-interrupteur-texte", undefined, label);
+      h("span", "build-interrupteur-id", f, txt);
+      h("span", undefined, t("f." + f), txt);
+      if (!sait) h("em", "build-interrupteur-note", t("build.interrupteurs.absent"), txt);
+      else if (pasFun.has(f)) h("em", "build-interrupteur-pasfun", t("build.pasfun"), txt);
+      box.addEventListener("change", () => {
+        if (box.checked) actives.add(f); else actives.delete(f);
+        box.blur();
+        majControles();
+        nouvellePartie();
+      });
+    });
+  }
+
+  panneau();
+  majControles();
   nouvellePartie();
   requestAnimationFrame(boucle);
 })();

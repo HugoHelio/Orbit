@@ -690,7 +690,6 @@
   // Au cycle 1, jouer au MVP est obligatoire : les fonctionnalités sont les mêmes pour toutes les équipes,
   // donc une équipe qui atteint le MVP a toujours la même build ; on ne continue qu'après l'avoir essayée.
   // Sans MVP, l'équipe essaie quand même le MVP : les 5 Must, ceux qui lui manquent marqués « À faire ».
-  const DANS_LA_BUILD = ["F17", "F18"];
   function optionsBuild(nouvelles) {
     if (!Moteur.mvp(etat)) {
       return {
@@ -700,9 +699,13 @@
       };
     }
     const enLigne = live();
-    const extra = enLigne.filter((f) => DANS_LA_BUILD.includes(f));
+    // La build joue les fonctionnalités publiées en plus des Must, avec leur Pas fun s'il est parti avec elles
+    // (le moteur des builds dit lui-même celles qu'il ne sait pas encore jouer). Une fonctionnalité éteinte
+    // à la Release (interrupteur Off) n'est pas publiée : elle n'est pas dans la build.
+    const extra = enLigne.filter((f) => !R.musts.includes(f));
+    const pasfun = extra.filter((f) => etat.fonct[f].live && etat.fonct[f].live.pasfun);
     return {
-      page: "../spaceplan-builds/1-mvp/index.html?f=" + extra.join(","),
+      page: "../spaceplan-builds/1-mvp/index.html?f=" + extra.join(",") + "&pasfun=" + pasfun.join(","),
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [],
       textes: etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
       valeurs: { n: etat.cycle }, retour: "jeu.build.retour",

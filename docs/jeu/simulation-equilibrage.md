@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v15 : un seul Pas fun au cycle 1, FB15 retirée (11 décembre 2026, GDD 0.53)
+
+Au cycle 1, une seule carte Pas fun au plus (`pasfun_max_c1=1` dans `simuler.py` : un Pas fun de trop retourne sous la pioche, on tire la carte Fun suivante) ; FB15 quitte le paquet Feedback (30 cartes). Étude complète (3 000 parties par profil), même graine. Avant la règle, avec 5 Must et 4 Pas fun sur 20 cartes Fun, environ une partie sur quatre tirait au moins 2 Pas fun au cycle 1 (calcul : 1 − P(0) − P(1) ≈ 25 %).
+
+| Profil | Avant (v14) | Règle 0.53 | Écart |
+|---|---|---|---|
+| Les fonceurs | 1 213 | 1 233 | +2 % |
+| Les élèves sérieux | 2 621 | 2 600 | −1 % |
+| Les perfectionnistes | 2 566 | 2 552 | −1 % |
+| Le chef de projet débordé | 1 093 | 1 110 | +2 % |
+| Les artistes | 1 728 | 1 744 | +1 % |
+| L'équipe experte | 2 915 | 2 918 | 0 % |
+
+**Effet faible, classement inchangé.** La règle protège surtout le moral au cycle 1 ; sur la partie entière, un Pas fun de moins au cycle 1 pèse peu.
+
 ## Étude v14 : 4 cartes Feedback pour les Must, avec des chiffres (11 décembre 2026, GDD 0.52)
 
 Le paquet Feedback passe de 27 à 31 cartes : FB28 à FB31, des cartes Pas fun qui citent F02, F07, F09 et F13 (une fonctionnalité live : un ticket correctif). Étude complète (3 000 parties par profil), même graine.
