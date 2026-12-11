@@ -353,8 +353,7 @@
       } else if (e.type === "tableau") {
         release.tableau = e;
       } else if (e.type === "tri") {
-        avis(t2("jeu.avis.tri." + e.issue, { carte: e.carte, f: e.cible }));
-        await Anim.pause(500);
+        await montrerTri(e);
         // GDD 0.51 : la parole des gamers. La carte Feedback qui signale un défaut dit enfin pourquoi.
         for (const p of e.pourquoi || []) {
           await Pioches.montrerCarte({
@@ -617,6 +616,25 @@
     if ((r.tableau.mvp && r.publies.length) || etat.cycle === 1) await proposerBuild(r);
   }
 
+  // Le tri du feedback (Brief) : chaque carte se retourne en grand, dit ce qu'elle devient, puis vole là où elle va :
+  // dans les Idées (une idée de gamer), au Backlog (un ticket correctif), sur sa fonctionnalité, ou hors du jeu.
+  async function montrerTri(e) {
+    const f = e.cible, nom = S.fonctionnalites[f] ? Plateau.nomF(f) : "";
+    const carte = S.cartes.feedback.find((c) => c.id === e.carte) || {};
+    const issue = e.revelee ? "idee" : e.issue === "ecartee"
+      ? (e.surprise ? "surprise" : carte.type === "compliment" ? "compliment" : carte.cible === "plustard" ? "plustard" : "ecartee")
+      : e.issue === "correctif" && !e.nouveau ? "rejoint" : e.issue;
+    const vers = () => issue === "idee" ? Plateau.elementZone("idees")
+      : issue === "correctif" || issue === "rejoint" ? Plateau.elementZone("backlog")
+      : issue === "attachee" ? (Plateau.elementTuile(f) || Plateau.elementTicket(f)) : null;
+    await Pioches.montrerCarte({
+      id: e.carte, retourner: true, genre: e.issue === "ecartee" ? null : "feedback",
+      depuis: Plateau.elementFile("feedback-backlog"), vers: vers(),
+      titre: t2("jeu.tri." + issue + ".titre", { f, nom }),
+      texte: [t2("jeu.tri." + issue + ".texte", { f, nom }), dejaVu("tri.regle") ? null : t("jeu.tri.regle")]
+    });
+  }
+
   // Les problèmes de la version publiée : ceux que les gamers ont découverts, et ceux que l'équipe connaissait.
   let connusAvant = {};
   function problemesPublies(r) {
@@ -747,6 +765,9 @@
       return Moteur.mvp(etat) ? "jeu.k6.review" : "jeu.k6.review.pasmvp";
     }
     if (etat.cycle === 1) return "jeu.k6.c1." + etat.temps;
+    // Au Test du cycle 2, K6 ne parle des cartes Qualité des développeurs que s'ils ont codé.
+    const codeHumain = ticketsEnRoute().some((tk) => tk.efforts.some((x) => x.carte && x.qui !== "pix"));
+    if (etat.cycle === 2 && etat.temps === "test" && !codeHumain) return "jeu.k6.test";
     if (etat.cycle === 2 && t("jeu.k6.c2." + etat.temps) !== "jeu.k6.c2." + etat.temps) return "jeu.k6.c2." + etat.temps;
     return "jeu.k6." + etat.temps;
   }
@@ -1076,7 +1097,7 @@
     if (etat.fini) {
       return {
         titre: t("jeu.fin.titre"), aide: t2("jeu.fin.texte", { score: formater(etat.score) }), infos, sections,
-        pied: [{ texte: t("bouton.nouvelle"), principal: true, action: recommencer }]
+        pied: [{ texte: t("jeu.fin.bilan"), principal: true, action: () => { etat.ecran.finVue = false; sauver(); majDepart(); } }]
       };
     }
     // Rejouer à la version en ligne, tant que la Review est ouverte.
@@ -1207,7 +1228,9 @@
 
   function majDepart(forcer) {
     const carte = document.getElementById("jeu-depart");
-    const montrer = chronoActif() && !lance();
+    // À la fin du chapitre gratuit, la même place accueille la carte de fin (jusqu'à « Voir le plateau »).
+    const finale = etat.fini && !etat.ecran.finVue;
+    const montrer = (chronoActif() && !lance()) || finale;
     document.body.classList.toggle("depart-ouvert", montrer);
     // Les numéros des zones ne s'affichent qu'avec la première page de l'accueil, qui les présente.
     document.body.classList.toggle("depart-c1", montrer && etat.cycle === 1 && pageDepart === 0);
@@ -1217,9 +1240,12 @@
       ? { texte: t("jeu.attente.depart") }
       : { texte: t("jeu.attente.pause"), bouton: { texte: t("jeu.attente.reprendre"), action: basculerPause } });
     if (!montrer) { carte.replaceChildren(); return; }
-    if (!forcer && carte.dataset.cycle === String(etat.cycle) && carte.dataset.langue === prefs.langue && carte.childElementCount) return;
-    if (carte.dataset.cycle !== String(etat.cycle)) pageDepart = 0;
-    carte.dataset.cycle = etat.cycle;
+    const cleCarte = finale ? "fin" : String(etat.cycle);
+    if (!forcer && carte.dataset.cycle === cleCarte && carte.dataset.langue === prefs.langue && carte.childElementCount) return;
+    if (carte.dataset.cycle !== cleCarte) pageDepart = 0;
+    carte.dataset.cycle = cleCarte;
+    carte.dataset.langue = prefs.langue;
+    if (finale) { carte.replaceChildren(carteDeFin()); return; }
     carte.dataset.langue = prefs.langue;
 
     const min = Math.round(dureeChrono(etat.cycle) / 60);
@@ -1267,6 +1293,39 @@
     }
     boutonsDepart(boite, min, pages);
     carte.replaceChildren(boite);
+  }
+
+  // La carte de fin du chapitre gratuit : le bilan de la partie, cycle par cycle, et la suite de l'aventure.
+  function formaterNote(n) { return n.toLocaleString(prefs.langue === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 }); }
+
+  function carteDeFin() {
+    const boite = element("div", "depart-carte fin-carte");
+    element("div", "accueil-etiquette", t("jeu.fin.etiquette"), boite);
+    const versions = etat.historique.filter((x) => (x.publies || []).length).length;
+    element("h2", "accueil-titre", t2("jeu.fin.carte.titre", { studio: t("studio.nom") }), boite);
+    element("p", "depart-intro", t2(versions ? "jeu.fin.carte.intro" : "jeu.fin.carte.intro.rien", { n: versions, jeu: t("studio.projet") }), boite);
+    const chiffres = element("div", "fin-chiffres", undefined, boite);
+    [["gamers", formater(etat.gamers)], ["note", formaterNote(etat.note) + " / 5"], ["score", formater(etat.score)],
+     ["live", live().length + " / " + Object.keys(S.fonctionnalites).length]].forEach(([cle, valeur]) => {
+      const c = element("div", "fin-chiffre", undefined, chiffres);
+      element("strong", undefined, valeur, c);
+      element("span", undefined, t("jeu.fin.chiffre." + cle), c);
+    });
+    const cycles = element("ol", "fin-cycles", undefined, boite);
+    etat.historique.forEach((x, i) => {
+      const mvpAtteint = x.mvp && !(i > 0 && etat.historique[i - 1].mvp);
+      const li = element("li", undefined, undefined, cycles);
+      element("strong", undefined, t2("jeu.fin.cycle", { n: x.cycle }), li);
+      element("span", undefined, t2(mvpAtteint ? "jeu.fin.cycle.texte.mvp" : "jeu.fin.cycle.texte",
+        { n: (x.publies || []).length, gamers: formater(x.gamers), score: formater(x.score) }), li);
+    });
+    element("p", "depart-question", t("jeu.fin.suite"), boite);
+    const pied = element("div", "depart-pied", undefined, boite);
+    const voir = element("button", "couche-bouton depart-retour", t("jeu.fin.voir"), pied);
+    voir.addEventListener("click", () => { etat.ecran.finVue = true; sauver(); majDepart(); });
+    const nouvelle = element("button", "couche-bouton annonce-appel", t("bouton.nouvelle"), pied);
+    nouvelle.addEventListener("click", recommencer);
+    return boite;
   }
 
   function majChrono() {

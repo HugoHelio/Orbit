@@ -746,7 +746,7 @@
     const zi = ZONES.idees, zb = ZONES.backlog;
     // Les Idées sont dans leur propre groupe : on peut les cacher et ne garder que le Backlog.
     const g = el("g", { class: "zone-idees" }, calques.zones);
-    el("rect", { x: zi.x, y: zi.y, width: zi.l, height: zi.h, rx: 16, class: "zone-fond" }, g);
+    el("rect", { x: zi.x, y: zi.y, width: zi.l, height: zi.h, rx: 16, class: "zone-fond idees" }, g);
     el("text", { x: zi.x + 14, y: zi.y + 26, class: "zone-titre", texte: t("zone.idees.titre") }, g);
     el("text", { x: zi.x + 14, y: zi.y + 44, class: "zone-aide", texte: t("zone.idees.aide") }, g);
     // La légende du talon ambre : une idée de gamer, venue du feedback.
@@ -1202,6 +1202,7 @@
   function elementEvenement() { return svg.querySelector(".evenement-pose rect") || svg.querySelector('.planete[data-planete="nebulous"] .planete-disque'); }
   function elementPlanete(id) { return svg.querySelector(`.planete[data-planete="${id}"] .planete-disque`); }
   function elementSvg() { return svg; }
+  function elementZone(id) { return svg.querySelector(`.zone-fond.${id}`); }
 
   function zoneSous(x, y) {
     const zi = ZONES.idees, zb = ZONES.backlog;
@@ -1242,7 +1243,7 @@
   }
 
   window.Plateau = {
-    init, illuminerStation, remplirFile, etiqueterFile, reserveAgent, nombreJetons, utiliserHeures, poserHeures,
+    elementZone, init, illuminerStation, remplirFile, etiqueterFile, reserveAgent, nombreJetons, utiliserHeures, poserHeures,
     activerAgent, afficherBulle, poserTicket, viderTickets, majTicket, ticket, ticketsA,
     majPioche, poserEvenement, reduireEvenement, dessinerMotifDos, poserIdees, poserBacklog, retirerTicket, montrerLoupe, cacherLoupe,
     placeBacklogLibre, basculerZones, zoneSous, pointPlateau, creerFantome, viderFantome, montrerCibles,

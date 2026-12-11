@@ -470,3 +470,16 @@
   .mode-jeu .guide-k6 { height: 28px; }
   .mode-jeu .guide-texte { font-size: 13px; }
 }
+
+/* --- La carte de fin du chapitre gratuit (même place que la carte de départ) ------------------ */
+.fin-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 12px; }
+.fin-chiffre { display: flex; flex-direction: column; gap: 2px; padding: 10px 6px; border-radius: 14px; background: var(--surface-2); }
+.fin-chiffre strong { font-size: 24px; font-weight: 900; color: var(--accent-text); }
+.fin-chiffre span { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.fin-cycles { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; text-align: left; }
+.fin-cycles li { display: flex; gap: 10px; align-items: baseline; padding: 8px 14px; border-radius: 12px; background: var(--surface-2); font-size: 14px; }
+.fin-cycles strong { flex: none; font-weight: 800; }
+@media (max-width: 1500px), (max-height: 860px) {
+  .fin-chiffre strong { font-size: 20px; }
+  .fin-cycles li { font-size: 13px; padding: 6px 12px; }
+}
