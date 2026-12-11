@@ -203,9 +203,9 @@
   function problemesConnus(t) {
     const p = [];
     t.efforts.forEach((e, i) => {
-      if (e.carte && e.connue && !e.corrigee && resultat(e.carte) !== "ok") p.push({ effort: i, type: resultat(e.carte) });
+      if (e.carte && e.connue && !e.corrigee && resultat(e.carte) !== "ok") p.push({ effort: i, type: resultat(e.carte), carte: e.carte });
     });
-    if (t.fun && t.fun.connue && !t.fun.corrigee && resultat(t.fun.carte) === "pasfun") p.push({ effort: "fun", type: "pasfun" });
+    if (t.fun && t.fun.connue && !t.fun.corrigee && resultat(t.fun.carte) === "pasfun") p.push({ effort: "fun", type: "pasfun", carte: t.fun.carte });
     return p;
   }
 
@@ -272,6 +272,8 @@
           if (fo.zone === "live") {
             // La fonctionnalité est live : un ticket correctif part de la Communauté vers le Backlog.
             let c = correctifAuBacklog(etat, f);
+            // GDD 0.51 : la première carte Feedback qui signale un défaut dit pourquoi (la phrase de sa carte).
+            if (!fo.signale && fo.live && (fo.live.defauts || []).length) res.pourquoi = fo.live.defauts.slice();
             if (!c) { c = creerTicket(etat, f, true, "feedback"); res.correctif = c.id; res.nouveau = true; }
             else res.correctif = c.id;
             c.feedbacks.push(id);
@@ -650,13 +652,18 @@
       let livres = [];
       if (!t.correctif) {
         fo.zone = "live";
-        fo.live = { bloquant: bloquant, mineur: mineur, pasfun: pasfun, publieAu: etat.cycle };
+        // GDD 0.51 : les cartes des défauts publiés restent avec la fonctionnalité ; la carte Feedback qui les signale
+        // dira pourquoi (la phrase de ces cartes).
+        const defauts = bugs.map((e) => ({ carte: e.carte, type: resultat(e.carte) }))
+          .concat(pasfun ? [{ carte: t.fun.carte, type: "pasfun" }] : []);
+        fo.live = { bloquant: bloquant, mineur: mineur, pasfun: pasfun, publieAu: etat.cycle, defauts };
         livres = fo.feedbacks.splice(0);
       } else if (!bloquant) {
         // Le correctif est publié et marche : la fonctionnalité retrouve ses étoiles.
         fo.live.bloquant = false;
         fo.live.mineur = false;
         fo.live.pasfun = false;
+        fo.live.defauts = [];
         fo.live.publieAu = etat.cycle;
         fo.signale = false;
         livres = t.feedbacks.splice(0);

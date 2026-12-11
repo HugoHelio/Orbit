@@ -48,8 +48,10 @@ actions = [l for l in tables_sous("Les actions (reprises") ]
 refs = [l for l in tables_sous("fiches de rôle et les agents") if l[0].startswith("R")]
 feats = []
 for l in tables_sous("règle du MVP"):
-    # GDD 0.45 : la valeur se dessine en joysticks (🕹️) ; les anciennes étoiles (★) se comptent encore.
-    feats.append(dict(id=l[0], nom=l[1], cat=l[2], blocs=int(l[3]), etoiles=l[4].count("★") + l[4].count("🕹"),
+    # GDD 0.47 : la valeur s'écrit en gamers (« +50 ») ; 1 étoile = 25 gamers. Les anciennes écritures (★, 🕹️) se comptent encore.
+    m_val = re.search(r"\+(\d+)", l[4])
+    etoiles = int(m_val.group(1)) // 25 if m_val else l[4].count("★") + l[4].count("🕹")
+    feats.append(dict(id=l[0], nom=l[1], cat=l[2], blocs=int(l[3]), etoiles=etoiles,
                       resp=l[5], prio=l[6], phrase=nettoie(l[7]),
                       idee_gamer=len(l) > 8 and "gamer" in l[8].lower()))
 MUSTS = [f for f in feats if f["prio"] == "Must"]
@@ -64,7 +66,7 @@ def lire_cible(brut):
 
 
 feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=lire_cible(l[3])[0], requiert=lire_cible(l[3])[1])
-             for l in tables_sous("27 cartes Feedback")]
+             for l in tables_sous("cartes Feedback")]   # « ## 5. Les NN cartes Feedback » (le nombre change)
 events = [dict(id=l[0], type=l[1], cycle=l[2], texte=l[3], effet=l[4]) for l in tables_sous("cartes Événement")]
 veras = [dict(id=l[0], moment=l[1], msg=l[2]) for l in tables_sous("messages de Vera")]
 

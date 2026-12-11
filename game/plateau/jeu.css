@@ -402,3 +402,71 @@
 .jeu-boucle-etape.probleme { border-top-color: var(--danger); }
 .jeu-boucle-etape.ok { border-top-color: var(--accent); }
 .jeu-boucle-fleche { align-self: center; font-size: 20px; font-weight: 900; color: var(--text-muted); }
+
+/* --- Les écrans de 13 pouces (retour du 11 déc. 2026) ------------------------------------------
+   Sur un portable (1280 × 720 à 1440 × 800 de zone visible), tout doit tenir sans barre de défilement :
+   la barre du haut se resserre (elle débordait en largeur), le panneau d'actions s'amincit et se densifie,
+   le dashboard et la barre du bas se tassent un peu. Le plateau prend la place gagnée. */
+
+@media (max-width: 1500px), (max-height: 860px) {
+  .mode-jeu .ecran { padding: 8px 12px; gap: 8px; min-height: 0; }
+
+  /* La barre du haut */
+  .mode-jeu .barre-haut { gap: 10px; }
+  .mode-jeu .marque { gap: 6px; }
+  .mode-jeu .marque-nom { font-size: 17px; white-space: nowrap; }
+  .mode-jeu .logo-orbit-ellipse.logo-orbit-petit { width: 44px; height: 34px; }
+  .mode-jeu .temps { gap: 2px; }
+  .mode-jeu .temps-cycle { font-size: 10.5px; }
+  .mode-jeu .temps-grand { font-size: 28px; }
+  .mode-jeu .temps-frise { grid-template-columns: repeat(6, 60px); gap: 4px; margin-top: 2px; }
+  .mode-jeu .temps-frise li { font-size: 10px; padding: 2px 0; }
+  .mode-jeu .boutons { gap: 5px; }
+  .mode-jeu .barre-haut .bouton { height: 32px; min-width: 32px; padding: 0 8px; font-size: 12px; border-radius: 10px; }
+  .mode-jeu .barre-haut .bouton svg { width: 18px; height: 18px; }
+  .mode-jeu .boucles-entete { gap: 6px; margin-right: 4px; padding: 2px 8px; border-radius: 12px; }
+  .mode-jeu .boucles-titre { display: none; }
+  .mode-jeu .boucles-entete .anneau-rond { width: 18px; height: 18px; font-size: 10px; border-width: 2px; }
+  .mode-jeu .boucles-entete .anneau-nom { font-size: 9px; }
+  .mode-jeu .anneaux { gap: 5px; }
+
+  /* La zone centrale : un dashboard un peu plus étroit, un panneau d'actions plus fin */
+  .mode-jeu .zone { grid-template-columns: minmax(0, 1fr) 250px; gap: 10px; }
+  .mode-jeu .plateau-cadre { grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 380px); border-radius: 18px; }
+
+  /* Le panneau d'actions, plus dense */
+  .jeu-entete { padding: 8px 12px 6px; gap: 4px 8px; }
+  .jeu-panneau .aig-titre { font-size: 16px; }
+  .jeu-aide { font-size: 11.5px; }
+  .jeu-corps { padding: 0 10px 8px; gap: 8px; }
+  .jeu-section { gap: 4px; }
+  .jeu-section-titre { font-size: 10.5px; margin-top: 2px; }
+  .jeu-ligne { padding: 4px; gap: 6px; border-radius: 10px; }
+  .jeu-choix { font-size: 11.5px; padding: 4px 8px; }
+  .jeu-compacte { gap: 5px; padding: 4px 4px 4px 6px; }
+  .jeu-compacte-nom { font-size: 12.5px; }
+  .jeu-compacte-id { font-size: 11px; padding: 1px 4px; }
+  .jeu-compacte-meta { gap: 4px; }
+  .jeu-compacte-valeur { font-size: 11.5px; }
+  .jeu-compacte-case { width: 7px; }
+  .jeu-choix.pastille { padding: 1px 6px; font-size: 11px; }
+  .jeu-suivant { padding: 6px 10px 8px; gap: 4px; }
+  .jeu-suivant-aide { font-size: 11.5px; }
+  .jeu-suivant .jeu-suivant-bouton { padding: 8px 14px; font-size: 14.5px; border-radius: 12px; }
+
+  /* Le dashboard */
+  .mode-jeu .tableau { gap: 5px; }
+  .mode-jeu .bloc-jeu { padding: 6px 10px 6px; }
+  .mode-jeu .bloc-jeu .logo-jeu { height: 36px; }
+  .mode-jeu .bloc { padding: 5px 10px; border-radius: 12px; }
+  .mode-jeu .grand-chiffre { font-size: 19px; }
+  .mode-jeu .note-etoile { width: 15px; height: 15px; }
+  .mode-jeu .heures-visage { width: 20px; height: 20px; }
+  .mode-jeu .heure { width: 11px; height: 11px; }
+  .mode-jeu .tokens-grille { grid-template-columns: repeat(12, 10px); gap: 3px 5px; }
+
+  /* La barre du bas */
+  .mode-jeu .barre-lecture { padding-top: 6px; padding-bottom: 6px; }
+  .mode-jeu .guide-k6 { height: 28px; }
+  .mode-jeu .guide-texte { font-size: 13px; }
+}

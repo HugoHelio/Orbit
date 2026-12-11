@@ -65,7 +65,7 @@
     return o;
   }
 
-  // --- Les 24 schémas -------------------------------------------------------------
+  // --- Les schémas (FB01 à FB31) -------------------------------------------------------------
   const SCHEMAS = {
     // La boîte de collision du vaisseau est trop large : le tir passe à côté, mais touche la boîte.
     FB01: (o) => { o.vaisseau(100, 70, 1.6); o.boite(64, 34, 72, 64); o.tirAlien(132, 40); o.fleche(150, 18, 136, 36, "sch-alien-trait"); o.alerte(150, 72); },
@@ -115,6 +115,15 @@
     FB23: (o) => { el("rect", { x: 40, y: 50, width: 32, height: 44, class: "sch-podium" }, o.g); el("rect", { x: 74, y: 34, width: 32, height: 60, class: "sch-podium" }, o.g); el("rect", { x: 108, y: 62, width: 32, height: 32, class: "sch-podium" }, o.g); o.texte(90, 28, "1", 13); o.texte(56, 44, "2", 13); o.texte(124, 56, "3", 13); el("circle", { cx: 160, cy: 24, r: 5, class: "sch-live" }, o.g); o.texte(176, 28, "LIVE", 10, "", "middle"); },
     // Un combat de boss pour finir en beauté.
     FB24: (o) => { o.alien(100, 34, 26, "sch-boss"); o.tirAlien(84, 66); o.tirAlien(116, 66); o.vaisseau(100, 96, 0.9); o.texte(160, 20, "BOSS", 11); },
+    // GDD 0.52 : les Must, avec des chiffres.
+    // Un vaisseau minuscule sur un petit écran : on le perd de vue (×3).
+    FB28: (o) => { o.etoiles(16); o.grille(64, 22, 5, 2, 18, 6); o.vaisseau(70, 94, 0.35); el("circle", { cx: 70, cy: 93, r: 10, class: "sch-boite" }, o.g); o.texte(70, 72, "?", 16, "sch-question"); o.texte(164, 96, "×3", 16); },
+    // Le vaisseau traverse l'écran en 4 secondes : trop lent.
+    FB29: (o) => { o.grille(64, 20, 5, 2, 18, 6); o.vaisseau(30, 92); o.fleche(48, 92, 160, 92); o.texte(104, 82, "4 s", 14); o.texte(178, 98, "…", 20); },
+    // 5 minutes de jeu, 2 tirs d'aliens : la grille ne fait rien.
+    FB30: (o) => { o.grille(64, 22, 5, 2, 18, 6); o.tirAlien(82, 64); o.tirAlien(136, 70); o.vaisseau(100, 94); o.texte(26, 24, "5 min", 12, "", "start"); o.texte(174, 24, "×2", 12); },
+    // Game over au bout de 40 secondes, sans comprendre pourquoi (relancé 3 fois).
+    FB31: (o) => { o.etoiles(12); o.texte(100, 52, "GAME OVER", 20); o.texte(100, 80, "?", 26, "sch-question"); o.texte(28, 98, "0:40", 12, "", "start"); o.texte(172, 98, "×3", 12); },
     // Les cartes surprises (GDD 0.37) : un problème dans la dernière version, sans dire lequel.
     FB25: (o) => surprise(o),
     FB26: (o) => surprise(o),

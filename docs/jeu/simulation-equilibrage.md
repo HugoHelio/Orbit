@@ -320,6 +320,23 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v14 : 4 cartes Feedback pour les Must, avec des chiffres (11 décembre 2026, GDD 0.52)
+
+Le paquet Feedback passe de 27 à 31 cartes : FB28 à FB31, des cartes Pas fun qui citent F02, F07, F09 et F13 (une fonctionnalité live : un ticket correctif). Étude complète (3 000 parties par profil), même graine.
+
+**Correction préalable** : depuis le GDD 0.47, la valeur d'une fonctionnalité s'écrit « +50 » dans `docs/jeu/cartes-orbit-studio.md` ; `generer_kit.py` ne comptait que les étoiles (★, 🕹️) et lisait 0 partout (scores négatifs). Il lit maintenant le nombre de gamers (+50 = 2 étoiles de 25 gamers). La colonne « Avant » est la règle 0.51 avec cette correction.
+
+| Profil | Avant | Règle 0.52 | Écart |
+|---|---|---|---|
+| Les fonceurs | 1 170 | 1 213 | +4 % |
+| Les élèves sérieux | 2 594 | 2 621 | +1 % |
+| Les perfectionnistes | 2 581 | 2 566 | −1 % |
+| Le chef de projet débordé | 1 086 | 1 093 | +1 % |
+| Les artistes | 1 700 | 1 728 | +2 % |
+| L'équipe experte | 2 922 | 2 915 | 0 % |
+
+**Effet faible, classement inchangé.** Un peu moins de gamers (les cartes qui révèlent des idées sortent un peu moins souvent), un peu plus de note (plus de cartes livrées par des correctifs).
+
 ## Historique : la version 1 de l'étude
 
 La première étude utilisait des robots à stratégie fixe et a conduit à 4 réglages :

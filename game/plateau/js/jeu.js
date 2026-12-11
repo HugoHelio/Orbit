@@ -355,6 +355,13 @@
       } else if (e.type === "tri") {
         avis(t2("jeu.avis.tri." + e.issue, { carte: e.carte, f: e.cible }));
         await Anim.pause(500);
+        // GDD 0.51 : la parole des gamers. La carte Feedback qui signale un défaut dit enfin pourquoi.
+        for (const p of e.pourquoi || []) {
+          await Pioches.montrerCarte({
+            id: p.carte, f: e.cible, retourner: true, genre: "probleme", depuis: Plateau.elementPlanete("communaute"),
+            titre: t2("jeu.ex.pourquoi.titre", { f: e.cible, carte: e.carte }), texte: t("jeu.ex.pourquoi.texte")
+          });
+        }
       }
     }
     if (release.tableau) await apresRelease(release);
@@ -585,6 +592,14 @@
     TableauDeBord.afficherScore(r.tableau.score);
     TableauDeBord.afficherMvp(r.tableau.mvp);
     rafraichir();
+    // GDD 0.51, « les chiffres et la parole » : un crash arrive comme un rapport automatique (on voit sa carte et
+    // sa phrase) ; un bug mineur ou un Pas fun ne se voit que dans les chiffres (une carte Feedback dira pourquoi).
+    for (const d of problemesPublies(r).filter((x) => x.decouvert && x.carte && x.resultat === "bloquant")) {
+      await Pioches.montrerCarte({
+        id: d.carte, f: d.f, retourner: true, genre: "probleme", depuis: Plateau.elementPlanete("communaute"),
+        titre: t2("jeu.ex.gamers.crash.titre", { f: d.f }), texte: t("jeu.ex.gamers.effet.bloquant")
+      });
+    }
     if (r.publies.length) await ficheGamers(r);
     // La récompense : les gamers écrivent. Chaque carte Feedback arrive de la Communauté, se lit en grand,
     // puis rejoint la file Feedback ; on la triera au prochain Brief.
@@ -608,22 +623,30 @@
     const liste = [];
     r.publies.forEach((p) => {
       const f = Plateau.idBase(p.ticket);
-      (connusAvant[p.ticket] || []).forEach((x) => liste.push({ f, effort: x.effort, resultat: x.type, decouvert: false }));
+      (connusAvant[p.ticket] || []).forEach((x) => liste.push({ f, effort: x.effort, resultat: x.type, carte: x.carte, decouvert: false }));
       r.decouvertes.filter((d) => d.ticket === p.ticket && d.resultat !== "ok" && d.resultat !== "fun")
-        .forEach((d) => liste.push({ f, effort: d.effort, resultat: d.resultat, decouvert: true }));
+        .forEach((d) => liste.push({ f, effort: d.effort, resultat: d.resultat, carte: d.carte, decouvert: true }));
     });
     return liste;
   }
+
+  // Un problème que l'équipe ne connaissait pas, et qui n'est pas un crash : on ne le voit que dans les chiffres.
+  function chiffresSeuls(d) { return d.decouvert && d.resultat !== "bloquant"; }
 
   // Les gamers jouent à la nouvelle version : ce qu'ils découvrent, et ce qui revient vers l'équipe.
   async function ficheGamers(r) {
     const nomF = (f) => f + " · " + Plateau.nomF(f);
     const problemes = problemesPublies(r);
-    const lignes = problemes.map((d) => ({
+    const lignes = problemes.map((d) => chiffresSeuls(d) ? {
+      // Un bug mineur ou un Pas fun que personne n'avait vu : les chiffres seuls, sans le pourquoi.
       marque: "!", genre: "probleme",
-      titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t("jeu.resultat." + d.resultat).replace(/\s*!$/, "") }),
-      texte: t((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat)
-    }));
+      titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t("jeu.ex.chiffres." + d.resultat) }),
+      texte: t("jeu.ex.chiffres.texte")
+    } : {
+      marque: "!", genre: "probleme",
+      titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t(d.decouvert ? "jeu.ex.crash" : "jeu.resultat." + d.resultat).replace(/\s*!$/, "") }),
+      texte: [guillemets(Pioches.phrase(d.carte, d.f)), t((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat)].filter(Boolean).join(" ")
+    });
     const fBons = [...new Set(r.publies.map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
     if (fBons.length) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.gamers.bons", { liste: fBons.join(", ") }), texte: t("jeu.ex.gamers.bons.texte") });
     if (!r.decouvertes.length && !problemes.length) lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.gamers.rien"), texte: t("jeu.ex.gamers.rien.texte") });
@@ -759,6 +782,9 @@
     setTimeout(() => a.remove(), duree + 500);
   }
 
+  // Une phrase de carte, citée entre guillemets (rien si elle manque).
+  function guillemets(x) { return x ? t2("jeu.citation", { x }) : ""; }
+
   function formater(n) { return Math.round(n).toLocaleString(prefs.langue === "fr" ? "fr-FR" : "en-US"); }
 
   // --- Le panneau d'actions, temps par temps ----------------------------------------------
@@ -861,11 +887,9 @@
       return ligneTicket(tk, t("jeu.detail.attendPrompt"), b);
     });
     // Les tickets confiés aux développeurs ce Planning : on peut encore annuler (GDD 0.49).
+    // Une ligne compacte par ticket confié (retour du 11 déc. : tout doit tenir sur un écran de 13 pouces).
     const chezDevs = ticketsEnRoute().filter((tk) => tk.par === "resp" && tk.station === "build" && !tk.efforts.length)
-      .map((tk) => {
-        const resp = respDe(tk.id);
-        return ligneTicket(tk, t2("jeu.detail.chezDev", { nom: NOM(resp), lettre: t("role." + resp + ".court"), h: tk.total * R.effortHumain }), [boutonAnnuler(tk)]);
-      });
+      .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
     const prets = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => tk.prompt)
       .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + tk.prompt), []));
     // La charge de PIX se lit sur le plateau (sa réserve) et sur ses boutons : plus de pastille ici.
@@ -879,12 +903,12 @@
       };
     }
     const chezPix = etat.filePix.map((id) => etat.tickets[id])
-      .map((tk) => ligneTicket(tk, t(tk.prompt ? "jeu.detail.promptEcrit." + tk.prompt : "jeu.detail.chezPix"), [boutonAnnuler(tk)]));
+      .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
     return {
       titre: t("jeu.panneau.titre.planning"), aide: t("jeu.panneau.aide.planning"), infos,
       sections: [{ titre: t("jeu.section.assigner"), vide: t("jeu.vide.assigner"), lignes: assigner }]
-        .concat(chezPix.length ? [{ titre: t2("jeu.section.chezPix", { n: chezPix.length }), lignes: chezPix }] : [])
-        .concat(chezDevs.length ? [{ titre: t2("jeu.section.chezDevs", { n: chezDevs.length }), lignes: chezDevs }] : [])
+        .concat(chezPix.length ? [{ titre: t2("jeu.section.chezPix", { n: chezPix.length }), compacte: true, lignes: chezPix }] : [])
+        .concat(chezDevs.length ? [{ titre: t2("jeu.section.chezDevs", { n: chezDevs.length }), compacte: true, lignes: chezDevs }] : [])
     };
   }
 
@@ -1010,7 +1034,7 @@
       const eteinte = off.includes(tk.id);
       const cachees = tk.efforts.filter((e) => e.carte && !e.connue).length + (tk.fun && !tk.fun.connue ? 1 : 0);
       const detail = eteinte ? t("jeu.detail.desactivee")
-        : pb.length ? t2("jeu.detail.problemes", { liste: pb.map((p) => t("jeu.resultat." + p.type)).join(", ") })
+        : pb.length ? t2("jeu.detail.problemes", { liste: pb.map((p) => t2("jeu.detail.probleme", { resultat: t("jeu.resultat." + p.type).replace(/\s*!$/, ""), phrase: Pioches.phrase(p.carte, tk.id) })).join(" · ") })
         : cachees ? t("jeu.detail.nonVerifie") : t("jeu.detail.verifie");
       // Un petit interrupteur On / Off sur chaque fonctionnalité, dans sa ligne : l'équipe choisit ce qu'elle publie.
       const interrupteur = {
@@ -1041,7 +1065,8 @@
         titre: t("jeu.section.decouvertes"), vide: t("jeu.vide.decouvertes"),
         lignes: problemes.map((d) => ({
           id: d.f, nom: Plateau.nomF(d.f), marque: "!",
-          detail: t2(d.decouvert ? "jeu.detail.decouverte" : "jeu.detail.connu", { resultat: t("jeu.resultat." + d.resultat).replace(/\s*!$/, "") }) + " " +
+          detail: chiffresSeuls(d) ? t("jeu.detail.chiffres." + d.resultat) :
+            t2(d.decouvert ? "jeu.detail.decouverte" : "jeu.detail.connu", { resultat: t(d.decouvert ? "jeu.ex.crash" : "jeu.resultat." + d.resultat).replace(/\s*!$/, "") }) + " " +
             t((etat.ecran.correctifs || []).includes(d.f) && d.resultat === "bloquant" ? "jeu.detail.correctifAuto" : "jeu.detail.attendFeedback"),
           boutons: []
         }))

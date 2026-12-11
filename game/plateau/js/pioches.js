@@ -680,5 +680,5 @@
     el.remove();
   }
 
-  window.Pioches = { avis, init, initVue, montrerCarte, volerDos, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, poserCarteFun, reveler, deplacer, trier };
+  window.Pioches = { phrase: (id, f) => { const c = S.cartes.test.find((x) => x.id === id); return c ? phraseCarte(c, f) : ""; }, avis, init, initVue, montrerCarte, volerDos, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, poserCarteFun, reveler, deplacer, trier };
 })();

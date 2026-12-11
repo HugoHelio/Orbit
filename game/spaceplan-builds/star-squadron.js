@@ -132,14 +132,15 @@
     }
   }
 
-  // F09 : la grille, 3 aliens sur un rang, qui va et vient de gauche à droite.
+  // F09 : la grille, 4 aliens sur 2 rangs (8 aliens), qui va et vient de gauche à droite.
+  // (11 déc. 2026 : 3 aliens sur un rang ne faisaient pas une grille.)
   // Elle ne descend pas (F10) et garde sa largeur quand des aliens meurent (F11).
   class Grid {
     constructor() {
       this.position = { x: 0, y: 0 };
       this.velocity = { x: 3, y: 0 };
       this.invaders = [];
-      const columns = 3, rows = 1;
+      const columns = 4, rows = 2;
       this.width = columns * 92;
       for (let x = 0; x < columns; x++) {
         for (let y = 0; y < rows; y++) {

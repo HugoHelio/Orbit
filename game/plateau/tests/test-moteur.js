@@ -143,6 +143,33 @@ console.log("1 bis. Une carte surprise sans défaut à signaler");
   egal([tri.cible, tri.issue], ["aucune", "ecartee"], "rien à signaler : elle compte comme un compliment");
 }
 
+// ------------------------------------------------------------------ 1 quater. les chiffres et la parole (GDD 0.51)
+console.log("1 quater. Un Pas fun publié sans test : la carte Feedback qui le signale dit pourquoi");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 5 });
+  dessus(e, "pix", ["T01", "T02", "T03"]);
+  dessus(e, "fun", ["FN01", "FN20", "FN02", "FN03", "FN04"]);
+  for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(e, "versBacklog", { f });
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F02", par: "pix" });
+  faire(e, "assigner", { ticket: "F13", par: "pix" });
+  for (const f of ["F07", "F09", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  faire(e, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
+  faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
+  faire(e, "passer");
+  for (const f of ["F07", "F09", "F06"]) faire(e, "coder", { ticket: f });
+  egal(e.tickets.F13.fun.carte, "FN20", "la carte Pas fun est sous F13");
+  faire(e, "passer");
+  faire(e, "passer");
+  faire(e, "publier", { tickets: ["F02", "F13", "F07", "F09", "F06"] });
+  egal(e.fonct.F13.live.defauts, [{ carte: "FN20", type: "pasfun" }], "F13 publiée avec son défaut");
+  vrai(!Object.keys(e.tickets).some((id) => id.startsWith("F13")), "pas de correctif tout seul pour un Pas fun");
+  faire(e, "passer");                                   // cycle 2, Brief
+  e.fileFeedback = ["FB25"];
+  const tri = faire(e, "trier").effets.find((x) => x.type === "tri");
+  egal([tri.cible, tri.issue, tri.pourquoi], ["F13", "correctif", [{ carte: "FN20", type: "pasfun" }]], "la carte Feedback dit pourquoi");
+}
+
 // ------------------------------------------------------------------ 2. le MVP cassé, puis réparé
 console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0.49)");
 {
