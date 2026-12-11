@@ -219,7 +219,7 @@
     TableauDeBord.afficherScore(etat.score);
     TableauDeBord.afficherHeures(Plateau.jetons());
     TableauDeBord.afficherTokens(etat.tokens);
-    TableauDeBord.afficherMvp(Moteur.mvp(etat));
+    TableauDeBord.afficherMvp(Moteur.mvp(etat), etat.versions);
     const signalees = {};
     live().forEach((f) => { if (etat.fonct[f].signale) signalees[f] = "bug"; });
     TableauDeBord.afficherPubliees(live(), signalees, nonPubliees());
@@ -589,7 +589,7 @@
     TableauDeBord.afficherGamers(r.tableau.gamers);
     TableauDeBord.afficherNote(r.tableau.note, noteVisible());
     TableauDeBord.afficherScore(r.tableau.score);
-    TableauDeBord.afficherMvp(r.tableau.mvp);
+    TableauDeBord.afficherMvp(r.tableau.mvp, etat.versions);
     rafraichir();
     // GDD 0.51, « les chiffres et la parole » : un crash arrive comme un rapport automatique (on voit sa carte et
     // sa phrase) ; un bug mineur ou un Pas fun ne se voit que dans les chiffres (une carte Feedback dira pourquoi).

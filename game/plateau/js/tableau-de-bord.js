@@ -174,9 +174,13 @@
       t("tableau.live.aide").replace("{n}", liste.length).replace("{total}", Object.keys(S.fonctionnalites).length);
   }
 
-  function afficherMvp(publie) {
+  // versions : le nombre de versions publiées. Dès la 2e, le texte ne parle plus du MVP mais de la dernière version.
+  function afficherMvp(publie, versions) {
     document.getElementById("bloc-mvp").classList.toggle("publie", publie);
-    document.getElementById("texte-mvp").textContent = t(publie ? "tableau.mvp.oui" : "tableau.mvp.non");
+    const texte = !publie ? t("tableau.mvp.non")
+      : (versions || 0) >= 2 ? t("tableau.mvp.version").replace("{n}", versions)
+      : t("tableau.mvp.oui");
+    document.getElementById("texte-mvp").textContent = texte;
   }
 
   function afficherBoucles(faites, enCours) {
