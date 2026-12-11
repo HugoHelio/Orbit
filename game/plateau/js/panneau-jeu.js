@@ -12,7 +12,8 @@
 //   { compacte: true, lignes: [{ rang, id, nom, gamer, etoiles, efforts, lettre, action, raison, boutons }] }
 //   (action : un clic sur la ligne entière ; les boutons sont de petites pastilles à droite).
 //   pied: [{ texte, action, principal }],
-//   suivant: { texte, aide, action, raison }   // le bouton du temps suivant, toujours visible en bas du panneau
+//   suivant: { texte, aide, action, raison, retour: { texte, action } }   // le bouton du temps suivant, toujours visible en bas du panneau
+//   (retour : un petit lien pour revenir à l'étape d'avant, par exemple du prompt à l'assignation)
 // }
 
 (function () {
@@ -136,6 +137,10 @@
     if (c.suivant) {
       const zone = h("div", "jeu-suivant", undefined, racine);
       if (c.suivant.aide) h("p", "jeu-suivant-aide", c.suivant.aide, zone);
+      if (c.suivant.retour) {
+        const r = h("button", "jeu-suivant-retour", c.suivant.retour.texte, zone);
+        r.addEventListener("click", () => { if (!occupe) c.suivant.retour.action(); });
+      }
       const b = h("button", "couche-bouton jeu-suivant-bouton", c.suivant.texte, zone);
       const court = h("button", "jeu-suivant-court", "→", racine);
       court.title = c.suivant.texte;

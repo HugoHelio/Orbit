@@ -104,7 +104,7 @@ Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cy
 - Le piège de la priorisation reste entier : parmi les 11 de départ, F05 et F10 valent +75 gamers, mais ne sont pas essentielles.
 - *GDD 0.39 : « Visuels, univers et ton » (l'ancienne F20) est supprimée. Elle était floue (on ne savait pas ce qu'elle codait) et SpacePlan l'a abandonnée au Closing (« Context & tone in UI », annulée dans la build CL6). Le numéro F20 passe au combat de boss, une idée de gamer de la catégorie Aliens.*
 
-**Les 5 Must (la solution, pour l'animateur) :** F02 Affichage du vaisseau, F07 Contrôles du vaisseau, F09 Grille d'aliens, F06 Collision missile / alien ou vaisseau, F13 Game over : on peut perdre (la boucle de jeu complète : on joue, on peut perdre, on rejoue), soit 6 efforts et 10 étoiles (250 gamers).
+**Les 5 Must (la solution, pour l'animateur) :** F02 Affichage du vaisseau, F07 Contrôles du vaisseau, F09 Grille d'aliens, F06 Collision missile / alien ou vaisseau, F13 Game over : on peut perdre (la boucle de jeu complète : on joue, et le jeu s'arrête quand on perd), soit 6 efforts et 10 étoiles (250 gamers).
 
 **Repères pour l'équilibrage :** 37 efforts au total (6 pour les Must, 20 pour les Should, 11 pour les Could) et 1 250 gamers au maximum. Une équipe ne peut pas tout faire en 4 cycles : **elle doit choisir**.
 

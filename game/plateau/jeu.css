@@ -116,7 +116,6 @@
 .depart-zone { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
 .depart-zone div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.35; }
 .depart-zone strong { font-size: 14px; }
-.depart-sonnerie { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-muted); }
 
 /* Les repères numérotés : sur la carte, et sur chaque zone de l'écran pendant l'accueil du cycle 1. */
 .repere {
@@ -326,6 +325,17 @@
 .jeu-suivant-aide { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); text-align: center; }
 .jeu-suivant .jeu-suivant-bouton { margin: 0; padding: 12px 18px; font-size: 16px; border-radius: 14px; }
 .jeu-suivant .jeu-suivant-bouton:disabled, .jeu-suivant-court:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Le petit lien de retour à l'étape d'avant (Planning : des prompts à l'assignation), sous le gros bouton. */
+.jeu-suivant-retour {
+  order: 2; align-self: center; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--text-muted); text-decoration: underline;
+}
+.jeu-suivant-retour:hover { color: var(--text); }
+
+/* Planning, étape des prompts : les deux rédactrices ressortent au pilotage, les autres s'estompent. */
+.soleil .role { transition: opacity 0.3s; }
+.soleil.avec-redacteurs .role:not(.redacteur) { opacity: 0.3; }
+.soleil .role.redacteur .portrait-cadre { stroke: var(--accent); stroke-width: 4; }
 /* Panneau réduit : la flèche seule, sous celle qui rouvre le panneau. */
 .jeu-suivant-court { display: none; }
 .jeu-panneau.reduit .jeu-suivant { display: none; }

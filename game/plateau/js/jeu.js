@@ -681,6 +681,8 @@
     const files = enAttente();
     ["specs", "verif"].forEach((id) => {
       if (!files[id] || vues.includes(id)) return;
+      // Au Planning, la file des specs s'explique à l'étape des prompts (K6 le dit en y entrant), pas pendant l'assignation.
+      if (id === "specs" && etat.temps === "planning") return;
       vues.push(id);
       etat.ecran.k6 = { cle: "jeu.k6.file." + id, temps: etat.temps + etat.cycle };
     });
@@ -856,7 +858,6 @@
         titre: t("jeu.b.prompt." + niveau + ".titre"),
         raison: peut("prompt", { ticket: tk.id, niveau, role }), action: () => agir("prompt", { ticket: tk.id, niveau, role })
       })));
-      b.push(boutonAnnuler(tk));
       return ligneTicket(tk, t("jeu.detail.attendPrompt"), b);
     });
     // Les tickets confiés aux développeurs ce Planning : on peut encore annuler (GDD 0.49).
@@ -869,13 +870,45 @@
       .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + tk.prompt), []));
     // La charge de PIX se lit sur le plateau (sa réserve) et sur ses boutons : plus de pastille ici.
     const infos = infosEquipe();
+    // Retour du 11 déc. : le Planning se joue en deux étapes dans la zone d'action, pour ne pas tout mélanger.
+    // 1. Qui fait quoi ? (l'assignation, avec « Annuler ») ; 2. Specs et prompts (Nora et Sam écrivent pour PIX).
+    if (auxPrompts()) {
+      return {
+        titre: t("jeu.panneau.titre.prompts"), aide: t2("jeu.panneau.aide.prompts", { chef: NOM("chef"), designer: NOM("designer") }), infos,
+        sections: [{ titre: t("jeu.section.prompts"), vide: t("jeu.vide.prompts"), lignes: prompts.concat(prets) }]
+      };
+    }
+    const chezPix = etat.filePix.map((id) => etat.tickets[id])
+      .map((tk) => ligneTicket(tk, t(tk.prompt ? "jeu.detail.promptEcrit." + tk.prompt : "jeu.detail.chezPix"), [boutonAnnuler(tk)]));
     return {
       titre: t("jeu.panneau.titre.planning"), aide: t("jeu.panneau.aide.planning"), infos,
-      sections: [
-        { titre: t("jeu.section.assigner"), vide: t("jeu.vide.assigner"), lignes: assigner },
-        { titre: t("jeu.section.prompts"), vide: t("jeu.vide.prompts"), lignes: prompts.concat(prets) }
-      ].concat(chezDevs.length ? [{ titre: t2("jeu.section.chezDevs", { n: chezDevs.length }), lignes: chezDevs }] : [])
+      sections: [{ titre: t("jeu.section.assigner"), vide: t("jeu.vide.assigner"), lignes: assigner }]
+        .concat(chezPix.length ? [{ titre: t2("jeu.section.chezPix", { n: chezPix.length }), lignes: chezPix }] : [])
+        .concat(chezDevs.length ? [{ titre: t2("jeu.section.chezDevs", { n: chezDevs.length }), lignes: chezDevs }] : [])
     };
+  }
+
+  // Le Planning en deux étapes : l'équipe en est-elle à l'écriture des prompts ? (un état d'écran, pas une règle)
+  function auxPrompts() { return etat.temps === "planning" && etat.ecran.prompts === etat.cycle; }
+  function promptsAEcrire() { return etat.filePix.some((id) => !etat.tickets[id].prompt); }
+
+  function allerAuxPrompts(oui) {
+    etat.ecran.prompts = oui ? etat.cycle : 0;
+    if (oui) { const vues = etat.ecran.filesVues || (etat.ecran.filesVues = []); if (!vues.includes("specs")) vues.push("specs"); }
+    etat.ecran.k6 = oui ? { cle: etat.cycle === 1 ? "jeu.k6.c1.prompts" : "jeu.k6.prompts", temps: etat.temps + etat.cycle,
+                            valeurs: { chef: NOM("chef"), designer: NOM("designer") } } : null;
+    sauver();
+    majPanneau();
+    parlerDuTemps();
+  }
+
+  // Pendant l'écriture des prompts, Nora et Sam ressortent au pilotage ; les autres s'estompent.
+  function eclairerRedacteurs() {
+    const oui = auxPrompts();
+    const soleil = document.querySelector(".soleil");
+    if (!soleil) return;
+    soleil.classList.toggle("avec-redacteurs", oui);
+    soleil.querySelectorAll(".role").forEach((r) => r.classList.toggle("redacteur", oui && ["chef", "designer"].includes(r.dataset.role)));
   }
 
   // Annuler une assignation (GDD 0.49) : le ticket revient en tête du Backlog.
@@ -1034,11 +1067,20 @@
   function majPanneau() {
     const c = PANNEAUX[etat.temps]();
     if (!etat.fini) c.suivant = { texte: texteSuivant(), aide: t("jeu.suivant.aide." + etat.temps), action: suivant };
+    if (c.suivant && etat.temps === "planning") {
+      if (auxPrompts()) {
+        c.suivant.aide = t("jeu.suivant.aide.prompts");
+        c.suivant.retour = { texte: t("jeu.suivant.retour.planning"), action: () => allerAuxPrompts(false) };
+      } else if (promptsAEcrire()) {
+        c.suivant = { texte: t("jeu.suivant.prompts"), aide: t("jeu.suivant.aide.planning"), action: () => allerAuxPrompts(true) };
+      }
+    }
     if (c.suivant && coderDAbord()) {
       c.suivant.raison = t("raison.coderDAbord");
       c.suivant.aide = t("jeu.suivant.aide.build.bloque");
     }
     PanneauJeu.montrer(c);
+    eclairerRedacteurs();
   }
 
   // Retour du 10 déc. : au Build, « Passer au Test » reste grisé tant que les développeurs n'ont rien codé
@@ -1177,7 +1219,6 @@
           element("strong", undefined, t("jeu.depart." + z + ".titre"), txt);
           element("span", undefined, t("jeu.depart." + z + ".texte"), txt);
         });
-        element("p", "depart-sonnerie", t("jeu.depart.sonnerie"), boite);
       } else if (pageDepart === 1) {
         // 2. La commande de Vera, en grand.
         element("h2", "accueil-titre", t("jeu.depart.vera"), boite);
