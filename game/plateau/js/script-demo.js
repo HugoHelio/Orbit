@@ -375,7 +375,7 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.c2.fungamers", sansAttendre: true },
     { faire: "funParLesGamers", f: "F18" },
     { faire: "publier", f: ["F17", "F18"] },
-    // GDD 0.37 : le Pas fun de F17 reste, tant qu'une carte Feedback ne le signale pas ; un crash, lui, revient tout seul.
+    // GDD 0.37 et 0.51 : un crash revient tout seul ; le Pas fun de F17 ne se voit que dans les chiffres, une carte Feedback dira pourquoi.
     { faire: "guide", texte: "guide.c2.dette" },
 
     { faire: "temps", temps: "review", station: "feedback", guide: "guide.c2.review" },

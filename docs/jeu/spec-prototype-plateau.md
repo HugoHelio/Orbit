@@ -147,6 +147,8 @@ Chaque étape se termine par un test dans le navigateur, une mise à jour de ce 
 
 *Note du 10 déc. 2026 (GDD 0.45) :* la valeur d'une fonctionnalité ne se dit plus en étoiles mais **en gamers**, dessinés en **joysticks** (1 joystick = 25 gamers) ; les étoiles ne servent plus qu'à la note sur 5. Les tickets, les tuiles et les textes de la démo (guide, glossaire, pop-up) sont passés aux joysticks ; les mentions « étoiles » plus haut dans cette spécification sont historiques. *Puis (GDD 0.47) : les joysticks sont remplacés par le chiffre en clair, « +50 » gamers avec une silhouette.*
 
+*Note du 11 déc. 2026 (GDD 0.51, les chiffres et la parole) :* la démo complète suit la règle, sans changer ses moments. À la Release du cycle 2 (`guide.c2.dette`), K6 dit qu'un crash arrive en rapport de crash et revient tout seul, alors qu'un Pas fun ou un petit bug ne se voit que dans les chiffres, et qu'une carte Feedback dira pourquoi. Pour F18 (`guide.c2.fungamers`), « Pas fun, on ne l'aurait vu que dans les chiffres ». Au tri du cycle 2 (`guide.c2.correctif`), la carte Feedback sur F06 « dit pourquoi ». Le cycle 1 de la démo reste simplifié (pas de cartes Qualité) : la démo courte n'est pas touchée.
+
 **Estimation :** 4 à 5 sessions de 2 à 3 heures, soit 10 à 15 heures : la période libre de début décembre.
 
 ## 7. Comment on saura que ça marche (le test)
