@@ -82,6 +82,9 @@ REGLES = dict(
     rechute=0.05,         # chance qu'une correction (PIX ou développeur) laisse un bug mineur
     rechute_des=3,        # à partir de ce cycle
     rechute_cachee=False, # le bug restant se voit tout de suite ; True = il est caché (à revérifier)
+    # GDD 0.60 (étude v21) : le designer teste toute la version d'un coup : 1 heure, ou 2 à partir de 10 fonctionnalités
+    # (en ligne ou finies). None = l'ancienne règle (0.59) : 1 heure par fonctionnalité.
+    test_version=dict(heures=1, longue_des=10, heures_longue=2),
     un_bug_par_ticket=2,  # jusqu'à ce cycle, une fonctionnalité a un seul problème au plus, bug ou Pas fun (0 = pas de limite)
 )
 
@@ -434,10 +437,24 @@ class Partie:
                             b["s"] = True
                             if not R["review_bugs"] or b["c"] in BUGS:
                                 b["k"] = True
+            tv = R.get("test_version")
+            attente = [f for f in prets if f.get("fun") and not f["fun"]["k"]]
+            if tv and attente:
+                taille = sum(1 for f in self.f.values() if f["rel"] or f in prets)
+                h = tv["heures_longue"] if taille >= tv["longue_des"] else tv["heures"]
+                # plus il y a de cartes à retourner, plus l'équipe a envie de tester
+                if pa["D"] >= h and self.r.random() < 1 - (1 - p["playtest"]) ** len(attente):
+                    for _ in range(h):
+                        self.agit(pa, "D")
+                    self.temps += D["playtest"] * h; self.log["playtests"] += 1
+                    for f in attente:
+                        f["fun"]["k"] = True
             for f in prets:
                 # Le test de la version (le designer joue la fonctionnalité entière) : utile s'il reste un effort de PIX
                 # dont on ne sait pas s'il est fun (GDD 0.31 : un effort sans bug connu peut encore être Pas fun).
                 if R.get("carte_fun"):
+                    if tv:
+                        continue
                     # GDD 0.35 : le designer teste la carte Fun de la fonctionnalité (1 heure).
                     if pa["D"] > 0 and f.get("fun") and not f["fun"]["k"] and self.r.random() < p["playtest"]:
                         if self.agit(pa, "D"):

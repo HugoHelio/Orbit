@@ -346,8 +346,11 @@
       } else if (e.type === "assigner") {
         if (Plateau.elementTuile(e.ticket)) await Anim.volerTuile(e.ticket, "cycle", 0, e.station);
         if (e.par === "resp") await reserverHeures(e.ticket);
+        await prevenirVersionLongue(true);
       } else if (e.type === "verifier") {
         await montrerVerification(e);
+      } else if (e.type === "version") {
+        await montrerTestVersion(e);
       } else if (e.type === "corriger") {
         await montrerCorrection(e);
       } else if (e.type === "rechute") {
@@ -454,6 +457,19 @@
     if (humain && !dejaVu("qualite.humain")) await expliquerCarte(humain.carte, humain.ticket, "jeu.ex.qualite.humain");
     if (fun && !dejaVu("fun")) await expliquerCarte(fun.fun.carte, fun.id, "jeu.ex.fun");
     if (aTester.length && !dejaVu("test")) await ficheTest();
+    if (fun) await prevenirVersionLongue(false);
+  }
+
+  // GDD 0.60 : à partir de 10 fonctionnalités, tester la version prend 2 heures. On le dit une fois, en grand, dès le
+  // Planning (quand la 10e est confiée), pour que l'équipe garde les heures du designer ; sinon, à l'entrée du Test.
+  async function prevenirVersionLongue(prevue) {
+    const heures = Moteur.heuresTestVersion(etat, prevue);
+    if (heures === R.testVersion.heures || dejaVu("version.longue")) return;
+    const v = { nom: NOM("designer"), n: Moteur.tailleVersion(etat, prevue), des: R.testVersion.longueDes, h: heures };
+    await fiche({
+      icone: "!", titre: t2("jeu.ex.versionLongue.titre", v),
+      blocs: [{ lignes: [{ image: "sam-portrait.png", titre: t2("jeu.ex.versionLongue.ligne", v), texte: t2("jeu.ex.versionLongue.texte", v) }] }]
+    });
   }
 
   // Une carte cachée sous un ticket, montrée en grand, face cachée, avec ce qu'elle veut dire.
@@ -567,6 +583,22 @@
       texte: t("jeu.ex.resultat." + e.resultat),
       suite: probleme ? t2(e.resultat === "pasfun" ? "jeu.ex.quefaire.pasfun" : "jeu.ex.quefaire", { f, nom }) : null,
       duree: probleme ? 0 : 3000
+    });
+  }
+
+  // Le test de la version (GDD 0.60) : toutes les cartes Fun cachées volent au centre et se retournent une à une.
+  async function montrerTestVersion(e) {
+    if (e.cartes.length === 1) {
+      return montrerVerification(Object.assign({ par: "version", effort: "fun" }, e.cartes[0]));
+    }
+    const arrets = e.cartes.map((c) => (Plateau.ticket(c.ticket) ? Anim.examiner(c.ticket, "version") : () => {}));
+    await Anim.pause(1100);
+    arrets.forEach((arreter) => arreter());
+    const rates = e.cartes.filter((c) => c.resultat === "pasfun").map((c) => Plateau.idBase(c.ticket));
+    await Pioches.montrerCartes(e.cartes.map((c) => ({ id: c.carte, f: Plateau.idBase(c.ticket), depuis: Plateau.elementCarteTest(c.carte) })), {
+      genre: rates.length ? "probleme" : "fun",
+      titre: t2("jeu.ex.version.titre", { nom: NOM("designer"), n: e.taille }),
+      texte: rates.length ? t2("jeu.ex.version.pasfun", { liste: rates.join(", ") }) : t("jeu.ex.version.bon")
     });
   }
 
@@ -955,7 +987,7 @@
     const prets = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => tk.prompt)
       .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + tk.prompt), []));
     // La charge de PIX se lit sur le plateau (sa réserve) et sur ses boutons : plus de pastille ici.
-    const infos = infosEquipe();
+    const infos = infosEquipe().concat(infoVersionLongue());
     // Retour du 11 déc. : le Planning se joue en deux étapes dans la zone d'action, pour ne pas tout mélanger.
     // 1. Qui fait quoi ? (l'assignation, avec « Annuler ») ; 2. Specs et prompts (Nora et Sam écrivent pour PIX).
     if (auxPrompts()) {
@@ -1023,7 +1055,7 @@
       .map((tk) => ligneTicket(tk, t2(tk.prompt ? "jeu.detail.pixAttend" : "jeu.detail.sansPrompt", { faits: tk.efforts.length, total: tk.total }), []));
     const finis = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => ligneTicket(tk, t("jeu.detail.fini"), []));
     return {
-      titre: t("jeu.panneau.titre.build"), aide: t("jeu.panneau.aide.build"), infos: infosEquipe(),
+      titre: t("jeu.panneau.titre.build"), aide: t("jeu.panneau.aide.build"), infos: infosEquipe().concat(infoVersionLongue()),
       sections: [
         sectionCoder,
         // Retour du 11 déc. : la section PIX n'apparaît que s'il a du travail en cours (« PIX n'a rien en cours » prenait de la place).
@@ -1039,6 +1071,23 @@
     return e.connue ? t("jeu.resultat." + Moteur.resultat(e.carte)) : t("jeu.carte.cachee");
   }
 
+  // Le test de la version (GDD 0.60) : un seul bouton pour toute la version, tant qu'une carte Fun est cachée.
+  function sectionVersion() {
+    if (!ticketsEnRoute().some((tk) => tk.station === "test" && tk.fun && !tk.fun.connue)) return [];
+    const h = Moteur.heuresTestVersion(etat), raison = peut("testVersion");
+    return [{
+      titre: t2("jeu.section.version", { n: Moteur.tailleVersion(etat) }),
+      note: raison || (h > R.testVersion.heures ? t2("jeu.note.versionLongue", { des: R.testVersion.longueDes, h }) : t("jeu.note.version")),
+      bouton: { texte: t2("jeu.b.version", { nom: NOM("designer"), h }), genre: "fun", raison, action: () => agir("testVersion") }
+    }];
+  }
+
+  // Au Planning et au Build : une pastille rappelle que le test de la version prendra 2 heures.
+  function infoVersionLongue() {
+    const h = Moteur.heuresTestVersion(etat, true);
+    return h > R.testVersion.heures ? [{ texte: t2("jeu.info.versionLongue", { h }) }] : [];
+  }
+
   function panneauTest() {
     const lignes = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => {
       const b = [];
@@ -1051,7 +1100,6 @@
         b.push({ texte: t2("jeu.b.scan", { n: i + 1 }), genre: "pix", raison: peut("scanner", { ticket: tk.id, effort: i }), action: () => agir("scanner", { ticket: tk.id, effort: i }) });
         b.push({ texte: t2("jeu.b.review", { n: i + 1, nom: NOM("programmeur") }), genre: "resp", raison: peut("codeReview", { ticket: tk.id, effort: i }), action: () => agir("codeReview", { ticket: tk.id, effort: i }) });
       });
-      if (tk.fun && !tk.fun.connue) b.push({ texte: t2("jeu.b.version", { nom: NOM("designer") }), genre: "fun", raison: peut("testVersion", { ticket: tk.id }), action: () => agir("testVersion", { ticket: tk.id }) });
       const cartes = tk.efforts.map((e, i) => t2("jeu.detail.effort", { n: i + 1, etat: etatCarte(e, tk) })).join(" · ");
       const fun = tk.fun ? " · " + t2("jeu.detail.fun", { etat: tk.fun.corrigee ? t("jeu.carte.corrigee") : tk.fun.connue ? t("jeu.resultat." + Moteur.resultat(tk.fun.carte)) : t("jeu.carte.cachee") }) : "";
       return ligneTicket(tk, cartes + fun, b);
@@ -1061,7 +1109,7 @@
     return {
       titre: t("jeu.panneau.titre.test"),
       aide: t(etat.cycle === 1 ? "jeu.panneau.aide.test.c1" : "jeu.panneau.aide.test"),
-      infos, sections: [{ titre: t("jeu.section.atester"), vide: t("jeu.vide.atester"), lignes }]
+      infos, sections: sectionVersion().concat({ titre: t("jeu.section.atester"), vide: t("jeu.vide.atester"), lignes })
     };
   }
 
@@ -1209,8 +1257,8 @@
   function verifierDAbord() {
     if (etat.temps !== "test" || etat.cycle !== 1 || etat.fini) return false;
     if (etat.journal.some((j) => ["scanner", "codeReview", "testVersion"].includes(j.a) && j.c === etat.cycle)) return false;
+    if (!Moteur.raison(etat, "testVersion")) return true;
     return Object.values(etat.tickets).some((tk) => tk.station === "test" && (
-      !Moteur.raison(etat, "testVersion", { ticket: tk.id }) ||
       tk.efforts.some((e, i) => !Moteur.raison(etat, "scanner", { ticket: tk.id, effort: i }) || !Moteur.raison(etat, "codeReview", { ticket: tk.id, effort: i }))));
   }
 
@@ -1287,7 +1335,7 @@
     return e;
   }
 
-  // La page de la carte de départ (cycle 1 : l'écran, le message de Vera, les idées et le Backlog).
+  // La page de la carte de départ (cycle 1 : la mission, les idées et le Backlog, puis l'écran).
   let pageDepart = 0;
 
   function messageVera() { return S.textes.fr["vera.V" + etat.cycle] ? t("vera.V" + etat.cycle) : null; }
@@ -1340,8 +1388,8 @@
     const finale = etat.fini && !etat.ecran.finVue;
     const montrer = (chronoActif() && !lance()) || finale;
     document.body.classList.toggle("depart-ouvert", montrer);
-    // Les numéros des zones ne s'affichent qu'avec la première page de l'accueil, qui les présente.
-    document.body.classList.toggle("depart-c1", montrer && etat.cycle === 1 && pageDepart === 0);
+    // Les numéros des zones ne s'affichent qu'avec la dernière page de l'accueil, qui les présente.
+    document.body.classList.toggle("depart-c1", montrer && etat.cycle === 1 && pageDepart === 2);
     if (!document.body.classList.contains("depart-c1")) delete document.body.dataset.zoneVue;
     carte.hidden = !montrer;
     majAppelZoneAction();
@@ -1358,16 +1406,37 @@
     carte.dataset.langue = prefs.langue;
 
     const min = Math.round(dureeChrono(etat.cycle) / 60);
-    const boite = element("div", "depart-carte");
+    const boite = element("div", "depart-carte" + (etat.cycle === 1 && pageDepart === 0 ? " depart-large" : ""));
     element("div", "accueil-etiquette", t2("jeu.depart.cycle", { n: etat.cycle, titre: t("cycle." + etat.cycle + ".titre") }), boite);
     let pages = 1;
     if (etat.cycle === 1) {
       pages = 3;
       if (pageDepart === 0) {
-        // 1. L'écran, zone par zone.
+        // 1. La mission : la commande de Vera et l'image du MVP, pour voir tout de suite ce qu'on va construire.
+        // L'image ne nomme aucune fonctionnalité : elle donnerait la réponse du cycle 1 (retour du 12 déc.).
         element("h2", "accueil-titre", t2("jeu.depart.titre.1", { studio: t("studio.nom") }), boite);
         element("p", "depart-intro", t2("jeu.depart.intro.1", { min }), boite);
-        element("h3", "depart-sous-titre", t("jeu.depart.ecran"), boite);
+        const mission = element("div", "depart-mission", undefined, boite);
+        blocVera(mission);
+        const vue = element("figure", "depart-mvp", undefined, mission);
+        const img = element("img", undefined, undefined, vue);
+        img.src = "../../assets/builds/mvp.png";
+        img.alt = t("jeu.depart.mvp.alt");
+        element("figcaption", undefined, t("jeu.depart.mvp"), vue);
+      } else if (pageDepart === 1) {
+        // 2. Les idées de l'équipe, et ce qu'on attend d'elle : choisir par quoi commencer.
+        element("h2", "accueil-titre", t("jeu.depart.idees.titre"), boite);
+        element("p", "depart-intro", t2("jeu.depart.idees.intro", { n: etat.idees.length }), boite);
+        const defs = element("dl", "depart-defs", undefined, boite);
+        ["fonctionnalite", "ticket", "backlog"].forEach((d) => {
+          const bloc = element("div", "depart-def", undefined, defs);
+          element("dt", undefined, t("jeu.depart.def." + d + ".titre"), bloc);
+          element("dd", undefined, t("jeu.depart.def." + d + ".texte"), bloc);
+        });
+        element("p", "depart-question", t("jeu.depart.idees.question"), boite);
+      } else {
+        // 3. L'écran, zone par zone, juste avant de lancer le chrono.
+        element("h2", "accueil-titre", t("jeu.depart.ecran"), boite);
         const zones = element("ol", "depart-zones", undefined, boite);
         ["plateau", "action", "dashboard", "barre"].forEach((z, i) => {
           const li = element("li", "depart-zone", undefined, zones);
@@ -1379,21 +1448,6 @@
           element("strong", undefined, t("jeu.depart." + z + ".titre"), txt);
           element("span", undefined, t("jeu.depart." + z + ".texte"), txt);
         });
-      } else if (pageDepart === 1) {
-        // 2. La commande de Vera, en grand.
-        element("h2", "accueil-titre", t("jeu.depart.vera"), boite);
-        blocVera(boite);
-      } else {
-        // 3. Les idées de l'équipe, et ce qu'on attend d'elle : choisir par quoi commencer.
-        element("h2", "accueil-titre", t("jeu.depart.idees.titre"), boite);
-        element("p", "depart-intro", t2("jeu.depart.idees.intro", { n: etat.idees.length }), boite);
-        const defs = element("dl", "depart-defs", undefined, boite);
-        ["fonctionnalite", "ticket", "backlog"].forEach((d) => {
-          const bloc = element("div", "depart-def", undefined, defs);
-          element("dt", undefined, t("jeu.depart.def." + d + ".titre"), bloc);
-          element("dd", undefined, t("jeu.depart.def." + d + ".texte"), bloc);
-        });
-        element("p", "depart-question", t("jeu.depart.idees.question"), boite);
       }
     } else {
       element("h2", "accueil-titre", t2("jeu.depart.titre", { min }), boite);

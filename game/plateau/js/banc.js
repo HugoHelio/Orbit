@@ -162,16 +162,19 @@
       return true;
     },
 
-    // Le test de la version (GDD 0.31 et 0.35) : le designer, garant du fun, joue la fonctionnalité entière
-    // dans la nouvelle version (1 heure). Il retourne sa carte Fun : c'est fun, ou pas.
-    async testVersion(f) {
+    // Le test de la version (GDD 0.31 et 0.35) : le designer, garant du fun, joue toute la version
+    // (1 heure, GDD 0.60) et retourne toutes les cartes Fun. liste : un ticket ou plusieurs.
+    async testVersion(liste) {
+      const fs = [].concat(liste);
       Plateau.montrerVerifications("version");
       if (!(await Actions.heure("designer", "test"))) return false;
-      const arreter = Anim.examiner(f, "version");
+      const arrets = fs.map((f) => Anim.examiner(f, "version"));
       await Anim.pause(1500);
-      arreter();
-      const v = Plateau.ticket(f);
-      if (v.carteFun && !v.carteFun.revelee) await Pioches.reveler(v.carteFun.id);
+      arrets.forEach((arreter) => arreter());
+      for (const f of fs) {
+        const v = Plateau.ticket(f);
+        if (v.carteFun && !v.carteFun.revelee) await Pioches.reveler(v.carteFun.id);
+      }
       return true;
     },
 

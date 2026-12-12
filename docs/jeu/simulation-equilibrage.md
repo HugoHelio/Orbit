@@ -320,6 +320,23 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v21 : le designer teste toute la version (12 décembre 2026, GDD 0.60)
+
+**Question de l'utilisateur** : un joueur s'attend à voir toutes les fonctionnalités quand il « teste la version ». Faut-il tout retourner d'un coup, et pour combien d'heures ?
+
+Un coût fixe a d'abord été essayé (3 000 parties par profil) : à 1 heure, les scores bougeaient de 0 à +4 % ; à 2 heures dès le début, les équipes soigneuses perdaient (artistes −7 %, perfectionnistes −4 %) ; à 3 heures, jusqu'à −17 %. **Règle adoptée** : 1 heure, et 2 heures à partir de 10 fonctionnalités dans la version (idée de l'utilisateur).
+
+| Profil | Règle 0.59 | **Règle 0.60** | Écart | Pas fun publiés par partie |
+|---|---|---|---|---|
+| Les fonceurs | 1 349 | **1 351** | 0 % | 1,9 → 1,7 |
+| Les élèves sérieux | 3 086 | **3 074** | 0 % | 1,9 → 1,3 |
+| Les perfectionnistes | 2 951 | **2 963** | 0 % | 0,9 → 0,1 |
+| Le chef de projet débordé | 1 239 | **1 261** | +2 % | 1,7 → 1,2 |
+| Les artistes | 2 090 | **2 101** | +1 % | 0,9 → 0,1 |
+| L'équipe experte | 3 398 | **3 434** | +1 % | 1,3 → 0,3 |
+
+**Effet faible, classement inchangé** : on voit plus de Pas fun avant la Release, mais les corriger coûte toujours les heures du responsable. Dans le moteur du jeu (équipe « raisonnable », 1 000 parties), la version atteint 10 fonctionnalités au cycle 3 dans 58 % des parties, et au cycle 4 dans presque toutes. Durée d'une classe : 134 minutes (p90 : 138). Réglage : `test_version` de `simuler.py` (`None` = l'ancienne règle).
+
 ## Étude v20 : PIX corrige au Test, et moins de bugs en série (12 décembre 2026, GDD 0.59)
 
 **Question de l'utilisateur** : au Test, PIX pourrait corriger un bug pour 1 token ; une correction (PIX ou développeur) aurait une très faible chance de laisser un bug ; et enchaîner deux problèmes sur une même fonctionnalité est pénible, surtout au début.

@@ -90,7 +90,7 @@ console.log("1. La démo rejouée");
   faire(e, "assigner", { ticket: "F18", par: "resp" });
   faire(e, "assigner", { ticket: "F10", par: "resp" });
   egal(Moteur.raison(e, "prompt", { ticket: "F17", niveau: "detaille", role: "chef" }), null, "specs détaillées possibles pour F17 (3 efforts)");
-  faire(e, "prompt", { ticket: "F17", niveau: "simple", role: "chef" });
+  faire(e, "prompt", { ticket: "F17", niveau: "simple", role: "designer" });
   faire(e, "passer");                                   // Build : PIX fait les 3 efforts de F17
   egal(e.tickets.F17.efforts.map((x) => x.carte), ["T03", "T02", "T04"], "3 cartes Qualité sous F17");
   egal(e.tickets.F17.fun && e.tickets.F17.fun.carte, "FN17", "la carte Fun de F17");
@@ -106,8 +106,8 @@ console.log("1. La démo rejouée");
   egal(Moteur.raison(e, "codeReview", { ticket: "F17", effort: 2 }), "raison.dejaVerifie", "un effort se vérifie une fois");
   egal(Moteur.problemesConnus(e.tickets.F18).map((p) => p.type), ["bloquant"], "F18 : un bug bloquant");
   faire(e, "corriger", { ticket: "F18", par: "pix" });           // PIX corrige le plantage (1 token)
-  faire(e, "testVersion", { ticket: "F18" });
-  faire(e, "testVersion", { ticket: "F17" });
+  faire(e, "testVersion");                                       // toute la version d'un coup (GDD 0.60), 1 heure
+  egal([e.tickets.F17.fun.connue, e.tickets.F18.fun.connue, e.heures.designer], [true, true, 0], "les 2 cartes Fun retournées, Sam n'a plus d'heure");
   egal(Moteur.problemesConnus(e.tickets.F17).map((p) => p.type), ["pasfun"], "F17 : un Pas fun, et rien d'autre");
   egal(Moteur.raison(e, "corriger", { ticket: "F17", par: "pix" }), "raison.pixPasLeFun", "PIX ne corrige pas un Pas fun");
   egal(Moteur.raison(e, "corriger", { ticket: "F17" }), "raison.plusDHeure.designer", "le designer n'a plus d'heure");
@@ -273,7 +273,7 @@ console.log("1 nonies. PIX corrige au Test ; un seul problème par fonctionnalit
     faire(e, "passer"); faire(e, "passer");
     return e;
   };
-  const toutVoir = (e) => { for (let i = 0; i < 3; i++) faire(e, "scanner", { ticket: "F17", effort: i }); faire(e, "testVersion", { ticket: "F17" }); };
+  const toutVoir = (e) => { for (let i = 0; i < 3; i++) faire(e, "scanner", { ticket: "F17", effort: i }); faire(e, "testVersion"); };
   const types = (e) => Moteur.problemesConnus(e.tickets.F17).map((p) => p.type);
 
   // Cycle 2 : un seul problème, même corrigé par la suite ; les cartes passées retournent sous la pioche.
@@ -308,6 +308,20 @@ console.log("1 nonies. PIX corrige au Test ; un seul problème par fonctionnalit
   S.regles.rechute = 1;
   faire(e, "corriger", { ticket: "F17" });
   egal(types(e), ["mineur"], "un développeur n'est pas infaillible non plus");
+
+  // GDD 0.60 : la version de 10 fonctionnalités ou plus se teste en 2 heures.
+  for (const [enLigne, heuresAttendues] of [[8, 1], [9, 2]]) {
+    const v = auTest(3, ["T01", "T02", "T03"], ["FN01"]);
+    Object.keys(v.fonct).filter((f) => f !== "F17").slice(0, enLigne).forEach((f) => { v.fonct[f].zone = "live"; v.fonct[f].live = { defauts: [] }; });
+    egal([Moteur.tailleVersion(v), Moteur.heuresTestVersion(v)], [enLigne + 1, heuresAttendues], (enLigne + 1) + " fonctionnalités dans la version");
+    const avant = v.heures.designer;
+    v.heures.designer = heuresAttendues - 1;
+    egal(Moteur.raison(v, "testVersion"), heuresAttendues === 2 ? "raison.versionLongue" : "raison.plusDHeure.designer", "pas assez d'heures pour tester la version");
+    v.heures.designer = avant;
+    faire(v, "testVersion");
+    egal(avant - v.heures.designer, heuresAttendues, "le test de la version coûte " + heuresAttendues + " h");
+    egal(Moteur.raison(v, "testVersion"), "raison.dejaTeste", "la version ne se teste qu'une fois");
+  }
 
   // Un ticket correctif ne tire pas de carte Qualité : il réussit, ou son bug mineur se voit tout de suite.
   for (const [cycle, attendu] of [[2, []], [3, ["mineur"]]]) for (const par of ["pix", "resp"]) {
@@ -462,7 +476,6 @@ function joueurAuHasard(graine) {
       c.push(["prompt", { ticket: id, niveau: r() < 0.7 ? "simple" : "detaille", role: r() < 0.6 ? "chef" : "designer" }]);
       if (r() < 0.2) c.push(["desassigner", { ticket: id }]);
       c.push(["coder", { ticket: id }]);
-      c.push(["testVersion", { ticket: id }]);
       c.push(["corriger", r() < 0.5 ? { ticket: id } : { ticket: id, par: "pix" }]);
       for (let i = 0; i < 3; i++) {
         c.push(["scanner", { ticket: id, effort: i }]);
@@ -470,6 +483,7 @@ function joueurAuHasard(graine) {
       }
     }
     c.push(["trier", {}]);
+    c.push(["testVersion", {}]);
     if (e.temps === "release") c.push(["publier", { tickets: ids.filter((id) => e.tickets[id].station === "test" && r() < 0.8) }]);
     return c;
   }
@@ -519,6 +533,7 @@ console.log("4. 2 000 parties au hasard");
 // Elle joue comme « l'équipe experte » du simulateur : les Must d'abord, PIX vérifié par SCAN, feedback trié,
 // les bugs corrigés. Les chiffres ne sont pas ceux du simulateur au point près (ses équipes se trompent parfois,
 // et il répare un défaut publié pour 1 heure, sans ticket), mais ils doivent rester du même ordre.
+const versions10 = { tests: 0, longs: 0, parCycle: {} };   // GDD 0.60 : les versions de 10 fonctionnalités ou plus
 function equipeRaisonnable(e) {
   const R = S.regles, F = S.fonctionnalites;
   const agir = (n, a) => Moteur.agir(e, n, a).ok;
@@ -545,7 +560,9 @@ function equipeRaisonnable(e) {
       for (const t of tickets()) while (t.par === "resp" && e.heures[F[t.f].resp] >= (F[t.f].resp === "programmeur" ? 3 : 2) && agir("coder", { ticket: t.id }));
     } else if (e.temps === "test") {
       for (const t of tickets()) t.efforts.forEach((x, i) => agir("scanner", { ticket: t.id, effort: i }) || agir("codeReview", { ticket: t.id, effort: i }));
-      for (const t of tickets()) agir("testVersion", { ticket: t.id });
+      const grande = Moteur.tailleVersion(e) >= 10, avant = e.heures.designer;
+      if (agir("testVersion")) { versions10.tests++; versions10.longs += grande; vrai(avant - e.heures.designer === (grande ? 2 : 1), "1 heure, ou 2 dès 10 fonctionnalités"); }
+      if (grande) versions10.parCycle[e.cycle] = (versions10.parCycle[e.cycle] || 0) + 1;
       for (const t of tickets()) while (agir("corriger", { ticket: t.id, par: "pix" }) || agir("corriger", { ticket: t.id }));
     } else if (e.temps === "release") {
       const prets = tickets().filter((t) => t.station === "test" && !Moteur.problemesConnus(t).some((p) => p.type === "bloquant"));
@@ -576,6 +593,7 @@ console.log("5. Une équipe raisonnable, 1 000 parties de 5 cycles");
     }
   }
   verifs++;
+  console.log(`  tests de la version : ${versions10.tests}, dont ${versions10.longs} à 2 heures ; versions de 10 fonctionnalités ou plus au Test, par cycle : ${JSON.stringify(versions10.parCycle)}`);
   console.log(`  cartes Surprise tirées : ${tirees}, toutes après la 2e version`);
   console.log(`  dès le cycle 3 : ${corrections} bugs corrigés au Test, ${restes} corrections (tickets correctifs compris) ont laissé un bug mineur`);
   scores.sort((a, b) => a - b);

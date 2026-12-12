@@ -107,13 +107,23 @@
   background: var(--surface); color: var(--text); box-shadow: var(--ombre); border: 1px solid var(--border);
   animation: avis-entree 0.4s ease-out;
 }
+/* La première page : le message de Vera à gauche, l'image du MVP à droite. */
+.depart-carte.depart-large { width: min(860px, 100%); }
+.depart-mission { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: center; }
+.depart-mission .depart-vera { gap: 10px; margin: 0; }
+.depart-mission .depart-vera-portrait { width: 48px; height: 48px; border-width: 2px; }
+.depart-mission .depart-vera-texte { padding: 12px 14px; }
+.depart-mission .depart-vera-texte p { font-size: 15px; line-height: 1.4; }
+.depart-mvp { margin: 0; }
+.depart-mvp img { display: block; width: 100%; max-height: 42vh; object-fit: contain; border-radius: 12px; border: 3px solid var(--accent); background: var(--ink); box-sizing: border-box; }
+.depart-mvp figcaption { margin-top: 8px; font-size: 14px; font-weight: 800; color: var(--accent-text); }
 .depart-intro { margin: 0 0 14px; font-size: 16px; line-height: 1.45; font-weight: 600; }
 .depart-sous-titre {
   margin: 0 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--text-muted);
 }
 .depart-zones {
-  list-style: none; margin: 0 0 12px; padding: 0;
+  list-style: none; margin: 12px 0; padding: 0;
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left;
 }
 .depart-zone { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
@@ -224,6 +234,9 @@
 
 @media (max-height: 820px) {
   .depart-vera-texte p { font-size: 17px; }
+  .depart-mission .depart-vera-texte { padding: 8px 12px; }
+  .depart-mission .depart-vera-texte p { font-size: 13.5px; line-height: 1.35; }
+  .depart-mission .depart-vera-qui, .depart-mvp figcaption { font-size: 12px; }
   .depart-def { padding: 6px 12px; }
   .depart-carte { padding: 12px 22px 16px; }
   .depart-intro { font-size: 14px; margin-bottom: 10px; }
@@ -257,6 +270,7 @@
 .jeu-section-note { margin: 0; font-size: 12.5px; color: var(--text-muted); }
 /* Un bouton pour toute la section (« Tout coder ») : plein, en couleur des développeurs. */
 .jeu-choix.jeu-choix-section { padding: 9px 12px; font-size: 14px; background: var(--sun); color: var(--ink); }
+.jeu-choix.jeu-choix-section.jeu-choix-fun { background: var(--fun); color: var(--sur-fun); }
 
 .jeu-ligne {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -372,6 +386,9 @@
   border: 2px solid var(--line); border-left: 6px solid var(--accent); box-shadow: var(--ombre);
   display: flex; flex-direction: column; gap: 8px; animation: aig-entree 0.35s cubic-bezier(.2, .8, .2, 1);
 }
+/* La légende de plusieurs cartes à la fois (le test de la version) : en bandeau, dessous. */
+.carte-legende.legende-dessous { transform: translateX(-50%); width: min(620px, 92%); flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; animation: none; }
+.carte-legende.legende-dessous .couche-bouton { align-self: center; flex: none; margin: 0; }
 .carte-legende.legende-probleme { border-left-color: var(--danger); }
 .carte-legende.legende-fun { border-left-color: var(--fun); }
 .carte-legende.legende-feedback { border-left-color: var(--feedback); }

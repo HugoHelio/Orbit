@@ -80,11 +80,20 @@
   canvas.width = 680;
   canvas.height = 600;
 
+  // --- Les tailles (en pixels, sur un écran de 680 × 600) ---
+  // 12 déc. 2026 : 25 % de moins que le premier prototype de SpacePlan (vaisseau 64 × 60, aliens de 72), et une grille
+  // de 5 × 3 au lieu de 4 × 2 : dans Orbit, il n'y a pas d'étape entre le MVP et les builds suivantes.
+  // Le dessin définitif du vaisseau et des aliens pourra garder ces dimensions.
+  const VAISSEAU_HAUT = 45;
+  const ALIEN_RAYON = 27;
+  const ALIEN_PAS = 69;                          // d'un alien au suivant
+  const GRILLE = { colonnes: 5, rangs: 3, colonnesMax: 7, rangsMax: 5 };   // au départ, et au plus avec les vagues (F12)
+
   // --- F01 : les trois vaisseaux (en Pas fun, ils se pilotent exactement pareil) ---
   const VAISSEAUX = {
-    eclaireur: { largeur: 46, vitesse: 10 },
-    chasseur: { largeur: 64, vitesse: 7 },
-    croiseur: { largeur: 86, vitesse: 4.5 }
+    eclaireur: { largeur: 35, vitesse: 10 },
+    chasseur: { largeur: 48, vitesse: 7 },
+    croiseur: { largeur: 65, vitesse: 4.5 }
   };
   let modele = "chasseur";
 
@@ -97,8 +106,8 @@
       this.width = m.largeur;
       this.vitesse = m.vitesse;
       this.couleur = avec("F01") ? ART.vaisseaux[modele] : ART.vaisseau;
-      this.height = 60;
-      this.position = { x: canvas.width / 2, y: canvas.height - 50 };
+      this.height = VAISSEAU_HAUT;
+      this.position = { x: canvas.width / 2, y: canvas.height - 20 - VAISSEAU_HAUT / 2 };
       this.velocity = { x: 0, y: 0 };
       this.opacity = 1;
     }
@@ -110,9 +119,9 @@
       c.fillStyle = this.couleur;
       const d = this.width / 2;
       c.beginPath();
-      c.moveTo(this.position.x - d, this.position.y + 30);
-      c.lineTo(this.position.x + d, this.position.y + 30);
-      c.lineTo(this.position.x, this.position.y - 30);
+      c.moveTo(this.position.x - d, this.position.y + this.height / 2);
+      c.lineTo(this.position.x + d, this.position.y + this.height / 2);
+      c.lineTo(this.position.x, this.position.y - this.height / 2);
       c.closePath();
       c.fill();
       c.restore();
@@ -153,7 +162,7 @@
   class Invader {
     constructor({ position, points }) {
       this.position = { x: position.x, y: position.y };
-      this.radius = 36;
+      this.radius = ALIEN_RAYON;
       this.points = points;
     }
     draw() {
@@ -176,8 +185,7 @@
     }
   }
 
-  // F09 : la grille, 4 aliens sur 2 rangs (8 aliens), qui va et vient de gauche à droite.
-  // (11 déc. 2026 : 3 aliens sur un rang ne faisaient pas une grille.)
+  // F09 : la grille, 5 aliens sur 3 rangs (15 aliens), qui va et vient de gauche à droite.
   // F12 : chaque vague est plus grande (Pas fun : toutes identiques). F10 : elle descend à chaque bord.
   // F11 : elle va jusqu'aux bords quand des aliens meurent sur un côté (Pas fun : par à-coups).
   class Grid {
@@ -188,14 +196,15 @@
       this.attente = 0;                     // F11 Pas fun : les images accumulées avant l'à-coup
       this.invaders = [];
       const grandir = fun("F12") ? numero - 1 : 0;
-      const columns = Math.min(4 + Math.ceil(grandir / 2), 6), rows = Math.min(2 + Math.floor(grandir / 2), 4);
-      this.width = columns * 92;
+      const columns = Math.min(GRILLE.colonnes + Math.ceil(grandir / 2), GRILLE.colonnesMax);
+      const rows = Math.min(GRILLE.rangs + Math.floor(grandir / 2), GRILLE.rangsMax);
+      this.width = columns * ALIEN_PAS;
       for (let x = 0; x < columns; x++) {
         for (let y = 0; y < rows; y++) {
           const points = fun("F14") ? (rows - y) * 10 : 10;
           // Avec un tableau de bord en haut (boucliers, vague, score), la grille commence un peu plus bas.
           const haut = avec("F03") || avec("F12") || avec("F14") ? 34 : 0;
-          this.invaders.push(new Invader({ position: { x: x * 92 + 36, y: y * 92 + 46 + haut }, points }));
+          this.invaders.push(new Invader({ position: { x: x * ALIEN_PAS + ALIEN_RAYON, y: y * ALIEN_PAS + ALIEN_RAYON + 10 + haut }, points }));
         }
       }
     }
@@ -203,9 +212,9 @@
     bords() {
       if (avec("F11") && this.invaders.length) {
         const xs = this.invaders.map((i) => i.position.x);
-        return { gauche: Math.min(...xs) - 36, droite: Math.max(...xs) + 36 };
+        return { gauche: Math.min(...xs) - ALIEN_RAYON, droite: Math.max(...xs) + ALIEN_RAYON };
       }
-      return { gauche: this.position.x - 2, droite: this.position.x + this.width - 20 };
+      return { gauche: this.position.x - 2, droite: this.position.x + this.width - (ALIEN_PAS - 2 * ALIEN_RAYON) };
     }
     update() {
       let dx = this.velocity.x, dy = 0;
@@ -223,7 +232,7 @@
         if (avec("F10")) dy = fun("F10") ? 26 : 3;
         // Elle s'arrête au-dessus du vaisseau (sans F05, les aliens ne peuvent pas le toucher).
         const bas = Math.max(...this.invaders.map((i) => i.position.y + i.radius), 0);
-        if (!avec("F05") && bas + dy > player.position.y - 40) dy = 0;
+        if (!avec("F05") && bas + dy > player.position.y - player.height / 2 - 10) dy = 0;
       }
       this.pas = { x: dx, y: dy };
       this.position.x += dx;
@@ -326,8 +335,8 @@
 
   // F06 : un missile alien touche le vaisseau dans tout le rectangle autour du triangle (trop large : FB01).
   function toucheVaisseau(p) {
-    return p.position.y + p.radius >= player.position.y - 30 &&
-           p.position.y - p.radius <= player.position.y + 30 &&
+    return p.position.y + p.radius >= player.position.y - player.height / 2 &&
+           p.position.y - p.radius <= player.position.y + player.height / 2 &&
            p.position.x + p.radius >= player.position.x - player.width / 2 &&
            p.position.x <= player.position.x + player.width / 2;
   }
@@ -335,7 +344,7 @@
   // F05 : un alien touche le vaisseau (le rond de l'alien entre dans le rectangle du vaisseau).
   function alienTouche(invader) {
     const x = Math.max(player.position.x - player.width / 2, Math.min(invader.position.x, player.position.x + player.width / 2));
-    const y = Math.max(player.position.y - 30, Math.min(invader.position.y, player.position.y + 30));
+    const y = Math.max(player.position.y - player.height / 2, Math.min(invader.position.y, player.position.y + player.height / 2));
     return Math.hypot(invader.position.x - x, invader.position.y - y) < invader.radius;
   }
 
@@ -390,12 +399,12 @@
 
   // Le vaisseau tire. F04 : 1, 2 ou 3 canons (Pas fun : un seul missile part, quel que soit le nombre de canons).
   function tirer() {
-    const y = player.position.y - 37;
+    const y = player.position.y - player.height / 2 - 7;
     const n = fun("F04") ? canons : 1;
-    const ecarts = n === 1 ? [0] : n === 2 ? [-14, 14] : [-20, 0, 20];
+    const ecarts = n === 1 ? [0] : n === 2 ? [-11, 11] : [-16, 0, 16];
     ecarts.forEach((dx) => projectiles.push(new Projectile({
       position: { x: player.position.x + dx, y },
-      velocity: { x: n === 3 ? dx / 20 : 0, y: -4 }
+      velocity: { x: n === 3 ? dx / 16 : 0, y: -4 }
     })));
   }
 
@@ -706,6 +715,8 @@
   });
 
   document.getElementById("build-rejouer").addEventListener("click", () => { nouvellePartie(); canvas.focus(); });
+  // Le bouton « Rejouer » toujours visible, en haut, dans l'interface d'Orbit (js/build-jouable.js).
+  window.addEventListener("message", (e) => { if (e.data && e.data.orbitBuild === "rejouer") nouvellePartie(); });
   canvas.tabIndex = 0;
   canvas.addEventListener("pointerdown", () => window.focus());
 

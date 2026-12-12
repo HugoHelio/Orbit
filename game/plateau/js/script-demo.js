@@ -26,7 +26,7 @@
 //                sansCarte: true au cycle 1) ; carte : la carte Qualité tirée (pour que la démo soit toujours la même)
 //   evenement, feedback : une carte sort de sa pioche ; trier : le chef de projet trie la plus ancienne carte Feedback
 //   verifs     : le panneau des vérifications du Test (actif: false pour le cacher)
-//   scanner, codeReview : la carte Qualité d'un effort (carte) ; testVersion : la carte Fun de la fonctionnalité (f) ; corriger : la petite boucle (retour au Build), par le responsable ou par PIX (par: "pix")
+//   scanner, codeReview : la carte Qualité d'un effort (carte) ; testVersion : les cartes Fun de la version (f : un ticket ou une liste) ; corriger : la petite boucle (retour au Build), par le responsable ou par PIX (par: "pix")
 //   file       : remplit une file d'attente ; publier : des tickets partent vers la communauté
 //   montrer    : fait apparaître des parties cachées au départ (parties : voir depart.cache)
 //   cacher     : fait disparaître des parties (par exemple "accueil", la carte de présentation du jeu)
@@ -309,7 +309,7 @@ window.DEMO_SCRIPT = {
     { faire: "zoom", backlog: false },
     { faire: "station", id: "prompt" },
     { faire: "guide", texte: "guide.c2.prompt", sansAttendre: true },
-    { faire: "heure", role: "chef", station: "prompt" },
+    { faire: "heure", role: "designer", station: "prompt" },
     { faire: "attendre", ms: 4000 },
 
     // D'abord PIX code : les 3 cases d'effort de F17 se remplissent (1 token chacune).
@@ -358,11 +358,9 @@ window.DEMO_SCRIPT = {
     ] },
     { faire: "guide", texte: "guide.c2.corriger", sansAttendre: true },
     { faire: "corriger", f: "F18", carte: "H19", par: "pix" },
-    // Est-ce que c'est fun ? Le designer joue les deux fonctionnalités : ses 2 dernières heures y passent.
-    { faire: "guide", texte: "guide.c2.version.f18", sansAttendre: true },
-    { faire: "testVersion", f: "F18" },
+    // Est-ce que c'est fun ? Le designer joue toute la version (GDD 0.60) : sa dernière heure y passe.
     { faire: "guide", texte: "guide.c2.version", sansAttendre: true },
-    { faire: "testVersion", f: "F17" },
+    { faire: "testVersion", f: ["F18", "F17"] },
     { faire: "verifs", actif: null },
     // PIX ne corrige pas un Pas fun, et le designer n'a plus d'heure.
     { faire: "guide", texte: "guide.c2.publier", ms: 2500 },

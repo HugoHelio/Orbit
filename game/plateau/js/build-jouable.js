@@ -43,12 +43,18 @@
     const entete = h("div", "build-entete", undefined, boite);
     entete.appendChild(window.logoStarSquadron(t("jeu.video.ligne1"), t("jeu.video.ligne2")));
     h("span", "build-version", b.version, entete);
+    // « Rejouer », toujours visible : toute build se relance, qu'on ait perdu, gagné, ou rien de tout cela.
+    const rejouer = h("button", "bouton bouton-texte build-relancer", "↻ " + t("build.rejouer"), entete);
     const retour = h("button", "bouton bouton-texte build-retour", t(b.retour || "build.retour"), entete);
     const cadre = h("iframe", "build-cadre", undefined, boite);
     cadre.title = b.version;
     cadre.src = b.page + (b.page.includes("?") ? "&" : "?") + "lang=" + langue();
     // Le clavier va au jeu dès qu'il est chargé.
     cadre.addEventListener("load", () => cadre.contentWindow.focus());
+    rejouer.addEventListener("click", () => {
+      cadre.contentWindow.postMessage({ orbitBuild: "rejouer" }, "*");
+      cadre.contentWindow.focus();
+    });
     requestAnimationFrame(() => fond.classList.add("visible"));
 
     fermeture = new Promise((ok) => {

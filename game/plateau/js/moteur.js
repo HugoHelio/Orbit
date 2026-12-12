@@ -642,22 +642,42 @@
     }
   };
 
+  // La taille de la version (GDD 0.60) : les fonctionnalités en ligne et celles qui sont finies, au Test.
+  // prevue : on compte aussi celles qui sont encore en route (pour prévenir l'équipe dès le Planning).
+  function tailleVersion(etat, prevue) {
+    const dans = new Set(Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live"));
+    Object.values(etat.tickets).forEach((t) => {
+      if (!t.correctif && (t.station === "test" || (prevue && ["prompt", "build"].includes(t.station)))) dans.add(t.f);
+    });
+    return dans.size;
+  }
+
+  function heuresTestVersion(etat, prevue) {
+    const v = R.testVersion;
+    return tailleVersion(etat, prevue) >= v.longueDes ? v.heuresLongue : v.heures;
+  }
+
+  // Le test de la version (GDD 0.60) : le designer joue toute la version et retourne d'un coup toutes les cartes Fun
+  // encore cachées. 1 heure, ou 2 quand la version compte 10 fonctionnalités ou plus (R.testVersion).
   ACTIONS.testVersion = {
     temps: ["test"],
-    verif(etat, a) {
-      const t = etat.tickets[a.ticket];
-      if (!t || t.station !== "test") return "raison.pasAuTest";
-      if (!t.fun) return "raison.pasDeCarteFun";
-      if (t.fun.connue) return "raison.dejaTeste";
-      if (etat.heures.designer < 1) return "raison.plusDHeure.designer";
+    verif(etat) {
+      const auTest = Object.values(etat.tickets).filter((t) => t.station === "test" && t.fun);
+      if (!auTest.length) return "raison.pasDeCarteFun";
+      if (auTest.every((t) => t.fun.connue)) return "raison.dejaTeste";
+      const cout = heuresTestVersion(etat);
+      if (etat.heures.designer < cout) return etat.heures.designer > 0 ? "raison.versionLongue" : "raison.plusDHeure.designer";
       return null;
     },
     faire(etat, a, effets) {
-      const t = etat.tickets[a.ticket];
-      depenser(etat, effets, "designer", 1, "test");
-      t.fun.connue = true;
-      effets.push({ type: "verifier", par: "version", ticket: t.id, effort: "fun", carte: t.fun.carte, resultat: resultat(t.fun.carte) });
-      noter(etat, "testVersion", { ticket: t.id, resultat: resultat(t.fun.carte) });
+      const heures = heuresTestVersion(etat), taille = tailleVersion(etat);
+      depenser(etat, effets, "designer", heures, "test");
+      const cartes = Object.values(etat.tickets).filter((t) => t.station === "test" && t.fun && !t.fun.connue).map((t) => {
+        t.fun.connue = true;
+        return { ticket: t.id, carte: t.fun.carte, resultat: resultat(t.fun.carte) };
+      });
+      effets.push({ type: "version", taille, heures, cartes });
+      noter(etat, "testVersion", { heures, taille, resultats: cartes.map((c) => ({ ticket: c.ticket, resultat: c.resultat })) });
     }
   };
 
@@ -973,6 +993,8 @@
     gamersSiPublie: (etat) => calculerGamers(etat),
     etoilesLive: (etat, f) => etoilesLive(etat, f),
     problemesConnus: problemesConnus,
+    tailleVersion: tailleVersion,
+    heuresTestVersion: heuresTestVersion,
     pixLibre: (etat) => pixLibre(etat),
     pixCharge: (etat) => pixCharge(etat),
     fini: fini

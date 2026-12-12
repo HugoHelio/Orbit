@@ -668,6 +668,44 @@
     fond.remove();
   }
 
+  // Plusieurs cartes à la fois (le test de la version, GDD 0.60) : elles volent côte à côte au centre du plateau, se
+  // retournent une à une, et une seule légende, dessous, dit le résultat.
+  // liste : [{ id, f, depuis }] ; o : { titre, texte, genre }
+  async function montrerCartes(liste, o) {
+    const cartes = liste.map((x) => Object.assign({ carte: S.cartes.test.find((c) => c.id === x.id) }, x)).filter((x) => x.carte);
+    const fond = h("div", "couche-fond carte-jeu-fond");
+    fond.style.cursor = "default";
+    couche.insertBefore(fond, couche.firstChild);
+    requestAnimationFrame(() => fond.classList.add("visible"));
+    const svg = Plateau.elementSvg().getBoundingClientRect(), c = cadre.getBoundingClientRect();
+    const panneau = document.getElementById("jeu-panneau");
+    const droite = panneau && !panneau.classList.contains("reduit") ? Math.min(svg.right, panneau.getBoundingClientRect().left) : svg.right;
+    const largeur = droite - svg.left - 32, hauteur = svg.height - 170;   // 170 px pour la légende
+    const rangs = cartes.length > 4 ? 2 : 1, parRang = Math.ceil(cartes.length / rangs), ecart = 12;
+    const l = Math.min(L, largeur / parRang - ecart, (hauteur / rangs - ecart) * L / H), ht = l * H / L;
+    const milieu = (svg.left + droite) / 2 - c.left, haut = svg.top - c.top + 10;
+    cartes.forEach((x, i) => {
+      const rang = Math.floor(i / parRang), dansRang = Math.min(parRang, cartes.length - rang * parRang);
+      x.place = { x: milieu + (i % parRang - (dansRang - 1) / 2) * (l + ecart), y: haut + ht / 2 + rang * (ht + ecart), l };
+      x.el = creerCarte(piocheQualite(x.carte), x.carte, x.f);
+    });
+    const depart = (x) => (x.depuis && x.depuis.isConnected ? Object.assign(centreDe(x.depuis), { l: 20 }) : Object.assign({}, x.place, { l: 30 }));
+    await Promise.all(cartes.map((x) => voler(x.el, depart(x), x.place, 600)));
+    for (const x of cartes) await retourner(x.el, true);
+    const legende = h("div", "carte-legende legende-dessous" + (o.genre ? " legende-" + o.genre : ""), undefined, fond);
+    legende.style.left = milieu + "px";
+    legende.style.top = haut + rangs * (ht + ecart) + 4 + "px";
+    const textes = h("div", "", undefined, legende);
+    h("div", "carte-legende-titre", o.titre, textes);
+    h("p", "carte-legende-texte", o.texte, textes);
+    const bouton = h("button", "couche-bouton bouton-continuer", t("pioche.continuer"), legende);
+    await new Promise((ok) => bouton.addEventListener("click", ok, { once: true }));
+    fond.classList.remove("visible");
+    await Promise.all(cartes.map((x) => voler(x.el, x.place, depart(x), 450, 0.2)));
+    cartes.forEach((x) => x.el.remove());
+    fond.remove();
+  }
+
   // Une carte face cachée qui vole d'un élément du plateau à un autre (une carte Qualité vers son ticket,
   // une carte Feedback de la Communauté vers sa file). type : "test", "humain", "fun" ou "feedback".
   async function volerDos(type, de, vers) {
@@ -681,5 +719,5 @@
     el.remove();
   }
 
-  window.Pioches = { phrase: (id, f) => { const c = S.cartes.test.find((x) => x.id === id); return c ? phraseCarte(c, f) : ""; }, avis, init, initVue, montrerCarte, volerDos, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, poserCarteFun, reveler, deplacer, trier };
+  window.Pioches = { phrase: (id, f) => { const c = S.cartes.test.find((x) => x.id === id); return c ? phraseCarte(c, f) : ""; }, avis, init, initVue, montrerCarte, montrerCartes, volerDos, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, poserCarteFun, reveler, deplacer, trier };
 })();
