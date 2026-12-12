@@ -299,7 +299,7 @@
 
   // Les animations déjà prêtes dans la démo. Elles ne changent rien à la partie : le redessin qui suit fait foi.
   async function animer(effets) {
-    const release = { decouvertes: [], correctifs: [], feedback: [], tableau: null, publies: [] };
+    const release = { decouvertes: [], correctifs: [], feedback: [], demoVera: [], tableau: null, publies: [] };
     for (let k = 0; k < effets.length; k++) {
       const e = effets[k];
       if (e.type === "heures") {
@@ -361,6 +361,8 @@
         release.correctifs.push(e);
       } else if (e.type === "feedback") {
         release.feedback.push(e);
+      } else if (e.type === "note" && e.raison === "demoVera") {
+        release.demoVera.push(e);
       } else if (e.type === "tableau") {
         release.tableau = e;
       } else if (e.type === "tri") {
@@ -720,13 +722,25 @@
       texte: [guillemets(Pioches.phrase(d.carte, d.f)), t((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat)].filter(Boolean).join(" ")
     });
     const fBons = [...new Set(r.publies.map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
-    if (fBons.length) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.gamers.bons", { liste: fBons.join(", ") }), texte: t("jeu.ex.gamers.bons.texte") });
+    // « Ce que vous n'aviez pas vérifié était bon » : seulement si les gamers ont retourné des cartes.
+    if (fBons.length && r.decouvertes.length) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.gamers.bons", { liste: fBons.join(", ") }), texte: t("jeu.ex.gamers.bons.texte") });
     if (!r.decouvertes.length && !problemes.length) lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.gamers.rien"), texte: t("jeu.ex.gamers.rien.texte") });
+    // E3 (cycle 4) : la démo de Vera pour ses investisseurs. La fiche dit comment elle s'est passée.
+    if (r.demoVera.length) {
+      lignes.push({
+        marque: "!", genre: "probleme",
+        titre: t2("jeu.ex.demo.bug", { liste: r.demoVera[0].liste.join(", ") }),
+        texte: t2("jeu.ex.demo.bug.texte", { n: formaterNote(-r.demoVera[0].delta) })
+      });
+    } else if (Moteur.regle(etat, "malusDemo") && r.tableau.mvp) {
+      lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.demo.ok"), texte: t("jeu.ex.demo.ok.texte") });
+    }
     // Retour du 11 déc. : la note ne monte que quand on livre ce que les gamers ont demandé (une carte Feedback
     // livrée) ; de nouvelles fonctionnalités apportent des gamers, pas de note. La fiche le dit quand la note ne
     // bouge pas (sans problème publié : sinon, les problèmes listés au-dessus parlent déjà), ou quand elle monte.
     if (r.tableau.mvp && noteAvant !== null && noteVisible()) {
       if (r.tableau.note > noteAvant) lignes.push({ marque: "★", genre: "ok", titre: t("jeu.ex.note.monte"), texte: t("jeu.ex.note.monte.texte") });
+      else if (r.tableau.note === noteAvant && r.tableau.note >= R.noteMax) lignes.push({ marque: "★", genre: "ok", titre: t2("jeu.ex.note.max", { n: R.noteMax }), texte: t("jeu.ex.note.max.texte") });
       else if (r.tableau.note === noteAvant && !problemes.length && etat.historique.slice(0, -1).some((h) => h.mvp)) lignes.push({ marque: "★", titre: t("jeu.ex.note.stable"), texte: t("jeu.ex.note.stable.texte") });
     }
     const boucle = [
@@ -1304,13 +1318,30 @@
     document.getElementById("jeu-depart").hidden = true;
     // Les cartes Feedback que l'événement apporte (E1) : sans gamers, il n'en apporte pas.
     const n = etat.journal.filter((j) => j.a === "feedback" && j.pourquoi === "evenement" && j.c === etat.cycle).length;
-    const cle = "jeu.ev." + ev + (R.evenements[etat.cycle].feedback && !n ? ".sans" : "");
+    // E3 (GDD 0.63) : Vera vient d'essayer le jeu ; les bugs qu'elle a vus, et leurs tickets correctifs.
+    const duCycle = (a) => etat.journal.filter((j) => j.a === a && j.c === etat.cycle);
+    const vera = duCycle("correctifVera");
+    const regles = R.evenements[etat.cycle];
+    const cle = "jeu.ev." + ev + ((regles.feedback && !n) || (regles.essaiDeVera && !vera.length) ? ".sans" : "");
     try {
       await Pioches.montrerCarte({
         id: ev, retourner: true, depuis: Plateau.elementPioche("evenement"), vers: Plateau.elementPlanete("nebulous"),
         titre: t("jeu.ev.titre"), texte: [t(cle), dejaVu("evenement.regle") ? null : t("jeu.ev.regle")]
       });
       for (let i = 0; i < n; i++) await Pioches.volerDos("feedback", Plateau.elementPlanete("communaute"), Plateau.elementFile("feedback-backlog"));
+      if (vera.length) {
+        PanneauJeu.attendre(null);   // le voile « Lancez le chrono » couvrirait la fiche ; elle couvre déjà le panneau
+        await fiche({
+          icone: "!", titre: t("jeu.ex.vera.titre"), question: t("jeu.ex.vera.question"),
+          blocs: [{ lignes: vera.map((j) => ({
+            marque: "!", genre: "probleme", titre: j.f + " · " + Plateau.nomF(j.f),
+            texte: [j.carte ? guillemets(Pioches.phrase(j.carte, j.f)) : null, t(j.nouveau ? "jeu.ex.vera.nouveau" : "jeu.ex.vera.enRoute")].filter(Boolean).join(" ")
+          })) }],
+          pied: t("jeu.ex.vera.pied")
+        });
+      }
+      // GDD 0.63 : la carte Feedback de plus des cycles 4 et 5 rejoint la file.
+      for (let i = 0; i < feedbackEnPlus(); i++) await Pioches.volerDos("feedback", Plateau.elementPlanete("communaute"), Plateau.elementFile("feedback-backlog"));
     } catch (err) { console.warn("evenement", err); }
     occupe = false;
   }
@@ -1337,6 +1368,11 @@
 
   // La page de la carte de départ (cycle 1 : la mission, les idées et le Backlog, puis l'écran).
   let pageDepart = 0;
+
+  // Les cartes Feedback que la communauté a envoyées en plus au début de ce cycle (GDD 0.63).
+  function feedbackEnPlus() {
+    return etat.journal.filter((j) => j.a === "feedback" && j.pourquoi === "communaute" && j.c === etat.cycle).length;
+  }
 
   function messageVera() { return S.textes.fr["vera.V" + etat.cycle] ? t("vera.V" + etat.cycle) : null; }
 
@@ -1457,6 +1493,7 @@
       Object.keys(etat.fonct).filter((f) => etat.fonct[f].arrivee === etat.cycle).forEach((f) => {
         element("p", "depart-intro", t2("jeu.depart.nouvelleIdee", { nom: Plateau.nomF(f) }), boite);
       });
+      if (feedbackEnPlus()) element("p", "depart-intro", t("jeu.depart.feedbackPlus"), boite);
     }
     boutonsDepart(boite, min, pages);
     carte.replaceChildren(boite);
@@ -1596,6 +1633,8 @@
   Moteur.charger(S);
   etat = url.get("nouvelle") === "1" ? null : charger();
   if (!etat) nouvellePartie();
+  // Une partie avec licence, arrêtée au dernier cycle prêt à l'époque, continue quand un nouveau cycle est prêt.
+  if (Moteur.prolonger(etat)) sauver();
   PanneauJeu.init({ element: document.getElementById("jeu-panneau"), traduire: t });
   // Les cartes en grand et la build jouable : les mêmes que dans la démo (js/pioches.js, js/build-jouable.js).
   Pioches.initVue({ scenario: S, traduire: t, cadre: document.querySelector(".plateau-cadre"), couche: document.getElementById("couche-cartes") });

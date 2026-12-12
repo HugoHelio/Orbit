@@ -72,7 +72,7 @@ window.SCENARIO = {
   regles: {
     cycles: 5,                 // cycles 1 à 5 (le 5e : le Nebulous Festival)
     chapitreGratuit: 2,        // les cycles 1 et 2 se jouent sans code de licence
-    cyclesPrets: 3,            // le dernier cycle déjà codé : la partie débloquée s'arrête là pour l'instant (GDD 0.57)
+    cyclesPrets: 4,            // le dernier cycle déjà codé : la partie débloquée s'arrête là pour l'instant (GDD 0.57)
     heures: 4,                 // heures par joueur et par cycle (GDD 0.23)
     heuresParCycle: { 1: 5 },  // GDD 0.40 : 5 au cycle 1 (25 minutes), pour avoir le temps de vérifier et corriger
     effortHumain: 2,           // coder un effort soi-même prend 2 heures ; toute autre action, 1 heure
@@ -100,6 +100,8 @@ window.SCENARIO = {
     fileMax: 4,                // à la Release, plus de 4 cartes Feedback non triées : la note baisse
     malusFile: 0.5,
     gamersParEtoile: 25,
+    // GDD 0.63 : des cartes Feedback de plus au début de ces cycles, si le jeu a des gamers (les idées s'épuisaient).
+    feedbackPlus: { 4: 1, 5: 1 },
     palierFeedback: 100,       // une carte Feedback à chaque nouveau palier de 100 gamers
     // GDD 0.40 : un vrai Test dès le cycle 1, allégé : cartes Qualité sous les efforts de PIX et cartes Fun dès le
     // cycle 1 ; le paquet Contrôle Qualité développeurs, à partir du cycle 2.
@@ -120,7 +122,9 @@ window.SCENARIO = {
     evenements: {
       2: { carte: "E1", feedback: 2, siGamers: true },
       3: { carte: "E2", pixCapacite: 4 },
-      4: { carte: "E3", malusBugMust: 0.5 },
+      // GDD 0.63 : Vera essaie le jeu au Brief (un ticket correctif par bug en ligne) ; à la Release, s'il reste un bug
+      // en ligne, la note baisse une seule fois.
+      4: { carte: "E3", essaiDeVera: true, malusDemo: 0.5 },
       5: { carte: "E4", malusBug: 1 }
     },
     // Les effets des cartes de rechange (E5, E6), pour varier les parties plus tard.
@@ -336,6 +340,8 @@ window.SCENARIO = {
       "jeu.ev.E1": "Ces 2 cartes vous attendent au Brief.",
       "jeu.ev.E1.sans": "Pas encore de gamers : rien ne change.",
       "jeu.ev.E2": "Toujours 1 token par effort, et une carte à vérifier sous chacun.",
+      "jeu.ev.E3": "Elle vient d'essayer votre jeu, et elle a vu des bugs.",
+      "jeu.ev.E3.sans": "Elle vient d'essayer votre jeu : aucun bug. Gardez-le ainsi.",
       "jeu.depart.def.fonctionnalite.titre": "Une fonctionnalité",
       "jeu.depart.def.fonctionnalite.texte": "Une chose que le jeu sait faire : déplacer le vaisseau, tirer, des boucliers…",
       "jeu.depart.def.ticket.titre": "Un ticket",
@@ -590,8 +596,20 @@ window.SCENARIO = {
       "jeu.build.version.jouer": "Jouer à la version",
       "jeu.build.version.rejouer": "Rejouer à la version",
       "jeu.fin.jouer": "Jouer à votre version",
+      "jeu.ex.vera.titre": "Vera essaie votre jeu",
+      "jeu.ex.vera.question": "Voici les bugs qu'elle ne veut pas montrer à ses investisseurs.",
+      "jeu.ex.vera.nouveau": "Un ticket correctif part au Backlog.",
+      "jeu.ex.vera.enRoute": "Son ticket correctif est déjà en route.",
+      "jeu.ex.vera.pied": "À vous de choisir : réparer avant la démo, ou avancer sur le reste.",
+      "jeu.depart.feedbackPlus": "Votre communauté grandit : une carte Feedback de plus vous attend au Brief.",
+      "jeu.ex.demo.bug": "La démo de Vera a mal tourné ({liste})",
+      "jeu.ex.demo.bug.texte": "Il restait un bug en ligne, et ses investisseurs l'ont vu : la note baisse de {n}.",
+      "jeu.ex.demo.ok": "La démo de Vera s'est bien passée",
+      "jeu.ex.demo.ok.texte": "Aucun bug en ligne : ses investisseurs sont conquis.",
       "jeu.ex.note.monte": "La note monte",
       "jeu.ex.note.monte.texte": "Vous avez livré ce que les gamers demandaient.",
+      "jeu.ex.note.max": "La note reste au maximum : {n} / {n}",
+      "jeu.ex.note.max.texte": "Maintenant, ce sont les gamers en plus qui font monter le score.",
       "jeu.ex.note.stable": "La note ne bouge pas",
       "jeu.ex.note.stable.texte": "De nouvelles fonctionnalités attirent des gamers. La note monte quand vous livrez ce que les gamers ont demandé.",
       "jeu.build.version.version": "Version · fin du cycle {n}",
@@ -671,8 +689,8 @@ window.SCENARIO = {
       "jeu.fin.debloquer": "Débloquer le cycle {n}",
       "jeu.fin.test.titre": "Fin de la partie test",
       "jeu.fin.test.etiquette": "Fin de la partie test · Cycles 1 à {cycles}",
-      "jeu.fin.test.suite": "Les cycles suivants, jusqu'au Nebulous Festival, sont en préparation.",
-      "jeu.fin.test.texte": "Score : {score}. Les cycles suivants sont en préparation.",
+      "jeu.fin.test.suite": "Le cycle 5, le Nebulous Festival, est en préparation.",
+      "jeu.fin.test.texte": "Score : {score}. Le cycle 5 est en préparation.",
       "jeu.k6.depart.1": "Bonjour, je suis K6. Je vous guide pendant ce premier cycle. Lisez la carte au centre, page par page, puis lancez le chrono.",
       "jeu.k6.depart": "Nouveau cycle. Lisez le message de Vera, puis lancez le chrono.",
       "jeu.k6.c1.brief": "Étape 1 sur 6, le Brief : choisissez par quoi commencer. Mettez au Backlog les idées qui rendent le jeu jouable.",
@@ -1074,6 +1092,7 @@ window.SCENARIO = {
       "cycle.1.titre": "Le pitch",
       "cycle.2.titre": "Premiers retours et première mise à jour",
       "cycle.3.titre": "PIX accélère",
+      "cycle.4.titre": "La démo pour les investisseurs",
 
       "lecture.recommencer": "Recommencer",
       "lecture.lire": "Lecture",
@@ -1085,6 +1104,7 @@ window.SCENARIO = {
       "vera.V1": "Pour notre catalogue, nous voulons un jeu en pixel art, dans l'esprit de Space Invaders. Nous sélectionnerons l'équipe qui livrera la meilleure démo jouable au Nebulous Festival, le festival que nous organisons (★).",
       "vera.V2": "Les premiers gamers jouent et donnent leur avis. Écoutez-les, mais prenez leur feedback avec des pincettes : tous les retours ne se valent pas.",
       "vera.V3": "PIX a été mis à jour. Plus vite, ce n'est pas forcément mieux.",
+      "vera.V4": "Mes investisseurs veulent une démo. Pas le moindre bug, s'il vous plaît.",
       "vera.annonce.technique": "Préparez-vous : au prochain cycle, il y aura du changement côté technique.",
       "vera.annonce.editeur": "Préparez-vous : au prochain cycle, j'aurai une demande à vous faire.",
       "vera.annonce.communaute": "Préparez-vous : au prochain cycle, la communauté va faire parler d'elle.",
@@ -1388,7 +1408,7 @@ window.SCENARIO = {
       "carte.E2.titre": "Mise à jour du modèle IA de PIX. Plus rapide, toujours aussi sûr de lui.",
       "carte.E2.effet": "Ce cycle, PIX peut produire 4 efforts au lieu de 3.",
       "carte.E3.titre": "Vera veut une démo pour ses investisseurs.",
-      "carte.E3.effet": "À la release de ce cycle, si une fonctionnalité du MVP a un bug, la note baisse de 0,5 de plus.",
+      "carte.E3.effet": "Chaque bug en ligne revient en ticket correctif. À la Release, s'il reste un bug en ligne, la note baisse de 0,5.",
       "carte.E4.titre": "Une streameuse célèbre joue en direct au Nebulous Festival. Des milliers de spectateurs la suivent.",
       "carte.E4.effet": "Ce cycle, chaque bug publié fait baisser la note de 1 au lieu de 0,5.",
       "carte.E5.titre": "SCAN est en maintenance.",
@@ -1509,6 +1529,8 @@ window.SCENARIO = {
       "jeu.ev.E1": "These 2 cards are waiting for you at the Brief.",
       "jeu.ev.E1.sans": "No gamers yet: nothing changes.",
       "jeu.ev.E2": "Still 1 token per effort, and a card to check under each one.",
+      "jeu.ev.E3": "She just tried your game, and she saw bugs.",
+      "jeu.ev.E3.sans": "She just tried your game: no bugs. Keep it that way.",
       "jeu.depart.def.fonctionnalite.titre": "A feature",
       "jeu.depart.def.fonctionnalite.texte": "Something the game can do: move the ship, shoot, shields…",
       "jeu.depart.def.ticket.titre": "A ticket",
@@ -1763,8 +1785,20 @@ window.SCENARIO = {
       "jeu.build.version.jouer": "Play the version",
       "jeu.build.version.rejouer": "Play the version again",
       "jeu.fin.jouer": "Play your version",
+      "jeu.ex.vera.titre": "Vera tries your game",
+      "jeu.ex.vera.question": "These are the bugs she doesn't want to show her investors.",
+      "jeu.ex.vera.nouveau": "A fix ticket goes to the Backlog.",
+      "jeu.ex.vera.enRoute": "Its fix ticket is already on its way.",
+      "jeu.ex.vera.pied": "Your call: fix before the demo, or move forward on the rest.",
+      "jeu.depart.feedbackPlus": "Your community is growing: one more Feedback card is waiting for you at the Brief.",
+      "jeu.ex.demo.bug": "Vera's demo went wrong ({liste})",
+      "jeu.ex.demo.bug.texte": "A bug was still live, and her investors saw it: the rating drops by {n}.",
+      "jeu.ex.demo.ok": "Vera's demo went well",
+      "jeu.ex.demo.ok.texte": "No live bugs: her investors are won over.",
       "jeu.ex.note.monte": "The rating goes up",
       "jeu.ex.note.monte.texte": "You delivered what the gamers asked for.",
+      "jeu.ex.note.max": "The rating stays at the top: {n} / {n}",
+      "jeu.ex.note.max.texte": "From now on, more gamers are what raises the score.",
       "jeu.ex.note.stable": "The rating doesn't move",
       "jeu.ex.note.stable.texte": "New features bring in gamers. The rating goes up when you deliver what the gamers asked for.",
       "jeu.build.version.version": "Version · end of cycle {n}",
@@ -1843,8 +1877,8 @@ window.SCENARIO = {
       "jeu.fin.debloquer": "Unlock cycle {n}",
       "jeu.fin.test.titre": "End of the test game",
       "jeu.fin.test.etiquette": "End of the test game · Cycles 1 to {cycles}",
-      "jeu.fin.test.suite": "The next cycles, up to the Nebulous Festival, are in the works.",
-      "jeu.fin.test.texte": "Score: {score}. The next cycles are in the works.",
+      "jeu.fin.test.suite": "Cycle 5, the Nebulous Festival, is in the works.",
+      "jeu.fin.test.texte": "Score: {score}. Cycle 5 is in the works.",
       "jeu.k6.depart.1": "Hello, I'm K6. I'll guide you through this first cycle. Read the card in the middle, page by page, then start the timer.",
       "jeu.k6.depart": "New cycle. Read Vera's message, then start the timer.",
       "jeu.k6.c1.brief": "Step 1 of 6, the Brief: choose where to start. Put the ideas that make the game playable in the Backlog.",
@@ -2246,6 +2280,7 @@ window.SCENARIO = {
       "cycle.1.titre": "The pitch",
       "cycle.2.titre": "First feedback and first update",
       "cycle.3.titre": "PIX speeds up",
+      "cycle.4.titre": "The investor demo",
 
       "lecture.recommencer": "Restart",
       "lecture.lire": "Play",
@@ -2257,6 +2292,7 @@ window.SCENARIO = {
       "vera.V1": "For our catalogue, we want a pixel-art game in the spirit of Space Invaders. We'll choose the team that delivers the best playable demo at the Nebulous Festival, the festival we host (★).",
       "vera.V2": "The first gamers are playing and sharing their opinions. Listen to them, but take their feedback with a grain of salt: not all feedback is equal.",
       "vera.V3": "PIX has been updated. Faster isn't always better.",
+      "vera.V4": "My investors want a demo. Not a single bug, please.",
       "vera.annonce.technique": "Get ready: next cycle, things will change on the technical side.",
       "vera.annonce.editeur": "Get ready: next cycle, I'll have a request for you.",
       "vera.annonce.communaute": "Get ready: next cycle, the community will make itself heard.",
@@ -2560,7 +2596,7 @@ window.SCENARIO = {
       "carte.E2.titre": "PIX's AI model gets an update. Faster, and just as sure of itself.",
       "carte.E2.effet": "This cycle, PIX can make 4 efforts instead of 3.",
       "carte.E3.titre": "Vera wants a demo for her investors.",
-      "carte.E3.effet": "At this cycle's release, if an MVP feature has a bug, the rating drops by 0.5 more.",
+      "carte.E3.effet": "Every live bug comes back as a fix ticket. At the Release, if a live bug remains, the rating drops by 0.5.",
       "carte.E4.titre": "A famous streamer plays live at the Nebulous Festival. Thousands of viewers are watching.",
       "carte.E4.effet": "This cycle, each shipped bug lowers the rating by 1 instead of 0.5.",
       "carte.E5.titre": "SCAN is under maintenance.",

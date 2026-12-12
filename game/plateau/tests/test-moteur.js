@@ -385,6 +385,72 @@ console.log("1 octies. Débloquer la suite, et PIX à 4 efforts au cycle 3 (GDD 
   egal([e.cycle, Moteur.raison(e, "debloquer", { par: "ecole" })], [S.regles.cyclesPrets, "raison.rienADebloquer"], "la partie test s'arrête au dernier cycle prêt");
 }
 
+console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
+{
+  // GDD 0.63. Le MVP est en ligne depuis le cycle 1 ; au cycle 3, F07 a un bug mineur (pas signalé), F09 un bug bloquant
+  // dont le correctif est déjà en route, F13 un Pas fun (ce n'est pas un bug). On passe au cycle suivant.
+  const live = (o) => ({ zone: "live", feedbacks: [], live: Object.assign({ bloquant: false, mineur: false, pasfun: false, publieAu: 1, defauts: [] }, o) });
+  const correctif = (f, carte) => ({ id: f + "-c", f, correctif: true, station: "test", par: "pix", prompt: "simple", total: 1,
+    efforts: [{ qui: "pix", carte, connue: true, verifiee: true, corrigee: false }], fun: null, feedbacks: [], entree: 4, boucles: 0 });
+  const partie = (cycle, bugs) => {
+    const e = Moteur.nouvellePartie(S, { graine: 4 });
+    while (e.cycle < cycle - 1 || e.temps !== "review") faire(e, "passer");
+    for (const f of S.regles.musts) e.fonct[f] = live({});
+    if (bugs) {
+      e.fonct.F07 = live({ mineur: true, defauts: [{ carte: "T18", type: "mineur" }] });
+      e.fonct.F09 = live({ bloquant: true, defauts: [{ carte: "T16", type: "bloquant" }] });
+      e.fonct.F09.signale = true;
+      e.tickets["F09-c"] = correctif("F09", "T01");
+      e.fonct.F13 = live({ pasfun: true });
+    }
+    e.note = 4; e.gamers = 250; e.versions = 2;
+    return { e, r: faire(e, "passer") };
+  };
+  const { e, r } = partie(4, true);
+  egal(e.evenement, "E3", "E3 tombe au cycle 4");
+  egal(Moteur.regle(e, "pixCapacite"), 3, "l'effet de E2 est fini : PIX revient à 3 efforts");
+  egal(r.effets.filter((x) => x.type === "correctifVera").map((x) => [x.ticket, x.nouveau]).sort(), [["F07-c", true], ["F09-c", false]], "un ticket par bug en ligne, sauf s'il est déjà en route");
+  egal([e.backlog, e.fonct.F07.signale, e.fonct.F13.signale || false], [["F07-c"], true, false], "F07 au Backlog ; le Pas fun de F13 n'intéresse pas Vera");
+  egal(r.effets.filter((x) => x.type === "feedback").map((x) => x.pourquoi), ["communaute"], "cycle 4 : une carte Feedback de plus");
+  // Les deux correctifs sont prêts, et bons : la démo se passe bien.
+  const bons = JSON.parse(JSON.stringify(e));
+  bons.backlog = []; bons.tickets["F07-c"] = correctif("F07", "T01"); bons.temps = "release"; bons.fileFeedback = [];
+  const rb = faire(bons, "publier", { tickets: ["F07-c", "F09-c"] });
+  egal([bons.note, rb.effets.some((x) => x.raison === "demoVera")], [4, false], "plus aucun bug en ligne : la note ne baisse pas");
+  // On ne répare que F09 : F07 reste en ligne avec son bug, et la note baisse une fois.
+  const un = JSON.parse(JSON.stringify(e));
+  un.temps = "release"; un.fileFeedback = [];
+  egal(faire(un, "publier", { tickets: ["F09-c"] }).effets.filter((x) => x.raison === "demoVera").map((x) => [x.delta, x.liste]), [[-0.5, ["F07"]]], "un vieux bug en ligne suffit");
+  egal(un.note, 3.5, "4 − 0,5 (la démo)");
+  // Rien de publié, deux bugs en ligne : une seule baisse.
+  const rien = JSON.parse(JSON.stringify(e));
+  rien.temps = "release"; rien.fileFeedback = [];
+  faire(rien, "publier", { tickets: [] });
+  egal(rien.note, 3.5, "deux bugs en ligne : la démo ne coûte qu'une fois");
+  // Un bug publié pendant le cycle compte aussi, en plus de son prix habituel.
+  const raté = JSON.parse(JSON.stringify(e));
+  raté.backlog = []; raté.tickets["F07-c"] = correctif("F07", "T18"); raté.temps = "release"; raté.fileFeedback = [];
+  faire(raté, "publier", { tickets: ["F07-c", "F09-c"] });
+  egal(raté.note, 3, "4 − 0,5 (bug publié) − 0,5 (la démo)");
+  const c3 = partie(3, true);
+  egal(c3.r.effets.filter((x) => x.type === "correctifVera" || x.type === "feedback").length, 0, "au cycle 3 : ni démo, ni carte de plus");
+  const propre = partie(4, false);
+  egal(propre.r.effets.filter((x) => x.type === "correctifVera").length, 0, "sans bug en ligne, Vera ne renvoie rien");
+}
+{
+  // Une partie avec licence qui s'était arrêtée au cycle 3 (le dernier prêt à l'époque) continue au cycle 4.
+  const e = Moteur.nouvellePartie(S, { graine: 5, dernierCycle: S.regles.chapitreGratuit });
+  while (!e.fini) faire(e, "passer");
+  egal([Moteur.prolonger(e), e.fini], [false, true], "sans licence, le chapitre gratuit reste fini");
+  faire(e, "debloquer", { par: "licence" });
+  e.dernierCycle = 3;
+  while (!e.fini) faire(e, "passer");
+  egal([Moteur.prolonger(e), e.cycle, e.temps, e.fini, e.dernierCycle], [true, 3, "review", false, S.regles.cyclesPrets], "elle se rouvre à sa Review");
+  faire(e, "passer");
+  egal([e.cycle, e.temps, e.evenement], [4, "brief", "E3"], "et passe au cycle 4");
+  egal(Moteur.prolonger(e), false, "rien à prolonger deux fois");
+}
+
 console.log("2. Le MVP cassé, puis réparé");
 {
   const e = Moteur.nouvellePartie(S, { graine: 2 });

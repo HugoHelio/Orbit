@@ -320,6 +320,25 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v22 : la démo de Vera et une carte Feedback de plus (13 décembre 2026, GDD 0.63)
+
+**Deux questions** : l'événement E3 du cycle 4 ne jouait presque jamais (au plus 16 parties sur 1 000), et les idées s'épuisaient aux cycles 4 et 5. Deux règles testées ensemble, 6 000 parties par profil :
+1. au Brief du cycle 4, chaque bug en ligne revient en ticket correctif ; à la Release, s'il reste un bug en ligne, la note baisse de 0,5, une seule fois ;
+2. une carte Feedback de plus au début des cycles 4 et 5, si le jeu a des gamers.
+
+| Profil | Règle 0.62 | Carte de plus seule | Démo seule | **Règle 0.63** | Écart | Un bug en ligne au cycle 4 | Démo ratée |
+|---|---|---|---|---|---|---|---|
+| Les fonceurs | 1 355 | 1 352 | 1 281 | **1 272** | −6 % | 85 % | 29 % |
+| Les élèves sérieux | 3 082 | 3 470 | 2 989 | **3 409** | +11 % | 43 % | 17 % |
+| Les perfectionnistes | 2 938 | 3 190 | 2 943 | **3 181** | +8 % | 3 % | 1 % |
+| Le chef de projet débordé | 1 270 | 1 238 | 1 260 | **1 187** | −7 % | 62 % | 13 % |
+| Les artistes | 2 106 | 2 328 | 1 982 | **2 229** | +6 % | 62 % | 27 % |
+| L'équipe experte | 3 415 | 3 702 | 3 354 | **3 646** | +7 % | 39 % | 15 % |
+
+**Classement inchangé, écart plus grand** entre les équipes qui vérifient et trient, et les autres. Dans le moteur du jeu (équipe « raisonnable », 1 000 parties), les équipes avec moins de 3 tickets au Planning passent de 6 à 2 % au cycle 4, et de 40 à 11 % au cycle 5. Durée d'une classe : 136 minutes (p90 : 140).
+
+**À surveiller** : l'équipe experte finit à 5 sur 5 dans 69 % des parties (53 % avant). *Limite : les équipes du simulateur réparent toujours avant d'avancer ; de vraies équipes rateront sans doute la démo plus souvent.* Réglages : `feedback_plus` et `demo_vera` de `simuler.py`.
+
 ## Étude v21 : le designer teste toute la version (12 décembre 2026, GDD 0.60)
 
 **Question de l'utilisateur** : un joueur s'attend à voir toutes les fonctionnalités quand il « teste la version ». Faut-il tout retourner d'un coup, et pour combien d'heures ?

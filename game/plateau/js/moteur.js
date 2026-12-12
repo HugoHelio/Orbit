@@ -62,7 +62,6 @@
   }
 
   function fonctionnalite(f) { return S.fonctionnalites[f]; }
-  function estMust(f) { return R.musts.includes(f); }
 
   // Les règles du cycle en cours : celles du scénario, changées par la carte Événement du cycle.
   function regle(etat, nom) {
@@ -197,6 +196,26 @@
   }
   function correctifEnRoute(etat, f) {
     return Object.values(etat.tickets).find((t) => t.correctif && t.f === f) || null;
+  }
+
+  // Un bug, bloquant ou mineur, est en ligne sur cette fonctionnalité (un Pas fun n'est pas un bug).
+  function bugEnLigne(etat, f) {
+    const fo = etat.fonct[f];
+    return fo.zone === "live" && !!(fo.live.bloquant || fo.live.mineur);
+  }
+
+  // E3 (GDD 0.63) : au Brief, Vera essaie le jeu avant sa démo. Chaque bug en ligne renvoie un ticket correctif,
+  // sauf s'il en a déjà un en route. Le journal garde ce qu'elle a trouvé : l'écran le montre avec la carte Événement.
+  function essaiDeVera(etat, effets) {
+    for (const f in etat.fonct) {
+      if (!bugEnLigne(etat, f)) continue;
+      const enRoute = correctifEnRoute(etat, f);
+      const t = enRoute || creerTicket(etat, f, true, "vera");
+      const bug = (etat.fonct[f].live.defauts || []).find((d) => d.type !== "pasfun");
+      etat.fonct[f].signale = true;
+      effets.push({ type: "correctifVera", ticket: t.id, f: f, nouveau: !enRoute });
+      noter(etat, "correctifVera", { ticket: t.id, f: f, nouveau: !enRoute, carte: bug ? bug.carte : null });
+    }
   }
 
   function fini(t) { return t.efforts.length >= t.total; }
@@ -748,8 +767,8 @@
 
   function release(etat, ids, effets) {
     const malusBug = regle(etat, "malusBug");
-    const malusMust = regle(etat, "malusBugMust") || 0;
     const publies = [];
+    const bugsDuCycle = [];    // les fonctionnalités publiées maintenant avec un bug
     for (const id of ids) {
       const t = etat.tickets[id];
       // Les cartes encore cachées se retournent devant les gamers.
@@ -768,8 +787,9 @@
       const mineur = bugs.some((e) => resultat(e.carte) === "mineur");
       const pasfun = !!(t.fun && !t.fun.corrigee && resultat(t.fun.carte) === "pasfun");
       for (const e of bugs) {
-        etat.note -= malusBug + (estMust(t.f) ? malusMust : 0);
-        effets.push({ type: "note", delta: -(malusBug + (estMust(t.f) ? malusMust : 0)), raison: resultat(e.carte), ticket: id });
+        etat.note -= malusBug;
+        effets.push({ type: "note", delta: -malusBug, raison: resultat(e.carte), ticket: id });
+        if (!bugsDuCycle.includes(t.f)) bugsDuCycle.push(t.f);
       }
       const fo = etat.fonct[t.f];
       let livres = [];
@@ -815,6 +835,15 @@
         effets.push({ type: "correctifGamers", ticket: c.id, f: t.f });
         noter(etat, "correctifGamers", { ticket: c.id, f: t.f });
       }
+    }
+    // E3 (cycle 4, GDD 0.63) : Vera montre le jeu à ses investisseurs. S'il reste un bug en ligne, publié aujourd'hui ou
+    // avant, la note baisse une seule fois. L'effet est à part, pour que l'écran dise pourquoi.
+    const malusDemo = regle(etat, "malusDemo") || 0;
+    const vus = Object.keys(etat.fonct).filter((f) => bugEnLigne(etat, f) || bugsDuCycle.includes(f));
+    if (malusDemo && vus.length) {
+      etat.note -= malusDemo;
+      effets.push({ type: "note", delta: -malusDemo, raison: "demoVera", liste: vus });
+      noter(etat, "demoVera", { liste: vus });
     }
     // La communauté se sent ignorée : trop de cartes Feedback non triées.
     if (etat.fileFeedback.length > R.fileMax) {
@@ -910,6 +939,16 @@
     }
   };
 
+  // Une partie avec licence, sauvegardée quand moins de cycles étaient prêts (elle s'était arrêtée au dernier d'alors) :
+  // elle continue jusqu'au dernier cycle prêt aujourd'hui. Finie, elle se rouvre à sa Review, sans redemander la licence.
+  function prolonger(etat) {
+    if (!etat.licence || etat.dernierCycle >= R.cyclesPrets) return false;
+    etat.dernierCycle = R.cyclesPrets;
+    etat.fini = false;
+    noter(etat, "prolonger", { jusquA: R.cyclesPrets });
+    return true;
+  }
+
   // À la sonnerie du chrono : on passe directement à la Release, avec ce qui est prêt.
   ACTIONS.sonnerie = {
     temps: ["brief", "planning", "build", "test"],
@@ -958,7 +997,11 @@
       if (ev.feedback && (!ev.siGamers || etat.gamers > 0)) {
         for (let i = 0; i < ev.feedback; i++) tirerFeedback(etat, effets, "evenement");
       }
+      if (ev.essaiDeVera) essaiDeVera(etat, effets);
     }
+    // GDD 0.63 : en fin de partie, la communauté écrit davantage, si le jeu a des gamers.
+    const plus = etat.gamers > 0 ? (R.feedbackPlus || {})[etat.cycle] || 0 : 0;
+    for (let i = 0; i < plus; i++) tirerFeedback(etat, effets, "communaute");
   }
 
   // ------------------------------------------------------------------ l'interface du moteur
@@ -984,6 +1027,7 @@
     nouvellePartie: nouvellePartie,
     raison: raison,
     agir: agir,
+    prolonger: (etat) => prolonger(etat),
     // Lectures pratiques pour l'écran (elles ne changent rien).
     charger: charger,
     regle: (etat, nom) => regle(etat, nom),

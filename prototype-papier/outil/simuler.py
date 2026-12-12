@@ -86,6 +86,12 @@ REGLES = dict(
     # (en ligne ou finies). None = l'ancienne règle (0.59) : 1 heure par fonctionnalité.
     test_version=dict(heures=1, longue_des=10, heures_longue=2),
     un_bug_par_ticket=2,  # jusqu'à ce cycle, une fonctionnalité a un seul problème au plus, bug ou Pas fun (0 = pas de limite)
+    # GDD 0.63 (étude v22) : des cartes Feedback de plus au début de ces cycles, si le jeu a des gamers. {} = la 0.62.
+    feedback_plus={4: 1, 5: 1},
+    # GDD 0.63 : l'événement E3 porte sur tout le jeu en ligne. Au Brief du cycle 4, chaque bug en ligne renvoie un
+    # ticket correctif ; à la Release, s'il reste un bug en ligne, la note baisse de 0,5 (une seule fois).
+    # False = la 0.62 : 0,5 de plus par bug publié au cycle 4 sur un Must.
+    demo_vera=True,
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -239,6 +245,9 @@ class Partie:
         f["reparer"] = False; f["signale"] = False
         self.log["correctifs_publies"] += 1
 
+    def bug_en_ligne(self, f):
+        return f["rel"] and any(b["c"] in BUGS for b in f["blocks"])
+
     def done(self, f):
         return len(f["blocks"]) >= f["blocs"]
 
@@ -325,6 +334,11 @@ class Partie:
         faits = {"D": 0, "P": 0}
         verif = c > 1 or R.get("verif_c1")   # GDD 0.40 : le Test dès le cycle 1
         cout = 0 if c == 1 and not R["pix_c1_payant"] else 1
+        if c == 4 and R.get("demo_vera"):   # GDD 0.63 : Vera essaie le jeu et signale chaque bug en ligne
+            for f in self.f.values():
+                if self.bug_en_ligne(f) and not f.get("signale"):
+                    f["travail"] += 1; f["reparer"] = True; f["signale"] = True; self.log["correctifs_vera"] += 1
+            self.log["bug_debut_c4"] += any(self.bug_en_ligne(f) for f in self.f.values())
         # 1. tri du feedback
         while self.file and pa["CP"] > (1 if len(self.file) <= 2 else 0) and self.r.random() < p["tri"]:
             ok = self.agit(pa, "CP")
@@ -490,8 +504,10 @@ class Partie:
                 if b["c"] in BUGS:
                     bugs += 1
                     self.note -= 1.0 if c == 5 else 0.5
-                    if c == 4 and f["must"]:
+                    if c == 4 and f["must"] and not R.get("demo_vera"):
                         self.note -= 0.5
+        if c == 4 and R.get("demo_vera") and any(self.bug_en_ligne(f) for f in self.f.values()):
+            self.note -= 0.5; self.log["demo_ratee"] += 1
         self.versions += sortis > 0
         # Un défaut vu par les gamers renvoie un ticket correctif : seulement le bug bloquant (0.37), ou tout défaut (0.36).
         mode = R.get("correctif_auto")
@@ -526,6 +542,8 @@ class Partie:
         self.maxj = max(self.maxj, j)
         if c == 1 and (j > 0 or not R["e1_si_gamers"]):
             self.bonus_e1 = 2
+        if j > 0:   # GDD 0.63 : une carte Feedback de plus au début des cycles 4 et 5
+            self.bonus_e1 += (R.get("feedback_plus") or {}).get(c + 1, 0)
         while self.pioches < self.maxj // 100 + self.bonus_e1:
             carte = self.tirer_feedback()
             if not carte:
