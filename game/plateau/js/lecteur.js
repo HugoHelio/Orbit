@@ -222,7 +222,7 @@
 
     async scanner(e) { await Actions.scanner(e.f, e.carte); await pause(400); },
 
-    async corriger(e) { await Actions.corriger(e.f, e.carte); },
+    async corriger(e) { await Actions.corriger(e.f, e.carte, e.par); },
 
     async codeReview(e) { await Actions.codeReview(e.f, e.carte); await pause(400); },
 

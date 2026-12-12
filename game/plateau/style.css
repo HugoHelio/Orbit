@@ -980,6 +980,8 @@ html, body {
 .aig-col small { font-size: 11.5px; line-height: 1.3; color: var(--text-muted); }
 .aig-col-pix { border-top-color: var(--agent); }
 .aig-col-resp { border-top-color: var(--sun); }
+.aig-test .aig-grille { grid-template-columns: minmax(170px, 1.1fr) 1fr 1fr 1fr; }
+.aig-col-corrigerpix { border-top-color: var(--agent); }
 .aig-col-corriger { border-top-color: var(--danger); }
 .aig-col-publier { border-top-color: var(--sun); }
 .aig-ticket { padding: 6px 10px; border-radius: 10px; border: 2px solid var(--line-soft); transition: border-color 0.2s, box-shadow 0.2s; }
@@ -998,6 +1000,7 @@ html, body {
 .aig-choix.choisi { border-color: var(--ink); animation: aig-presse 0.4s ease-out forwards; }
 .aig-choix-pix.choisi { background: var(--agent); color: var(--ink); }
 .aig-choix-resp.choisi { background: var(--sun); color: var(--ink); }
+.aig-choix-corrigerpix.choisi { background: var(--agent); color: var(--ink); }
 .aig-choix-corriger.choisi { background: var(--danger); color: var(--sur-danger); }
 .aig-choix-publier.choisi { background: var(--sun); color: var(--ink); }
 @keyframes aig-presse { 40% { transform: scale(0.93); } 100% { transform: scale(1.04); } }

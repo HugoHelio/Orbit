@@ -89,8 +89,8 @@
       heures: res && res.parTicket[tk.id],
       station: tk.station,
       par: tk.par === "pix" ? "pix" : "humain",
-      // Un effort corrigé a été refait par le responsable : sa case devient ambre.
-      efforts: tk.efforts.map((e) => (e.qui === "pix" && !e.corrigee ? "pix" : "humain")),
+      // Un effort corrigé prend la couleur de celui qui l'a refait : PIX ou le responsable (ambre).
+      efforts: tk.efforts.map((e) => e.refaitPar || (e.qui === "pix" && !e.corrigee ? "pix" : "humain")),
       cartesTest: tk.efforts.map((e, i) => ({ e, i })).filter((x) => x.e.carte && !x.e.corrigee)
         .map((x) => ({ id: x.e.carte, revelee: x.e.connue, testee: x.e.verifiee, effort: x.i })),
       carteFun: tk.fun && !tk.fun.corrigee ? { id: tk.fun.carte, revelee: tk.fun.connue } : null
@@ -350,6 +350,8 @@
         await montrerVerification(e);
       } else if (e.type === "corriger") {
         await montrerCorrection(e);
+      } else if (e.type === "rechute") {
+        await montrerRechute(e);
       } else if (e.type === "revelerGamers") {
         release.decouvertes.push(e);
       } else if (e.type === "correctifGamers") {
@@ -568,18 +570,31 @@
     });
   }
 
-  // La boucle de correction : le ticket recule au Build, son responsable refait l'effort, il revient au Test.
+  // GDD 0.59 : la correction a laissé un bug mineur (rare, à partir du cycle 3). On le voit tout de suite.
+  async function montrerRechute(e) {
+    const f = Plateau.idBase(e.ticket);
+    if (etat.temps === "test") { dessiner(); PanneauJeu.verrouiller(true); }   // au Build, les autres tickets s'animent encore
+    await Pioches.montrerCarte({
+      id: e.carte, f, depuis: Plateau.elementCarteTest(e.carte) || Plateau.elementTicket(e.ticket), retourner: true, genre: "probleme",
+      titre: t2("jeu.ex.rechute.titre", { f, nom: e.qui === "pix" ? "PIX" : NOM(respDe(e.ticket)) }),
+      texte: t("jeu.ex.resultat.mineur"), suite: t2("jeu.ex.rechute.suite", { f })
+    });
+  }
+
+  // La boucle de correction : le ticket recule au Build, PIX ou son responsable refait l'effort, il revient au Test.
   async function montrerCorrection(e) {
-    const f = Plateau.idBase(e.ticket), nom = NOM(respDe(e.ticket));
+    const f = Plateau.idBase(e.ticket), nom = e.qui === "pix" ? "PIX" : NOM(respDe(e.ticket));
     avis(t2("jeu.avis.corriger", { f, nom }));
     if (Plateau.ticket(e.ticket)) {
       const fleche = await Anim.reculerTicket(e.ticket, "build");
+      const arreter = e.qui === "pix" ? Anim.travailler("pix", e.ticket) : () => {};
       await Anim.pause(1100);
+      arreter();
       await Anim.avancerTicket(e.ticket, "test");
       await Anim.pause(500);
       if (fleche) fleche.remove();
     }
-    etat.ecran.k6 = { cle: "jeu.k6.boucle", valeurs: { f, nom }, temps: etat.temps + etat.cycle };
+    if (!e.reste) etat.ecran.k6 = { cle: "jeu.k6.boucle", valeurs: { f, nom }, temps: etat.temps + etat.cycle };
   }
 
   // La note n'existe qu'à partir du MVP (GDD 0.49) : avant, le dashboard montre 0 / 5 et « pas encore de note ».
@@ -1018,8 +1033,8 @@
     };
   }
 
-  function etatCarte(e) {
-    if (!e.carte) return t("jeu.carte.sans");
+  function etatCarte(e, tk) {
+    if (!e.carte) return t(tk.correctif ? "jeu.carte.correctif" : "jeu.carte.sans");
     if (e.corrigee) return t("jeu.carte.corrigee");
     return e.connue ? t("jeu.resultat." + Moteur.resultat(e.carte)) : t("jeu.carte.cachee");
   }
@@ -1027,14 +1042,17 @@
   function panneauTest() {
     const lignes = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => {
       const b = [];
+      // GDD 0.59 : un bug se corrige par PIX (1 token) ou par le responsable (1 heure) ; un Pas fun, par le responsable.
+      const problemes = Moteur.problemesConnus(tk);
+      if (problemes.some((p) => p.type !== "pasfun")) b.push({ texte: t2("jeu.b.corriger.pix", { n: Moteur.regle(etat, "coutAgent") }), genre: "pix", raison: peut("corriger", { ticket: tk.id, par: "pix" }), action: () => agir("corriger", { ticket: tk.id, par: "pix" }) });
+      if (problemes.length) b.push({ texte: t2("jeu.b.corriger", { nom: NOM(respDe(tk.id)) }), genre: "corriger", raison: peut("corriger", { ticket: tk.id }), action: () => agir("corriger", { ticket: tk.id }) });
       tk.efforts.forEach((e, i) => {
         if (!e.carte || e.connue) return;
         b.push({ texte: t2("jeu.b.scan", { n: i + 1 }), genre: "pix", raison: peut("scanner", { ticket: tk.id, effort: i }), action: () => agir("scanner", { ticket: tk.id, effort: i }) });
         b.push({ texte: t2("jeu.b.review", { n: i + 1, nom: NOM("programmeur") }), genre: "resp", raison: peut("codeReview", { ticket: tk.id, effort: i }), action: () => agir("codeReview", { ticket: tk.id, effort: i }) });
       });
       if (tk.fun && !tk.fun.connue) b.push({ texte: t2("jeu.b.version", { nom: NOM("designer") }), genre: "fun", raison: peut("testVersion", { ticket: tk.id }), action: () => agir("testVersion", { ticket: tk.id }) });
-      if (Moteur.problemesConnus(tk).length) b.push({ texte: t2("jeu.b.corriger", { nom: NOM(respDe(tk.id)) }), genre: "corriger", raison: peut("corriger", { ticket: tk.id }), action: () => agir("corriger", { ticket: tk.id }) });
-      const cartes = tk.efforts.map((e, i) => t2("jeu.detail.effort", { n: i + 1, etat: etatCarte(e) })).join(" · ");
+      const cartes = tk.efforts.map((e, i) => t2("jeu.detail.effort", { n: i + 1, etat: etatCarte(e, tk) })).join(" · ");
       const fun = tk.fun ? " · " + t2("jeu.detail.fun", { etat: tk.fun.corrigee ? t("jeu.carte.corrigee") : tk.fun.connue ? t("jeu.resultat." + Moteur.resultat(tk.fun.carte)) : t("jeu.carte.cachee") }) : "";
       return ligneTicket(tk, cartes + fun, b);
     });

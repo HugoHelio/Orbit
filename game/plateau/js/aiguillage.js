@@ -1,6 +1,6 @@
 // Les aiguillages (GDD 0.21) : les moments où l'équipe décide, rendus visibles.
 // - À la sortie du Backlog : qui produit chaque ticket ? PIX (par le Prompt) ou son responsable (2 heures par effort).
-// - À la sortie du Test : un problème est trouvé. Corriger, ou publier quand même ?
+// - À la sortie du Test : un problème est trouvé. PIX le corrige (un bug seulement), son responsable, ou on publie quand même ?
 // - Au Planning, des Idées au Backlog : quelles idées l'équipe fait-elle entrer au Backlog pour ce cycle ?
 // Un panneau s'ouvre au-dessus du plateau : une ligne par ticket, une colonne par choix,
 // avec ce que coûte chaque choix. Un choix impossible est grisé, avec sa raison.
@@ -17,7 +17,7 @@
     return e;
   }
 
-  const COLONNES = { backlog: ["pix", "resp"], test: ["corriger", "publier"], idees: ["backlog", "idees"] };
+  const COLONNES = { backlog: ["pix", "resp"], test: ["corrigerpix", "corriger", "publier"], idees: ["backlog", "idees"] };
 
   function init(options) {
     S = options.scenario;

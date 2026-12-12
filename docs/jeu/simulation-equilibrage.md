@@ -320,6 +320,39 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v20 : PIX corrige au Test, et moins de bugs en série (12 décembre 2026, GDD 0.59)
+
+**Question de l'utilisateur** : au Test, PIX pourrait corriger un bug pour 1 token ; une correction (PIX ou développeur) aurait une très faible chance de laisser un bug ; et enchaîner deux problèmes sur une même fonctionnalité est pénible, surtout au début.
+
+**D'où venaient les problèmes en série ?** Avec la règle 0.58, une correction au Test réussissait toujours. Les séries venaient des tirages. Part des parties touchées au moins une fois, dans le moteur du jeu (3 000 parties, équipe « raisonnable » / équipe « tout à l'IA ») :
+
+| Ce qui arrive | Avant la fin du cycle 2 | Du cycle 3 | Du cycle 5 |
+|---|---|---|---|
+| Deux problèmes ou plus sur une fonctionnalité (bugs et Pas fun) | 27 / 32 % | 47 / 52 % | 72 / 76 % |
+| dont deux bugs ou plus | 9 / 9 % | 21 / 22 % | 43 / 42 % |
+| Un ticket correctif qui a lui-même un bug | 5 / 11 % | 10 / 14 % | 17 / 24 % |
+
+Un ticket correctif tirait une carte Qualité ordinaire : il ratait 1 fois sur 4 s'il est fait par PIX, 1 fois sur 10 par un développeur.
+
+**Règle adoptée** : (1) au Test, PIX corrige un bug pour 1 token, sans toucher à sa capacité du cycle ; un Pas fun reste corrigé par le responsable ; (2) cycles 1 et 2 : un seul problème par fonctionnalité, une correction réussit toujours ; (3) à partir du cycle 3 : 5 % de chance qu'une correction laisse un bug mineur, la même pour PIX et pour un développeur, visible tout de suite.
+
+| Profil | Règle 0.58 | **Règle 0.59** | Écart |
+|---|---|---|---|
+| Les fonceurs | 1 279 | **1 349** | +5 % |
+| Les élèves sérieux | 2 857 | **3 087** | +8 % |
+| Les perfectionnistes | 2 875 | **2 952** | +3 % |
+| Le chef de projet débordé | 1 173 | **1 240** | +6 % |
+| Les artistes | 1 935 | **2 091** | +8 % |
+| L'équipe experte | 3 394 | **3 399** | 0 % |
+
+**Classement inchangé.** À 5 %, le risque ne pèse presque rien sur les scores ; à 10 %, l'effet reste faible ; à 25 % (le risque du code neuf), il annule l'essentiel du gain. Laisser PIX corriger aussi les Pas fun n'apporte rien de plus.
+
+**Dans le moteur du jeu, les trois règles ensemble** (3 000 parties, équipe « raisonnable », qui fait corriger les bugs par PIX) : plus aucune fonctionnalité à deux problèmes aux cycles 1 et 2 ; 25 % des parties en ont eu une à la fin du cycle 3 (47 % avant), 51 % à la fin du cycle 5 (72 % avant). Une partie sur 7 voit au moins une correction laisser un bug. Score moyen 2 914 (2 775 avant). Tokens restants à la fin de chaque cycle : 28, 20, 12, 5,5 et 2,7 : les corrections de PIX ne vident pas la réserve.
+
+Durée d'une classe de 6 équipes : 136 minutes (p90 : 141), inchangée. Meilleur score trouvé : 5 250.
+
+**Limite** : dans `simuler.py`, un ticket correctif ne rate jamais (le moteur, lui, applique les 5 %). Réglages : `pix_corrige`, `rechute`, `rechute_des`, `rechute_cachee`, `un_bug_par_ticket`.
+
 ## Étude v19 : 30 tokens IA pour la partie (12 décembre 2026, GDD 0.58)
 
 Le budget passe de 23 à 30 tokens (`tokens=30` dans `simuler.py`). Étude complète (3 000 parties par profil), même graine. « À sec » : la partie finit avec 0 ou 1 token.

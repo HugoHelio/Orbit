@@ -438,6 +438,48 @@
 
   // GDD 0.40 : le Test dès le cycle 1. Un effort de PIX tire toujours une carte Qualité ; un effort d'un
   // développeur, à partir du cycle 2 (au cycle 1, Test allégé : son code est réputé vérifié).
+  // Les paquets Qualité et Fun : la première carte sans problème. Celles qu'on passe retournent sous la pioche
+  // (elle garde ses cartes). S'il n'y en a plus, la défausse est mélangée dessous.
+  function sansProbleme(carte) { return !carte || resultat(carte) === "ok" || resultat(carte) === "fun"; }
+  function echanger(etat, paquet, carte) {
+    const p = etat.pioches[paquet];
+    p.push(carte);
+    let i = p.findIndex(sansProbleme);
+    if (i < 0 && etat.defausses[paquet].length) {
+      p.push(...melanger(etat, etat.defausses[paquet]));
+      etat.defausses[paquet] = [];
+      i = p.findIndex(sansProbleme);
+    }
+    if (i < 0) return p.pop();
+    p.push(...p.splice(0, i));
+    return p.shift();
+  }
+
+  // GDD 0.59 : aux cycles 1 et 2, une fonctionnalité n'a qu'un seul problème au plus (bug ou Pas fun, même corrigé).
+  // Deux problèmes d'affilée sur la même fonctionnalité, c'est pénible quand on apprend.
+  function unSeulProbleme(etat, t, paquet, carte) {
+    if (sansProbleme(carte) || etat.cycle > (R.unSeulProblemeJusquAuCycle || 0)) return carte;
+    const deja = t.efforts.some((e) => !sansProbleme(e.carte)) || (t.fun && !sansProbleme(t.fun.carte));
+    return deja ? echanger(etat, paquet, carte) : carte;
+  }
+
+  // GDD 0.59 : corriger un bug (au Test, ou par un ticket correctif) réussit presque toujours. À partir du cycle
+  // R.rechuteDesLeCycle, une petite chance, la même pour PIX et pour un développeur, qu'il reste un bug mineur.
+  // Renvoie sa carte, prise dans la pioche (ou la défausse) de celui qui a corrigé ; null si tout va bien.
+  function rechute(etat, qui) {
+    if (!R.rechute || etat.cycle < R.rechuteDesLeCycle || aleatoire(etat) >= R.rechute) return null;
+    const paquet = qui === "pix" ? "pix" : "humain";
+    for (const p of [paquet, paquet === "pix" ? "humain" : "pix"]) {
+      for (const tas of [etat.pioches[p], etat.defausses[p]]) {
+        const i = tas.findIndex((id) => resultat(id) === "mineur");
+        if (i >= 0) return tas.splice(i, 1)[0];
+      }
+    }
+    return null;
+  }
+
+  function defausser(etat, carte) { etat.defausses[CARTES[carte].paquet].push(carte); }
+
   function carteQualite(etat, qui, detaille) {
     const paquet = qui === "pix" ? "pix" : "humain";
     if (paquet === "humain" && etat.cycle < R.paquetDeveloppeursDesLeCycle) return null;
@@ -476,16 +518,32 @@
     return carte;
   }
 
+  function signalerRechute(etat, t, effort, qui, effets) {
+    effets.push({ type: "rechute", ticket: t.id, effort: effort, qui: qui, carte: t.efforts[effort].carte });
+    noter(etat, "rechute", { ticket: t.id, effort: effort, qui: qui });
+  }
+
   function ajouterEffort(etat, t, qui, effets) {
-    const carte = carteQualite(etat, qui, qui === "pix" && t.prompt === "detaille");
-    // Sans carte (un développeur au cycle 1), l'effort est réputé vérifié.
-    t.efforts.push({ qui: qui, carte: carte, connue: !carte, verifiee: !carte, corrigee: false });
-    effets.push({ type: "effort", ticket: t.id, qui: qui, index: t.efforts.length - 1, carte: carte });
+    if (t.correctif) {
+      // GDD 0.59 : une correction ne tire pas de carte Qualité. S'il reste un bug, il se voit tout de suite.
+      const reste = rechute(etat, qui);
+      t.efforts.push({ qui: qui, carte: reste, connue: true, verifiee: true, corrigee: false });
+      effets.push({ type: "effort", ticket: t.id, qui: qui, index: t.efforts.length - 1, carte: null });
+      if (reste) signalerRechute(etat, t, t.efforts.length - 1, qui, effets);
+    } else {
+      let carte = carteQualite(etat, qui, qui === "pix" && t.prompt === "detaille");
+      if (carte) carte = unSeulProbleme(etat, t, CARTES[carte].paquet, carte);
+      // Sans carte (un développeur au cycle 1), l'effort est réputé vérifié.
+      t.efforts.push({ qui: qui, carte: carte, connue: !carte, verifiee: !carte, corrigee: false });
+      effets.push({ type: "effort", ticket: t.id, qui: qui, index: t.efforts.length - 1, carte: carte });
+    }
     if (fini(t)) {
       t.station = "test";
       // La carte Fun, sous chaque fonctionnalité finie (dès le cycle 1) ; un correctif n'en a pas.
       if (!t.correctif) {
-        const fun = piocherFun(etat);
+        const tiree = piocherFun(etat);
+        const fun = tiree && unSeulProbleme(etat, t, "fun", tiree);
+        if (fun !== tiree && etat.pasFunTires) etat.pasFunTires[etat.cycle]--;   // le Pas fun est retourné sous la pioche
         if (fun) {
           t.fun = { carte: fun, connue: false, corrigee: false };
           effets.push({ type: "carteFun", ticket: t.id, carte: fun });
@@ -603,33 +661,51 @@
     }
   };
 
-  // Corriger un problème trouvé : 1 heure du responsable (jamais PIX). Le ticket recule au Build,
-  // ce qui est fautif est refait, la carte est défaussée, et il revient au Test. Le plus grave d'abord.
+  // Corriger un problème trouvé : 1 heure du responsable, ou 1 token pour PIX (par: "pix", GDD 0.59). PIX ne corrige
+  // que les bugs : le fun reste l'affaire du responsable. Cela ne compte pas dans les efforts de PIX du cycle.
+  // Le ticket recule au Build, ce qui est fautif est refait, la carte est défaussée, et il revient au Test.
+  // Le plus grave d'abord.
   ACTIONS.corriger = {
     temps: ["test"],
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
       if (!t || t.station !== "test") return "raison.pasAuTest";
-      if (!problemesConnus(t).length) return "raison.rienACorriger";
+      const problemes = problemesConnus(t);
+      if (!problemes.length) return "raison.rienACorriger";
+      if (a.par === "pix") {
+        if (problemes.every((p) => p.type === "pasfun")) return "raison.pixPasLeFun";
+        return etat.tokens < regle(etat, "coutAgent") ? "raison.plusDeTokens" : null;
+      }
       if (etat.heures[responsable(t)] < 1) return "raison.plusDHeure." + responsable(t);
       return null;
     },
     faire(etat, a, effets) {
       const t = etat.tickets[a.ticket];
       const ordre = { bloquant: 0, pasfun: 1, mineur: 2 };
-      const p = problemesConnus(t).sort((x, y) => ordre[x.type] - ordre[y.type])[0];
-      depenser(etat, effets, responsable(t), 1, "build");
+      const qui = a.par === "pix" ? "pix" : "humain";
+      const p = problemesConnus(t).filter((x) => qui !== "pix" || x.type !== "pasfun")
+        .sort((x, y) => ordre[x.type] - ordre[y.type])[0];
+      if (qui === "pix") {
+        const cout = regle(etat, "coutAgent");
+        etat.tokens -= cout;
+        effets.push({ type: "tokens", n: cout, par: "pix" });
+      } else depenser(etat, effets, responsable(t), 1, "build");
+      let reste = null;
       if (p.effort === "fun") {
         etat.defausses.fun.push(t.fun.carte);
         t.fun.corrigee = true;
       } else {
         const e = t.efforts[p.effort];
-        etat.defausses[e.qui === "pix" ? "pix" : "humain"].push(e.carte);
-        e.corrigee = true;
+        reste = rechute(etat, qui);
+        defausser(etat, e.carte);
+        e.refaitPar = qui;
+        if (reste) e.carte = reste;        // un bug mineur reste, et l'équipe le voit tout de suite
+        else e.corrigee = true;
       }
       t.boucles++;
-      effets.push({ type: "corriger", ticket: t.id, effort: p.effort, probleme: p.type });
-      noter(etat, "corriger", { ticket: t.id, probleme: p.type });
+      effets.push({ type: "corriger", ticket: t.id, effort: p.effort, probleme: p.type, qui: qui, reste: !!reste });
+      noter(etat, "corriger", { ticket: t.id, probleme: p.type, qui: qui });
+      if (reste) signalerRechute(etat, t, p.effort, qui, effets);
     }
   };
 

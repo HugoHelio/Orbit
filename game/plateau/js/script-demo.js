@@ -26,7 +26,7 @@
 //                sansCarte: true au cycle 1) ; carte : la carte Qualité tirée (pour que la démo soit toujours la même)
 //   evenement, feedback : une carte sort de sa pioche ; trier : le chef de projet trie la plus ancienne carte Feedback
 //   verifs     : le panneau des vérifications du Test (actif: false pour le cacher)
-//   scanner, codeReview : la carte Qualité d'un effort (carte) ; testVersion : la carte Fun de la fonctionnalité (f) ; corriger : la petite boucle (retour au Build)
+//   scanner, codeReview : la carte Qualité d'un effort (carte) ; testVersion : la carte Fun de la fonctionnalité (f) ; corriger : la petite boucle (retour au Build), par le responsable ou par PIX (par: "pix")
 //   file       : remplit une file d'attente ; publier : des tickets partent vers la communauté
 //   montrer    : fait apparaître des parties cachées au départ (parties : voir depart.cache)
 //   cacher     : fait disparaître des parties (par exemple "accueil", la carte de présentation du jeu)
@@ -321,13 +321,13 @@ window.DEMO_SCRIPT = {
     // Puis, nouveauté du cycle 2 : une carte Qualité vole sous chaque effort de PIX, face cachée, et clignote.
     { faire: "montrer", parties: ["pioche-test"] },
     { faire: "guide", texte: "guide.c2.cartestest", sansAttendre: true },
-    { faire: "cartesTest", f: "F17", cartes: ["T03", "T16", "T04"] },
+    { faire: "cartesTest", f: "F17", cartes: ["T03", "T02", "T04"] },
     { faire: "effort", f: "F18", qui: "humain" },
     { faire: "effort", f: "F10", qui: "humain" },
     // GDD 0.34 : les humains aussi font des bugs. Une carte du paquet Humain (ambre) se glisse sous chaque effort codé à la main.
     { faire: "montrer", parties: ["pioche-humain"] },
     { faire: "guide", texte: "guide.c2.cartehumain", sansAttendre: true },
-    { faire: "cartesTest", f: "F18", cartes: ["H01"] },
+    { faire: "cartesTest", f: "F18", cartes: ["H19"] },
     { faire: "cartesTest", f: "F10", cartes: ["H02"] },
     // L'autre question du Test, c'est fun ? (GDD 0.35) : une carte Fun sous chaque fonctionnalité finie,
     // faite par PIX ou par l'équipe. F10 n'est pas finie : pas encore de carte Fun.
@@ -344,25 +344,30 @@ window.DEMO_SCRIPT = {
     // Est-ce que ça marche ? SCAN teste 2 efforts, le programmeur relit le 3e (une seule vérification par effort).
     { faire: "guide", texte: "guide.c2.scan", sansAttendre: true },
     { faire: "scanner", f: "F17", carte: "T03" },
-    { faire: "scanner", f: "F17", carte: "T16" },
-    // Le code fait à la main se teste aussi (GDD 0.34) : SCAN vérifie l'effort de F18.
-    { faire: "guide", texte: "guide.c2.scanhumain", sansAttendre: true },
-    { faire: "scanner", f: "F18", carte: "H01" },
+    { faire: "scanner", f: "F17", carte: "T02" },
     { faire: "guide", texte: "guide.c2.codereview", sansAttendre: true },
     { faire: "codeReview", f: "F17", carte: "T04" },
-    // Est-ce que c'est fun ? Le designer joue F17 en entier dans la nouvelle version.
+    // Le code fait à la main se teste aussi (GDD 0.34) : SCAN vérifie l'effort de F18, et trouve un plantage.
+    { faire: "guide", texte: "guide.c2.scanhumain", sansAttendre: true },
+    { faire: "scanner", f: "F18", carte: "H19" },
+    { faire: "verifs", actif: null },
+    // GDD 0.59 : un seul problème par fonctionnalité aux cycles 1 et 2 ; PIX corrige un bug pour 1 token.
+    { faire: "guide", texte: "guide.c2.sortie", ms: 2500 },
+    { faire: "aiguiller", sortie: "test", lignes: [
+      { f: "F18", detail: "aig.detail.bloquant", choix: "corrigerpix" }
+    ] },
+    { faire: "guide", texte: "guide.c2.corriger", sansAttendre: true },
+    { faire: "corriger", f: "F18", carte: "H19", par: "pix" },
+    // Est-ce que c'est fun ? Le designer joue les deux fonctionnalités : ses 2 dernières heures y passent.
+    { faire: "guide", texte: "guide.c2.version.f18", sansAttendre: true },
+    { faire: "testVersion", f: "F18" },
     { faire: "guide", texte: "guide.c2.version", sansAttendre: true },
     { faire: "testVersion", f: "F17" },
     { faire: "verifs", actif: null },
-    { faire: "guide", texte: "guide.c2.sortie", ms: 2500 },
-    { faire: "aiguiller", sortie: "test", lignes: [
-      { f: "F17", detail: "aig.detail.bloquant", choix: "corriger" }
-    ] },
-    { faire: "guide", texte: "guide.c2.corriger", ms: 500 },
-    { faire: "corriger", f: "F17", carte: "T16" },
+    // PIX ne corrige pas un Pas fun, et le designer n'a plus d'heure.
     { faire: "guide", texte: "guide.c2.publier", ms: 2500 },
     { faire: "aiguiller", sortie: "test", lignes: [
-      { f: "F17", detail: "aig.detail.pasfun", choix: "publier", grises: { corriger: "aig.raison.heure" } }
+      { f: "F17", detail: "aig.detail.pasfun", choix: "publier", grises: { corrigerpix: "aig.raison.pixfun", corriger: "aig.raison.heure" } }
     ] },
     // Leçon 3 : en aval, la review (le designer n'a plus d'heure pour corriger).
     { faire: "guide", texte: "guide.lecon.3", sansAttendre: true },
@@ -371,9 +376,6 @@ window.DEMO_SCRIPT = {
 
     { faire: "temps", temps: "release", station: "release", guide: "guide.c2.release" },
     { faire: "avancer", f: ["F17", "F18"] },
-    // F18 n'a pas eu de test de la version : les gamers testent son fun (GDD 0.35).
-    { faire: "guide", texte: "guide.c2.fungamers", sansAttendre: true },
-    { faire: "funParLesGamers", f: "F18" },
     { faire: "publier", f: ["F17", "F18"] },
     // GDD 0.37 et 0.51 : un crash revient tout seul ; le Pas fun de F17 ne se voit que dans les chiffres, une carte Feedback dira pourquoi.
     { faire: "guide", texte: "guide.c2.dette" },

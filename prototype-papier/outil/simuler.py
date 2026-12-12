@@ -76,6 +76,13 @@ REGLES = dict(
     # GDD 0.56 : 6 cartes Feedback où les gamers demandent les idées de l'équipe (FB32 à FB37) ; une telle carte reste
     # dans la pioche si l'idée est déjà publiée ou pas encore arrivée. False = l'ancienne règle (0.55) : pas de ces cartes.
     fb_demandes=True,
+    # GDD 0.59 (étude v20). L'ancienne règle (0.58) : pix_corrige=False, rechute=0.0, un_bug_par_ticket=0.
+    pix_corrige=True,     # au Test, PIX peut corriger un bug pour 1 token (au lieu de 1 heure du responsable)
+    pix_corrige_fun=False,  # ... et aussi un Pas fun
+    rechute=0.05,         # chance qu'une correction (PIX ou développeur) laisse un bug mineur
+    rechute_des=3,        # à partir de ce cycle
+    rechute_cachee=False, # le bug restant se voit tout de suite ; True = il est caché (à revérifier)
+    un_bug_par_ticket=2,  # jusqu'à ce cycle, une fonctionnalité a un seul problème au plus, bug ou Pas fun (0 = pas de limite)
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -142,6 +149,20 @@ class Partie:
             self.r.shuffle(self.deck)
         return self.deck.pop() if self.deck else "none"
 
+    def un_seul_bug(self, f, a, paquet, defausse):
+        """Étude v20 : la fonctionnalité a déjà tiré un bug ; le 2e retourne sous la pioche, on tire une carte OK."""
+        if a in BUGS and self.c <= self.R.get("un_bug_par_ticket", 0) and f.get("bug_tire") and "none" in paquet:
+            if defausse:
+                defausse.pop()
+            paquet.insert(0, a)
+            a = paquet.pop(max(i for i, x in enumerate(paquet) if x == "none"))
+            if defausse is not None:
+                defausse.append(a)
+        if a in BUGS:
+            f["bug_tire"] = f.get("bug_tire", 0) + 1
+            self.log["deux_bugs"] += f["bug_tire"] == 2
+        return a
+
     def defaut_humain(self):
         """GDD 0.34 : un effort humain tire aussi une carte, dans le paquet Humain (moins risqué)."""
         if not self.hdeck:
@@ -163,6 +184,16 @@ class Partie:
                                                         and self.versions >= carte.get("versions_min", 0)):
                 return self.fbdeck.pop(i)
         return None
+
+    def fun_sans_doublon(self, f, a):
+        """GDD 0.59 : la fonctionnalité a déjà un bug ; le Pas fun retourne sous la pioche, on tire une carte Fun."""
+        if a == "pasfun" and self.c <= self.R.get("un_bug_par_ticket", 0) and f.get("bug_tire") and "fun" in self.fdeck:
+            if self.c == 1:
+                self.pasfun_c1 -= 1
+            self.log["pasfun_tires"] -= 1
+            self.fdeck.insert(0, a)
+            a = self.fdeck.pop(max(i for i, x in enumerate(self.fdeck) if x == "fun"))
+        return a
 
     def tirer_fun(self, c=None):
         """GDD 0.35 : la carte Fun d'une fonctionnalité finie. GDD 0.53 : au cycle 1, un seul Pas fun au plus."""
@@ -242,22 +273,44 @@ class Partie:
             return False
         return True
 
+    def correcteur(self, pa, f, fun=False):
+        """Qui corrige ? PIX (1 token, étude v20) ou le responsable (1 heure). None : personne ne peut."""
+        pix = (self.R.get("pix_corrige") and self.credits > 1 and self.c is not None
+               and (not fun or self.R.get("pix_corrige_fun")))
+        humain = pa[f["resp"]] > 0
+        if pix and (not humain or self.r.random() < self.p["pix"]):
+            return "PIX"
+        return "H" if humain else None
+
+    def corrige(self, pa, f, fun=False):
+        qui = self.correcteur(pa, f, fun)
+        if qui == "PIX":
+            self.credits -= 1; self.log["corrections_pix"] += 1
+            return True
+        return bool(qui) and self.agit(pa, f["resp"])
+
     def corriger(self, pa, f):
         fun = f.get("fun")
-        if fun and fun["c"] == "pasfun" and fun["k"] and not f["rel"] and pa[f["resp"]] > 0:
-            if self.agit(pa, f["resp"]):
+        if fun and fun["c"] == "pasfun" and fun["k"] and not f["rel"]:
+            if self.corrige(pa, f, True):
                 self.fdisc.append("pasfun"); fun["c"] = "fun"
                 self.temps += DUREES["correction"]; self.log["corrections"] += 1
         if f["rel"] and self.R.get("correctif_auto"):
             return   # GDD 0.37 : une fonctionnalité publiée se répare par un ticket correctif
         for b in f["blocks"]:
-            if b["c"] != "none" and b["k"] and pa[f["resp"]] > 0:
-                if self.agit(pa, f["resp"]):
-                    self.disc.append(b["c"]); b["c"] = "none"
+            if b["c"] != "none" and b["k"]:
+                if self.corrige(pa, f):
+                    if not b.get("rechute"):
+                        self.disc.append(b["c"])
+                    b["c"] = "none"
                     self.temps += DUREES["correction"]; self.log["corrections"] += 1
+                    if self.R.get("rechute") and self.c >= self.R["rechute_des"] and self.r.random() < self.R["rechute"]:
+                        visible = not self.R["rechute_cachee"]
+                        b.update(c="bugM", k=visible, s=visible, rechute=True); self.log["rechutes"] += 1
 
     def cycle(self, c):
         p, R, D = self.p, self.R, DUREES
+        self.c = c
         for fid, cy in (R.get("arrivees") or {}).items():   # GDD 0.54 : une nouvelle idée de l'équipe arrive
             if c >= cy and not self.f[fid]["visible"]:
                 self.f[fid]["visible"] = True
@@ -326,7 +379,7 @@ class Partie:
                 faits[f["resp"]] += 1
                 if self.agit(pa, f["resp"], R["effort_humain"]):
                     if R["paquet_humain"] and (c > 1 or (verif and R.get("paquet_humain_c1"))):
-                        f["blocks"].append(dict(by="H", c=self.defaut_humain(), k=False, s=False))
+                        f["blocks"].append(dict(by="H", c=self.un_seul_bug(f, self.defaut_humain(), self.hdeck, self.hdisc), k=False, s=False))
                     else:
                         f["blocks"].append(dict(by="H", c="none", k=True, s=True))
                     self.temps += D["bloc_humain"]; self.log["blocs_humains"] += 1
@@ -351,7 +404,7 @@ class Partie:
         prod = 0
         for f in list(self.pix_file):
             while not self.done(f) and prod < pixcap and self.credits >= cout:
-                carte = self.defaut(f.get("detail")) if verif else "none"
+                carte = self.un_seul_bug(f, self.defaut(f.get("detail")), self.deck, None) if verif else "none"
                 f["blocks"].append(dict(by="PIX", c=carte, k=False, s=False))
                 self.credits -= cout; prod += 1; self.temps += D["bloc_pix"]; self.log["blocs_pix"] += 1
             if self.done(f):
@@ -362,7 +415,7 @@ class Partie:
             if R.get("carte_fun"):   # GDD 0.35 : une carte Fun sous chaque fonctionnalité finie
                 for f in prets:
                     if not f.get("fun"):
-                        f["fun"] = dict(c=self.tirer_fun(c), k=False)
+                        f["fun"] = dict(c=self.fun_sans_doublon(f, self.tirer_fun(c)), k=False)
             tests = 0
             for f in prets:
                 for b in f["blocks"]:

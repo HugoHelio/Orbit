@@ -89,11 +89,12 @@
     },
 
     // « Corriger » (la petite boucle, GDD 0.21) : le ticket recule au Build (flèche rouge), la carte Qualité
-    // est défaussée, l'effort fautif se vide, le responsable le refait (1 heure, jamais PIX),
-    // puis le ticket revient au Test.
-    async corriger(f, idCarte) {
-      const role = Plateau.def(f).resp;
-      if (!Plateau.jetonsLibres(role)) {
+    // est défaussée, l'effort fautif se vide, le responsable le refait (1 heure) ou PIX (par "pix" : 1 token,
+    // un bug seulement, jamais un Pas fun ; GDD 0.59), puis le ticket revient au Test.
+    async corriger(f, idCarte, par) {
+      const role = Plateau.def(f).resp, pix = par === "pix";
+      if (pix && etat.tokensRestants <= 0) { avis("avis.tokens.vides"); return false; }
+      if (!pix && !Plateau.jetonsLibres(role)) {
         Pioches.avis(t("avis.heures.role").replace("{role}", t("role." + role)));
         return false;
       }
@@ -128,10 +129,18 @@
         x.efforts = (x.efforts || []).map((q, j) => (j === i ? null : q));
       });
       await Anim.pause(500);
-      if (!(await Actions.heure(role, "build"))) return false;
+      if (pix) {
+        etat.tokensRestants--;
+        majTokens();
+        Plateau.activerAgent("pix", true);
+        Plateau.afficherBulle("pix", false);
+        const arreter = Anim.travailler("pix", f);
+        await Anim.pause(1200);
+        arreter();
+      } else if (!(await Actions.heure(role, "build"))) return false;
       Plateau.majTicket(f, (x) => { delete x.enCorrection; });
-      Anim.remplirEffort(f, "humain", i);
-      Plateau.afficherBulle("pix", false);
+      Anim.remplirEffort(f, pix ? "pix" : "humain", i);
+      Plateau.afficherBulle("pix", pix);
       await Anim.pause(700);
       await Anim.avancerTicket(f, retour);
       if (fleche) fleche.remove();
