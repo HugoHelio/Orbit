@@ -144,7 +144,7 @@ Une fonctionnalité publiée dont la dépendance manque **compte au score mais n
 
 ## La build du jeu, selon les choix de l'équipe (11 déc. 2026)
 
-*Les tailles (12 déc. 2026, GDD 0.61), les mêmes dans toutes les builds : écran de 680 × 600, vaisseau 48 × 45, aliens de 54 de diamètre tous les 69 pixels, grille de 5 × 3 au départ. Le prototype de SpacePlan avait un vaisseau de 64 × 60 et des aliens de 72 ; sa 2e build, des aliens de 40 en grille de 7 × 4, sur un écran de 882 × 600.*
+*Les tailles (12 déc. 2026, GDD 0.61), les mêmes dans toutes les builds : écran de 680 × 600, vaisseau 48 × 45, aliens de 54 de diamètre tous les 69 pixels, grille de 5 × 3 au départ. Le prototype de SpacePlan avait un vaisseau de 64 × 60 et des aliens de 72 ; sa 2e build, des aliens de 40 en grille de 7 × 4, sur un écran de 882 × 600. Pendant le compte à rebours (3, 2, 1), on peut se déplacer, mais pas tirer.*
 
 Dans le jeu (`game/plateau/jeu.html`), la build jouable n'est plus une build fixe : à chaque Review, elle contient **les fonctionnalités que l'équipe a publiées**, et chacune joue **son Pas fun** s'il est parti avec elle. Le moteur commun (`game/spaceplan-builds/star-squadron.js`) reçoit la liste dans l'adresse de la page du MVP : `1-mvp/index.html?f=F03,F12&pasfun=F12`.
 

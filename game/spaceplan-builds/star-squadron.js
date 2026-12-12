@@ -566,7 +566,7 @@
     requestAnimationFrame(boucle);
   }
 
-  // Le compte à rebours : 3, 2, 1 ; ensuite, les aliens tirent.
+  // Le compte à rebours : 3, 2, 1. On peut déjà se déplacer ; ensuite seulement, les aliens et le vaisseau tirent.
   // Ce n'est pas une des 20 fonctionnalités d'Orbit (vérifié le 5 déc. 2026) : il est dans toutes les builds.
   let compte = [];
   function compteARebours() {
@@ -704,7 +704,8 @@
     else if (event.key === " ") {
       // Chaque appui tire, y compris les répétitions quand on garde la touche enfoncée :
       // on peut tirer sans arrêt, sans viser (pas de cadence de tir dans Star Squadron pour l'instant).
-      tirer();
+      // Pas de tir pendant le compte à rebours (retour du 12 déc. 2026).
+      if (gameStarted) tirer();
     } else if (avec("F04") && ["1", "2", "3"].includes(event.key)) {
       canons = Number(event.key);
     }

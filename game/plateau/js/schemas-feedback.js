@@ -21,6 +21,10 @@
   function outils(g) {
     const o = {
       vaisseau: (x, y, s = 1, classe = "") => el("polygon", { points: `${x},${y - 13 * s} ${x - 11 * s},${y + 9 * s} ${x + 11 * s},${y + 9 * s}`, class: "sch-vaisseau " + classe }, g),
+      // Trois autres silhouettes de vaisseau : fine et rapide, à ailes, large et lourde (FB36, FB42).
+      vaisseauFin: (x, y) => el("polygon", { points: `${x},${y - 24} ${x + 6},${y + 4} ${x + 12},${y + 15} ${x},${y + 9} ${x - 12},${y + 15} ${x - 6},${y + 4}`, class: "sch-vaisseau" }, g),
+      vaisseauAiles: (x, y) => el("polygon", { points: `${x},${y - 18} ${x + 6},${y - 4} ${x + 24},${y + 12} ${x + 8},${y + 8} ${x},${y + 16} ${x - 8},${y + 8} ${x - 24},${y + 12} ${x - 6},${y - 4}`, class: "sch-vaisseau" }, g),
+      vaisseauLarge: (x, y) => el("polygon", { points: `${x - 5},${y - 16} ${x + 5},${y - 16} ${x + 9},${y - 3} ${x + 19},${y - 3} ${x + 19},${y - 12} ${x + 25},${y - 12} ${x + 25},${y + 14} ${x - 25},${y + 14} ${x - 25},${y - 12} ${x - 19},${y - 12} ${x - 19},${y - 3} ${x - 9},${y - 3}`, class: "sch-vaisseau" }, g),
       alien: (x, y, r = 9, classe = "") => el("circle", { cx: x, cy: y, r, class: "sch-alien " + classe }, g),
       alienCarre: (x, y, c = 16) => el("rect", { x: x - c / 2, y: y - c / 2, width: c, height: c, class: "sch-alien" }, g),
       alienLosange: (x, y, c = 11) => el("polygon", { points: `${x},${y - c} ${x + c},${y} ${x},${y + c} ${x - c},${y}`, class: "sch-alien" }, g),
@@ -65,7 +69,7 @@
     return o;
   }
 
-  // --- Les schémas (FB01 à FB31) -------------------------------------------------------------
+  // --- Les schémas (FB01 à FB43 ; chaque carte Feedback doit avoir le sien, les tests le vérifient) -------------------------------------------------------------
   const SCHEMAS = {
     // La boîte de collision du vaisseau est trop large : le tir passe à côté, mais touche la boîte.
     FB01: (o) => { o.vaisseau(100, 70, 1.6); o.boite(64, 34, 72, 64); o.tirAlien(132, 40); o.fleche(150, 18, 136, 36, "sch-alien-trait"); o.alerte(150, 72); },
@@ -123,6 +127,31 @@
     FB30: (o) => { o.grille(64, 22, 5, 2, 18, 6); o.tirAlien(82, 64); o.tirAlien(136, 70); o.vaisseau(100, 94); o.texte(26, 24, "5 min", 12, "", "start"); o.texte(174, 24, "×2", 12); },
     // Game over au bout de 40 secondes, sans comprendre pourquoi (relancé 3 fois).
     FB31: (o) => { o.etoiles(12); o.texte(100, 52, "GAME OVER", 20); o.texte(100, 80, "?", 26, "sch-question"); o.texte(28, 98, "0:40", 12, "", "start"); o.texte(172, 98, "×3", 12); },
+    // GDD 0.56 : les gamers demandent les idées de l'équipe.
+    // Un seul tir et c'est perdu : on voudrait quelques vies.
+    FB32: (o) => { o.alien(56, 18, 10); o.tirAlien(56, 44); o.fleche(56, 50, 56, 66, "sch-alien-trait"); o.vaisseau(56, 90); o.croix(56, 88, 13); o.fleche(88, 56, 108, 56); [128, 152, 176].forEach((x) => o.vaisseau(x, 58, 0.8)); },
+    // Les aliens restent en haut : loin du vaisseau, on n'a jamais peur.
+    FB33: (o) => { o.grille(46, 16, 7, 2, 18, 6); o.fleche(100, 46, 100, 72, "sch-souhait"); o.vaisseau(100, 94); o.texte(40, 98, "z Z z", 13); },
+    // Un alien traverse le vaisseau sans rien lui faire.
+    FB34: (o) => { o.trait("M100,12 V44", "sch-defile"); o.vaisseau(100, 72, 2); o.alien(100, 66, 13); o.fleche(100, 82, 100, 104); o.texte(154, 78, "?", 28, "sch-question"); },
+    // Toujours le même petit tir → un tir plus fort.
+    FB35: (o) => { o.vaisseau(50, 90); o.tir(50, 58); o.tir(50, 34); o.fleche(82, 60, 104, 60); o.vaisseau(146, 90); [58, 34].forEach((y) => [130, 146, 162].forEach((x) => o.tir(x, y))); },
+    // Choisir son vaisseau : trois modèles, un cadre autour de celui qu'on prend.
+    FB36: (o) => { o.vaisseauFin(44, 56); o.vaisseau(100, 56, 1.5); o.vaisseauLarge(156, 56); o.boite(74, 26, 52, 54); o.texte(44, 98, "1", 12); o.texte(100, 98, "2", 12); o.texte(156, 98, "3", 12); },
+    // Qui sont ces aliens, et pourquoi se battre ?
+    FB37: (o) => { o.etoiles(12); o.alien(100, 46, 26, "sch-boss"); o.texte(100, 56, "?", 30, "sch-sur-alerte"); o.vaisseau(100, 96, 0.9); },
+    // Trois vies, ce serait plus juste : on en perd une, il en reste deux.
+    FB38: (o) => { o.vaisseau(52, 52, 1.5); o.croix(52, 50, 15); o.vaisseau(100, 52, 1.5); o.vaisseau(148, 52, 1.5); o.texte(100, 98, "×3", 16); },
+    // Les aliens ne bougent pas : on voudrait que la grille avance et descende.
+    FB39: (o) => { o.grille(28, 22, 5, 2, 18, 6); o.trait("M118,31 H168 V62 H60", "sch-souhait"); o.fleche(64, 62, 48, 62, "sch-souhait"); o.vaisseau(100, 94); o.texte(160, 98, "z Z z", 13); },
+    // Les aliens arrivent tout en bas, et rien ne se passe.
+    FB40: (o) => { o.trait("M12,78 H188", "sch-defile"); o.fleche(100, 14, 100, 52, "sch-alien-trait"); [28, 52, 148, 172].forEach((x) => o.alien(x, 92, 8)); o.vaisseau(100, 92); o.texte(140, 44, "?", 28, "sch-question"); },
+    // Un bonus de puissance à attraper.
+    FB41: (o) => { o.grille(46, 16, 7, 1, 18, 6); o.tir(62, 64); o.vaisseau(62, 92); el("circle", { cx: 132, cy: 58, r: 15, class: "sch-souhait-fond" }, o.g); o.texte(132, 65, "+", 20, "sch-question"); o.fleche(118, 72, 82, 88, "sch-souhait"); },
+    // D'autres styles de vaisseaux : trois silhouettes différentes, sous le triangle de départ.
+    FB42: (o) => { o.vaisseau(100, 24); o.fleche(100, 38, 100, 50); o.vaisseauFin(44, 80); o.vaisseauAiles(100, 80); o.vaisseauLarge(156, 80); },
+    // Une petite intro : un écran, un décor, un bouton pour lancer le film.
+    FB43: (o) => { o.etoiles(16, 5); el("rect", { x: 50, y: 14, width: 100, height: 60, rx: 6, class: "sch-panneau" }, o.g); el("path", { d: "M92,30 L114,44 L92,58 Z", class: "sch-pointe" }, o.g); o.trait("M62,86 H138 M78,97 H122"); },
     // Les cartes surprises (GDD 0.37) : un problème dans la dernière version, sans dire lequel.
     FB25: (o) => surprise(o),
     FB26: (o) => surprise(o),

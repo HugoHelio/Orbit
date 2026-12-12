@@ -1077,7 +1077,7 @@
     const h = Moteur.heuresTestVersion(etat), raison = peut("testVersion");
     return [{
       titre: t2("jeu.section.version", { n: Moteur.tailleVersion(etat) }),
-      note: raison || (h > R.testVersion.heures ? t2("jeu.note.versionLongue", { des: R.testVersion.longueDes, h }) : t("jeu.note.version")),
+      note: raison || (h > R.testVersion.heures ? t2("jeu.note.versionLongue", { des: R.testVersion.longueDes, h }) : undefined),
       bouton: { texte: t2("jeu.b.version", { nom: NOM("designer"), h }), genre: "fun", raison, action: () => agir("testVersion") }
     }];
   }

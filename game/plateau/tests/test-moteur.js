@@ -4,6 +4,7 @@
 // 2. Un bug bloquant publié sur un Must casse le MVP ; son ticket correctif le répare (GDD 0.36).
 // 3. Une partie sauvegardée (JSON) reprend exactement où elle était.
 // 4. Des milliers de parties jouées au hasard ne cassent aucune règle.
+// 5. Chaque carte Feedback a son dessin.
 
 const path = require("path");
 global.window = global;
@@ -606,6 +607,10 @@ console.log("5. Une équipe raisonnable, 1 000 parties de 5 cycles");
   vrai(mvpC1 >= 850, "l'équipe raisonnable atteint presque toujours le MVP au cycle 1");
   vrai(moyenne > 1500 && moyenne < 5000, "un score moyen du même ordre que le simulateur");
 }
+
+// 5. Chaque carte Feedback a son dessin : sans lui, la carte montrait un écran noir (retour du 12 déc. 2026).
+require(path.join(__dirname, "../js/schemas-feedback.js"));
+S.cartes.feedback.forEach((c) => vrai(window.SchemasFeedback.ids.includes(c.id), `la carte ${c.id} a son dessin`));
 
 console.log(echecs ? `\n${echecs} échec(s) sur ${verifs} vérifications.` : `\nTout est bon : ${verifs} vérifications.`);
 process.exit(echecs ? 1 : 0);
