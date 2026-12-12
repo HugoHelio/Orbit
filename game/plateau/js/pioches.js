@@ -632,9 +632,10 @@
   //       titre, texte, suite (la légende), genre ("ok", "probleme" : la couleur de la légende),
   //       duree (ms : elle se ferme seule ; sinon on attend « Continuer »), vers (l'élément où elle repart ; sinon d'où elle vient) }
   async function montrerCarte(o) {
-    const carte = S.cartes.test.find((c) => c.id === o.id) || S.cartes.feedback.find((c) => c.id === o.id);
+    const carte = S.cartes.test.find((c) => c.id === o.id) || S.cartes.feedback.find((c) => c.id === o.id)
+      || S.cartes.evenement.find((c) => c.id === o.id);
     if (!carte) return;
-    const type = o.type || (S.cartes.feedback.includes(carte) ? "feedback" : piocheQualite(carte));
+    const type = o.type || (S.cartes.feedback.includes(carte) ? "feedback" : S.cartes.evenement.includes(carte) ? "evenement" : piocheQualite(carte));
     const fond = h("div", "couche-fond carte-jeu-fond");
     fond.style.cursor = "default";
     couche.insertBefore(fond, couche.firstChild);

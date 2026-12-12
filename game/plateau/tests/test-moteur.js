@@ -276,6 +276,28 @@ console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0
   egal(Moteur.raison(e, "desassigner", { ticket: "F13" }), "raison.dejaCommence", "specs écrites : on n'annule plus");
 }
 
+console.log("1 octies. Débloquer la suite, et PIX à 4 efforts au cycle 3 (GDD 0.57)");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 3, dernierCycle: S.regles.chapitreGratuit });
+  egal(Moteur.raison(e, "debloquer", { par: "ecole" }), "raison.pasCeTemps", "rien à débloquer en cours de partie");
+  while (!e.fini) faire(e, "passer");
+  egal([e.cycle, Moteur.raison(e, "passer")], [2, "raison.partieFinie"], "le chapitre gratuit finit au cycle 2");
+  egal(Moteur.raison(e, "debloquer", {}), "raison.choixInconnu", "il faut dire par quelle licence");
+  const tokens = e.tokens, idees = e.idees.length;
+  faire(e, "debloquer", { par: "ecole" });
+  egal([e.cycle, e.temps, e.fini, e.licence], [3, "brief", false, "ecole"], "la même partie continue au Brief du cycle 3");
+  egal([e.tokens, e.idees.length, e.historique.length], [tokens, idees, 2], "rien n'est perdu");
+  egal([e.evenement, Moteur.regle(e, "pixCapacite")], ["E2", 4], "E2 : PIX fait 4 efforts ce cycle");
+  dessus(e, "pix", ["T01", "T02", "T03", "T04", "T05"]);
+  for (const f of ["F05", "F03"]) faire(e, "versBacklog", { f });   // 3 + 2 efforts
+  faire(e, "passer");
+  for (const f of ["F05", "F03"]) { faire(e, "assigner", { ticket: f, par: "pix" }); faire(e, "prompt", { ticket: f, niveau: "simple", role: "chef" }); }
+  faire(e, "passer");
+  egal([e.pixFaits, e.tickets.F03.efforts.length, e.tokens], [4, 1, tokens - 4], "4 efforts faits, le 5e attend");
+  while (!e.fini) faire(e, "passer");
+  egal([e.cycle, Moteur.raison(e, "debloquer", { par: "ecole" })], [S.regles.cyclesPrets, "raison.rienADebloquer"], "la partie test s'arrête au dernier cycle prêt");
+}
+
 console.log("2. Le MVP cassé, puis réparé");
 {
   const e = Moteur.nouvellePartie(S, { graine: 2 });

@@ -162,7 +162,10 @@
     Plateau.poserIdees(etat.idees, cachees().length);
     Plateau.poserBacklog(etat.backlog);
     Plateau.illuminerStation(etat.fini ? null : STATION[etat.temps]);
-    Plateau.poserEvenement(etat.evenement);
+    // L'événement du cycle se retourne au lancement du chrono : avant, ni sa carte ni son effet ne se voient.
+    const evenementVu = lance() || !chronoActif();
+    Plateau.poserEvenement(evenementVu ? etat.evenement : null);
+    Plateau.reduireEvenement();      // la petite carte seule (son texte recouvrait « Planning et prompt ») ; tout est au survol
 
     // Les files d'attente montrent le goulot : ce qui attend une personne (proposition A du 9 déc.).
     // Avant le Build, les tickets de PIX qui attendent leurs specs ; après, les cartes qui attendent leur vérification.
@@ -174,7 +177,7 @@
     Plateau.etiqueterFile("build-test", t("file.verif"), t("file.verif.aide"));
     Plateau.remplirFile("feedback-backlog", etat.fileFeedback.length);
     // La réserve de PIX pour ce cycle : ses efforts faits ou prévus.
-    const capPix = Moteur.regle(etat, "pixCapacite");
+    const capPix = evenementVu ? Moteur.regle(etat, "pixCapacite") : R.pixCapacite;
     Plateau.reserveAgent("pix", Moteur.pixCharge(etat), capPix, t2("pix.reserve.aide", { cap: capPix }));
     // La réserve de SCAN : ses tests faits ce cycle.
     const capScan = Moteur.regle(etat, "scanCapacite");
@@ -187,6 +190,7 @@
     for (const st in etat.heuresPosees) Plateau.poserHeures(st, etat.heuresPosees[st]);
 
     const parStation = {};
+    Plateau.serrerCouloir(ticketsEnRoute().filter((tk) => tk.station === "build" || tk.station === "test").length);
     ticketsEnRoute().forEach((tk) => {
       const i = (parStation[tk.station] = (parStation[tk.station] || 0) + 1) - 1;
       Plateau.poserTicket(vueTicket(tk, res), i);
@@ -752,7 +756,11 @@
       etat.ecran.desactivees = [];
       sauver();
     }
-    if (effets.some((e) => e.type === "fin")) etat.ecran.chronoEnPause = true;
+    if (effets.some((e) => e.type === "fin")) {
+      etat.ecran.chronoEnPause = true;
+      etat.ecran.finVue = false;       // une nouvelle carte de fin (chapitre gratuit, puis partie test)
+      sauver();
+    }
     presenterFiles();
     // Au cycle 1, la première fois que PIX est plein, K6 dit à qui confier la suite (GDD 0.49).
     if (nom === "assigner" && etat.cycle === 1 && etat.temps === "planning" && !etat.ecran.pixPleinDit
@@ -771,7 +779,7 @@
   // Le message de K6 pour le temps en cours. Au cycle 1, il explique chaque geste (une seule fois) ;
   // ensuite, une phrase courte par temps.
   function messageK6() {
-    if (etat.fini) return "jeu.k6.fin";
+    if (etat.fini) return aDebloquer() ? "jeu.k6.fin" : "jeu.k6.fin.test";
     if (etat.ecran.k6 && etat.ecran.k6.temps === etat.temps + etat.cycle) return etat.ecran.k6.cle;
     if (!lance()) return etat.cycle === 1 ? "jeu.k6.depart.1" : "jeu.k6.depart";
     // Au cycle 1, K6 présente chaque étape et son objectif (« Étape n sur 6 »), puis explique quoi faire.
@@ -925,8 +933,9 @@
       return ligneTicket(tk, t("jeu.detail.attendPrompt"), b);
     });
     // Les tickets confiés aux développeurs ce Planning : on peut encore annuler (GDD 0.49).
+    // Un ticket à moitié codé au cycle d'avant y est aussi (sans annulation possible) : il réserve des heures.
     // Une ligne compacte par ticket confié (retour du 11 déc. : tout doit tenir sur un écran de 13 pouces).
-    const chezDevs = ticketsEnRoute().filter((tk) => tk.par === "resp" && tk.station === "build" && !tk.efforts.length)
+    const chezDevs = ticketsEnRoute().filter((tk) => tk.par === "resp" && tk.station === "build")
       .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
     const prets = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => tk.prompt)
       .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + tk.prompt), []));
@@ -1114,8 +1123,9 @@
     if (nouvelles) sections.push({ titre: t2("jeu.section.nouveauxFeedback", { n: nouvelles }), lignes: [], vide: t("jeu.feedback.prochainBrief") });
     if (etat.fini) {
       return {
-        titre: t("jeu.fin.titre"), aide: t2("jeu.fin.texte", { score: formater(etat.score) }), infos, sections,
-        pied: [{ texte: t("jeu.fin.bilan"), principal: true, action: () => { etat.ecran.finVue = false; sauver(); majDepart(); } }]
+        titre: t(aDebloquer() ? "jeu.fin.titre" : "jeu.fin.test.titre"),
+        aide: t2(aDebloquer() ? "jeu.fin.texte" : "jeu.fin.test.texte", { score: formater(etat.score) }), infos, sections,
+        pied: [{ texte: aDebloquer() ? t2("jeu.fin.debloquer", { n: etat.cycle + 1 }) : t("jeu.fin.bilan"), principal: true, action: () => { etat.ecran.finVue = false; sauver(); majDepart(); } }]
       };
     }
     // Rejouer à la version en ligne, tant que la Review est ouverte.
@@ -1190,7 +1200,7 @@
 
   function texteSuivant() {
     if (etat.temps === "release") return t2("jeu.suivant.release", { n: selection().length });
-    if (etat.temps === "review" && etat.cycle >= etat.dernierCycle) return t("jeu.suivant.fin");
+    if (etat.temps === "review" && etat.cycle >= etat.dernierCycle) return t(etat.cycle < R.cyclesPrets ? "jeu.suivant.fin" : "jeu.suivant.fin.test");
     return t("jeu.suivant." + etat.temps);
   }
 
@@ -1208,14 +1218,35 @@
   function lance() { return (etat.ecran.lance || 0) >= etat.cycle; }
   function bloque() { return chronoActif() && (!lance() || etat.ecran.chronoEnPause); }
 
-  function lancerChrono() {
+  async function lancerChrono() {
+    if (occupe) return;
+    if (etat.evenement) await retournerEvenement();
     etat.ecran.lance = etat.cycle;
     etat.ecran.chronoEnPause = false;
     sauver();
     Sons.jouer("cycle");
-    majDepart();
+    dessiner();
     majChrono();
     parlerDuTemps();
+  }
+
+  // K6 retourne la carte Événement du cycle (dès le cycle 2), en grand, après le message de Vera ; elle se pose ensuite
+  // à côté d'elle. Le chrono ne tourne pas encore : on a le temps de la lire.
+  async function retournerEvenement() {
+    const ev = etat.evenement;
+    occupe = true;
+    document.getElementById("jeu-depart").hidden = true;
+    // Les cartes Feedback que l'événement apporte (E1) : sans gamers, il n'en apporte pas.
+    const n = etat.journal.filter((j) => j.a === "feedback" && j.pourquoi === "evenement" && j.c === etat.cycle).length;
+    const cle = "jeu.ev." + ev + (R.evenements[etat.cycle].feedback && !n ? ".sans" : "");
+    try {
+      await Pioches.montrerCarte({
+        id: ev, retourner: true, depuis: Plateau.elementPioche("evenement"), vers: Plateau.elementPlanete("nebulous"),
+        titre: t("jeu.ev.titre"), texte: [t(cle), dejaVu("evenement.regle") ? null : t("jeu.ev.regle")]
+      });
+      for (let i = 0; i < n; i++) await Pioches.volerDos("feedback", Plateau.elementPlanete("communaute"), Plateau.elementFile("feedback-backlog"));
+    } catch (err) { console.warn("evenement", err); }
+    occupe = false;
   }
 
   function basculerPause() {
@@ -1252,6 +1283,10 @@
     img.alt = "";
     const txt = element("blockquote", "depart-vera-texte", undefined, v);
     element("p", undefined, msg, txt);
+    // Dès le cycle 2, Vera annonce le type du prochain événement (sans dire lequel), s'il y a un cycle suivant à jouer.
+    const suivant = etat.cycle > 1 && etat.cycle < R.cyclesPrets && R.evenements[etat.cycle + 1];
+    const carte = suivant && S.cartes.evenement.find((c) => c.id === suivant.carte);
+    if (carte) element("p", "depart-vera-annonce", t("vera.annonce." + carte.type), txt);
     element("figcaption", "depart-vera-qui", t("jeu.depart.vera.qui"), txt);
   }
 
@@ -1355,15 +1390,25 @@
     carte.replaceChildren(boite);
   }
 
-  // La carte de fin du chapitre gratuit : le bilan de la partie, cycle par cycle, et la suite de l'aventure.
+  // La fin du chapitre gratuit : la même partie continue avec une licence. En phase de test, on la simule (aucun code).
+  function aDebloquer() { return etat.fini && etat.cycle < R.cyclesPrets; }
+  async function debloquer(par) {
+    if (occupe) return;
+    etat.ecran.finVue = true;          // la carte de fin se ferme, puis la carte de départ du cycle suivant s'ouvre
+    majDepart();
+    await agir("debloquer", { par });
+  }
+
+  // La carte de fin (du chapitre gratuit, puis de la partie test) : le bilan, cycle par cycle, et la suite de l'aventure.
   function formaterNote(n) { return n.toLocaleString(prefs.langue === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 }); }
 
   function carteDeFin() {
     const boite = element("div", "depart-carte fin-carte");
-    element("div", "accueil-etiquette", t("jeu.fin.etiquette"), boite);
+    const suite = aDebloquer();
+    element("div", "accueil-etiquette", suite ? t("jeu.fin.etiquette") : t2("jeu.fin.test.etiquette", { cycles: etat.cycle }), boite);
     const versions = etat.historique.filter((x) => (x.publies || []).length).length;
     element("h2", "accueil-titre", t2("jeu.fin.carte.titre", { studio: t("studio.nom") }), boite);
-    element("p", "depart-intro", t2(versions ? "jeu.fin.carte.intro" : "jeu.fin.carte.intro.rien", { n: versions, jeu: t("studio.projet") }), boite);
+    element("p", "depart-intro", t2(versions ? "jeu.fin.carte.intro" : "jeu.fin.carte.intro.rien", { n: versions, cycles: etat.cycle, jeu: t("studio.projet") }), boite);
     const chiffres = element("div", "fin-chiffres", undefined, boite);
     [["gamers", formater(etat.gamers)], ["note", formaterNote(etat.note) + " / 5"], ["score", formater(etat.score)],
      ["live", live().length + " / " + Object.keys(S.fonctionnalites).length]].forEach(([cle, valeur]) => {
@@ -1379,7 +1424,13 @@
       element("span", undefined, t2(mvpAtteint ? "jeu.fin.cycle.texte.mvp" : "jeu.fin.cycle.texte",
         { n: (x.publies || []).length, gamers: formater(x.gamers), score: formater(x.score) }), li);
     });
-    element("p", "depart-question", t("jeu.fin.suite"), boite);
+    element("p", "depart-question", t(suite ? "jeu.fin.suite" : "jeu.fin.test.suite"), boite);
+    if (suite) {
+      const choix = element("div", "depart-pied fin-licence", undefined, boite);
+      ["ecole", "licence"].forEach((par) => element("button", "couche-bouton annonce-appel", t("jeu.fin.licence." + par) + " →", choix)
+        .addEventListener("click", () => debloquer(par)));
+      element("p", "fin-licence-note", t("jeu.fin.licence.note"), boite);
+    }
     const pied = element("div", "depart-pied", undefined, boite);
     const voir = element("button", "couche-bouton depart-retour", t("jeu.fin.voir"), pied);
     // Retour du 11 déc. : après le bilan, on peut encore jouer à la version publiée.
@@ -1388,8 +1439,8 @@
       jouer.addEventListener("click", () => BuildJouable.jouer(optionsBuild([])));
     }
     voir.addEventListener("click", () => { etat.ecran.finVue = true; sauver(); majDepart(); });
-    const nouvelle = element("button", "couche-bouton annonce-appel", t("bouton.nouvelle"), pied);
-    nouvelle.addEventListener("click", recommencer);
+    // Avec une suite à jouer, le bouton « Nouvelle partie » de l'en-tête suffit.
+    if (!suite) element("button", "couche-bouton annonce-appel", t("bouton.nouvelle"), pied).addEventListener("click", recommencer);
     return boite;
   }
 

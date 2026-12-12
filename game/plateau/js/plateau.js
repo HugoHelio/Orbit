@@ -179,7 +179,9 @@
     // « test » : les cartes Qualité du paquet PIX ; « humain » : celles du paquet Humain (GDD 0.34) ;
     // « fun » : les cartes Fun, une sous chaque fonctionnalité finie (GDD 0.35).
     ["evenement", "feedback", "test", "humain", "fun"].forEach((type) => {
-      const [x, y] = D.pioches[type];
+      const [x, y0] = D.pioches[type];
+      // Dans le jeu, la colonne descend un peu : la réserve de PIX (4 cases au cycle 3) touchait le nom « Événements ».
+      const y = y0 + (disposition === "droite" && document.body.classList.contains("mode-jeu") ? 24 : 0);
       const g = el("g", { class: "pioche pioche-" + type, "data-pioche": type, "data-partie": "pioche-" + type, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, calques.pioches);
       // Le corps du paquet (ce qui grossit sous le projecteur) : trois dos décalés, on voit que c'est un paquet de cartes.
       const corps = el("g", { class: "pioche-corps" }, g);
@@ -238,6 +240,7 @@
     el("text", { x: 0, y: 6, class: "evenement-mini-id", "text-anchor": "middle", texte: id }, g);
     el("text", { x: 26, y: -6, class: "evenement-titre" , texte: t("evenement.du.cycle") }, g);
     el("text", { x: 26, y: 12, class: "evenement-texte", texte: abreger(t("carte." + id + ".titre"), 22) }, g);
+    el("title", { texte: t("carte." + id + ".titre") + " " + t("carte." + id + ".effet") }, g);   // au survol : l'événement et son effet
   }
 
   // Un peu plus tard, la carte reste seule : son texte s'efface (il chargeait l'écran, près de Planning et prompt).
@@ -847,7 +850,19 @@
     if (Math.abs(c) < 0.3) return s < 0 ? RANGS.enHaut : RANGS.enBas;  // en haut ou en bas de l'orbite
     return s < 0 ? RANGS.bas : RANGS.haut;              // la planète est au-dessus : on descend, et inversement
   }
+  // Le jeu : dès que le Build et le Test ont plus de tickets que de places entre eux (des tickets reportés d'un cycle à
+  // l'autre, cycle 3), leurs rangées se resserrent pour que les tickets ne se recouvrent pas. n : les tickets des deux.
+  // La pile déborde aussi un peu au-dessus du Build et au-dessous du Test (50 au plus), où il y a de la place.
+  let pasSerre = null, marge = 0;
+  function serrerCouloir(n) {
+    const y = (st) => COULOIR.ry * Math.sin((station(st).angle * Math.PI) / 180);
+    const entre = y("test") - y("build");
+    marge = Math.max(0, Math.min(50, (60 * (n - 1) - entre) / 2));
+    pasSerre = n > 5 ? (entre + 2 * marge) / (n - 1) : null;
+  }
   function decalageCouloir(stationId, index) {
+    if (pasSerre && stationId === "build") return { x: 0, y: pasSerre * index - marge };
+    if (pasSerre && stationId === "test") return { x: 0, y: marge - pasSerre * index };
     const r = rangsStation(stationId);
     const d = r[index] || [0, 60 * index];
     return { x: d[0], y: d[1] };
@@ -1250,7 +1265,7 @@
     indexEffortCarte, elementPioche, elementCarteTest, elementTicket, elementFile, elementEvenement, elementPlanete, elementSvg,
     elementTuile, elementPileCachees,
     // Pour les animations (js/animations.js) : l'état visible et la géométrie.
-    placerTicket, rangerTicket, rangTicket, reserverTicket, animerCase, elementHeurePosee, cibleTuile, bulleVera,
+    serrerCouloir, placerTicket, rangerTicket, rangTicket, reserverTicket, animerCase, elementHeurePosee, cibleTuile, bulleVera,
     silhouetteHTML: () => SILHOUETTE_HTML,
     valeurHTML: (gamers) => `<span class="valeur-html">${SILHOUETTE_HTML}+${gamers}</span>`,
     def, nomF, estCorrectif, idBase, prendreJeton, libererJetons, jetonsLibres, jetons: etatJetons,

@@ -795,6 +795,25 @@
     }
   };
 
+  // GDD 0.57 : la fin du chapitre gratuit n'est pas la fin de la partie. Avec une licence (la sienne, ou celle de son
+  // école), l'équipe continue la même partie au cycle suivant. C'est la seule action possible une fois la partie finie.
+  // Le jeu s'arrête ensuite au dernier cycle prêt (R.cyclesPrets), tant que les suivants ne sont pas codés.
+  ACTIONS.debloquer = {
+    temps: ["review"],
+    apresFin: true,
+    verif(etat, a) {
+      if (!etat.fini || etat.cycle >= R.cyclesPrets) return "raison.rienADebloquer";
+      return a.par === "licence" || a.par === "ecole" ? null : "raison.choixInconnu";
+    },
+    faire(etat, a, effets) {
+      etat.fini = false;
+      etat.licence = a.par;
+      etat.dernierCycle = R.cyclesPrets;
+      noter(etat, "debloquer", { par: a.par });
+      nouveauCycle(etat, effets);
+    }
+  };
+
   // À la sonnerie du chrono : on passe directement à la Release, avec ce qui est prêt.
   ACTIONS.sonnerie = {
     temps: ["brief", "planning", "build", "test"],
@@ -851,7 +870,7 @@
   function raison(etat, nom, args) {
     const action = ACTIONS[nom];
     if (!action) return "raison.actionInconnue";
-    if (etat.fini) return "raison.partieFinie";
+    if (etat.fini && !action.apresFin) return "raison.partieFinie";
     if (!action.temps.includes(etat.temps)) return "raison.pasCeTemps";
     return action.verif(etat, args || {});
   }
