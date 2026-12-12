@@ -57,7 +57,7 @@ console.log("1. La démo rejouée");
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
   faire(e, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
   faire(e, "passer");                                   // Build : PIX fait F09, F13 et F02
-  egal(e.tokens, 20, "PIX a dépensé 3 tokens au cycle 1");
+  egal(e.tokens, 27, "PIX a dépensé 3 tokens au cycle 1");
   faire(e, "coder", { ticket: "F07" });
   egal(Moteur.raison(e, "coder", { ticket: "F07" }), "raison.pasAuBuild", "F07 est finie, elle est au Test");
   faire(e, "coder", { ticket: "F06" });
@@ -67,7 +67,7 @@ console.log("1. La démo rejouée");
   egal(e.tickets.F07.efforts[0].carte, null, "au cycle 1, le code d'un développeur n'a pas de carte Qualité");
   egal(e.tickets.F13.efforts.map((x) => !!x.carte), [true], "au cycle 1, le code de PIX a sa carte Qualité");
   faire(e, "scanner", { ticket: "F09", effort: 0 });
-  egal(e.tokens, 19, "SCAN sert dès le cycle 1 (1 token)");
+  egal(e.tokens, 26, "SCAN sert dès le cycle 1 (1 token)");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F02", "F07", "F09", "F06", "F13"] });
   egal([e.gamers, e.note, e.score], [250, 2, 500], "cycle 1 : 250 gamers, note 2, score 500");
@@ -111,7 +111,7 @@ console.log("1. La démo rejouée");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F17", "F18"] });
   egal([e.gamers, e.note, e.score], [375, 3, 1125], "cycle 2 : 375 gamers, note 3, score 1 125");
-  egal(e.tokens, 13, "tokens : 23 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN)");
+  egal(e.tokens, 20, "tokens : 30 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN)");
   egal(e.fileFeedback, ["FB12"], "une carte de plus (palier de 300 gamers)");
   egal(e.tickets["F17-c"], undefined, "GDD 0.37 : un Pas fun publié ne crée pas de correctif tout seul");
   egal(Moteur.etoilesLive(e, "F17"), 2, "F17 rapporte 2 étoiles au lieu de 3");

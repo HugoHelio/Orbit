@@ -1459,7 +1459,7 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
 .heures-personne { font-size: 10px; }
 .heures-jetons { gap: 4px; }
 .heure { width: 12px; height: 12px; }
-.tokens-grille { grid-template-columns: repeat(12, 11px); gap: 4px 6px; }
+.tokens-grille { grid-template-columns: repeat(15, 10px); gap: 4px 3px; }
 
 /* Le paquet Humain des cartes Qualité (GDD 0.34) : la couleur des humains (ambre), celle de PIX restant le rouge. */
 .pioche-humain .dos-carte { fill: var(--sun); }

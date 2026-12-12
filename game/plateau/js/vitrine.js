@@ -42,7 +42,7 @@ window.VITRINE = {
   gamers: 250,
   note: 2,
   score: 500,
-  tokensRestants: 17,
+  tokensRestants: 24,
   mvp: true,
   bouclesFaites: 1
 };

@@ -8,7 +8,7 @@
 
 ## 1. Les actions (reprises sur les fiches de rôle)
 
-Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cycles de la partie, GDD 0.40), tous égaux. **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** L'équipe a **23 tokens IA pour toute la partie**, dépensés dès le cycle 1.
+Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cycles de la partie, GDD 0.40), tous égaux. **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** L'équipe a **30 tokens IA pour toute la partie** (GDD 0.58), dépensés dès le cycle 1.
 
 *Pourquoi 2 heures : coder soi-même demande une longue plage de concentration. Un humain code donc au plus 2 efforts par cycle, et 1 s'il veut aussi vérifier. PIX, lui, produit jusqu'à 3 efforts par cycle.*
 
@@ -57,7 +57,7 @@ Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cy
 |---|---|---|
 | **Jeton Heure** | 12 (4 par joueur) | Au début du cycle, chaque joueur pose ses 4 jetons Heure sur son emplacement du poste de pilotage. Pour agir, il prend un jeton (2 pour coder un effort) et le pose sur la station où il agit (Prompt, Build, Test…). En fin de cycle, tous les jetons reviennent au poste de pilotage. Au débrief, on voit où l'équipe a passé son temps. |
 | **Pion Effort** | 15 | Un effort, c'est une part du travail d'une fonctionnalité. On pose un pion Effort sur une case grise de la carte Fonctionnalité dès que cet effort est fait (par un humain ou par PIX). Quand toutes les cases sont couvertes, la fonctionnalité est prête pour la release. Après sa release, ses pions reviennent dans la réserve. |
-| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 23), note (départ 2) et cycle (départ 1). |
+| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 30), note (départ 2) et cycle (départ 1). |
 
 ---
 

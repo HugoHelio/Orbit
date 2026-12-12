@@ -320,6 +320,30 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v19 : 30 tokens IA pour la partie (12 décembre 2026, GDD 0.58)
+
+Le budget passe de 23 à 30 tokens (`tokens=30` dans `simuler.py`). Étude complète (3 000 parties par profil), même graine. « À sec » : la partie finit avec 0 ou 1 token.
+
+| Profil | 23 tokens | 26 | **30** | 36 | Écart 23 → 30 | À sec (23 → 30) |
+|---|---|---|---|---|---|---|
+| Les fonceurs | 1 262 | 1 276 | **1 279** | 1 279 | +1 % | 3 → 0 % |
+| Les élèves sérieux | 2 805 | 2 832 | **2 857** | 2 850 | +2 % | 55 → 4 % |
+| Les perfectionnistes | 2 800 | 2 859 | **2 875** | 2 897 | +3 % | 72 → 10 % |
+| Le chef de projet débordé | 1 139 | 1 170 | **1 173** | 1 184 | +3 % | 16 → 0 % |
+| Les artistes | 1 908 | 1 921 | **1 935** | 1 929 | +1 % | 20 → 0 % |
+| L'équipe experte | 3 137 | 3 262 | **3 394** | 3 470 | +8 % | 94 → 40 % |
+
+**Dans le moteur du jeu** (1 000 parties de 5 cycles), tokens restants en moyenne à la fin de chaque cycle :
+
+| Équipe | Budget | C1 | C2 | C3 | C4 | C5 | Score |
+|---|---|---|---|---|---|---|---|
+| Raisonnable | 23 | 21 | 14 | 7 | 0,8 | 0,5 | 2 412 |
+| Raisonnable | **30** | 28 | 21 | 14 | 7,8 | 2,2 | 2 759 |
+| Tout à l'IA, correctifs compris | 23 | 17 | 10 | 3 | 0 | 0 | 2 211 |
+| Tout à l'IA, correctifs compris | **30** | 24 | 17 | 10 | 3,8 | 0 | 2 557 |
+
+**30 est le bon palier.** À 26, la pénurie freine encore le cycle 5 ; à 36, presque aucun gain de plus (0 à +2 %) et le budget n'est plus une contrainte. À 30, une équipe qui confie tout à l'IA garde un peu moins de 4 tokens pour le cycle 5 : il faut encore choisir. Le classement des profils ne change pas.
+
 ## Étude v18 : les gamers demandent aussi les idées de l'équipe (12 décembre 2026, GDD 0.56)
 
 12 cartes Feedback de plus (FB32 à FB43 dans `cartes-orbit-studio.md`, que le simulateur relit), **deux par idée de l'équipe** qui n'est pas un Must (F01, F03, F04, F05, F10, F19). Une telle carte reste dans la pioche si l'idée est déjà publiée ou pas encore arrivée (`fb_demandes` dans `simuler.py` ; False = la règle 0.55). Étude complète (3 000 parties par profil), même graine. (Un premier essai à une carte par idée donnait de −1 à +1 % : trop peu visible en jouant.)

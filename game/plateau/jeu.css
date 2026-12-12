@@ -478,7 +478,7 @@
   .mode-jeu .note-etoile { width: 15px; height: 15px; }
   .mode-jeu .heures-visage { width: 20px; height: 20px; }
   .mode-jeu .heure { width: 11px; height: 11px; }
-  .mode-jeu .tokens-grille { grid-template-columns: repeat(12, 10px); gap: 3px 5px; }
+  .mode-jeu .tokens-grille { grid-template-columns: repeat(15, 9px); gap: 3px; }
 
   /* La barre du bas */
   .mode-jeu .barre-lecture { padding-top: 6px; padding-bottom: 6px; }

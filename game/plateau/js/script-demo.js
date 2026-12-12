@@ -71,7 +71,7 @@ window.DEMO_SCRIPT = {
     gamers: 0,
     note: 2,
     score: 0,
-    tokensRestants: 23,
+    tokensRestants: 30,
     mvp: false,
     bouclesFaites: 0
   },
@@ -203,7 +203,7 @@ window.DEMO_SCRIPT = {
     { faire: "montrer", parties: ["tableau"] },
     { faire: "projecteur", cible: "partie:tableau", courte: false },
     { faire: "guide", texte: "guide.intro.tableau", courte: false },
-    // Les tokens dépensés par PIX au cycle 1 : 3 cases vides qui clignotent, il en reste 20.
+    // Les tokens dépensés par PIX au cycle 1 : 3 cases vides qui clignotent, il en reste 27.
     { faire: "projecteur", cible: "partie:tokens", courte: false },
     { faire: "guide", texte: "guide.c1.tokens", courte: false },
     { faire: "projecteur", cible: null, courte: false },

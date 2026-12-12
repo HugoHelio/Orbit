@@ -34,7 +34,7 @@ REGLES = dict(
     review_bugs=True,     # GDD 0.31 : la code review ne trouve que les bugs, comme SCAN ; le fun se juge au test de la version
     heures=4,             # GDD 0.23 : 4 heures par joueur et par cycle, toutes égales
     effort_humain=2,      # GDD 0.23 : coder un effort soi-même prend 2 heures (plus de jeton Prod)
-    tokens=23,            # GDD 0.28 : 23 tokens IA pour la partie (20 avant)
+    tokens=30,            # GDD 0.58 : 30 tokens IA pour la partie (23 depuis la 0.28, 20 avant)
     pix_c1_payant=True,   # GDD 0.28 : les efforts de PIX coûtent 1 token dès le cycle 1 (gratuits avant)
     note_depart=2.0,      # GDD 0.32 : la note des gamers commence à 2 (un premier jeu, encore très mince)
     note_min=1.0, note_max=5.0,
