@@ -23,6 +23,9 @@ window.SCENARIO = {
     { id: "feedback-backlog", angle: 180, places: 6, principale: true }
   ],
 
+  // La page Crédits (credits.html) : une ligne par nom, son texte est « credits.<nom> ».
+  credits: ["ia", "hommage"],
+
   // Le glossaire : des groupes de termes ; chaque terme a « glo.<id>.mot » et « glo.<id>.def » dans les textes.
   glossaire: [
     { groupe: "jeu", termes: ["orbit", "studio", "starsquadron", "gamer", "nebulous", "festival", "mvp", "alpha", "beta"] },
@@ -826,6 +829,10 @@ window.SCENARIO = {
       "schema.release": "on publie",
       "schema.review": "on analyse les résultats",
       "bouton.glossaire": "Glossaire",
+      "credits.titre": "Crédits",
+      "credits.ia": "Certains éléments du jeu ont été créés avec l'aide de l'IA.",
+      "credits.hommage": "Un clin d'œil aux classiques de la science-fiction et du retro gaming.",
+      "credits.retour": "Retour au jeu",
       "glossaire.titre": "Glossaire",
       "glossaire.sous": "Les mots du jeu. Les mots du métier sont en anglais, exprès : ce sont ceux qu'on entend chaque jour dans une équipe tech.",
       "glossaire.fermer": "Fermer",
@@ -1131,6 +1138,7 @@ window.SCENARIO = {
       "f.F18": "Fond étoilé défilant",
       "f.F19": "Intro : SpaceTron, le boss alien",
       "f.F20": "Combat de boss contre SpaceTron",
+      "f.F21": "Plusieurs types d'aliens",
 
       "tableau.titre": "Le studio",
       "tableau.cycle": "Cycle {n}",
@@ -2092,6 +2100,10 @@ window.SCENARIO = {
       "schema.release": "ship it",
       "schema.review": "analyse the results",
       "bouton.glossaire": "Glossary",
+      "credits.titre": "Credits",
+      "credits.ia": "Some elements of this game were created with the help of AI.",
+      "credits.hommage": "A nod to the classics of science fiction and retro gaming.",
+      "credits.retour": "Back to the game",
       "glossaire.titre": "Glossary",
       "glossaire.sous": "The game's words. The trade words are in English on purpose: they're the ones you hear every day in a tech team.",
       "glossaire.fermer": "Close",
@@ -2397,6 +2409,7 @@ window.SCENARIO = {
       "f.F18": "Scrolling starfield",
       "f.F19": "Intro: SpaceTron, the alien boss",
       "f.F20": "Boss fight against SpaceTron",
+      "f.F21": "Several types of aliens",
 
       "tableau.titre": "The studio",
       "tableau.cycle": "Cycle {n}",

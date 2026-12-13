@@ -34,7 +34,13 @@
     const titres = h("div", "", undefined, entete);
     h("h2", "glossaire-titre titre-police", t("glossaire.titre"), titres);
     h("p", "glossaire-sous", t("glossaire.sous"), titres);
-    const bouton = h("button", "bouton bouton-texte glossaire-fermer", t("glossaire.fermer"), entete);
+    const actions = h("div", "glossaire-actions", undefined, entete);
+    // Les crédits s'ouvrent dans un autre onglet : la partie ou la démo reste en place.
+    const credits = h("a", "glossaire-credits", t("credits.titre"), actions);
+    credits.href = "credits.html?langue=" + document.documentElement.lang;
+    credits.target = "_blank";
+    credits.rel = "opener";
+    const bouton = h("button", "bouton bouton-texte glossaire-fermer", t("glossaire.fermer"), actions);
     bouton.addEventListener("click", fermer);
 
     const corps = h("div", "glossaire-corps", undefined, boite);

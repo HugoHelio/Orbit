@@ -183,6 +183,17 @@ F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau
 
 Le robot moyen s'arrête vers la 5e vague avec les boucliers. Le record est gardé dans le navigateur (`orbit.build.records`) ; une nouvelle partie d'Orbit l'efface.
 
+**Les dessins, en trois étapes (13 déc. 2026, GDD 0.72) :** pour comparer, ouvrir `game/spaceplan-builds/essai-visuels.html`.
+
+| | 1. Forme | 2. Design (Sam) | 3. Final (ARTY, `&art=vaisseaux,aliens`) |
+|---|---|---|---|
+| Éclaireur | Triangle rouge | Avec F01 : `spaceship002`, cyan | `spaceship01` |
+| Chasseur | Triangle rouge | Avec F01 : `spaceship000`, rouge | `spaceship00` |
+| Croiseur | Triangle rouge | Avec F01 : `spaceship001`, blanc | `spaceship04` |
+| Aliens (classique, Impériaux, Golgoths) | Rond vert | Avec F21 : `invaderdesign-SP0x-shape0y` | `invader-SP0x-shape0y` |
+
+Dans les noms des fichiers, `shape00`, `01`, `02` sont le classique, les Impériaux, les Golgoths ; `SP00`, `01`, `02`, le vert, l'orange, le rose. Avec F21, un type par vague, et les couleurs tournent à partir de la 4e ; sans vagues (ou F12 en Pas fun), un type par rangée ; en Pas fun, ils sont tous verts. Sans F21, seulement le classique vert. L'alien bonus est le même dessin, en doré. Les aliens gardent la boîte de collision du MVP ; celle du vaisseau suit la hauteur de son dessin. `&vague=3` commence à la 3e vague, pour essayer.
+
 **Les interrupteurs :** dès qu'une fonctionnalité s'ajoute au MVP, un panneau à gauche du jeu les liste, en deux groupes (13 déc. 2026) : **« Nouveau ce cycle »**, chacune avec un interrupteur On / Off (en éteindre une relance la partie sans elle), puis **« Déjà en ligne »**, celles des cycles d'avant, en petit, sans interrupteur. Un correctif ou une fonctionnalité peaufinée n'est pas une nouveauté. Dans l'adresse : `&neuf=F12` (sans lui, toutes ont un interrupteur). Une fonctionnalité éteinte à la Release n'est pas publiée : elle n'est pas dans la build.
 
 ## À décider

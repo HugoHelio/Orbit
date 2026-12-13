@@ -80,6 +80,8 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
   background: transparent; color: var(--build-texte); font: 600 13px "Inter", system-ui, sans-serif;
 }
 .build-choix-vaisseau strong { font-size: 17px; }
+/* Le dessin du vaisseau, aligné en bas : les trois tailles se comparent. */
+.build-choix-dessin { height: 94px; object-fit: contain; object-position: center bottom; }
 .build-choix-boucliers { font-weight: 700; color: var(--build-accent); }
 .build-choix-vaisseau:hover, .build-choix-vaisseau.choisi { border-color: var(--build-accent); }
 .build-choix-touche {

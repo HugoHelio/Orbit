@@ -48,7 +48,7 @@
 
   // --- Les fonctionnalités publiées en plus du MVP (et les interrupteurs) ---
   // Celles que ce moteur sait jouer ; une autre, publiée, apparaît dans le panneau comme « pas encore dans la build ».
-  const SAIT = ["F01", "F03", "F04", "F05", "F08", "F10", "F11", "F12", "F14", "F15", "F16", "F17", "F18", "F19"];
+  const SAIT = ["F01", "F03", "F04", "F05", "F08", "F10", "F11", "F12", "F14", "F15", "F16", "F17", "F18", "F19", "F21"];
   const liste = (nom) => {
     const v = adresse.get(nom);
     return v !== null ? v.split(",").filter(Boolean) : ((window.BUILD || {})[nom] || []);
@@ -59,6 +59,8 @@
   // FB03 : le correctif du tir continu est publié (index.html?regle=FB03) : un missile par appui,
   // il faut relâcher Espace pour tirer à nouveau, comme dans les builds suivantes de SpacePlan.
   const tirRegle = liste("regle").includes("FB03");
+  // Les visuels finals dessinés par ARTY au cycle 5 (index.html?art=vaisseaux,aliens) : voir « Les dessins ».
+  const visuels = new Set(liste("art"));
   const actives = new Set(publiees.filter((f) => SAIT.includes(f)));
   const avec = (f) => actives.has(f);
   const fun = (f) => avec(f) && !pasFun.has(f);      // la fonctionnalité est là, et elle est fun
@@ -83,10 +85,59 @@
     confettis: ["#ffd84d", "#3fd8ff", "#ff5c5c", "#b6ff3b", "#ffffff"]   // F16
   };
 
+  // --- Les dessins : trois étapes (13 déc. 2026) ---
+  //   1. la forme : le triangle et les ronds du MVP ;
+  //   2. le design, dessiné par Sam : les vaisseaux avec F01, les aliens avec F21 ;
+  //   3. le visuel final, dessiné par ARTY au cycle 5 (?art=vaisseaux et ?art=aliens).
+  // Tous viennent des builds de SpacePlan. Les aliens : le classique, les Impériaux, les Golgoths, en vert, orange, rose.
+  const IMG = "../assets/img/";
+  const DESSINS_VAISSEAUX = {
+    eclaireur: { design: "spaceship002", final: "spaceship01" },
+    chasseur: { design: "spaceship000", final: "spaceship00" },
+    croiseur: { design: "spaceship001", final: "spaceship04" }
+  };
+  const TYPES_ALIENS = ["classique", "imperiaux", "golgoths"];      // shape00, shape01, shape02
+  const COULEURS_ALIENS = ["rgb(4, 236, 62)", "#ff6a1f", "#ff22b8"]; // SP00, SP01, SP02 (pour les éclats des explosions)
+  const dessins = {};
+  function dessin(chemin) {
+    if (!dessins[chemin]) { dessins[chemin] = new Image(); dessins[chemin].src = IMG + chemin; }
+    return dessins[chemin];
+  }
+  const prete = (img) => img && (img.naturalWidth || img.width) > 0;
+  function dessinVaisseau(m) {
+    const etape = visuels.has("vaisseaux") ? "final" : avec("F01") ? "design" : null;
+    return etape && dessin("spaceships/" + DESSINS_VAISSEAUX[m][etape] + ".png");
+  }
+  function dessinAlien(type, couleur) {
+    const etape = visuels.has("aliens") ? "invader" : avec("F21") ? "invaderdesign" : null;
+    return etape && dessin("invaders/" + etape + "-SP0" + couleur + "-shape0" + type + ".png");
+  }
+  // F04 : l'alien bonus est le même dessin, en doré (on garde ses ombres et sa transparence).
+  const dores = new Map();
+  function enDore(img) {
+    if (!dores.has(img)) {
+      const o = document.createElement("canvas");
+      o.width = img.naturalWidth; o.height = img.naturalHeight;
+      const x = o.getContext("2d");
+      x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = "color";
+      x.fillStyle = ART.alienDore;
+      x.fillRect(0, 0, o.width, o.height);
+      x.globalCompositeOperation = "destination-in";
+      x.drawImage(img, 0, 0);
+      dores.set(img, o);
+    }
+    return dores.get(img);
+  }
+  // On charge les dessins dès l'ouverture : ils sont prêts quand la partie commence.
+  Object.keys(DESSINS_VAISSEAUX).forEach((m) => dessinVaisseau(m));
+  TYPES_ALIENS.forEach((_, type) => COULEURS_ALIENS.forEach((_, couleur) => dessinAlien(type, couleur)));
+
   const canvas = document.getElementById("jeu");
   const c = canvas.getContext("2d");
   canvas.width = 680;
   canvas.height = 600;
+  c.imageSmoothingQuality = "high";
 
   // --- Les tailles (en pixels, sur un écran de 680 × 600) ---
   // 12 déc. 2026 : 25 % de moins que le premier prototype de SpacePlan (vaisseau 64 × 60, aliens de 72), et une grille
@@ -134,8 +185,9 @@
       this.width = m.largeur;
       this.vitesse = m.vitesse;
       this.couleur = avec("F01") ? ART.vaisseaux[modele] : ART.vaisseau;
-      this.height = VAISSEAU_HAUT;
-      this.position = { x: canvas.width / 2, y: canvas.height - 20 - VAISSEAU_HAUT / 2 };
+      this.image = dessinVaisseau(avec("F01") ? modele : "chasseur");
+      this.height = this.image ? m.largeur : VAISSEAU_HAUT;      // les dessins sont carrés
+      this.position = { x: canvas.width / 2, y: canvas.height - 20 - this.height / 2 };
       this.velocity = { x: 0, y: 0 };
       this.opacity = 1;
     }
@@ -144,14 +196,18 @@
       c.globalAlpha = this.opacity;
       // F03 : touché, le vaisseau clignote le temps de son invulnérabilité.
       if (invulnerable > 0 && Math.floor(invulnerable / 6) % 2) c.globalAlpha = 0.25;
-      c.fillStyle = this.couleur;
       const d = this.width / 2;
-      c.beginPath();
-      c.moveTo(this.position.x - d, this.position.y + this.height / 2);
-      c.lineTo(this.position.x + d, this.position.y + this.height / 2);
-      c.lineTo(this.position.x, this.position.y - this.height / 2);
-      c.closePath();
-      c.fill();
+      if (prete(this.image)) {
+        c.drawImage(this.image, this.position.x - d, this.position.y - this.height / 2, this.width, this.height);
+      } else {
+        c.fillStyle = this.couleur;
+        c.beginPath();
+        c.moveTo(this.position.x - d, this.position.y + this.height / 2);
+        c.lineTo(this.position.x + d, this.position.y + this.height / 2);
+        c.lineTo(this.position.x, this.position.y - this.height / 2);
+        c.closePath();
+        c.fill();
+      }
       // F04 : pendant le bonus, les deux canons se voient.
       if (bonus > 0) {
         c.fillStyle = ART.canon;
@@ -198,13 +254,21 @@
 
   // F09 : un alien, un rond vert. F14 : il rapporte des points (plus haut dans la grille, plus de points).
   class Invader {
-    constructor({ position, points, dore, rayon }) {
+    constructor({ position, points, dore, rayon, type, teinte }) {
       this.position = { x: position.x, y: position.y };
       this.dore = dore;                     // F04 : l'alien bonus
       this.radius = rayon;
       this.points = points;
+      this.image = dessinAlien(type, dore ? 0 : teinte);      // le doré se peint sur le modèle vert, le plus clair
+      this.couleur = dore ? ART.alienDore : COULEURS_ALIENS[teinte];     // ses éclats quand il explose (F17)
     }
     draw() {
+      if (prete(this.image)) {
+        // Aussi large que le rond du MVP : la boîte de collision ne change pas.
+        const l = this.radius * 2, ht = l * this.image.naturalHeight / this.image.naturalWidth;
+        c.drawImage(this.dore ? enDore(this.image) : this.image, this.position.x - l / 2, this.position.y - ht / 2, l, ht);
+        return;
+      }
       c.fillStyle = this.dore ? ART.alienDore : ART.alien;
       c.beginPath();
       c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
@@ -231,6 +295,15 @@
     }
   }
 
+  // F21 : plusieurs types d'aliens. À chaque vague (F12), un autre type ; après trois vagues, ils changent de couleur.
+  // Sans vagues, ou si elles sont toutes identiques (F12 en Pas fun), un type par rangée.
+  // Pas fun : ils ont tous la même couleur, on voit à peine la différence.
+  function typeAlien(numero, rangee) {
+    if (!avec("F21")) return { type: 0, teinte: 0 };
+    const n = fun("F12") ? numero - 1 : rangee;
+    return { type: n % 3, teinte: fun("F21") ? (n + Math.floor(n / 3)) % 3 : 0 };
+  }
+
   // F09 : la grille, 5 aliens sur 3 rangs (15 aliens), qui va et vient de gauche à droite.
   // F08 : 5 sur 4 rangs (20 aliens), plus petits.
   // F12 : chaque vague est plus grande (Pas fun : toutes identiques). F10 : elle descend à chaque bord.
@@ -255,7 +328,7 @@
           // Avec un tableau de bord en haut (boucliers, vague, score), la grille commence un peu plus bas.
           const haut = avec("F03") || avec("F12") || avec("F14") ? 34 : 0;
           const position = { x: x * taille.pas + taille.rayon, y: y * taille.pas + taille.rayon + 10 + haut };
-          this.invaders.push(new Invader({ position, points, dore, rayon: taille.rayon }));
+          this.invaders.push(new Invader({ position, points, dore, rayon: taille.rayon, ...typeAlien(numero, y) }));
         }
       }
     }
@@ -628,7 +701,7 @@
         invader.update({ velocity: grid.pas });
         const p = projectiles.find((q) => toucheAlien(q, invader));
         if (p) {
-          exploser(invader, invader.dore ? ART.alienDore : ART.alien);
+          exploser(invader, invader.couleur);
           if (invader.dore) bonus = dureeBonus();
           retirer(grid.invaders, invader);
           retirer(projectiles, p);
@@ -638,7 +711,7 @@
           }
         } else if (avec("F05") && !game.over && alienTouche(invader)) {
           // F05 : un alien percute le vaisseau (Pas fun : l'alien disparaît, et rien d'autre ne se passe).
-          exploser(invader, ART.alien);
+          exploser(invader, invader.couleur);
           retirer(grid.invaders, invader);
           if (fun("F05")) touche();
         }
@@ -762,6 +835,10 @@
     Object.keys(VAISSEAUX).forEach((m, i) => {
       const b = h("button", "build-choix-vaisseau" + (m === modele ? " choisi" : ""), undefined, rangee);
       h("span", "build-choix-touche", String(i + 1), b);
+      const img = h("img", "build-choix-dessin", undefined, b);
+      img.src = dessinVaisseau(m).src;
+      img.alt = "";
+      img.style.width = (fun("F01") ? VAISSEAUX[m] : VAISSEAUX.chasseur).largeur * 1.4 + "px";      // leurs tailles se comparent
       h("strong", undefined, t("build.vaisseau." + m), b);
       h("span", undefined, t("build.vaisseau." + m + ".texte"), b);
       // Les boucliers du vaisseau, si F03 est là (en Pas fun, tous en ont beaucoup trop : rien à comparer).
@@ -797,7 +874,7 @@
     grids = [];
     frames = 0;
     images = 0;
-    vague = 1; pause = 0; banniere = 0;
+    vague = Number(adresse.get("vague")) || 1; pause = 0; banniere = 0;      // ?vague=3 : pour essayer une vague
     bonus = 0;
     poserBoucliers();
     invulnerable = 0;

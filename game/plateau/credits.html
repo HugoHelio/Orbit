@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helioso Orbit · Crédits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- La page Crédits. Pour ajouter une ligne (polices, musique…) : un nom de plus dans « credits » du scénario,
+     et son texte « credits.<nom> » dans chaque langue (js/scenario-studio.js). -->
+<body class="page-credits">
+  <main class="credits">
+    <div id="credits-logo" aria-hidden="true"></div>
+    <h1 class="credits-titre titre-police" id="credits-titre"></h1>
+    <div id="credits-lignes"></div>
+    <a class="couche-bouton credits-retour" id="credits-retour" href="jeu.html"></a>
+  </main>
+  <script src="js/scenario-studio.js"></script>
+  <script src="js/logo-orbit.js"></script>
+  <script>
+    (function () {
+      // Le thème et la langue choisis dans le jeu.
+      let prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem("helioso-orbit-plateau") || "{}"); } catch (e) {}
+      const langue = new URLSearchParams(location.search).get("langue") || prefs.langue || "fr";
+      const textes = SCENARIO.textes;
+      const t = (cle) => (textes[langue] || {})[cle] || textes.fr[cle] || cle;
+      document.documentElement.lang = langue;
+      if (prefs.theme) document.documentElement.dataset.theme = prefs.theme;
+      document.title = `${t("jeu.titre")} · ${t("credits.titre")}`;
+      document.getElementById("credits-logo").appendChild(logoOrbit("credits-logo"));
+      document.getElementById("credits-titre").textContent = t("credits.titre");
+      SCENARIO.credits.forEach((id) => {
+        const p = document.createElement("p");
+        p.textContent = t("credits." + id);
+        document.getElementById("credits-lignes").appendChild(p);
+      });
+      // Ouverte depuis le jeu, la page est un onglet à part : le bouton le ferme, la partie est toujours derrière.
+      const retour = document.getElementById("credits-retour");
+      retour.textContent = t("credits.retour");
+      retour.addEventListener("click", (e) => { if (window.opener) { e.preventDefault(); window.close(); } });
+    })();
+  </script>
+</body>
+</html>
