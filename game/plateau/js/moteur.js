@@ -743,13 +743,14 @@
   // Corriger un problème trouvé : 1 heure du responsable, ou 1 token pour PIX (par: "pix", GDD 0.59). PIX ne corrige
   // que les bugs : le fun reste l'affaire du responsable. Cela ne compte pas dans les efforts de PIX du cycle.
   // Le ticket recule au Build, ce qui est fautif est refait, la carte est défaussée, et il revient au Test.
-  // Le plus grave d'abord.
+  // Le plus grave d'abord. quoi: "bug" : seulement les bugs (la première étape du Test à l'écran, avant le fun).
+  function aCorriger(t, a) { return problemesConnus(t).filter((p) => a.quoi !== "bug" || p.type !== "pasfun"); }
   ACTIONS.corriger = {
     temps: ["test"],
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
       if (!t || t.station !== "test") return "raison.pasAuTest";
-      const problemes = problemesConnus(t);
+      const problemes = aCorriger(t, a);
       if (!problemes.length) return "raison.rienACorriger";
       if (a.par === "pix") {
         if (problemes.every((p) => p.type === "pasfun")) return "raison.pixPasLeFun";
@@ -762,7 +763,7 @@
       const t = etat.tickets[a.ticket];
       const ordre = { bloquant: 0, pasfun: 1, mineur: 2 };
       const qui = a.par === "pix" ? "pix" : "humain";
-      const p = problemesConnus(t).filter((x) => qui !== "pix" || x.type !== "pasfun")
+      const p = aCorriger(t, a).filter((x) => qui !== "pix" || x.type !== "pasfun")
         .sort((x, y) => ordre[x.type] - ordre[y.type])[0];
       if (qui === "pix") {
         const cout = regle(etat, "coutAgent");

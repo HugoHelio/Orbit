@@ -112,6 +112,7 @@ console.log("1. La démo rejouée");
   egal(Moteur.problemesConnus(e.tickets.F17).map((p) => p.type), ["pasfun"], "F17 : un Pas fun, et rien d'autre");
   egal(Moteur.raison(e, "corriger", { ticket: "F17", par: "pix" }), "raison.pixPasLeFun", "PIX ne corrige pas un Pas fun");
   egal(Moteur.raison(e, "corriger", { ticket: "F17" }), "raison.plusDHeure.designer", "le designer n'a plus d'heure");
+  egal(Moteur.raison(e, "corriger", { ticket: "F17", quoi: "bug" }), "raison.rienACorriger", "étape des bugs : un Pas fun ne s'y corrige pas");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F17", "F18"] });
   egal([e.gamers, e.note, e.score], [375, 3, 1125], "cycle 2 : 375 gamers, note 3, score 1 125");

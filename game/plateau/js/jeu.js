@@ -1090,11 +1090,13 @@
 
   // Pendant l'écriture des prompts, Nora et Sam ressortent au pilotage ; les autres s'estompent.
   function eclairerRedacteurs() {
-    const oui = auxPrompts();
+    // Au Test, la deuxième étape est celle du designer : il ressort de la même façon.
+    const roles = auxPrompts() ? ["chef", "designer"] : auFun() && funATester() ? ["designer"] : [];
+    const oui = roles.length > 0;
     const soleil = document.querySelector(".soleil");
     if (!soleil) return;
     soleil.classList.toggle("avec-redacteurs", oui);
-    soleil.querySelectorAll(".role").forEach((r) => r.classList.toggle("redacteur", oui && ["chef", "designer"].includes(r.dataset.role)));
+    soleil.querySelectorAll(".role").forEach((r) => r.classList.toggle("redacteur", roles.includes(r.dataset.role)));
   }
 
   // Annuler une assignation (GDD 0.49) : le ticket revient en tête du Backlog.
@@ -1139,15 +1141,46 @@
     return e.connue ? t("jeu.resultat." + Moteur.resultat(e.carte)) : t("jeu.carte.cachee");
   }
 
-  // Le test de la version (GDD 0.60) : un seul bouton pour toute la version, tant qu'une carte Fun est cachée.
-  function sectionVersion() {
-    if (!ticketsEnRoute().some((tk) => tk.station === "test" && tk.fun && !tk.fun.connue)) return [];
-    const h = Moteur.heuresTestVersion(etat), raison = peut("testVersion");
-    return [{
-      titre: t2("jeu.section.version", { n: Moteur.tailleVersion(etat) }),
-      note: raison || (h > R.testVersion.heures ? t2("jeu.note.versionLongue", { des: R.testVersion.longueDes, h }) : undefined),
-      bouton: { texte: t2("jeu.b.version", { nom: NOM("designer"), h }), genre: "fun", raison, action: () => agir("testVersion") }
-    }];
+  // Retour du 13 déc. : le Test se joue en deux étapes dans la zone d'action, comme le Planning. 1. Ça marche ?
+  // (SCAN, code review, corriger les bugs) ; 2. C'est fun ? (le designer teste toute la version, GDD 0.60).
+  // Le gros bouton du bas mène de l'une à l'autre : avant, « Tester la version » était en haut, et on ne le voyait
+  // plus après avoir corrigé les bugs. Un état d'écran, pas une règle : on peut revenir aux bugs.
+  function auTest() { return ticketsEnRoute().filter((tk) => tk.station === "test"); }
+  function funCache() { return auTest().some((tk) => tk.fun && !tk.fun.connue); }
+  function funATester() { return funCache() && !Moteur.raison(etat, "testVersion"); }
+  function aUneCarte(tk) { return tk.efforts.some((e) => e.carte || e.corrigee); }
+  // Y a-t-il une étape du fun ? Oui si le designer peut tester, si un Pas fun est connu, ou si l'équipe y est déjà.
+  function etapeFun() {
+    return funATester() || etat.ecran.fun === etat.cycle || auTest().some((tk) => Moteur.problemesConnus(tk).some((p) => p.type === "pasfun"));
+  }
+  function auFun() {
+    return etat.temps === "test" && !etat.fini && etapeFun() && (etat.ecran.fun === etat.cycle || !auTest().some(aUneCarte));
+  }
+
+  function allerAuFun(oui) {
+    etat.ecran.fun = oui ? etat.cycle : 0;
+    etat.ecran.k6 = oui ? { cle: etat.cycle === 1 ? "jeu.k6.c1.fun" : "jeu.k6.fun", temps: etat.temps + etat.cycle, valeurs: { nom: NOM("designer") } } : null;
+    sauver();
+    majPanneau();
+    parlerDuTemps();
+  }
+
+  // Le bouton du bas pendant le Test : vers le fun, puis le test de la version, puis la Release.
+  function suivantDuTest(s) {
+    const h = Moteur.heuresTestVersion(etat);
+    if (!auFun()) {
+      if (!etapeFun()) return s;
+      const bugs = auTest().some((tk) => Moteur.problemesConnus(tk).some((p) => p.type !== "pasfun"));
+      const cachees = auTest().some((tk) => tk.efforts.some((e) => e.carte && !e.connue));
+      return { texte: t("jeu.suivant.fun"), aide: t("jeu.suivant.aide.fun" + (bugs ? ".bugs" : cachees ? "" : ".pret")), action: () => allerAuFun(true) };
+    }
+    const retour = auTest().some(aUneCarte) ? { texte: t("jeu.suivant.retour.bugs"), action: () => allerAuFun(false) } : null;
+    if (!funATester()) return Object.assign(s, { retour });
+    return {
+      texte: t2("jeu.b.version", { nom: NOM("designer"), h }), genre: "fun", action: () => { etat.ecran.fun = etat.cycle; agir("testVersion"); },
+      aide: h > R.testVersion.heures ? t2("jeu.note.versionLongue", { des: R.testVersion.longueDes, h }) : t("jeu.suivant.aide.version"),
+      retour, autre: verifierDAbord() ? null : { texte: t("jeu.suivant.sansFun"), action: suivant }
+    };
   }
 
   // Au Planning et au Build : une pastille rappelle que le test de la version prendra 2 heures.
@@ -1157,27 +1190,46 @@
   }
 
   function panneauTest() {
-    const lignes = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => {
+    const fun2 = auFun();
+    const deux = fun2 || etapeFun();
+    const tous = auTest();
+    // Étape 1 : seulement les tickets qui ont une carte Contrôle Qualité ; étape 2 : ceux qui ont une carte Fun
+    // (et ceux qui ont encore un problème connu). Sans étape du fun, une seule liste, comme avant.
+    const choisis = tous.filter((tk) => fun2 ? tk.fun || Moteur.problemesConnus(tk).length : aUneCarte(tk));
+    const lignes = (choisis.length ? choisis : tous).map((tk) => {
       const b = [];
       // GDD 0.59 : un bug se corrige par PIX (1 token) ou par le responsable (1 heure) ; un Pas fun, par le responsable.
-      const problemes = Moteur.problemesConnus(tk);
+      const quoi = deux && !fun2 ? "bug" : undefined;
+      const problemes = Moteur.problemesConnus(tk).filter((p) => !quoi || p.type !== "pasfun");
       if (problemes.some((p) => p.type !== "pasfun")) b.push({ texte: t2("jeu.b.corriger.pix", { n: Moteur.regle(etat, "coutAgent") }), genre: "pix", raison: peut("corriger", { ticket: tk.id, par: "pix" }), action: () => agir("corriger", { ticket: tk.id, par: "pix" }) });
-      if (problemes.length) b.push({ texte: t2("jeu.b.corriger", { nom: NOM(respDe(tk.id)) }), genre: "corriger", raison: peut("corriger", { ticket: tk.id }), action: () => agir("corriger", { ticket: tk.id }) });
-      tk.efforts.forEach((e, i) => {
+      if (problemes.length) b.push({ texte: t2("jeu.b.corriger", { nom: NOM(respDe(tk.id)) }), genre: "corriger", raison: peut("corriger", { ticket: tk.id, quoi }), action: () => agir("corriger", { ticket: tk.id, quoi }) });
+      if (!fun2) tk.efforts.forEach((e, i) => {
         if (!e.carte || e.connue) return;
         b.push({ texte: t2("jeu.b.scan", { n: i + 1 }), genre: "pix", raison: peut("scanner", { ticket: tk.id, effort: i }), action: () => agir("scanner", { ticket: tk.id, effort: i }) });
         b.push({ texte: t2("jeu.b.review", { n: i + 1, nom: NOM("programmeur") }), genre: "resp", raison: peut("codeReview", { ticket: tk.id, effort: i }), action: () => agir("codeReview", { ticket: tk.id, effort: i }) });
       });
       const cartes = tk.efforts.map((e, i) => t2("jeu.detail.effort", { n: i + 1, etat: etatCarte(e, tk) })).join(" · ");
-      const fun = tk.fun ? " · " + t2("jeu.detail.fun", { etat: tk.fun.corrigee ? t("jeu.carte.corrigee") : tk.fun.connue ? t("jeu.resultat." + Moteur.resultat(tk.fun.carte)) : t("jeu.carte.cachee") }) : "";
-      return ligneTicket(tk, cartes + fun, b);
+      const fun = tk.fun ? t2("jeu.detail.fun", { etat: tk.fun.corrigee ? t("jeu.carte.corrigee") : tk.fun.connue ? t("jeu.resultat." + Moteur.resultat(tk.fun.carte)) : t("jeu.carte.cachee") }) : "";
+      const bugs = problemes.some((p) => p.type !== "pasfun");
+      return ligneTicket(tk, (fun2 ? [fun, bugs ? cartes : ""] : [cartes, deux ? "" : fun]).filter(Boolean).join(" · "), b);
     });
     const infos = infosEquipe();
-    infos.push({ texte: t2("jeu.info.scan", { n: Moteur.regle(etat, "scanCapacite") - etat.scanFaits }), genre: "pix" });
+    if (!fun2) infos.push({ texte: t2("jeu.info.scan", { n: Moteur.regle(etat, "scanCapacite") - etat.scanFaits }), genre: "pix" });
+    const noms = { designer: NOM("designer"), programmeur: NOM("programmeur"), h: Moteur.heuresTestVersion(etat) };
+    if (fun2) {
+      const pasfun = tous.some((tk) => Moteur.problemesConnus(tk).length);
+      return {
+        titre: t(tous.some(aUneCarte) ? "jeu.panneau.titre.test.fun" : "jeu.panneau.titre.test.funseul"), infos,
+        aide: funATester() ? t2("jeu.panneau.aide.test.fun", noms) : t(pasfun ? "jeu.panneau.aide.test.pasfun" : "jeu.panneau.aide.test.funfini"),
+        sections: [{ titre: t2("jeu.section.version", { n: Moteur.tailleVersion(etat) }), lignes }]
+      };
+    }
+    // Sam corrige aussi des bugs : on rappelle de lui garder l'heure du test de la version, ou qu'il ne l'a plus.
+    const note = funATester() ? t2("jeu.note.garderFun", noms) : funCache() ? t2("jeu.note.plusDeFun", noms) : undefined;
     return {
-      titre: t("jeu.panneau.titre.test"),
-      aide: t(etat.cycle === 1 ? "jeu.panneau.aide.test.c1" : "jeu.panneau.aide.test"),
-      infos, sections: sectionVersion().concat({ titre: t("jeu.section.atester"), vide: t("jeu.vide.atester"), lignes })
+      titre: t(deux ? "jeu.panneau.titre.test.bugs" : "jeu.panneau.titre.test"),
+      aide: t2("jeu.panneau.aide.test.bugs", noms),
+      infos, sections: [{ titre: t("jeu.section.atester"), note, vide: t("jeu.vide.atester"), lignes }]
     };
   }
 
@@ -1284,12 +1336,13 @@
         c.suivant = { texte: t("jeu.suivant.prompts"), aide: t("jeu.suivant.aide.planning"), action: () => allerAuxPrompts(true) };
       }
     }
+    if (c.suivant && etat.temps === "test") c.suivant = suivantDuTest(c.suivant);
     const vide = rienEnCours();
     if (c.suivant && vide) {
       c.suivant.raison = t("raison.rienEnCours." + etat.temps);
       c.suivant.aide = t("jeu.suivant.aide." + etat.temps + ".bloque");
     }
-    if (c.suivant && verifierDAbord()) {
+    if (c.suivant && c.suivant.action === suivant && verifierDAbord()) {
       c.suivant.raison = t("raison.verifierDAbord");
       c.suivant.aide = t("jeu.suivant.aide.test.bloque");
     }
