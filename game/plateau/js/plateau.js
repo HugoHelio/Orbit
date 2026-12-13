@@ -784,7 +784,7 @@
   // 1 effort, pas d'étoile de plus (elle est déjà live).
   function def(f) {
     const base = S.fonctionnalites[idBase(f)];
-    // Les visuels d'ARTY (« F02-v », GDD 0.73) : ils habillent une fonctionnalité en ligne ; le designer les choisit.
+    // Les visuels d'ARTY (« F02-v », GDD 0.73) : ils habillent une fonctionnalité en ligne.
     if (estVisuel(f)) return Object.assign({}, base, { efforts: 1, etoiles: S.regles.arty.etoiles, visuel: true, resp: "designer", ideeGamer: false });
     if (!estCorrectif(f)) return base;
     // Une finition (« F07-p », GDD 0.74) : 1 effort aussi, mais la fonctionnalité attire des gamers de plus.
@@ -958,7 +958,7 @@
     const a = attente(v);
     if (!a) return;
     const d = def(v.f);
-    // « arty » : le designer choisira une de ses propositions (le badge est à sa lettre).
+    // « arty » : un prompt, puis l'équipe regarde son premier jet (le badge est à la lettre du designer).
     const b = el("g", { class: "attente attente-" + (a === "arty" ? "humain" : a), transform: `translate(${R - 6},${-H - 3})` }, g);
     el("circle", { r: 11, class: "attente-fond" }, b);
     if (a === "pix") el("text", { x: 0, y: 3.5, class: "attente-texte code", "text-anchor": "middle", texte: "</>" }, b);
@@ -1001,7 +1001,9 @@
 
     const x0 = T + 9;
     el("text", { x: x0, y: -11, class: "ticket-nom", texte: abreger(nomF(v.f), 17) }, g);
-    if (def.etoiles) valeurGamers(g, x0 + 6, 5, def.etoiles * S.regles.gamersParEtoile, 1.05, "ticket-valeur");
+    // Un visuel retouché par le designer vaut plus que le premier jet (GDD 0.75).
+    const etoiles = v.retouche ? S.regles.arty.retouche.etoiles : def.etoiles;
+    if (etoiles) valeurGamers(g, x0 + 6, 5, etoiles * S.regles.gamersParEtoile, 1.05, "ticket-valeur");
     const faits = (v.efforts || []).filter(Boolean).length;
     el("text", {
       x: R - 9, y: 10, class: "ticket-effort", "text-anchor": "end",

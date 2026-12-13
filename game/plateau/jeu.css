@@ -446,19 +446,21 @@
 .jeu-fiche-texte { display: flex; flex-direction: column; gap: 1px; font-size: 13.5px; line-height: 1.35; }
 .jeu-fiche-texte strong { font-size: 15px; }
 .jeu-fiche-pied { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--text-muted); }
-/* Les propositions d'ARTY (GDD 0.73) : trois séries de dessins, sur le fond noir du jeu ; un clic en choisit une. */
+/* Le premier jet d'ARTY (GDD 0.75) : trois palettes, puis « garder » ou « retoucher », sur le fond noir du jeu. */
 .arty-fiche .aig-question { margin: 0 0 8px 50px; }
 .arty-propositions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.arty-propositions.n2 { grid-template-columns: repeat(2, 1fr); }
 .arty-proposition {
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; cursor: pointer;
   border: 3px solid var(--line-soft); background: var(--surface-2); color: var(--text); font: inherit;
 }
 .arty-proposition:hover:not(:disabled), .arty-proposition:focus-visible { border-color: var(--arty); }
 .arty-proposition:disabled { cursor: default; }
-.arty-images { width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 8px; border-radius: 10px; background: var(--ecran-fond); }
+.arty-proposition:disabled .arty-choisir { background: var(--surface); color: var(--text-muted); }
+.arty-gain { font-size: 18px; font-weight: 800; }
+.arty-cout { margin-top: -6px; font-size: 14px; color: var(--text-muted); }
+.arty-images { flex: 1 0 auto; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 8px; border-radius: 10px; background: var(--ecran-fond); }
 .arty-images img { width: 28%; }
-/* Hors style : lisse et brillant, alors que le jeu est en pixels. */
-.hors-style .arty-images img { filter: blur(2.5px) saturate(1.6) brightness(1.15) drop-shadow(0 0 9px var(--agent)); }
 .arty-choisir { padding: 8px 14px; border-radius: 10px; background: var(--arty); color: var(--sur-arty); font-weight: 800; font-size: 14px; }
 .arty-pied { display: flex; gap: 12px; justify-content: center; align-items: center; }
 /* La boucle en petit schéma : trois étapes reliées par des flèches. */

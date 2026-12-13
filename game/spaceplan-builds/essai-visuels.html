@@ -16,7 +16,7 @@
   </style>
 </head>
 <body>
-  <!-- Une page de travail, pas une page du jeu : comparer les trois étapes des dessins et essayer chaque vague. -->
+  <!-- Une page de travail, pas une page du jeu : comparer les étapes des dessins et essayer chaque vague. -->
   <nav>
     <div id="etapes">Dessins :</div>
     <div id="palettes">Couleurs d'ARTY :</div>
@@ -29,11 +29,12 @@
     const ETAPES = [
       { nom: "1. Formes (jusqu'à l'Alpha)", f: AUTRES, art: "" },
       { nom: "2. Design (Sam : F01 et F21)", f: "F01,F21," + AUTRES, art: "" },
-      { nom: "3. Final (ARTY)", f: "F01,F21," + AUTRES, art: "vaisseaux,aliens" },
-      { nom: "Final, sans F01 ni F21 (un seul type d'alien)", f: AUTRES, art: "vaisseaux,aliens" }
+      { nom: "3. Premier jet d'ARTY", f: "F01,F21," + AUTRES, art: "jet" },
+      { nom: "4. Retouché par Sam", f: "F01,F21," + AUTRES, art: "retouche" },
+      { nom: "Retouché, sans F01 ni F21 (un seul type d'alien)", f: AUTRES, art: "retouche" }
     ];
     const VAGUES = ["1 · Classique", "2 · Impériaux", "3 · Golgoths", "4 · Classique", "5 · Impériaux", "6 · Golgoths"];
-    let etape = 2, vague = 1, palette = 0;
+    let etape = 3, vague = 1, palette = 0;
     const boutons = (id, noms, choisir) => noms.map((nom, i) => {
       const b = document.createElement("button");
       b.textContent = nom;
@@ -41,7 +42,7 @@
       return document.getElementById(id).appendChild(b);
     });
     const bEtapes = boutons("etapes", ETAPES.map((e) => e.nom), (i) => (etape = i));
-    const bPalettes = boutons("palettes", ["A", "B", "C"], (i) => { palette = i; if (!ETAPES[etape].art) etape = 2; });
+    const bPalettes = boutons("palettes", ["A", "B", "C"], (i) => { palette = i; if (!ETAPES[etape].art) etape = 3; });
     const bVagues = boutons("vagues", VAGUES, (i) => (vague = i + 1));
     function montrer() {
       bEtapes.forEach((b, i) => b.classList.toggle("choisi", i === etape));
@@ -53,7 +54,7 @@
       document.getElementById("note").textContent = types
         ? "Un type d'alien par vague. Si vous éteignez F21 à gauche, l'alien redevient le même partout."
         : "Sans F21 « Plusieurs types d'aliens », l'alien est le même à toutes les vagues : c'est normal.";
-      document.getElementById("jeu").src = `1-mvp/index.html?f=${e.f}&neuf=F01,F21&regle=FB03&art=${e.art && `vaisseaux:${palette},aliens:${palette}`}&vague=${vague}`;
+      document.getElementById("jeu").src = `1-mvp/index.html?f=${e.f}&neuf=F01,F21&regle=FB03&art=${e.art && ["vaisseaux", "aliens"].map((q) => q + ":" + palette + (e.art === "retouche" ? ":r" : "")).join(",")}&vague=${vague}`;
     }
     montrer();
   </script>

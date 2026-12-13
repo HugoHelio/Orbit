@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v30 : ARTY version 2 (13 décembre 2026, GDD 0.75)
+
+Un visuel demande 1 heure de prompt (chef de projet, sinon designer) et 2 tokens ; on garde le premier jet (+50 gamers), ou le designer le retouche (2 heures et 1 token de plus, +100 au lieu de +50). Plus de série hors style (`arty` dans `simuler.py`, clé « arty » du profil). 2 000 parties par profil, même graine, l'équipe écoute les gamers au cycle 5.
+
+| Profil | Premier jet gardé (écart avec une équipe sans ARTY) | Un visuel retouché (écart avec le premier jet) | Les deux retouchés (écart avec le premier jet) |
+|---|---|---|---|
+| Les fonceurs | +5 % | +3 % | −5 % |
+| Les élèves sérieux | +6 % | 0 % | −3 % |
+| Les perfectionnistes | +4 % | −5 % | −5 % |
+| Le chef de projet débordé | +6 % | +1 % | −6 % |
+| Les artistes | +8 % | −5 % | −9 % |
+| L'équipe experte | +7 % | −1 % | −2 % |
+
+Retoucher un visuel vaut à peu près autant que garder le premier jet : c'est un vrai choix. Retoucher les deux prend toutes les heures de Sam, qui ne corrige plus et ne finit plus rien. À +150 gamers, la retouche gagnait presque toujours : on garde +100. *Limite : dans la simulation, la retouche passe avant tout le reste ; de vraies équipes retoucheront avec les heures qui restent, ce qui coûte moins.*
+
 ## Étude v29 : les finitions à la place de « Peaufiner » (13 décembre 2026, GDD 0.74)
 
 Deux finitions seulement (F07 et F06 : +50 gamers chacune, les deux : +0,5 de note) ; ailleurs, les humains réparent les problèmes connus, sans gain (`finitions` et `toutes` dans `simuler.py`). 2 000 parties par profil, même graine. Écart avec une équipe qui ne fait qu'ajouter :

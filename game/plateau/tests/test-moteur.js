@@ -392,7 +392,7 @@ console.log("1 nonies. PIX corrige au Test ; un seul problème par fonctionnalit
   S.regles.rechute = garde;
 }
 
-// ------------------------------------------------------------------ 1 duodecies. F21 et ARTY (GDD 0.73)
+// ------------------------------------------------------------------ 1 duodecies. F21 et ARTY (GDD 0.73 et 0.75)
 console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
 {
   // FB17 fait apparaître F21.
@@ -416,8 +416,7 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
   const avant = Moteur.nouvellePartie(S, { graine: 1 });
   egal(Moteur.raison(avant, "visuel", { quoi: "vaisseaux" }), "raison.artyPlusTard", "pas d'ARTY avant le cycle 5");
 
-  let hors = 0, dedans = 0;
-  for (let g = 0; g < 400; g++) {
+  for (let g = 0; g < 60; g++) {
     const e = auCycle5(g);
     egal([e.cycle, e.arty, e.tokens], [5, true, A.tokens], "ARTY arrive au cycle 5 avec ses tokens");
     const gamers = Moteur.gamersSiPublie(e), hist = e.backlog.length;
@@ -437,36 +436,54 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
     egal(e.fonct.F09.zone, "live", "annuler : F09 reste en ligne");
     e.tokens = 3;
     egal(Moteur.raison(e, "assigner", { ticket: "F09-v", par: "arty" }), "raison.pasAssezDeTokens", "les tokens du premier visuel sont pris");
-    e.tokens = A.tokens;
+    e.tokens = A.tokens + 1;
     faire(e, "assigner", { ticket: "F09-v", par: "arty" });
     egal(Moteur.tailleVersion(e, true), 5, "un visuel n'est pas une fonctionnalité de plus");
-    const heures = e.heures.designer;
+    // GDD 0.75 : ARTY aussi a besoin d'un prompt.
+    const t = e.tickets["F02-v"], t2 = e.tickets["F09-v"], chef = e.heures.chef, heures = e.heures.designer;
+    egal(t.station, "prompt", "un visuel attend son prompt");
+    egal(Moteur.raison(e, "prompt", { ticket: t.id, niveau: "simple", role: "programmeur" }), "raison.promptParChefOuDesigner", "le prompt : chef ou designer");
+    egal(Moteur.raison(e, "prompt", { ticket: t.id, niveau: "detaille", role: "chef" }), "raison.specsDetailleesPetit", "… et toujours simple");
+    faire(e, "prompt", { ticket: t.id, niveau: "simple", role: "chef" });
+    egal(e.heures.chef, chef - 1, "un prompt pour ARTY : 1 heure");
+    egal(Moteur.raison(e, "desassigner", { ticket: t.id }), "raison.dejaCommence", "avec un prompt, on n'annule plus");
+    if (g % 2) faire(e, "prompt", { ticket: t2.id, niveau: "simple", role: "chef" });
     faire(e, "passer");
-    egal(e.tokens, 0, "ARTY dessine les deux visuels : 4 tokens");
-    const t = e.tickets["F02-v"];
-    if (t.serie.horsStyle) {
-      hors++;
-      egal(Moteur.raison(e, "choisirVisuel", { ticket: t.id, choix: 0 }), "raison.horsStyle", "on ne choisit pas une série hors style");
-      egal(Moteur.raison(e, "refaireVisuel", { ticket: t.id }), "raison.plusDeTokens", "recommencer coûte un token");
+    if (!(g % 2)) {
+      egal([e.tokens, !!t.serie, !!t2.serie, t2.station], [3, true, false, "prompt"], "sans prompt, ARTY ne dessine pas et ne coûte rien");
+      egal(Moteur.raison(e, "choisirVisuel", { ticket: t2.id, choix: 0 }), "raison.pasDePropositions", "… et il n'y a rien à choisir");
       e.tokens = 1;
-      faire(e, "refaireVisuel", { ticket: t.id });
-      egal(e.tokens, 0, "… un seul");
-      continue;
     }
-    dedans++;
-    egal(Moteur.raison(e, "refaireVisuel", { ticket: t.id }), "raison.dansLeStyle", "pas de série de plus si elle est dans le style");
-    faire(e, "choisirVisuel", { ticket: t.id, choix: 2 });
-    egal([e.heures.designer, t.station], [heures - 1, "test"], "choisir prend 1 heure du designer, le visuel est fini");
-    faire(e, "passer");
-    egal(Moteur.raison(e, "testVersion"), "raison.pasDeCarteFun", "un visuel n'a pas de carte Fun");
-    faire(e, "passer");
-    const note = e.note, r = faire(e, "publier", { tickets: ["F02-v"] });
-    egal(e.fonct.F02.live.visuel, { choix: 2 }, "la proposition choisie est en ligne");
-    egal(e.gamers - gamers, A.etoiles * R.gamersParEtoile, "un visuel publié : +50 gamers");
-    egal(e.note, note, "la note ne bouge pas");
-    vrai(r.effets.some((x) => x.type === "publier" && x.visuel === "vaisseaux"), "l'effet dit quel visuel est publié");
+    egal(e.tokens, 1, "ARTY dessine les deux visuels : 4 tokens");
+    egal(Moteur.raison(e, "choisirVisuel", { ticket: t.id, choix: 3 }), "raison.choixInconnu", "seulement trois palettes");
+    // Garder le premier jet est gratuit ; le retoucher prend 2 heures du designer et 1 token.
+    const x = JSON.parse(JSON.stringify(e));
+    faire(x, "choisirVisuel", { ticket: t.id, choix: 2, retouche: false });
+    egal([x.heures.designer, x.tokens, x.tickets[t.id].station], [heures, 1, "test"], "garder le premier jet ne coûte rien");
+    x.heures.designer = 1;
+    if (g % 2) egal(Moteur.raison(x, "choisirVisuel", { ticket: t2.id, choix: 0, retouche: true }), "raison.pasAssezDHeures.designer", "pas de retouche sans 2 heures");
+    faire(e, "choisirVisuel", { ticket: t.id, choix: 1, retouche: true });
+    egal([e.heures.designer, e.tokens, t.station], [heures - 2, 0, "test"], "retoucher : 2 heures du designer et 1 token");
+    if (g % 2) egal(Moteur.raison(e, "choisirVisuel", { ticket: t2.id, choix: 0, retouche: true }), "raison.plusDeTokens", "pas de retouche sans token");
+    for (const [y, visuel, etoiles] of [[x, { choix: 2, retouche: false }, A.etoiles], [e, { choix: 1, retouche: true }, A.retouche.etoiles]]) {
+      faire(y, "passer");
+      egal(Moteur.raison(y, "testVersion"), "raison.pasDeCarteFun", "un visuel n'a pas de carte Fun");
+      faire(y, "passer");
+      const note = y.note, r = faire(y, "publier", { tickets: ["F02-v"] });
+      egal(y.fonct.F02.live.visuel, visuel, "le visuel choisi est en ligne");
+      egal(y.gamers - gamers, etoiles * R.gamersParEtoile, "un visuel publié : +50 gamers, ou +100 s'il est retouché");
+      egal(y.note, note, "la note ne bouge pas");
+      vrai(r.effets.some((z) => z.type === "publier" && z.visuel === "vaisseaux" && z.retouche === visuel.retouche), "l'effet dit quel visuel est publié");
+    }
   }
-  vrai(hors > 60 && hors < 140, `environ une série sur quatre est hors style (${hors} sur ${hors + dedans})`);
+  // Une partie sauvegardée avant la 0.75 : un visuel déjà chez ARTY attend maintenant son prompt.
+  const ancienne = auCycle5(2);
+  faire(ancienne, "visuel", { quoi: "vaisseaux" });
+  faire(ancienne, "passer");
+  faire(ancienne, "assigner", { ticket: "F02-v", par: "arty" });
+  ancienne.tickets["F02-v"].station = "build";
+  vrai(Moteur.completer(ancienne), "elle est complétée");
+  egal(ancienne.tickets["F02-v"].station, "prompt", "le visuel attend son prompt");
 
   // Une partie sauvegardée avant la 0.73, au cycle 5 : elle reçoit F21 et ARTY, une seule fois.
   const vieille = auCycle5(1);

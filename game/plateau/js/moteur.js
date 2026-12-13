@@ -149,6 +149,10 @@
       change = true;
     }
     if (!etat.fini && R.arty && etat.cycle >= R.arty.desLeCycle && !etat.arty) { accueillirArty(etat, []); change = true; }
+    // GDD 0.75 : un visuel confié à ARTY avant que les prompts existent attend maintenant le sien.
+    for (const t of Object.values(etat.tickets)) {
+      if (t.par === "arty" && t.station === "build" && !t.prompt && !t.serie) { t.station = "prompt"; change = true; }
+    }
     return change;
   }
 
@@ -205,7 +209,7 @@
     return t;
   }
 
-  // GDD 0.73 : un ticket « Visuels » (« F02-v » : les vaisseaux ; « F09-v » : les aliens). ARTY le dessine, le designer choisit.
+  // GDD 0.73 : un ticket « Visuels » (« F02-v » : les vaisseaux ; « F09-v » : les aliens). ARTY le dessine.
   function creerVisuel(etat, quoi) {
     const f = R.arty.visuels[quoi];
     const t = {
@@ -293,11 +297,14 @@
 
   // ------------------------------------------------------------------ les étoiles, les gamers, le score
 
+  // GDD 0.75 : un visuel d'ARTY retouché par le designer attire plus de gamers que son premier jet.
+  function etoilesVisuel(v) { return !v ? 0 : v.retouche ? R.arty.retouche.etoiles : R.arty.etoiles; }
+
   function etoilesLive(etat, f) {
     const l = etat.fonct[f].live;
     if (!l || l.bloquant) return 0;
     // GDD 0.64 : une fonctionnalité peaufinée attire des gamers de plus.
-    return fonctionnalite(f).etoiles - (l.pasfun ? 1 : 0) + (l.peaufinee ? R.peaufiner.etoiles : 0) + (l.visuel ? R.arty.etoiles : 0);
+    return fonctionnalite(f).etoiles - (l.pasfun ? 1 : 0) + (l.peaufinee ? R.peaufiner.etoiles : 0) + etoilesVisuel(l.visuel);
   }
 
   // Le MVP : les 5 Must publiés, sans bug bloquant.
@@ -545,7 +552,7 @@
         t.station = "prompt";
         etat.filePix.push(t.id);
       } else {
-        t.station = "build";
+        t.station = a.par === "arty" ? "prompt" : "build";   // GDD 0.75 : ARTY aussi attend un prompt
       }
       effets.push({ type: "assigner", ticket: t.id, par: a.par, station: t.station });
       noter(etat, "assigner", { ticket: t.id, par: a.par });
@@ -580,7 +587,7 @@
     temps: ["planning"],
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
-      if (!t || t.par !== "pix") return "raison.pasPourPix";
+      if (!t || (t.par !== "pix" && t.par !== "arty")) return "raison.pasPourPix";
       if (t.prompt) return "raison.dejaUnPrompt";
       if (a.role !== "chef" && a.role !== "designer") return "raison.promptParChefOuDesigner";
       const cout = R.prompt[a.niveau];
@@ -762,54 +769,48 @@
     }
   }
 
-  // GDD 0.73 : ARTY dessine en entrant au Build, avant PIX (ses tokens étaient comptés au Planning) : trois propositions
-  // par ticket. Parfois, toute la série est hors style : superbe, mais elle ne ressemble pas au jeu.
+  // GDD 0.73 : ARTY dessine en entrant au Build, avant PIX (ses tokens étaient comptés au Planning). GDD 0.75 : il lui
+  // faut un prompt, comme PIX ; il montre un premier jet, en trois palettes.
   function artyEnAttente(etat) { return Object.values(etat.tickets).filter((t) => t.par === "arty" && !fini(t) && !t.serie); }
-  function dessinerSerie(etat, t, cout, effets) {
-    etat.tokens -= cout;
-    t.series = (t.series || 0) + 1;
-    t.serie = { horsStyle: aleatoire(etat) < R.arty.horsStyle };
-    effets.push({ type: "tokens", n: cout, par: "arty" });
-    effets.push({ type: "serie", ticket: t.id, visuel: t.visuel, horsStyle: t.serie.horsStyle });
-    noter(etat, "serie", { visuel: t.visuel, horsStyle: t.serie.horsStyle });
-  }
   function artyTravaille(etat, effets) {
-    for (const t of artyEnAttente(etat)) if (etat.tokens >= R.arty.tokensParVisuel) dessinerSerie(etat, t, R.arty.tokensParVisuel, effets);
+    for (const t of artyEnAttente(etat)) {
+      if (!t.prompt || etat.tokens < R.arty.tokensParVisuel) continue;
+      etat.tokens -= R.arty.tokensParVisuel;
+      t.station = "build";
+      t.serie = {};
+      effets.push({ type: "tokens", n: R.arty.tokensParVisuel, par: "arty" });
+      effets.push({ type: "serie", ticket: t.id, visuel: t.visuel });
+      noter(etat, "serie", { visuel: t.visuel });
+    }
   }
 
-  // Le designer choisit une des trois propositions (1 heure) : le visuel est fini, il attend la Release.
+  // GDD 0.75 : l'équipe choisit une palette (gratuit), puis garde le premier jet, ou le designer le retouche avec ARTY
+  // (des heures et un token en plus, et plus de gamers). Le visuel est fini : il attend la Release.
   ACTIONS.choisirVisuel = {
     temps: ["build"],
     verif(etat, a) {
-      const t = etat.tickets[a.ticket];
+      const t = etat.tickets[a.ticket], r = R.arty.retouche;
       if (!t || !t.serie || fini(t)) return "raison.pasDePropositions";
-      if (t.serie.horsStyle) return "raison.horsStyle";
       if (!(a.choix >= 0 && a.choix < R.arty.propositions)) return "raison.choixInconnu";
-      if (etat.heures.designer < 1) return "raison.plusDHeure.designer";
+      if (a.retouche && etat.heures.designer < r.heures) return "raison.pasAssezDHeures.designer";
+      if (a.retouche && etat.tokens < r.tokens) return "raison.plusDeTokens";
       return null;
     },
     faire(etat, a, effets) {
-      const t = etat.tickets[a.ticket];
-      depenser(etat, effets, "designer", 1, "build");
+      const t = etat.tickets[a.ticket], r = R.arty.retouche;
+      if (a.retouche) {
+        depenser(etat, effets, "designer", r.heures, "build");
+        etat.tokens -= r.tokens;
+        effets.push({ type: "tokens", n: r.tokens, par: "arty" });
+      }
       t.choix = a.choix;
-      // L'IA produit, l'humain choisit : son choix est la vérification, il n'y a pas d'autre carte à retourner.
+      t.retouche = !!a.retouche;
+      // L'équipe a regardé le dessin : c'est la vérification, il n'y a pas d'autre carte à retourner.
       t.efforts.push({ qui: "arty", carte: null, connue: true, verifiee: true, corrigee: false });
       t.station = "test";
-      effets.push({ type: "visuelChoisi", ticket: t.id, visuel: t.visuel, choix: a.choix });
-      noter(etat, "choisirVisuel", { visuel: t.visuel, choix: a.choix, series: t.series });
+      effets.push({ type: "visuelChoisi", ticket: t.id, visuel: t.visuel, choix: a.choix, retouche: t.retouche });
+      noter(etat, "choisirVisuel", { visuel: t.visuel, choix: a.choix, retouche: t.retouche });
     }
-  };
-
-  // Une série hors style : ARTY recommence, pour 1 token.
-  ACTIONS.refaireVisuel = {
-    temps: ["build"],
-    verif(etat, a) {
-      const t = etat.tickets[a.ticket];
-      if (!t || !t.serie || fini(t)) return "raison.pasDePropositions";
-      if (!t.serie.horsStyle) return "raison.dansLeStyle";
-      return etat.tokens < R.arty.refaire ? "raison.plusDeTokens" : null;
-    },
-    faire(etat, a, effets) { dessinerSerie(etat, etat.tickets[a.ticket], R.arty.refaire, effets); }
   };
 
   // --- Test : deux questions, trois vérifications, puis corriger ---------------------------
@@ -1000,7 +1001,7 @@
       let livres = [];
       if (t.visuel) {
         // Les visuels définitifs habillent une fonctionnalité déjà en ligne : elle attire des gamers de plus.
-        fo.live.visuel = { choix: t.choix };
+        fo.live.visuel = { choix: t.choix, retouche: !!t.retouche };
       } else if (!t.correctif) {
         fo.zone = "live";
         // GDD 0.51 : les cartes des défauts publiés restent avec la fonctionnalité ; la carte Feedback qui les signale
@@ -1033,7 +1034,7 @@
       const i = etat.filePix.indexOf(id);
       if (i >= 0) etat.filePix.splice(i, 1);
       publies.push(id);
-      effets.push({ type: "publier", ticket: id, f: t.f, bloquant: bloquant, pasfun: pasfun, peaufine: !!t.peaufine, visuel: t.visuel || null });
+      effets.push({ type: "publier", ticket: id, f: t.f, bloquant: bloquant, pasfun: pasfun, peaufine: !!t.peaufine, visuel: t.visuel || null, retouche: !!t.retouche });
       noter(etat, "publier", { ticket: id, f: t.f, bugs: bugs.length, bloquant: bloquant, pasfun: pasfun,
                               delai: etat.cycle - t.entree, boucles: t.boucles, feedbacks: livres.length });
       // GDD 0.37 : un crash (bug bloquant), toute la communauté le voit : un ticket correctif part aussitôt.
@@ -1271,6 +1272,7 @@
     heuresDuCycle: (cycle) => heuresDuCycle(cycle),
     gamersSiPublie: (etat) => calculerGamers(etat),
     etoilesLive: (etat, f) => etoilesLive(etat, f),
+    etoilesVisuel: (v) => etoilesVisuel(v),
     problemesConnus: problemesConnus,
     tailleVersion: tailleVersion,
     heuresTestVersion: heuresTestVersion,

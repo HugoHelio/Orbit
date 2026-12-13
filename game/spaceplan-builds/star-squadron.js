@@ -60,9 +60,10 @@
   // il faut relâcher Espace pour tirer à nouveau, comme dans les builds suivantes de SpacePlan.
   const tirRegle = liste("regle").includes("FB03");
   // Les visuels finals dessinés par ARTY au cycle 5 (index.html?art=vaisseaux,aliens) : voir « Les dessins ».
-  // « vaisseaux:1 » : la proposition choisie par le designer (0, 1 ou 2), c'est-à-dire sa palette (a, b ou c : S.visuels).
+  // « vaisseaux:1:r » : la palette choisie (0, 1 ou 2 : a, b ou c dans S.visuels), et « r » si le designer l'a retouchée.
   const visuels = new Map(liste("art").map((x) => x.split(":")).map(([quoi, choix]) => [quoi, S.visuels.propositions[+choix || 0] || "a"]));
   const actives = new Set(publiees.filter((f) => SAIT.includes(f)));
+  const jetOuRetouche = new Map(liste("art").map((x) => x.split(":")).map(([quoi, , r]) => [quoi, r === "r" ? "retouche" : "jet"]));
   const avec = (f) => actives.has(f);
   // Les finitions du cycle 5 (GDD 0.74, index.html?fin=F07,F06) : F07, le vaisseau s'incline dans les virages ;
   // F06, les tirs laissent une traînée lumineuse et font un impact. Elles se voient aussi avec les formes du MVP.
@@ -95,7 +96,7 @@
   // --- Les dessins : trois étapes (13 déc. 2026) ---
   //   1. la forme : le triangle et les ronds du MVP ;
   //   2. le design, dessiné par Sam : les vaisseaux avec F01, les aliens avec F21 ;
-  //   3. le visuel final, dessiné par ARTY au cycle 5 (?art=vaisseaux et ?art=aliens).
+  //   3. le visuel final, par ARTY au cycle 5 (?art=vaisseaux et ?art=aliens) : son premier jet, ou le même retouché.
   // Tous viennent des builds de SpacePlan. Les aliens : le classique, les Impériaux, les Golgoths, en vert, orange, rose.
   const IMG = "../assets/img/";
   const DESSINS_VAISSEAUX = {
@@ -112,11 +113,11 @@
   }
   const prete = (img) => img && (img.naturalWidth || img.width) > 0;
   function dessinVaisseau(m) {
-    if (visuels.has("vaisseaux")) return dessin(`arty/vaisseau-${visuels.get("vaisseaux")}-${m}.png`);
+    if (visuels.has("vaisseaux")) return dessin(`arty/${jetOuRetouche.get("vaisseaux")}/vaisseau-${visuels.get("vaisseaux")}-${m}.png`);
     return avec("F01") ? dessin("spaceships/" + DESSINS_VAISSEAUX[m] + ".png") : null;
   }
   function dessinAlien(type, couleur) {
-    if (visuels.has("aliens")) return dessin(`arty/alien-${visuels.get("aliens")}-${type}-${couleur}.png`);
+    if (visuels.has("aliens")) return dessin(`arty/${jetOuRetouche.get("aliens")}/alien-${visuels.get("aliens")}-${type}-${couleur}.png`);
     return avec("F21") ? dessin("invaders/invaderdesign-SP0" + couleur + "-shape0" + type + ".png") : null;
   }
   // F04 : l'alien bonus est le même dessin, en doré (on garde ses ombres et sa transparence).
@@ -215,7 +216,13 @@
       if (invulnerable > 0 && Math.floor(invulnerable / 6) % 2) c.globalAlpha = 0.25;
       const d = this.width / 2;
       if (prete(this.image)) {
-        c.drawImage(this.image, this.position.x - d, this.position.y - this.height / 2, this.width, this.height);
+        // Un vaisseau retouché a ses réacteurs allumés : la flamme dépasse sous la coque (le bas de l'image) et vacille.
+        const l = this.image.naturalWidth, plus = this.image.naturalHeight - l, haut = this.position.y - this.height / 2;
+        c.drawImage(this.image, 0, 0, l, l, this.position.x - d, haut, this.width, this.height);
+        if (plus > 0) {
+          const vacille = [1, 1.35, 0.8, 1.15][Math.floor(Date.now() / 70) % 4];
+          c.drawImage(this.image, 0, l, l, plus, this.position.x - d, haut + this.height, this.width, this.height * plus / l * vacille);
+        }
       } else {
         c.fillStyle = this.couleur;
         c.beginPath();

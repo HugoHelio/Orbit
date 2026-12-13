@@ -183,14 +183,16 @@ F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau
 
 Le robot moyen s'arrête vers la 5e vague avec les boucliers. Le record est gardé dans le navigateur (`orbit.build.records`) ; une nouvelle partie d'Orbit l'efface.
 
-**Les dessins, en trois étapes (13 déc. 2026, GDD 0.72) :** pour comparer, ouvrir `game/spaceplan-builds/essai-visuels.html`.
+**Les dessins, en trois étapes (13 déc. 2026, GDD 0.72 ; la 3e a deux niveaux depuis la 0.75) :** pour comparer, ouvrir `game/spaceplan-builds/essai-visuels.html`.
 
-| | 1. Forme | 2. Design (Sam) | 3. Final (ARTY, `&art=vaisseaux:1,aliens:0` : la proposition choisie, GDD 0.73) |
+| | 1. Forme | 2. Design (Sam) | 3. Final (ARTY, `&art=vaisseaux:1:r,aliens:0` : la palette choisie, et `:r` si Sam l'a retouché, GDD 0.75) |
 |---|---|---|---|
 | Éclaireur | Triangle rouge | Avec F01 : `spaceship002`, cyan | `arty/vaisseau-p-eclaireur` |
 | Chasseur | Triangle rouge | Avec F01 : `spaceship000`, rouge | `arty/vaisseau-p-chasseur` |
 | Croiseur | Triangle rouge | Avec F01 : `spaceship001`, blanc | `arty/vaisseau-p-croiseur` |
-| Aliens (classique, Impériaux, Golgoths) | Rond vert | Avec F21 : `invaderdesign-SP0x-shape0y` | `arty/alien-p-type-couleur` (p : la proposition a, b ou c) |
+| Aliens (classique, Impériaux, Golgoths) | Rond vert | Avec F21 : `invaderdesign-SP0x-shape0y` | `arty/alien-p-type-couleur` (p : la palette a, b ou c) |
+
+Les dessins d'ARTY sont dans `arty/jet/` (son premier jet, plus terne et sans détails) et `arty/retouche/` (reflets, ombres, yeux et cockpits allumés). L'image d'un vaisseau retouché est plus haute que large : le bas est la flamme de ses réacteurs, dessinée sous la coque, et elle vacille ; la boîte de collision ne change pas.
 
 Dans les noms des fichiers, `shape00`, `01`, `02` sont le classique, les Impériaux, les Golgoths ; `SP00`, `01`, `02`, le vert, l'orange, le rose. Avec F21, un type par vague, et les couleurs tournent à partir de la 4e ; sans vagues (ou F12 en Pas fun), un type par rangée ; en Pas fun, ils sont tous verts. Sans F21, seulement le classique vert. L'alien bonus est le même dessin, en doré. Les aliens gardent la boîte de collision du MVP ; celle du vaisseau suit la hauteur de son dessin. `&vague=3` commence à la 3e vague, pour essayer.
 

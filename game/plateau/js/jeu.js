@@ -91,6 +91,7 @@
       heures: res && res.parTicket[tk.id],
       station: tk.station,
       par: tk.par === "pix" || tk.par === "arty" ? tk.par : "humain",
+      retouche: tk.retouche,
       // Un effort corrigé prend la couleur de celui qui l'a refait : PIX ou le responsable (ambre).
       efforts: tk.efforts.map((e) => e.refaitPar || (e.qui === "arty" ? "arty" : e.qui === "pix" && !e.corrigee ? "pix" : "humain")),
       cartesTest: tk.efforts.map((e, i) => ({ e, i })).filter((x) => x.e.carte && !x.e.corrigee)
@@ -103,11 +104,11 @@
   function cachees() { return Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "cachee"); }
   function ticketsEnRoute() { return Object.values(etat.tickets).filter((tk) => tk.station !== "backlog"); }
 
-  // Ce qui attend une personne : les tickets de PIX sans specs (avant le Build), et les cartes encore cachées
+  // Ce qui attend une personne : les tickets des agents IA sans specs ni prompt (avant le Build), et les cartes encore cachées
   // sous le travail fini (après le Build : chacune attend SCAN, la code review ou le test de la version).
   function enAttente() {
     const route = ticketsEnRoute();
-    const specs = route.filter((tk) => tk.par === "pix" && tk.station === "prompt" && !tk.prompt).length;
+    const specs = route.filter((tk) => tk.station === "prompt" && !tk.prompt).length;
     const verif = route.filter((tk) => tk.station === "test").reduce((n, tk) =>
       n + tk.efforts.filter((e) => e.carte && !e.connue).length + (tk.fun && !tk.fun.connue ? 1 : 0), 0);
     return { specs, verif };
@@ -133,12 +134,11 @@
     const ordre = etat.journal.filter((j) => j.a === "assigner" && j.c === etat.cycle).map((j) => j.ticket);
     const libres = Object.assign({}, etat.heures);
     Object.values(etat.tickets)
-      .filter((tk) => (tk.par === "resp" || tk.par === "arty") && tk.station === "build" && tk.id !== sauf && !Moteur.fini(tk))
+      .filter((tk) => tk.par === "resp" && tk.station === "build" && tk.id !== sauf && !Moteur.fini(tk))
       .sort((a, b) => ordre.lastIndexOf(a.id) - ordre.lastIndexOf(b.id))
       .forEach((tk) => {
         const role = respDe(tk.id);
-        // Un visuel d'ARTY réserve l'heure du designer, pour choisir une proposition (GDD 0.73).
-        const n = tk.par === "arty" ? 1 : (tk.total - tk.efforts.length) * R.effortHumain;
+        const n = (tk.total - tk.efforts.length) * R.effortHumain;
         const ok = Math.max(0, Math.min(n, libres[role]));
         libres[role] -= ok;
         res.total[role] += ok;
@@ -312,7 +312,7 @@
       if (e.type === "heures") {
         // Coder au Build : les heures partent du ticket, où elles étaient réservées.
         const suivant = effets[k + 1];
-        const code = e.station === "build" && suivant && ((suivant.type === "effort" && suivant.qui !== "pix") || suivant.type === "visuelChoisi") ? suivant.ticket : null;
+        const code = e.station === "build" && suivant && suivant.type === "effort" && suivant.qui !== "pix" ? suivant.ticket : null;
         for (let i = 0; i < e.n; i++) {
           if (!(code && await heureReserveeVersBuild(e.role, code))) await Anim.envolerHeure(e.role, e.station);
         }
@@ -352,10 +352,10 @@
         if (Plateau.elementTuile(e.f)) await Anim.volerTuile(e.f, zone, index);
       } else if (e.type === "assigner") {
         if (Plateau.elementTuile(e.ticket)) await Anim.volerTuile(e.ticket, "cycle", 0, e.station);
-        if (e.par !== "pix") await reserverHeures(e.ticket);
+        if (e.par === "resp") await reserverHeures(e.ticket);
         await prevenirVersionLongue(true);
       } else if (e.type === "serie") {
-        // ARTY dessine ses propositions (GDD 0.73) ; le designer les regarde ensuite, avec le gros bouton du bas.
+        // ARTY dessine son premier jet (GDD 0.75) ; l'équipe le regarde ensuite, avec le gros bouton du bas.
         const arreter = Anim.travailler("arty", e.ticket);
         await Anim.pause(1200);
         arreter();
@@ -530,7 +530,7 @@
     try {
       await fiche({
         icone: "★", titre: t("jeu.ex.arty.titre"), portrait: "arty-portrait.png",
-        blocs: [{ lignes: [{ titre: t("jeu.ex.arty.texte") }, { titre: t2("jeu.ex.arty.choix", { nom: NOM("designer") }) }, { titre: t2("jeu.ex.arty.tokens", { n: R.arty.tokens }) }] }]
+        blocs: [{ lignes: [{ titre: t("jeu.ex.arty.texte") }, { titre: t("jeu.ex.arty.prompt") }, { titre: t2("jeu.ex.arty.choix", { nom: NOM("designer") }) }, { titre: t2("jeu.ex.arty.tokens", { n: R.arty.tokens }) }] }]
       });
     } catch (err) { console.warn("arty", err); }
     occupe = false;
@@ -803,9 +803,9 @@
     const peaufinees = r.publies.filter((p) => p.peaufine).map((p) => Plateau.nomF(p.ticket));
     if (peaufinees.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.peaufinees", { liste: peaufinees.join(", ") }), texte: t2("jeu.ex.peaufinees.texte", { gamers: gainPeaufiner() }) });
     if (r.finitions && r.tableau.mvp) lignes.push({ marque: "★", genre: "ok", titre: t("jeu.ex.finitions.toutes"), texte: t2("jeu.ex.finitions.toutes.texte", { n: formaterNote(r.finitions) }) });
-    // Les visuels d'ARTY, choisis par le designer (GDD 0.73).
+    // Les visuels d'ARTY, premier jet ou retouchés par le designer (GDD 0.75).
     const visuels = r.publies.filter((p) => p.visuel);
-    if (visuels.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.visuels", { liste: visuels.map((p) => Plateau.nomF(p.ticket)).join(", ") }), texte: t2("jeu.ex.visuels.texte", { gamers: gainVisuel() }) });
+    if (visuels.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.visuels", { liste: visuels.map((p) => Plateau.nomF(p.ticket)).join(", ") }), texte: t2("jeu.ex.visuels.texte", { gamers: visuels.reduce((n, p) => n + gainVisuel(p), 0) }) });
     // Retour du 11 déc. : la note ne monte que quand on livre ce que les gamers ont demandé (une carte Feedback
     // livrée) ; de nouvelles fonctionnalités apportent des gamers, pas de note. La fiche le dit quand la note ne
     // bouge pas (sans problème publié : sinon, les problèmes listés au-dessus parlent déjà), ou quand elle monte.
@@ -872,9 +872,9 @@
         + "&regle=" + enLigne.flatMap((f) => etat.fonct[f].live.reglees || []).join(",")
         // Les finitions en ligne (GDD 0.74).
         + "&fin=" + R.peaufiner.finitions.filter((f) => etat.fonct[f].live.peaufinee).join(",")
-        // Les visuels d'ARTY en ligne, avec la proposition choisie (GDD 0.73) : « vaisseaux:1 ».
+        // Les visuels d'ARTY en ligne, avec la palette choisie ; « :r » s'ils sont retouchés (GDD 0.75) : « vaisseaux:1:r ».
         + "&art=" + Object.entries(R.arty.visuels).filter(([, f]) => (etat.fonct[f].live || {}).visuel)
-          .map(([quoi, f]) => quoi + ":" + etat.fonct[f].live.visuel.choix).join(","),
+          .map(([quoi, f]) => quoi + ":" + etat.fonct[f].live.visuel.choix + (etat.fonct[f].live.visuel.retouche ? ":r" : "")).join(","),
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [],
       textes: etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
       valeurs: { n: etat.cycle }, retour: "jeu.build.retour",
@@ -1047,7 +1047,7 @@
   }
 
   // --- ARTY, l'agent artiste (GDD 0.73) : les visuels définitifs, au cycle 5 ---
-  function gainVisuel() { return R.arty.etoiles * R.gamersParEtoile; }
+  function gainVisuel(v) { return Moteur.etoilesVisuel(v) * R.gamersParEtoile; }
   function visuelsPossibles() {
     return Object.keys(R.arty.visuels).filter((quoi) => [null, "raison.backlogPlein"].includes(Moteur.raison(etat, "visuel", { quoi })));
   }
@@ -1056,7 +1056,7 @@
     if (!liste.length) return [];
     return [{
       titre: t2("jeu.section.visuels", { n: liste.length }), compacte: true,
-      note: t2("jeu.note.visuels", { gamers: gainVisuel(), n: R.arty.propositions, nom: NOM("designer") }),
+      note: t2("jeu.note.visuels", { gamers: gainVisuel({}), plus: gainVisuel({ retouche: true }), nom: NOM("designer") }),
       lignes: liste.map((quoi) => {
         const r = peut("visuel", { quoi }), action = () => agir("visuel", { quoi });
         return Object.assign(ligneCompacte(R.arty.visuels[quoi] + "-v"), { action, raison: r,
@@ -1065,70 +1065,82 @@
     }];
   }
   function visuelsAChoisir() { return Object.values(etat.tickets).filter((tk) => tk.serie && !Moteur.fini(tk)); }
-  // Le designer peut-il avancer sur ce visuel (choisir, ou demander une autre série) ?
-  function raisonVisuel(tk) {
-    if (etat.heures.designer < 1) return t("raison.plusDHeure.designer");
-    return tk.serie.horsStyle ? peut("refaireVisuel", { ticket: tk.id }) : null;
-  }
+  function detailVisuel(tk) { return t2(tk.retouche ? "jeu.detail.visuel.retouche" : "jeu.detail.visuel.jet", { nom: NOM("designer") }); }
 
-  // Les propositions d'ARTY en grand : trois séries de dessins ; le designer en choisit une, ou fait recommencer ARTY
-  // si elles sont hors style. Le chrono attend, comme pour toutes les fiches. Rend l'action choisie, ou null.
+  // Le premier jet d'ARTY en grand (GDD 0.75), en deux écrans. 1. Trois palettes : on choisit selon ses goûts, c'est
+  // gratuit. 2. Garder ce premier jet, ou le faire retoucher par le designer (des heures et un token de plus, plus de
+  // gamers). Le chrono attend, comme pour toutes les fiches. Rend l'action choisie, ou null (« Plus tard »).
   async function montrerPropositions(tk) {
-    const V = S.visuels, hors = tk.serie.horsStyle;
+    const V = S.visuels, A = R.arty, nom = NOM("designer");
     const couche = document.getElementById("couche-cartes");
     const fond = h("div", "couche-fond aig-fond fiche-fond jeu-fiche-fond");
     fond.style.cursor = "default";
     couche.insertBefore(fond, couche.firstChild);
-    const panneau = h("div", "aiguillage jeu-fiche arty-fiche", undefined, fond);
-    const entete = h("div", "aig-entete", undefined, panneau);
-    const visage = h("img", "jeu-fiche-visage pixel", undefined, entete);
-    visage.src = "../../assets/personnages/arty-portrait.png";
-    visage.alt = "";
-    h("span", "aig-titre", t2("jeu.arty.titre." + tk.visuel, { n: R.arty.propositions }), entete);
-    h("div", "aig-question", t2(hors ? "jeu.arty.hors" : "jeu.arty.question", { nom: NOM("designer") }), panneau);
-    const rangee = h("div", "arty-propositions" + (hors ? " hors-style" : ""), undefined, panneau);
-    const fini = new Promise((ok) => {
-      for (let i = 0; i < R.arty.propositions; i++) {
+    const dessins = (parent, etape, lettre) => {
+      const images = h("div", "arty-images", undefined, parent);
+      V[tk.visuel].forEach((chemin) => {
+        const img = h("img", "", undefined, images);
+        img.src = V.dossier + chemin.replace("{etape}", etape).replace("{p}", lettre);
+        img.alt = "";
+      });
+    };
+    // Un écran : le titre, la question, des cartes côte à côte, et des boutons en bas. Rend le choix cliqué.
+    const ecran = (titre, question, cartes, pied) => new Promise((ok) => {
+      fond.replaceChildren();
+      const panneau = h("div", "aiguillage jeu-fiche arty-fiche", undefined, fond);
+      const entete = h("div", "aig-entete", undefined, panneau);
+      const visage = h("img", "jeu-fiche-visage pixel", undefined, entete);
+      visage.src = "../../assets/personnages/arty-portrait.png";
+      visage.alt = "";
+      h("span", "aig-titre", titre, entete);
+      h("div", "aig-question", question, panneau);
+      const rangee = h("div", "arty-propositions n" + cartes.length, undefined, panneau);
+      cartes.forEach((carte) => {
         const b = h("button", "arty-proposition", undefined, rangee);
-        b.disabled = hors;
-        h("strong", "", t2("jeu.arty.proposition", { lettre: "ABC"[i] }), b);
-        const images = h("div", "arty-images", undefined, b);
-        V[tk.visuel].forEach((chemin) => {
-          const img = h("img", "", undefined, images);
-          img.src = V.dossier + chemin.replace("{p}", V.propositions[i]);
-          img.alt = "";
-        });
-        if (!hors) {
-          h("span", "arty-choisir", t2("jeu.arty.choisir", { nom: NOM("designer") }), b);
-          b.addEventListener("click", () => ok({ nom: "choisirVisuel", args: { ticket: tk.id, choix: i } }));
-        }
-      }
-      const pied = h("div", "arty-pied", undefined, fond);
-      if (hors) {
-        const refaire = h("button", "couche-bouton bouton-continuer", t2("jeu.arty.refaire", { n: R.arty.refaire }), pied);
-        refaire.disabled = !!Moteur.raison(etat, "refaireVisuel", { ticket: tk.id });
-        refaire.addEventListener("click", () => ok({ nom: "refaireVisuel", args: { ticket: tk.id } }));
-      }
-      h("button", "couche-bouton secondaire", t("jeu.arty.plusTard"), pied).addEventListener("click", () => ok(null));
+        b.disabled = !!carte.raison;
+        h("strong", "", carte.titre, b);
+        dessins(b, carte.etape, carte.lettre);
+        if (carte.gain) h("span", "arty-gain", carte.gain, b);
+        if (carte.cout) h("span", "arty-cout", carte.cout, b);
+        h("span", "arty-choisir", carte.raison || carte.bouton, b);
+        b.addEventListener("click", () => ok(carte.valeur));
+      });
+      const bas = h("div", "arty-pied", undefined, fond);
+      pied.forEach((p) => h("button", "couche-bouton secondaire", p.texte, bas).addEventListener("click", () => ok(p.valeur)));
     });
     requestAnimationFrame(() => fond.classList.add("visible"));
-    const choix = await fini;
+    const plusTard = { texte: t("jeu.arty.plusTard"), valeur: null };
+    let args;
+    while (args === undefined) {
+      const choix = await ecran(t("jeu.arty.titre." + tk.visuel), t("jeu.arty.question"),
+        V.propositions.map((lettre, i) => ({
+          titre: t2("jeu.arty.proposition", { lettre: "ABC"[i] }), etape: "jet", lettre, bouton: t("jeu.arty.choisir"), valeur: i
+        })), [plusTard]);
+      if (choix === null) { args = null; break; }
+      const lettre = V.propositions[choix], r = A.retouche;
+      const suite = await ecran(t("jeu.arty.suite." + tk.visuel), t2("jeu.arty.suite.question", { nom }), [
+        { titre: t("jeu.arty.jet"), etape: "jet", lettre, gain: t2("jeu.arty.gain", { n: gainVisuel({}) }),
+          cout: t("jeu.arty.jet.cout"), bouton: t("jeu.arty.garder"), valeur: { choix, retouche: false } },
+        { titre: t2("jeu.arty.retouche", { nom }), etape: "retouche", lettre, gain: t2("jeu.arty.gain", { n: gainVisuel({ retouche: true }) }),
+          cout: t2("jeu.arty.retouche.cout", { nom, h: r.heures, n: r.tokens }), bouton: t("jeu.arty.retoucher"),
+          raison: peut("choisirVisuel", { ticket: tk.id, choix, retouche: true }), valeur: { choix, retouche: true } }
+      ], [{ texte: t("jeu.arty.retour"), valeur: undefined }, plusTard]);
+      args = suite;
+    }
     fond.classList.remove("visible");
     await Anim.pause(250);
     fond.remove();
-    return choix;
+    return args && Object.assign({ ticket: tk.id }, args);
   }
   async function choisirVisuel(id) {
     if (occupe || bloque()) return;
     occupe = true;
     PanneauJeu.verrouiller(true);
-    let choix = null;
-    try { choix = await montrerPropositions(etat.tickets[id]); } catch (err) { console.warn("arty", err); }
+    let args = null;
+    try { args = await montrerPropositions(etat.tickets[id]); } catch (err) { console.warn("arty", err); }
     occupe = false;
     PanneauJeu.verrouiller(false);
-    if (!choix) return;
-    await agir(choix.nom, choix.args);
-    if (choix.nom === "refaireVisuel") await choisirVisuel(id);   // la nouvelle série se regarde tout de suite
+    if (args) await agir("choisirVisuel", args);
   }
 
   // Retour du 13 déc. : le Brief se joue en deux étapes quand des cartes Feedback attendent, comme le Planning et le
@@ -1202,8 +1214,8 @@
     const assigner = etat.backlog.map((id) => {
       const tk = etat.tickets[id], resp = respDe(id);
       // Les visuels vont à ARTY (GDD 0.73) : un seul bouton.
-      if (tk.visuel) return ligneTicket(tk, t2("jeu.detail.visuel", { nom: NOM("designer") }), [
-        { texte: t2("jeu.b.arty", { n: R.arty.tokensParVisuel }), titre: t2("jeu.b.arty.titre", { n: R.arty.refaire }), genre: "arty", raison: peut("assigner", { ticket: id, par: "arty" }), action: () => agir("assigner", { ticket: id, par: "arty" }) }
+      if (tk.visuel) return ligneTicket(tk, t("jeu.detail.visuel"), [
+        { texte: t2("jeu.b.arty", { n: R.arty.tokensParVisuel }), titre: t("jeu.b.arty.titre"), genre: "arty", raison: peut("assigner", { ticket: id, par: "arty" }), action: () => agir("assigner", { ticket: id, par: "arty" }) }
       ]);
       // PIX fait {cap} efforts par cycle : au-delà, le ticket attend le cycle suivant (le bouton le dit).
       // Au cycle 1 (GDD 0.49), un ticket qui n'entre pas en entier chez PIX ne peut pas lui être confié : le bouton
@@ -1222,34 +1234,35 @@
         { texte: t2("jeu.b.resp" + quandH, valeursH), titre: t2("jeu.b.resp" + quandH + ".titre", valeursH), genre: "resp", raison: peut("assigner", { ticket: id, par: "resp" }), action: () => agir("assigner", { ticket: id, par: "resp" }) }
       ]);
     });
-    const prompts = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => !tk.prompt).map((tk) => {
+    const prompts = ticketsAPrompt().filter((tk) => !tk.prompt).map((tk) => {
       const b = [];
       // Des specs détaillées ne sont proposées que pour une grosse fonctionnalité (GDD 0.38).
       const niveaux = tk.total >= R.specsDetailleesDes ? ["simple", "detaille"] : ["simple"];
       niveaux.forEach((niveau) => ["chef", "designer"].forEach((role) => b.push({
         texte: t2("jeu.b.prompt." + niveau, { nom: NOM(role), h: R.prompt[niveau] }), genre: "prompt",
-        titre: t("jeu.b.prompt." + niveau + ".titre"),
+        titre: t(tk.visuel ? "jeu.b.prompt.arty.titre" : "jeu.b.prompt." + niveau + ".titre"),
         raison: peut("prompt", { ticket: tk.id, niveau, role }), action: () => agir("prompt", { ticket: tk.id, niveau, role })
       })));
-      return ligneTicket(tk, t("jeu.detail.attendPrompt"), b);
+      return ligneTicket(tk, t(tk.visuel ? "jeu.detail.attendPrompt.arty" : "jeu.detail.attendPrompt"), b);
     });
     // Les tickets confiés aux développeurs ce Planning : on peut encore annuler (GDD 0.49).
     // Un ticket à moitié codé au cycle d'avant y est aussi (sans annulation possible) : il réserve des heures.
     // Une ligne compacte par ticket confié (retour du 11 déc. : tout doit tenir sur un écran de 13 pouces).
     const chezDevs = ticketsEnRoute().filter((tk) => tk.par === "resp" && tk.station === "build")
       .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
-    const chezArty = ticketsEnRoute().filter((tk) => tk.par === "arty" && tk.station === "build")
+    const chezArty = ticketsEnRoute().filter((tk) => tk.par === "arty" && tk.station === "prompt")
       .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
-    const prets = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => tk.prompt)
-      .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + tk.prompt), []));
+    const prets = ticketsAPrompt().filter((tk) => tk.prompt)
+      .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + (tk.visuel ? "arty" : tk.prompt)), []));
+    const arty = chezArty.length ? ".arty" : "";      // les textes citent ARTY seulement s'il a du travail
     // La charge de PIX se lit sur le plateau (sa réserve) et sur ses boutons : plus de pastille ici.
     const infos = infosEquipe().concat(infoVersionLongue());
     // Retour du 11 déc. : le Planning se joue en deux étapes dans la zone d'action, pour ne pas tout mélanger.
     // 1. Qui fait quoi ? (l'assignation, avec « Annuler ») ; 2. Specs et prompts (Nora et Sam écrivent pour PIX).
     if (auxPrompts()) {
       return {
-        titre: t("jeu.panneau.titre.prompts"), aide: t2("jeu.panneau.aide.prompts", { chef: NOM("chef"), designer: NOM("designer") }), infos,
-        sections: [{ titre: t("jeu.section.prompts"), vide: t("jeu.vide.prompts"), lignes: prompts.concat(prets) }]
+        titre: t("jeu.panneau.titre.prompts"), aide: t2("jeu.panneau.aide.prompts" + arty, { chef: NOM("chef"), designer: NOM("designer") }), infos,
+        sections: [{ titre: t("jeu.section.prompts" + arty), vide: t("jeu.vide.prompts"), lignes: prompts.concat(prets) }]
       };
     }
     const chezPix = etat.filePix.map((id) => etat.tickets[id])
@@ -1265,12 +1278,16 @@
 
   // Le Planning en deux étapes : l'équipe en est-elle à l'écriture des prompts ? (un état d'écran, pas une règle)
   function auxPrompts() { return etat.temps === "planning" && etat.ecran.prompts === etat.cycle; }
-  function promptsAEcrire() { return etat.filePix.some((id) => !etat.tickets[id].prompt); }
+  // Les tickets des agents IA qui ont besoin d'un prompt : ceux de PIX, puis les visuels d'ARTY (GDD 0.75).
+  function ticketsAPrompt() {
+    return etat.filePix.map((id) => etat.tickets[id]).concat(ticketsEnRoute().filter((tk) => tk.par === "arty" && tk.station === "prompt"));
+  }
+  function promptsAEcrire() { return ticketsAPrompt().some((tk) => !tk.prompt); }
 
   function allerAuxPrompts(oui) {
     etat.ecran.prompts = oui ? etat.cycle : 0;
     if (oui) { const vues = etat.ecran.filesVues || (etat.ecran.filesVues = []); if (!vues.includes("specs")) vues.push("specs"); }
-    etat.ecran.k6 = oui ? { cle: etat.cycle === 1 ? "jeu.k6.c1.prompts" : "jeu.k6.prompts", temps: etat.temps + etat.cycle,
+    etat.ecran.k6 = oui ? { cle: etat.cycle === 1 ? "jeu.k6.c1.prompts" : ticketsAPrompt().some((tk) => tk.visuel) ? "jeu.k6.prompts.arty" : "jeu.k6.prompts", temps: etat.temps + etat.cycle,
                             valeurs: { chef: NOM("chef"), designer: NOM("designer") } } : null;
     sauver();
     majPanneau();
@@ -1298,16 +1315,16 @@
   // puis « Passer au Test ».
   function suivantDuBuild(s) {
     const tout = simulerToutCoder();
-    // Les propositions d'ARTY d'abord : elles prennent une heure au designer (GDD 0.73).
-    const visuels = visuelsAChoisir().filter((tk) => !raisonVisuel(tk));
-    if (visuels.length && etat.ecran.sansArty !== etat.cycle) {
+    // Le premier jet d'ARTY d'abord : le retoucher prend 2 heures au designer (GDD 0.75). « Plus tard » : après le code.
+    // On ne passe pas au Test sans l'avoir regardé (le garder ne coûte rien).
+    const visuels = visuelsAChoisir(), code = tout.n > 0 && tout.complet;
+    if (visuels.length && (etat.ecran.sansArty !== etat.cycle || !code)) {
       return {
-        texte: t2("jeu.suivant.arty", { nom: NOM("designer") }), genre: "arty", aide: t2("jeu.suivant.aide.arty", { n: visuels.length }),
+        texte: t("jeu.suivant.arty"), genre: "arty", aide: t2("jeu.suivant.aide.arty", { nom: NOM("designer") }),
         action: () => choisirVisuel(visuels[0].id),
-        autre: { texte: t("jeu.suivant.sansArty"), action: () => { etat.ecran.sansArty = etat.cycle; sauver(); majPanneau(); } }
+        autre: code ? { texte: t("jeu.suivant.sansArty"), action: () => { etat.ecran.sansArty = etat.cycle; sauver(); majPanneau(); } } : null
       };
     }
-    if (visuels.length && !(tout.n && tout.complet)) s.aide = t("jeu.suivant.aide.artyAttend");
     if (!tout.n || !tout.complet) return s;
     return {
       texte: t2(tout.n > 1 ? "jeu.b.toutCoder" : "jeu.b.toutCoder.un", { n: tout.n }), genre: "resp",
@@ -1333,9 +1350,9 @@
     if (tout.n && !tout.complet) sectionCoder.note = t("jeu.note.choisirCoder");
     const pix = ticketsEnRoute().filter((tk) => tk.par === "pix" && tk.station !== "test")
       .map((tk) => ligneTicket(tk, t2(tk.prompt ? "jeu.detail.pixAttend" : "jeu.detail.sansPrompt", { faits: tk.efforts.length, total: tk.total }), []));
-    const finis = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => ligneTicket(tk, t(tk.visuel ? "jeu.detail.visuelFini" : "jeu.detail.fini"), []));
-    const arty = visuelsAChoisir().map((tk) => ligneTicket(tk, t2(tk.serie.horsStyle ? "jeu.detail.horsStyle" : "jeu.detail.propositions", { n: R.arty.propositions }), [
-      { texte: t("jeu.b.propositions"), genre: "arty", raison: raisonVisuel(tk), action: () => choisirVisuel(tk.id) }
+    const finis = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => ligneTicket(tk, tk.visuel ? detailVisuel(tk) : t("jeu.detail.fini"), []));
+    const arty = visuelsAChoisir().map((tk) => ligneTicket(tk, t("jeu.detail.propositions"), [
+      { texte: t("jeu.b.propositions"), genre: "arty", action: () => choisirVisuel(tk.id) }
     ]));
     return {
       titre: t("jeu.panneau.titre.build"), aide: t("jeu.panneau.aide.build"), infos: infosEquipe().concat(infoVersionLongue()),
@@ -1411,8 +1428,8 @@
     // (et ceux qui ont encore un problème connu). Sans étape du fun, une seule liste, comme avant.
     const choisis = tous.filter((tk) => fun2 ? tk.fun || Moteur.problemesConnus(tk).length : aUneCarte(tk));
     const lignes = (choisis.length ? choisis : tous).map((tk) => {
-      // Un visuel d'ARTY n'a rien à vérifier : le choix du designer était la vérification.
-      if (tk.visuel) return ligneTicket(tk, t("jeu.detail.visuelFini"), []);
+      // Un visuel d'ARTY n'a rien à vérifier : l'équipe l'a déjà regardé.
+      if (tk.visuel) return ligneTicket(tk, detailVisuel(tk), []);
       const b = [];
       // GDD 0.59 : un bug se corrige par PIX (1 token) ou par le responsable (1 heure) ; un Pas fun, par le responsable.
       const quoi = deux && !fun2 ? "bug" : undefined;
@@ -1486,7 +1503,7 @@
       const cachees = tk.efforts.filter((e) => e.carte && !e.connue).length + (tk.fun && !tk.fun.connue ? 1 : 0);
       const detail = eteinte ? t("jeu.detail.desactivee")
         : pb.length ? t2("jeu.detail.problemes", { liste: pb.map((p) => t2("jeu.detail.probleme", { resultat: t("jeu.resultat." + p.type).replace(/\s*!$/, ""), phrase: Pioches.phrase(p.carte, tk.id) })).join(" · ") })
-        : cachees ? t("jeu.detail.nonVerifie") : t2(tk.visuel ? "jeu.detail.visuelChoisi" : "jeu.detail.verifie", { nom: NOM("designer") });
+        : cachees ? t("jeu.detail.nonVerifie") : tk.visuel ? detailVisuel(tk) : t2("jeu.detail.verifie", { nom: NOM("designer") });
       // Un petit interrupteur On / Off sur chaque fonctionnalité, dans sa ligne : l'équipe choisit ce qu'elle publie.
       const interrupteur = {
         allume: !eteinte, on: t("jeu.interrupteur.on"), off: t("jeu.interrupteur.off"),
@@ -1547,7 +1564,7 @@
     if (!etat.fini) c.suivant = { texte: texteSuivant(), aide: t("jeu.suivant.aide." + etat.temps), action: suivant };
     if (c.suivant && etat.temps === "planning") {
       if (auxPrompts()) {
-        c.suivant.aide = t("jeu.suivant.aide.prompts");
+        c.suivant.aide = t("jeu.suivant.aide.prompts" + (ticketsAPrompt().some((tk) => tk.visuel) ? ".arty" : ""));
         c.suivant.retour = { texte: t("jeu.suivant.retour.planning"), action: () => allerAuxPrompts(false) };
       } else if (promptsAEcrire()) {
         c.suivant = { texte: t("jeu.suivant.prompts"), aide: t("jeu.suivant.aide.planning"), action: () => allerAuxPrompts(true) };

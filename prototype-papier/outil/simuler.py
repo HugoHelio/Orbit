@@ -109,9 +109,12 @@ REGLES = dict(
     # finitions=None : la 0.64, n'importe quelle fonctionnalité en ligne.
     peaufiner=dict(etoiles=2, toujours=True, finitions=("F07", "F06"), toutes=0.5),
     # GDD 0.73 (étude v28) : ARTY, l'agent artiste, au cycle 5, avec des tokens en plus. Deux visuels (vaisseaux, aliens) :
-    # 2 tokens chacun, 1 heure du designer pour choisir ; parfois la série est hors style (1 token pour la refaire).
+    # 2 tokens chacun. GDD 0.75 (étude v30) : 1 heure du chef de projet ou du designer pour le prompt ; puis l'équipe garde
+    # le premier jet (etoiles), ou le designer le retouche (heures et tokens en plus, etoiles_retouche à la place).
+    # Ce que fait l'équipe est dans son profil, clé « arty » : retouche (défaut : dès que le designer a les heures, sans
+    # toucher à celle du test de la version), tout (il y laisse aussi cette heure), jet (jamais) ou rien (pas d'ARTY).
     # None = la 0.72 : pas d'ARTY.
-    arty=dict(cycle=5, tokens=4, cout=2, hors_style=0.25, refaire=1, etoiles=2),
+    arty=dict(cycle=5, tokens=4, cout=2, prompt=1, etoiles=2, retouche=dict(heures=2, tokens=1), etoiles_retouche=4),
     sans=(),              # étude v28 : les fonctionnalités à retirer du jeu (F21 : la carte FB17 redevient hors liste)
     # Étude v23 : au festival, la streameuse joue à tout le jeu : chaque fonctionnalité en ligne avec un bug coûte 1 de
     # note, même publiée avant. False = la carte E4 d'origine : seulement les bugs publiés au cycle 5.
@@ -310,20 +313,24 @@ class Partie:
         if fins and faites == len(fins):
             self.note = min(5, self.note + regle["toutes"])
 
-    def visuels(self, pa):
-        """GDD 0.73 : ARTY dessine les vaisseaux (F02), puis les aliens (F09) ; le designer choisit."""
-        A = self.R["arty"]
+    def visuels(self, pa, res):
+        """GDD 0.75 : un prompt, le premier jet d'ARTY (vaisseaux, puis aliens), et le designer le retouche, ou non."""
+        A, choix = self.R["arty"], self.p.get("arty", "retouche")
+        if choix == "rien":
+            return
         for fid in ("F02", "F09"):
-            if self.credits < A["cout"] or not self.agit(pa, "D", 1):
+            qui = "CP" if pa["CP"] >= A["prompt"] else "D"
+            if self.credits < A["cout"] or not self.agit(pa, qui, A["prompt"]):
                 continue
             self.credits -= A["cout"]; self.log["visuels_demandes"] += 1
-            while self.r.random() < A["hors_style"]:
-                self.log["hors_style"] += 1
-                if self.credits < A["refaire"]:
-                    break
-                self.credits -= A["refaire"]
+            r, garde = A["retouche"], 0 if choix == "tout" else res["D"]
+            if (choix != "jet" and self.credits >= r["tokens"] and pa["D"] - garde >= r["heures"]
+                    and self.agit(pa, "D", r["heures"])):
+                self.credits -= r["tokens"]; self.log["retouches"] += 1
+                self.f[fid]["bonus"] += A["etoiles_retouche"]
             else:
-                self.f[fid]["bonus"] += A["etoiles"]; self.log["visuels"] += 1
+                self.f[fid]["bonus"] += A["etoiles"]
+            self.log["visuels"] += 1
 
     def done(self, f):
         return len(f["blocks"]) >= f["blocs"]
@@ -473,7 +480,7 @@ class Partie:
             if not any(f["blocks"] and not f["rel"] for f in self.f.values()):
                 res = {"P": 0, "D": 0}
         if arty and c == arty["cycle"] and self.jouable():
-            self.visuels(pa)
+            self.visuels(pa, res)
         if beta != "ajouter":
             self.peaufine(pa, res, faits)
         ordre = [f for f in self.ordre() if beta not in ("peaufiner", "ecoute") or f["blocks"]
