@@ -444,11 +444,13 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   const live = (o) => ({ zone: "live", feedbacks: [], live: Object.assign({ bloquant: false, mineur: false, pasfun: false, publieAu: 1, defauts: [] }, o) });
   const correctif = (f, carte) => ({ id: f + "-c", f, correctif: true, station: "test", par: "pix", prompt: "simple", total: 1,
     efforts: [{ qui: "pix", carte, connue: true, verifiee: true, corrigee: false }], fun: null, feedbacks: [], entree: 4, boucles: 0 });
-  const partie = (cycle, bugs) => {
+  // GDD 0.71 : les investisseurs veulent 12 fonctionnalités ; « autres » : celles qui s'ajoutent aux 5 Must.
+  const AUTRES = Object.keys(S.fonctionnalites).filter((f) => !S.regles.musts.includes(f));
+  const partie = (cycle, bugs, autres) => {
     const e = Moteur.nouvellePartie(S, { graine: 4 });
     sansIncontournables(e);
     while (e.cycle < cycle - 1 || e.temps !== "review") faire(e, "passer");
-    for (const f of S.regles.musts) e.fonct[f] = live({});
+    for (const f of S.regles.musts.concat(AUTRES.slice(0, autres === undefined ? 7 : autres))) e.fonct[f] = live({});
     if (bugs) {
       e.fonct.F07 = live({ mineur: true, defauts: [{ carte: "T18", type: "mineur" }] });
       e.fonct.F09 = live({ bloquant: true, defauts: [{ carte: "T16", type: "bloquant" }] });
@@ -469,23 +471,37 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   const bons = JSON.parse(JSON.stringify(e));
   bons.backlog = []; bons.tickets["F07-c"] = correctif("F07", "T01"); bons.temps = "release"; bons.fileFeedback = [];
   const rb = faire(bons, "publier", { tickets: ["F07-c", "F09-c"] });
-  egal([bons.note, rb.effets.some((x) => x.raison === "demoVera")], [4, false], "plus aucun bug en ligne : la note ne baisse pas");
-  // On ne répare que F09 : F07 reste en ligne avec son bug, et la note baisse une fois.
+  const demo = (r) => r.effets.filter((x) => x.type === "demoVera").map((x) => [x.resultat, x.cause, x.n, x.delta, x.liste]);
+  egal([bons.note, demo(rb)], [4.5, [["conquis", null, 12, 0.5, []]]], "12 fonctionnalités, aucun bug : +0,5 (le Pas fun de F13 ne compte pas)");
+  egal(Moteur.contenuDemo(e), { n: 11, vise: 12, crashs: ["F09"] }, "au Brief, F09 plante : elle ne compte pas");
+  // On ne répare que F09 : F07 reste en ligne avec son bug mineur, la note ne bouge pas.
   const un = JSON.parse(JSON.stringify(e));
   un.temps = "release"; un.fileFeedback = [];
-  egal(faire(un, "publier", { tickets: ["F09-c"] }).effets.filter((x) => x.raison === "demoVera").map((x) => [x.delta, x.liste]), [[-0.5, ["F07"]]], "un vieux bug en ligne suffit");
-  egal(un.note, 3.5, "4 − 0,5 (la démo)");
-  // Rien de publié, deux bugs en ligne : une seule baisse.
+  egal(demo(faire(un, "publier", { tickets: ["F09-c"] })), [["convaincus", null, 12, 0, ["F07"]]], "un bug mineur passe, sans bonus");
+  egal(un.note, 4, "un bug mineur ne coûte rien de plus à la démo");
+  // Rien de publié : le crash de F09 est encore là, et il n'y a que 11 fonctionnalités. Une seule baisse.
   const rien = JSON.parse(JSON.stringify(e));
   rien.temps = "release"; rien.fileFeedback = [];
-  faire(rien, "publier", { tickets: [] });
-  egal(rien.note, 3.5, "deux bugs en ligne : la démo ne coûte qu'une fois");
+  egal(demo(faire(rien, "publier", { tickets: [] })), [["decus", "crash", 11, -0.5, ["F09"]]], "un crash : les investisseurs sont déçus");
+  egal(rien.note, 3.5, "un crash et pas assez de contenu : la démo ne coûte qu'une fois");
   // Un bug publié pendant le cycle compte aussi, en plus de son prix habituel.
   const raté = JSON.parse(JSON.stringify(e));
   raté.backlog = []; raté.tickets["F07-c"] = correctif("F07", "T18"); raté.temps = "release"; raté.fileFeedback = [];
-  faire(raté, "publier", { tickets: ["F07-c", "F09-c"] });
-  egal(raté.note, 3, "4 − 0,5 (bug publié) − 0,5 (la démo)");
+  egal(demo(faire(raté, "publier", { tickets: ["F07-c", "F09-c"] }))[0].slice(0, 2), ["convaincus", null], "un bug mineur publié maintenant se voit aussi");
+  egal(raté.note, 3.5, "4 − 0,5 (bug publié), rien de plus pour la démo");
+  // Un correctif qui plante pendant ce cycle est un crash, même si l'ancien bug était mineur.
+  const plante = JSON.parse(JSON.stringify(e));
+  plante.backlog = []; plante.tickets["F07-c"] = correctif("F07", "T16"); plante.temps = "release"; plante.fileFeedback = [];
+  egal(demo(faire(plante, "publier", { tickets: ["F07-c", "F09-c"] })), [["decus", "crash", 11, -0.5, ["F07"]]], "un correctif qui plante");
+  // Un jeu propre, mais 11 fonctionnalités ; puis 12, mais sans MVP.
+  const maigre = partie(4, false, 6).e;
+  maigre.temps = "release"; maigre.fileFeedback = [];
+  egal([demo(faire(maigre, "publier", { tickets: [] })), maigre.note], [[["decus", "contenu", 11, -0.5, []]], 3.5], "11 fonctionnalités : pas assez de contenu");
+  const sansMvp = partie(4, false, 8).e;
+  sansMvp.fonct.F07 = { zone: "idee", feedbacks: [], live: null }; sansMvp.temps = "release"; sansMvp.fileFeedback = [];
+  egal(demo(faire(sansMvp, "publier", { tickets: [] }))[0].slice(0, 3), ["decus", "mvp", 12], "12 fonctionnalités sans MVP : raté");
   const c3 = partie(3, true);
+  egal(Moteur.contenuDemo(c3.e), null, "au cycle 3 : pas d'objectif");
   egal(c3.r.effets.filter((x) => x.type === "correctifVera" || x.type === "feedback").length, 0, "au cycle 3 : ni démo, ni carte de plus");
   const propre = partie(4, false);
   egal(propre.r.effets.filter((x) => x.type === "correctifVera").length, 0, "sans bug en ligne, Vera ne renvoie rien");

@@ -229,6 +229,7 @@
     const signalees = {};
     live().forEach((f) => { if (etat.fonct[f].signale) signalees[f] = "bug"; });
     TableauDeBord.afficherPubliees(live(), signalees, nonPubliees());
+    TableauDeBord.afficherObjectif(Moteur.contenuDemo(etat));
     TableauDeBord.afficherBoucles(etat.historique.length, etat.fini ? null : etat.cycle);
 
     majPanneau();
@@ -300,7 +301,7 @@
 
   // Les animations déjà prêtes dans la démo. Elles ne changent rien à la partie : le redessin qui suit fait foi.
   async function animer(effets) {
-    const release = { decouvertes: [], correctifs: [], feedback: [], demoVera: [], bugs: [], tableau: null, publies: [] };
+    const release = { decouvertes: [], correctifs: [], feedback: [], demoVera: null, demandes: 0, bugs: [], tableau: null, publies: [] };
     const peaufinees = [];   // peaufinées sans rien trouver : un seul message, à la fin
     for (let k = 0; k < effets.length; k++) {
       const e = effets[k];
@@ -363,8 +364,10 @@
         release.correctifs.push(e);
       } else if (e.type === "feedback") {
         release.feedback.push(e);
-      } else if (e.type === "note" && e.raison === "demoVera") {
-        release.demoVera.push(e);
+      } else if (e.type === "demoVera") {
+        release.demoVera = e;
+      } else if (e.type === "note" && e.raison === "feedback") {
+        release.demandes++;
       } else if (e.type === "note" && ["bloquant", "mineur"].includes(e.raison)) {
         release.bugs.push(e);
       } else if (e.type === "peaufinee") {
@@ -672,7 +675,7 @@
         titre: t2("jeu.ex.gamers.crash.titre", { f: d.f }), texte: t("jeu.ex.gamers.effet.bloquant")
       });
     }
-    if (r.publies.length) await ficheGamers(r);
+    if (r.publies.length || r.demoVera) await ficheGamers(r);
     // La récompense : les gamers écrivent. Chaque carte Feedback arrive de la Communauté, se lit en grand,
     // puis rejoint la file Feedback ; on la triera au prochain Brief.
     for (let i = 0; i < r.feedback.length; i++) {
@@ -743,17 +746,7 @@
     const fBons = [...new Set(r.publies.filter((p) => !p.peaufine).map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
     // « Ce que vous n'aviez pas vérifié était bon » : seulement si les gamers ont retourné des cartes.
     if (fBons.length && r.decouvertes.length) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.gamers.bons", { liste: fBons.join(", ") }), texte: t("jeu.ex.gamers.bons.texte") });
-    if (!r.decouvertes.length && !problemes.length) lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.gamers.rien"), texte: t("jeu.ex.gamers.rien.texte") });
-    // E3 (cycle 4) : la démo de Vera pour ses investisseurs. La fiche dit comment elle s'est passée.
-    if (r.demoVera.length) {
-      lignes.push({
-        marque: "!", genre: "probleme",
-        titre: t2("jeu.ex.demo.bug", { liste: r.demoVera[0].liste.join(", ") }),
-        texte: t2("jeu.ex.demo.bug.texte", { n: formaterNote(-r.demoVera[0].delta) })
-      });
-    } else if (Moteur.regle(etat, "malusDemo") && r.tableau.mvp) {
-      lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.demo.ok"), texte: t("jeu.ex.demo.ok.texte") });
-    }
+    if (r.publies.length && !r.decouvertes.length && !problemes.length) lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.gamers.rien"), texte: t("jeu.ex.gamers.rien.texte") });
     // E4 (cycle 5) : la streameuse joue en direct à ce que l'équipe vient de publier.
     if ((R.evenements[etat.cycle] || {}).enDirect && r.tableau.mvp) {
       const vus = [...new Set(r.bugs.map((b) => Plateau.idBase(b.ticket)))];
@@ -767,16 +760,26 @@
     // livrée) ; de nouvelles fonctionnalités apportent des gamers, pas de note. La fiche le dit quand la note ne
     // bouge pas (sans problème publié : sinon, les problèmes listés au-dessus parlent déjà), ou quand elle monte.
     if (r.tableau.mvp && noteAvant !== null && noteVisible()) {
-      if (r.tableau.note > noteAvant) lignes.push({ marque: "★", genre: "ok", titre: t("jeu.ex.note.monte"), texte: t("jeu.ex.note.monte.texte") });
+      // La note peut aussi monter grâce à la démo de Vera (son bloc le dit) : la ligne ne parle que des demandes livrées.
+      if (r.tableau.note > noteAvant && r.demandes) lignes.push({ marque: "★", genre: "ok", titre: t("jeu.ex.note.monte"), texte: t("jeu.ex.note.monte.texte") });
       else if (r.tableau.note === noteAvant && r.tableau.note >= R.noteMax) lignes.push({ marque: "★", genre: "ok", titre: t2("jeu.ex.note.max", { n: R.noteMax }), texte: t("jeu.ex.note.max.texte") });
-      else if (r.tableau.note === noteAvant && !problemes.length && etat.historique.slice(0, -1).some((h) => h.mvp)) lignes.push({ marque: "★", titre: t("jeu.ex.note.stable"), texte: t("jeu.ex.note.stable.texte") });
+      else if (r.tableau.note === noteAvant && !problemes.length && !(r.demoVera && r.demoVera.delta) && etat.historique.slice(0, -1).some((h) => h.mvp)) lignes.push({ marque: "★", titre: t("jeu.ex.note.stable"), texte: t("jeu.ex.note.stable.texte") });
     }
     const boucle = [
       { titre: t("jeu.ex.fb.release"), texte: t("jeu.ex.fb.release.texte") },
       { titre: t("jeu.ex.fb.communaute"), texte: t2("jeu.ex.fb.communaute.texte", { n: r.feedback.length }) },
       { titre: t("jeu.ex.fb.brief"), texte: t("jeu.ex.fb.brief.texte"), genre: "ok" }
     ];
-    const blocs = [{ sous: t("jeu.ex.gamers.sous.decouvert"), lignes }];
+    const blocs = lignes.length ? [{ sous: t("jeu.ex.gamers.sous.decouvert"), lignes }] : [];
+    // E3 (cycle 4, GDD 0.71) : d'abord le verdict des investisseurs de Vera.
+    if (r.demoVera) {
+      const d = r.demoVera, cle = "jeu.ex.demo." + (d.cause || d.resultat);
+      blocs.unshift({ sous: t("jeu.ex.demo.sous"), lignes: [{
+        marque: d.cause ? "!" : "✓", genre: d.cause ? "probleme" : "ok",
+        titre: t("jeu.ex.demo." + d.resultat + ".titre"),
+        texte: t2(cle, { n: d.n, vise: d.vise, liste: d.liste.join(", "), note: formaterNote(Math.abs(d.delta)) })
+      }] });
+    }
     const sousBoucle = r.correctifs.length
       ? t2("jeu.ex.fb.correctif", { liste: r.correctifs.map((c) => c.f).join(", ") })
       : t("jeu.ex.fb.sous");
@@ -1483,7 +1486,7 @@
     try {
       await Pioches.montrerCarte({
         id: ev, retourner: true, depuis: Plateau.elementPioche("evenement"), vers: Plateau.elementPlanete("nebulous"),
-        titre: t("jeu.ev.titre"), texte: [t(cle), dejaVu("evenement.regle") ? null : t("jeu.ev.regle")]
+        titre: t("jeu.ev.titre"), texte: [t2(cle, Moteur.contenuDemo(etat) || {}), dejaVu("evenement.regle") ? null : t("jeu.ev.regle")]
       });
       for (let i = 0; i < n; i++) await Pioches.volerDos("feedback", Plateau.elementPlanete("communaute"), Plateau.elementFile("feedback-backlog"));
       if (vera.length) {

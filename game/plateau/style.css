@@ -476,6 +476,15 @@ html, body {
 /* Les fonctionnalités publiées, sous le logo du jeu */
 .publiees-liste { display: flex; gap: 4px; flex-wrap: wrap; }
 .puce-publiee { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--accent); color: var(--sur-accent); }
+/* L'objectif des investisseurs au cycle 4 (GDD 0.71) : « Démo de Vera 9 / 12 ». */
+.objectif-demo {
+  display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; margin-top: 5px; padding: 4px 9px;
+  border: 2px solid var(--sun); border-radius: 8px; font-size: 12.5px; font-weight: 700;
+}
+.objectif-demo[hidden] { display: none; }
+.objectif-compte { margin-left: auto; font-size: 15px; font-weight: 900; white-space: nowrap; }
+.objectif-demo.atteint { border-color: var(--accent); background: var(--accent); color: var(--sur-accent); }
+.objectif-crash { flex-basis: 100%; color: var(--danger); }
 /* Finie mais pas publiée (feature flag) : en pointillés. */
 .puce-publiee.gardee { background: none; color: var(--text-muted); border: 1.5px dashed var(--text-muted); padding: 1px 5px; }
 

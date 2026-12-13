@@ -220,6 +220,28 @@
     }
   }
 
+  // Ce que les investisseurs comptent (GDD 0.71) : les fonctionnalités en ligne, sans crash. null hors du cycle de la démo.
+  function contenuDemo(etat, crashs) {
+    const demo = regle(etat, "demo");
+    if (!demo) return null;
+    const enLigne = Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live");
+    const enPanne = enLigne.filter((f) => etat.fonct[f].live.bloquant || (crashs || []).includes(f));
+    return { n: enLigne.length - enPanne.length, vise: demo.fonctionnalites, crashs: enPanne };
+  }
+
+  // La démo de Vera, à la Release : « decus » (un crash, pas de MVP ou pas assez de contenu), « convaincus » (il reste un
+  // bug mineur) ou « conquis » (aucun bug). Un Pas fun n'est pas un bug. Les listes : publiés maintenant avec un bug.
+  function jugerDemo(etat, bugs, crashs) {
+    const c = contenuDemo(etat, crashs);
+    if (!c) return null;
+    const demo = regle(etat, "demo");
+    const mineurs = Object.keys(etat.fonct).filter((f) => bugEnLigne(etat, f) || bugs.includes(f)).filter((f) => !c.crashs.includes(f));
+    const cause = c.crashs.length ? "crash" : c.n < c.vise ? "contenu" : !mvp(etat) ? "mvp" : null;
+    const resultat = cause ? "decus" : mineurs.length ? "convaincus" : "conquis";
+    return { resultat: resultat, cause: cause, n: c.n, vise: c.vise, liste: cause === "crash" ? c.crashs : mineurs,
+             delta: cause ? -demo.malus : mineurs.length ? 0 : demo.bonus };
+  }
+
   function fini(t) { return t.efforts.length >= t.total; }
 
   // Les problèmes connus et pas encore corrigés d'un ticket (cartes retournées : bug ou Pas fun).
@@ -810,6 +832,7 @@
     const malusBug = regle(etat, "malusBug");
     const publies = [];
     const bugsDuCycle = [];    // les fonctionnalités publiées maintenant avec un bug
+    const crashsDuCycle = [];  // … et celles dont un bug est bloquant
     for (const id of ids) {
       const t = etat.tickets[id];
       // Les cartes encore cachées se retournent devant les gamers.
@@ -831,6 +854,7 @@
         etat.note -= malusBug;
         effets.push({ type: "note", delta: -malusBug, raison: resultat(e.carte), ticket: id });
         if (!bugsDuCycle.includes(t.f)) bugsDuCycle.push(t.f);
+        if (resultat(e.carte) === "bloquant" && !crashsDuCycle.includes(t.f)) crashsDuCycle.push(t.f);
       }
       const fo = etat.fonct[t.f];
       let livres = [];
@@ -880,14 +904,12 @@
         noter(etat, "correctifGamers", { ticket: c.id, f: t.f });
       }
     }
-    // E3 (cycle 4, GDD 0.63) : Vera montre le jeu à ses investisseurs. S'il reste un bug en ligne, publié aujourd'hui ou
-    // avant, la note baisse une seule fois. L'effet est à part, pour que l'écran dise pourquoi.
-    const malusDemo = regle(etat, "malusDemo") || 0;
-    const vus = Object.keys(etat.fonct).filter((f) => bugEnLigne(etat, f) || bugsDuCycle.includes(f));
-    if (malusDemo && vus.length) {
-      etat.note -= malusDemo;
-      effets.push({ type: "note", delta: -malusDemo, raison: "demoVera", liste: vus });
-      noter(etat, "demoVera", { liste: vus });
+    // E3 (cycle 4, GDD 0.71) : Vera montre l'Alpha à ses investisseurs. L'effet est à part : l'écran dit le résultat et sa cause.
+    const demo = jugerDemo(etat, bugsDuCycle, crashsDuCycle);
+    if (demo) {
+      etat.note += demo.delta;
+      effets.push(Object.assign({ type: "demoVera" }, demo));
+      noter(etat, "demoVera", demo);
     }
     // La communauté se sent ignorée : trop de cartes Feedback non triées.
     if (etat.fileFeedback.length > R.fileMax) {
@@ -1089,6 +1111,7 @@
     regle: (etat, nom) => regle(etat, nom),
     resultat: (id) => resultat(id),
     mvp: (etat) => mvp(etat),
+    contenuDemo: (etat) => contenuDemo(etat),
     jouable: (etat, id) => jouable(etat, id),
     heuresDuCycle: (cycle) => heuresDuCycle(cycle),
     gamersSiPublie: (etat) => calculerGamers(etat),

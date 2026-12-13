@@ -320,6 +320,35 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v27 : l'Alpha demande 12 fonctionnalités (13 décembre 2026, GDD 0.71)
+
+**La question** : au cycle 4, combien de fonctionnalités en ligne les investisseurs de Vera doivent-ils attendre, et avec quelles conséquences ?
+
+**Ce que les équipes ont en ligne**, dans le moteur du jeu (équipe « raisonnable », 2 000 parties) : 10 à la fin du cycle 3 et 12 à la fin du cycle 4 (médianes). Avec 3 heures par joueur au lieu de 4 : 9 et 10. Part des équipes qui atteignent chaque nombre à la fin du cycle 4 :
+
+| Équipe | 10 | 11 | **12** | 13 |
+|---|---|---|---|---|
+| Raisonnable | 100 % | 100 % | **63 %** | 19 % |
+| Raisonnable, 3 heures par joueur | 100 % | 41 % | **3 %** | 0 % |
+
+**La règle retenue** (conquis : +0,5 ; convaincus : 0 ; déçus : −0,5), 3 000 parties par profil :
+
+| Profil | Avant (0.70) | Après (0.71) | Écart | Note 5 avant | Note 5 après | Conquis | Convaincus | Déçus |
+|---|---|---|---|---|---|---|---|---|
+| Les fonceurs | 1 317 | 1 445 | +10 % | 0 % | 1 % | 32 % | 13 % | 55 % |
+| Les élèves sérieux | 3 369 | 3 537 | +5 % | 39 % | 54 % | 75 % | 10 % | 14 % |
+| Les perfectionnistes | 3 213 | 3 069 | −4 % | 48 % | 38 % | 31 % | 0 % | 69 % |
+| Le chef de projet débordé | 1 185 | 1 284 | +8 % | 1 % | 1 % | 31 % | 5 % | 64 % |
+| Les artistes | 2 196 | 2 322 | +6 % | 4 % | 9 % | 44 % | 12 % | 44 % |
+| L'équipe experte | 3 681 | 3 785 | +3 % | 62 % | 75 % | 81 % | 9 % | 10 % |
+
+**Ce qu'on apprend :**
+- **Le classement ne change pas.** Les perfectionnistes perdent un peu : ils livrent propre, mais peu. C'est la leçon voulue d'une Alpha.
+- **L'ancienne règle ne demandait rien à une équipe soigneuse** : elle n'avait aucun bug en ligne au cycle 4.
+- **Sans le bonus**, l'équipe experte finit à 5 dans 64 % des parties au lieu de 75 %, mais réparer un bug mineur avant la démo ne sert plus à rien. Bonus gardé.
+
+*Limite : les équipes du simulateur ne cherchent pas à atteindre 12 ; de vraies équipes, prévenues par Vera, le feront, mais elles joueront aussi plus lentement.* Réglage de `simuler.py` : `demo` (`None` = l'ancienne règle).
+
 ## Étude v26 : FB22 demande la difficulté (13 décembre 2026, GDD 0.69)
 
 **La question** : FB22 visait F16 (avec F01 en ligne) ; elle vise maintenant F08, et ne sort que si les boucliers (F03) sont en ligne, pas F08. Est-ce que cela change l'équilibre ? 3 000 parties par profil.

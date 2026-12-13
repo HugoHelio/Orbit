@@ -38,6 +38,9 @@
     const live = bloc(t("tableau.live"), "bloc-live");
     h("div", "publiees-liste", "", live).id = "liste-publiees";
     h("div", "bloc-aide", "", live).id = "aide-publiees";
+    const objectif = h("div", "objectif-demo", "", live);   // le cycle de la démo de Vera (GDD 0.71), seulement dans le jeu
+    objectif.id = "objectif-demo";
+    objectif.hidden = true;
 
     // Gamers et score côte à côte : le score = gamers × note.
     const rangee = h("div", "rangee", undefined, racine);
@@ -174,6 +177,20 @@
       t("tableau.live.aide").replace("{n}", liste.length).replace("{total}", Object.keys(S.fonctionnalites).length);
   }
 
+  // L'objectif des investisseurs au cycle 4 (GDD 0.71) : « Démo de Vera : 9 / 12 ». c : Moteur.contenuDemo(), ou null.
+  function afficherObjectif(c) {
+    const e = document.getElementById("objectif-demo");
+    e.hidden = !c;
+    if (!c) return;
+    const atteint = c.n >= c.vise && !c.crashs.length;
+    e.classList.toggle("atteint", atteint);
+    e.innerHTML = "";
+    h("span", "objectif-nom", t("tableau.demo"), e);
+    h("strong", "objectif-compte", (atteint ? "✓ " : "") + c.n + " / " + c.vise, e);
+    if (c.crashs.length) h("span", "objectif-crash", t("tableau.demo.crash").replace("{liste}", c.crashs.join(", ")), e);
+    e.title = t("tableau.demo.aide").replace("{vise}", c.vise);
+  }
+
   // versions : le nombre de versions publiées. Dès la 2e, le texte ne parle plus du MVP mais de la dernière version.
   function afficherMvp(publie, versions) {
     document.getElementById("bloc-mvp").classList.toggle("publie", publie);
@@ -210,6 +227,6 @@
 
   window.TableauDeBord = {
     init, afficherGamers, afficherScore, afficherNote, afficherTokens, afficherHeures,
-    afficherMvp, afficherPubliees, afficherBoucles, afficherTemps
+    afficherMvp, afficherPubliees, afficherObjectif, afficherBoucles, afficherTemps
   };
 })();

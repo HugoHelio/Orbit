@@ -95,6 +95,10 @@ REGLES = dict(
     # ticket correctif ; à la Release, s'il reste un bug en ligne, la note baisse de 0,5 (une seule fois).
     # False = la 0.62 : 0,5 de plus par bug publié au cycle 4 sur un Must.
     demo_vera=True,
+    # GDD 0.71 (étude v27) : à la Release du cycle 4, les investisseurs veulent ce nombre de fonctionnalités en ligne,
+    # sans crash. Raté (ou pas de MVP) : malus ; réussi sans aucun bug : bonus ; avec un bug mineur : rien.
+    # None = la 0.63 : s'il reste un bug en ligne, −0,5.
+    demo=dict(fonctionnalites=12, bonus=0.5, malus=0.5),
     # Étude v23 (la Beta) : au dernier cycle, un ticket « Peaufiner » sur une fonctionnalité en ligne : 1 effort de son
     # responsable (jamais PIX), une seule fois par fonctionnalité ; ses problèmes sont réparés et elle gagne des gamers.
     # etoiles : le gain (1 = 25 gamers) ; toujours=False : pas de gain si un problème a été réparé. None = pas de règle.
@@ -557,8 +561,18 @@ class Partie:
                         self.note -= 1.0 if c == 5 else 0.5
                     if c == 4 and f["must"] and not R.get("demo_vera"):
                         self.note -= 0.5
-        if c == 4 and R.get("demo_vera") and any(self.bug_en_ligne(f) for f in self.f.values()):
-            self.note -= 0.5; self.log["demo_ratee"] += 1
+        if c == 4 and R.get("demo_vera"):
+            en_ligne = [f for f in self.f.values() if f["rel"]]
+            propres = [f for f in en_ligne if not any(b["c"] == "bugB" for b in f["blocks"])]
+            bug = any(self.bug_en_ligne(f) for f in en_ligne)
+            demo = R.get("demo")
+            if not demo:
+                rate = bug
+                self.note -= 0.5 if rate else 0
+            else:
+                rate = len(propres) < demo["fonctionnalites"] or len(propres) < len(en_ligne) or not self.jouable()
+                self.note += -demo["malus"] if rate else 0 if bug else demo["bonus"]
+            self.log["demo_ratee"] += rate; self.log["demo_conquis"] += not rate and not bug
         if c == 5:
             en_ligne = sum(self.bug_en_ligne(f) for f in self.f.values())
             self.log["bugs_festival"] += en_ligne

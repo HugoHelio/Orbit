@@ -4,7 +4,7 @@
 
 ## Où on en est (pour reprendre une session, y compris avec Claude Code)
 
-- **Fait :** GDD jusqu'à la 0.67, cartes, règles sur une page, simulateur (étude v25) ; **la démo animée** (`game/plateau/index.html`, 69 moments) et **la démo courte** (`index.html?demo=courte`, environ 3 min) ; **le moteur de règles** et ses tests (17 347 vérifications) ; **le jeu, cycles 1 à 5** (`game/plateau/jeu.html`), avec une licence simulée à la fin du cycle 2 ; **la build jouable** de Star Squadron, qui suit les choix de l'équipe à chaque version (19 fonctionnalités sur 20).
+- **Fait :** GDD jusqu'à la 0.71, cartes, règles sur une page, simulateur (étude v27) ; **la démo animée** (`game/plateau/index.html`, 69 moments) et **la démo courte** (`index.html?demo=courte`, environ 3 min) ; **le moteur de règles** et ses tests (19 097 vérifications) ; **le jeu, cycles 1 à 5** (`game/plateau/jeu.html`), avec une licence simulée à la fin du cycle 2 ; **la build jouable** de Star Squadron, qui suit les choix de l'équipe à chaque version (19 fonctionnalités sur 20).
 - **En cours : la revue complète des cycles 1 à 5 par l'utilisateur.** Les retours sont numérotés dans `docs/jeu/spec-jeu-n1.md` (section 5).
 - **Ensuite :** le débrief (score, indicateurs de flux).
 - **Puis :** la partie test avec 2 ou 3 proches (étape 4), le vrai code de licence (étape 5), la mise en ligne sur orbit.helioso.com et la page de présentation (étape 6).
