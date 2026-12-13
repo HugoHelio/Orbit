@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Helioso Orbit · Essais</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .essais { display: grid; gap: 14px; justify-items: center; }
+    .essais-rangee { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .essais h2 { margin: 18px 0 0; font-size: 18px; }
+    .essais p { margin: 0; }
+  </style>
+</head>
+<!-- Une page de travail, pas une page du jeu : des raccourcis pour essayer un passage sans tout rejouer (js/essais.js). -->
+<body class="page-credits">
+  <main class="credits essais">
+    <h1 class="credits-titre titre-police">Essais</h1>
+    <h2>Commencer une partie au début du cycle…</h2>
+    <div class="essais-rangee">
+      <button class="couche-bouton" data-cycle="2">Cycle 2</button>
+      <button class="couche-bouton" data-cycle="3">Cycle 3</button>
+      <button class="couche-bouton" data-cycle="4">Cycle 4</button>
+      <button class="couche-bouton" data-cycle="5">Cycle 5</button>
+    </div>
+    <p>Une équipe automatique joue les cycles d'avant. Votre vraie partie n'est pas effacée.</p>
+    <h2>Voir aussi</h2>
+    <div class="essais-rangee">
+      <a class="couche-bouton" href="jeu.html?essai=1">Reprendre la partie d'essai</a>
+      <a class="couche-bouton" href="jeu.html">Reprendre la vraie partie</a>
+      <a class="couche-bouton" href="../spaceplan-builds/essai-visuels.html">Les vaisseaux et les aliens</a>
+    </div>
+  </main>
+  <script src="js/scenario-studio.js"></script>
+  <script src="js/moteur.js"></script>
+  <script src="js/essais.js"></script>
+</body>
+</html>

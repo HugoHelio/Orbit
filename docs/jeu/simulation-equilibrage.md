@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v28 : F21 et ARTY (13 décembre 2026, GDD 0.73)
+
+F21 « Plusieurs types d'aliens » (2 efforts, +75 gamers) devient une idée de gamer, révélée par FB17. Au cycle 5, ARTY arrive avec 4 tokens : deux visuels à 2 tokens et 1 heure du designer, une série sur quatre à refaire pour 1 token, +50 gamers chacun (`arty` et `sans` dans `simuler.py`). 3 000 parties par profil, même graine, l'équipe peaufine au cycle 5 et écoute les gamers (`beta="ecoute"`).
+
+| Profil | 0.72 | Avec F21 | Avec F21 et ARTY | Écart total | Visuels publiés (sur 2) |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 623 | 1 639 | 1 733 | +7 % | 1,6 |
+| Les élèves sérieux | 4 028 | 4 094 | 4 262 | +6 % | 1,7 |
+| Les perfectionnistes | 3 353 | 3 399 | 3 616 | +8 % | 1,9 |
+| Le chef de projet débordé | 1 461 | 1 470 | 1 562 | +7 % | 1,7 |
+| Les artistes | 2 518 | 2 570 | 2 715 | +8 % | 1,7 |
+| L'équipe experte | 4 328 | 4 360 | 4 580 | +6 % | 1,9 |
+
+**Classement inchangé.** Une équipe qui n'ajoute que des fonctionnalités au cycle 5 gagne un peu plus (+9 à +16 %). La démo de Vera (12 fonctionnalités au cycle 4) est réussie aussi souvent qu'avant : F21 ne la rend pas plus facile. **À surveiller :** presque toutes les équipes simulées prennent les deux visuels ; si de vraies équipes font toutes ce choix sans hésiter, baisser le gain ou monter le coût.
+
 ## Étude v27 : l'Alpha demande 12 fonctionnalités (13 décembre 2026, GDD 0.71)
 
 **La question** : au cycle 4, combien de fonctionnalités en ligne les investisseurs de Vera doivent-ils attendre, et avec quelles conséquences ?

@@ -60,7 +60,8 @@
   // il faut relâcher Espace pour tirer à nouveau, comme dans les builds suivantes de SpacePlan.
   const tirRegle = liste("regle").includes("FB03");
   // Les visuels finals dessinés par ARTY au cycle 5 (index.html?art=vaisseaux,aliens) : voir « Les dessins ».
-  const visuels = new Set(liste("art"));
+  // « vaisseaux:1 » : la proposition choisie par le designer (0, 1 ou 2), c'est-à-dire sa palette (a, b ou c : S.visuels).
+  const visuels = new Map(liste("art").map((x) => x.split(":")).map(([quoi, choix]) => [quoi, S.visuels.propositions[+choix || 0] || "a"]));
   const actives = new Set(publiees.filter((f) => SAIT.includes(f)));
   const avec = (f) => actives.has(f);
   const fun = (f) => avec(f) && !pasFun.has(f);      // la fonctionnalité est là, et elle est fun
@@ -92,9 +93,9 @@
   // Tous viennent des builds de SpacePlan. Les aliens : le classique, les Impériaux, les Golgoths, en vert, orange, rose.
   const IMG = "../assets/img/";
   const DESSINS_VAISSEAUX = {
-    eclaireur: { design: "spaceship002", final: "spaceship01" },
-    chasseur: { design: "spaceship000", final: "spaceship00" },
-    croiseur: { design: "spaceship001", final: "spaceship04" }
+    eclaireur: "spaceship002",        // le design de Sam ; les finals d'ARTY : assets/img/arty/
+    chasseur: "spaceship000",
+    croiseur: "spaceship001"
   };
   const TYPES_ALIENS = ["classique", "imperiaux", "golgoths"];      // shape00, shape01, shape02
   const COULEURS_ALIENS = ["rgb(4, 236, 62)", "#ff6a1f", "#ff22b8"]; // SP00, SP01, SP02 (pour les éclats des explosions)
@@ -105,12 +106,12 @@
   }
   const prete = (img) => img && (img.naturalWidth || img.width) > 0;
   function dessinVaisseau(m) {
-    const etape = visuels.has("vaisseaux") ? "final" : avec("F01") ? "design" : null;
-    return etape && dessin("spaceships/" + DESSINS_VAISSEAUX[m][etape] + ".png");
+    if (visuels.has("vaisseaux")) return dessin(`arty/vaisseau-${visuels.get("vaisseaux")}-${m}.png`);
+    return avec("F01") ? dessin("spaceships/" + DESSINS_VAISSEAUX[m] + ".png") : null;
   }
   function dessinAlien(type, couleur) {
-    const etape = visuels.has("aliens") ? "invader" : avec("F21") ? "invaderdesign" : null;
-    return etape && dessin("invaders/" + etape + "-SP0" + couleur + "-shape0" + type + ".png");
+    if (visuels.has("aliens")) return dessin(`arty/alien-${visuels.get("aliens")}-${type}-${couleur}.png`);
+    return avec("F21") ? dessin("invaders/invaderdesign-SP0" + couleur + "-shape0" + type + ".png") : null;
   }
   // F04 : l'alien bonus est le même dessin, en doré (on garde ses ombres et sa transparence).
   const dores = new Map();
@@ -259,8 +260,9 @@
       this.dore = dore;                     // F04 : l'alien bonus
       this.radius = rayon;
       this.points = points;
-      this.image = dessinAlien(type, dore ? 0 : teinte);      // le doré se peint sur le modèle vert, le plus clair
-      this.couleur = dore ? ART.alienDore : COULEURS_ALIENS[teinte];     // ses éclats quand il explose (F17)
+      this.image = dessinAlien(type, dore ? 0 : teinte);      // le doré se peint sur la première couleur, la plus claire
+      const couleurs = S.visuels.couleursAliens[visuels.get("aliens")] || COULEURS_ALIENS;
+      this.couleur = dore ? ART.alienDore : couleurs[teinte];     // ses éclats quand il explose (F17)
     }
     draw() {
       if (prete(this.image)) {

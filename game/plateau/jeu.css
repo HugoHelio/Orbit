@@ -223,6 +223,7 @@
   flex: none; padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 800;
   background: var(--accent); color: var(--sur-accent);
 }
+.jeu-compacte.visuel .jeu-compacte-id, .jeu-ticket.visuel .aig-ticket-id { background: var(--arty); color: var(--sur-arty); }
 .jeu-compacte.peaufine .jeu-compacte-id, .jeu-ticket.peaufine .aig-ticket-id { background: var(--fun); color: var(--sur-fun); }
 .jeu-compacte.gamer .jeu-compacte-id { background: var(--sun); color: var(--ink); }
 .jeu-compacte-nom { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -317,6 +318,8 @@
 }
 .jeu-choix:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--line); }
 .jeu-choix-pix { border-color: var(--agent); }
+.jeu-choix-arty { border-color: var(--arty); }
+.jeu-choix-arty:hover:not(:disabled) { background: var(--arty); color: var(--sur-arty); }
 .jeu-choix-resp { border-color: var(--sun); }
 .jeu-choix-prompt { border-color: var(--accent); }
 .jeu-choix-fun { border-color: var(--fun); }
@@ -361,6 +364,7 @@
 .jeu-suivant-aide { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); text-align: center; }
 .jeu-suivant .jeu-suivant-bouton { margin: 0; padding: 12px 18px; font-size: 16px; border-radius: 14px; }
 .jeu-suivant .jeu-suivant-bouton.fun { background: var(--fun); color: var(--sur-fun); }
+.jeu-suivant .jeu-suivant-bouton.arty { background: var(--arty); color: var(--sur-arty); }
 .jeu-suivant .jeu-suivant-bouton.resp { background: var(--sun); color: var(--ink); }
 .jeu-suivant .jeu-suivant-bouton.feedback { background: var(--feedback); color: var(--sur-feedback); }
 .jeu-ticket.feedback { border-color: var(--feedback); }
@@ -427,6 +431,13 @@
 .jeu-fiche-ligne.probleme { box-shadow: inset 4px 0 0 var(--danger); }
 .jeu-fiche-ligne.ok { box-shadow: inset 4px 0 0 var(--accent); }
 .jeu-fiche-visage { width: 38px; height: 38px; border-radius: 50%; flex: none; background: var(--surface); object-fit: cover; }
+.aiguillage.jeu-fiche:has(.jeu-fiche-portrait) { max-width: 520px; }
+/* La présentation d'un agent : son portrait en grand (ARTY, au cycle 5). */
+.jeu-fiche-portrait {
+  display: block; width: 170px; height: 170px; margin: 4px auto 8px; border-radius: 50%; object-fit: cover;
+  border: 5px solid var(--arty); background: var(--surface-2); animation: jeu-portrait 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes jeu-portrait { from { transform: scale(0.2); } to { transform: scale(1); } }
 .jeu-fiche-marque {
   flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   font-weight: 900; font-size: 14px; background: var(--accent); color: var(--sur-accent);
@@ -435,6 +446,21 @@
 .jeu-fiche-texte { display: flex; flex-direction: column; gap: 1px; font-size: 13.5px; line-height: 1.35; }
 .jeu-fiche-texte strong { font-size: 15px; }
 .jeu-fiche-pied { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--text-muted); }
+/* Les propositions d'ARTY (GDD 0.73) : trois séries de dessins, sur le fond noir du jeu ; un clic en choisit une. */
+.arty-fiche .aig-question { margin: 0 0 8px 50px; }
+.arty-propositions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.arty-proposition {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; cursor: pointer;
+  border: 3px solid var(--line-soft); background: var(--surface-2); color: var(--text); font: inherit;
+}
+.arty-proposition:hover:not(:disabled), .arty-proposition:focus-visible { border-color: var(--arty); }
+.arty-proposition:disabled { cursor: default; }
+.arty-images { width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 8px; border-radius: 10px; background: var(--ecran-fond); }
+.arty-images img { width: 28%; }
+/* Hors style : lisse et brillant, alors que le jeu est en pixels. */
+.hors-style .arty-images img { filter: blur(2.5px) saturate(1.6) brightness(1.15) drop-shadow(0 0 9px var(--agent)); }
+.arty-choisir { padding: 8px 14px; border-radius: 10px; background: var(--arty); color: var(--sur-arty); font-weight: 800; font-size: 14px; }
+.arty-pied { display: flex; gap: 12px; justify-content: center; align-items: center; }
 /* La boucle en petit schéma : trois étapes reliées par des flèches. */
 .jeu-boucle { display: flex; align-items: stretch; gap: 6px; }
 .jeu-boucle-etape {
@@ -506,7 +532,9 @@
   .mode-jeu .note-etoile { width: 15px; height: 15px; }
   .mode-jeu .heures-visage { width: 20px; height: 20px; }
   .mode-jeu .heure { width: 11px; height: 11px; }
-  .mode-jeu .tokens-grille { grid-template-columns: repeat(15, 9px); gap: 3px; }
+  .mode-jeu .tokens-grille { grid-template-columns: repeat(17, 8px); gap: 3px; }
+  .mode-jeu .tableau-entete { flex-wrap: nowrap; gap: 5px; }
+  .mode-jeu .tableau-entete > * { white-space: nowrap; font-size: 9.5px; letter-spacing: 0.04em; padding-left: 7px; padding-right: 7px; }
 
   /* La barre du bas */
   .mode-jeu .barre-lecture { padding-top: 6px; padding-bottom: 6px; }

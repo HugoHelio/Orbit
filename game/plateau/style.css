@@ -23,6 +23,8 @@
   --sur-fun: #FFFFFF;
   --feedback: #0AE2EA;          /* la carte Feedback : le cyan de la palette */
   --sur-feedback: #0D2329;
+  --arty: #F472B6;              /* ARTY et ses visuels (GDD 0.73) */
+  --sur-arty: #0D2329;
   --queue: #F26B5B;
 
   /* Dérivées */
@@ -66,6 +68,8 @@
   --sur-fun: #0A1114;
   --feedback: #0AE2EA;
   --sur-feedback: #0D2329;
+  --arty: #F472B6;
+  --sur-arty: #0D2329;
   --queue: #FBAB00;
 
   --ink: #0D2329;
@@ -726,6 +730,9 @@ html, body {
   transition: opacity 0.3s, background-color 0.3s;
 }
 .token.depense { background: var(--line-soft); opacity: 0.6; }
+.bloc-tokens.bientot .token:not(.depense) { background: var(--sun); }
+.bloc-tokens.vide { outline: 2px solid var(--danger); outline-offset: -2px; }
+.bloc-tokens.vide .bloc-aide { color: var(--danger); font-weight: 800; }
 
 .heures-ligne { display: flex; align-items: center; gap: 8px; margin: 1px 0; }
 .heures-visage {
@@ -948,6 +955,9 @@ html, body {
 .plateau .tuile-talon.correctif ~ .tuile-id, .plateau .tuile-talon.correctif ~ .tuile-lettre,
 .plateau .ticket-talon.correctif ~ .ticket-id, .plateau .ticket-talon.correctif ~ .tuile-lettre { fill: var(--sur-danger); }
 /* Le ticket « Peaufiner » (la Beta, GDD 0.64) : talon violet, la couleur du fun. */
+.tuile-talon.visuel, .ticket-talon.visuel { fill: var(--arty); }
+.plateau .tuile-talon.visuel ~ .tuile-id, .plateau .tuile-talon.visuel ~ .tuile-lettre,
+.plateau .ticket-talon.visuel ~ .ticket-id, .plateau .ticket-talon.visuel ~ .tuile-lettre { fill: var(--sur-arty); }
 .tuile-talon.peaufine, .ticket-talon.peaufine { fill: var(--fun); }
 .plateau .tuile-talon.peaufine ~ .tuile-id, .plateau .tuile-talon.peaufine ~ .tuile-lettre,
 .plateau .ticket-talon.peaufine ~ .ticket-id, .plateau .ticket-talon.peaufine ~ .tuile-lettre { fill: var(--sur-fun); }

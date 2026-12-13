@@ -43,6 +43,7 @@
 | `--fun` (la carte Fun, GDD 0.35) | `#8B5CF6` | `#A78BFA` |
 | `--fun-text` (texte violet lisible) | `#6D28D9` | `#C4B5FD` |
 | `--feedback` (la carte Feedback) | `#0AE2EA` | `#0AE2EA` |
+| `--arty` (ARTY et ses visuels, texte `--sur-arty` `#0D2329`) | `#F472B6` | `#F472B6` |
 | `--queue` (files d'attente) | `#F26B5B` | `#FBAB00` |
 
 **Contraste :** sur fond clair, ne jamais écrire en sarcelle `#23C2AA` ou en ambre `#FBAB00` (trop pâles) : utiliser `--accent-text` et `--sun-text`.

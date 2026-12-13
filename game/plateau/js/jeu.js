@@ -12,8 +12,9 @@
   const S = window.SCENARIO;
   const R = S.regles;
   const MEMOIRE = "helioso-orbit-plateau";   // les préférences (thème, son, langue), communes avec la démo
-  const PARTIE = "helioso-orbit-partie";     // la partie en cours
   const url = new URLSearchParams(location.search);
+  // La partie en cours. Une partie d'essai (essais.html, jeu.html?essai=1) a sa propre place : elle n'efface pas la vraie.
+  const PARTIE = "helioso-orbit-" + (url.get("essai") ? "essai" : "partie");
 
   // --- Préférences et textes -----------------------------------------------------------
 
@@ -89,9 +90,9 @@
       f: tk.id,
       heures: res && res.parTicket[tk.id],
       station: tk.station,
-      par: tk.par === "pix" ? "pix" : "humain",
+      par: tk.par === "pix" || tk.par === "arty" ? tk.par : "humain",
       // Un effort corrigé prend la couleur de celui qui l'a refait : PIX ou le responsable (ambre).
-      efforts: tk.efforts.map((e) => e.refaitPar || (e.qui === "pix" && !e.corrigee ? "pix" : "humain")),
+      efforts: tk.efforts.map((e) => e.refaitPar || (e.qui === "arty" ? "arty" : e.qui === "pix" && !e.corrigee ? "pix" : "humain")),
       cartesTest: tk.efforts.map((e, i) => ({ e, i })).filter((x) => x.e.carte && !x.e.corrigee)
         .map((x) => ({ id: x.e.carte, revelee: x.e.connue, testee: x.e.verifiee, effort: x.i })),
       carteFun: tk.fun && !tk.fun.corrigee ? { id: tk.fun.carte, revelee: tk.fun.connue } : null
@@ -132,11 +133,12 @@
     const ordre = etat.journal.filter((j) => j.a === "assigner" && j.c === etat.cycle).map((j) => j.ticket);
     const libres = Object.assign({}, etat.heures);
     Object.values(etat.tickets)
-      .filter((tk) => tk.par === "resp" && tk.station === "build" && tk.id !== sauf && !Moteur.fini(tk))
+      .filter((tk) => (tk.par === "resp" || tk.par === "arty") && tk.station === "build" && tk.id !== sauf && !Moteur.fini(tk))
       .sort((a, b) => ordre.lastIndexOf(a.id) - ordre.lastIndexOf(b.id))
       .forEach((tk) => {
         const role = respDe(tk.id);
-        const n = (tk.total - tk.efforts.length) * R.effortHumain;
+        // Un visuel d'ARTY réserve l'heure du designer, pour choisir une proposition (GDD 0.73).
+        const n = tk.par === "arty" ? 1 : (tk.total - tk.efforts.length) * R.effortHumain;
         const ok = Math.max(0, Math.min(n, libres[role]));
         libres[role] -= ok;
         res.total[role] += ok;
@@ -200,7 +202,8 @@
     // Les agents : PIX travaille au Build, SCAN au Test (dès le cycle 1, GDD 0.40).
     Plateau.activerAgent("pix", etat.temps === "build");
     Plateau.activerAgent("scan", etat.temps === "test");
-    document.querySelectorAll('[data-partie="arty"]').forEach((e) => e.classList.add("partie-cachee"));
+    document.querySelectorAll('[data-partie="arty"]').forEach((e) => e.classList.toggle("partie-cachee", !etat.arty));
+    Plateau.activerAgent("arty", etat.temps === "build" && !!etat.arty);
     // Au cycle 1, le Test est allégé : pas encore de paquet Contrôle Qualité développeurs, ni Événement, ni Feedback.
     document.querySelectorAll(".partie-cachee[data-partie^='pioche-']").forEach((e) => e.classList.remove("partie-cachee"));
     if (etat.cycle < R.paquetDeveloppeursDesLeCycle) {
@@ -223,7 +226,7 @@
     TableauDeBord.afficherNote(etat.note, noteVisible());
     TableauDeBord.afficherScore(etat.score);
     TableauDeBord.afficherHeures(Plateau.jetons());
-    TableauDeBord.afficherTokens(etat.tokens);
+    TableauDeBord.afficherTokens(etat.tokens, R.tokens + (etat.arty ? R.arty.tokens : 0));
     TableauDeBord.afficherMvp(Moteur.mvp(etat), etat.versions);
     majAppelZoneAction();
     const signalees = {};
@@ -263,6 +266,7 @@
     sauver();
     try { await animer(effets); } catch (err) { console.warn("animation", err); }
     dessiner();
+    try { await alerteTokens(); } catch (err) { console.warn("tokens", err); }
     PanneauJeu.verrouiller(false);
     occupe = false;
     apresAction(nom, effets);
@@ -308,7 +312,7 @@
       if (e.type === "heures") {
         // Coder au Build : les heures partent du ticket, où elles étaient réservées.
         const suivant = effets[k + 1];
-        const code = e.station === "build" && suivant && suivant.type === "effort" && suivant.qui !== "pix" ? suivant.ticket : null;
+        const code = e.station === "build" && suivant && ((suivant.type === "effort" && suivant.qui !== "pix") || suivant.type === "visuelChoisi") ? suivant.ticket : null;
         for (let i = 0; i < e.n; i++) {
           if (!(code && await heureReserveeVersBuild(e.role, code))) await Anim.envolerHeure(e.role, e.station);
         }
@@ -333,7 +337,7 @@
         if (!Plateau.ticket(e.ticket)) continue;
         await Pioches.volerDos("fun", Plateau.elementPioche("fun"), Plateau.elementTicket(e.ticket));
       } else if (e.type === "tokens") {
-        TableauDeBord.afficherTokens(etat.tokens);
+        TableauDeBord.afficherTokens(etat.tokens, R.tokens + (etat.arty ? R.arty.tokens : 0));
       } else if (e.type === "temps") {
         // Le titre du temps change tout de suite (PIX se met au travail dès l'entrée du Build).
         TableauDeBord.afficherTemps(document.getElementById("temps"), e.cycle, e.temps);
@@ -348,8 +352,13 @@
         if (Plateau.elementTuile(e.f)) await Anim.volerTuile(e.f, zone, index);
       } else if (e.type === "assigner") {
         if (Plateau.elementTuile(e.ticket)) await Anim.volerTuile(e.ticket, "cycle", 0, e.station);
-        if (e.par === "resp") await reserverHeures(e.ticket);
+        if (e.par !== "pix") await reserverHeures(e.ticket);
         await prevenirVersionLongue(true);
+      } else if (e.type === "serie") {
+        // ARTY dessine ses propositions (GDD 0.73) ; le designer les regarde ensuite, avec le gros bouton du bas.
+        const arreter = Anim.travailler("arty", e.ticket);
+        await Anim.pause(1200);
+        arreter();
       } else if (e.type === "verifier") {
         await montrerVerification(e);
       } else if (e.type === "version") {
@@ -495,6 +504,36 @@
     });
   }
 
+  // Retour du 13 déc. : quand le dernier token part, on le dit en grand (SCAN grisé passait pour un bug), avec ce que
+  // l'équipe peut encore faire. Une fois par épuisement : des tokens qui reviennent (ARTY, cycle 5) réarment l'alerte.
+  function plusDeTokens() { return etat.tokens < Moteur.regle(etat, "coutAgent"); }
+  async function alerteTokens() {
+    if (!plusDeTokens()) { etat.ecran.vus = (etat.ecran.vus || []).filter((x) => x !== "tokens.vides"); return; }
+    if (!["planning", "build", "test"].includes(etat.temps) || dejaVu("tokens.vides")) return;
+    await fiche({
+      icone: "!", titre: t("jeu.ex.tokens.titre"),
+      blocs: [{ lignes: [
+        { image: "scan-portrait.png", genre: "probleme", titre: t("jeu.ex.tokens.agents"), texte: t("jeu.ex.tokens.agents.texte") },
+        { image: "max-portrait.png", genre: "ok", titre: t2("jeu.ex.tokens.review", { nom: NOM("programmeur") }), texte: t("jeu.ex.tokens.review.texte") },
+        { image: "sam-portrait.png", genre: "ok", titre: t("jeu.ex.tokens.corriger"), texte: t("jeu.ex.tokens.corriger.texte") }
+      ] }]
+    });
+  }
+
+  // ARTY arrive au cycle 5 : K6 le présente, son portrait en grand, juste avant le lancement du chrono.
+  async function presenterArty() {
+    occupe = true;
+    document.getElementById("jeu-depart").hidden = true;
+    PanneauJeu.attendre(null);
+    try {
+      await fiche({
+        icone: "★", titre: t("jeu.ex.arty.titre"), portrait: "arty-portrait.png",
+        blocs: [{ lignes: [{ titre: t("jeu.ex.arty.texte") }, { titre: t2("jeu.ex.arty.choix", { nom: NOM("designer") }) }, { titre: t2("jeu.ex.arty.tokens", { n: R.arty.tokens }) }] }]
+      });
+    } catch (err) { console.warn("arty", err); }
+    occupe = false;
+  }
+
   // Une carte cachée sous un ticket, montrée en grand, face cachée, avec ce qu'elle veut dire.
   async function expliquerCarte(carte, ticket, cle) {
     const f = Plateau.idBase(ticket);
@@ -522,6 +561,11 @@
     const icone = h("span", "aig-icone", o.icone || "?", entete);
     if (o.iconeHTML) icone.innerHTML = o.iconeHTML;
     h("span", "aig-titre", o.titre, entete);
+    if (o.portrait) {
+      const grand = h("img", "jeu-fiche-portrait pixel", undefined, panneau);
+      grand.src = "../../assets/personnages/" + o.portrait;
+      grand.alt = "";
+    }
     if (o.question) h("div", "aig-question", o.question, panneau);
     (o.blocs || []).forEach((b) => {
       if (b.sous) h("div", "jeu-fiche-sous", b.sous, panneau);
@@ -743,7 +787,7 @@
       titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t(d.decouvert ? "jeu.ex.crash" : "jeu.resultat." + d.resultat).replace(/\s*!$/, "") }),
       texte: [guillemets(Pioches.phrase(d.carte, d.f)), t((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat)].filter(Boolean).join(" ")
     });
-    const fBons = [...new Set(r.publies.filter((p) => !p.peaufine).map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
+    const fBons = [...new Set(r.publies.filter((p) => !p.peaufine && !p.visuel).map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
     // « Ce que vous n'aviez pas vérifié était bon » : seulement si les gamers ont retourné des cartes.
     if (fBons.length && r.decouvertes.length) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.gamers.bons", { liste: fBons.join(", ") }), texte: t("jeu.ex.gamers.bons.texte") });
     if (r.publies.length && !r.decouvertes.length && !problemes.length) lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.gamers.rien"), texte: t("jeu.ex.gamers.rien.texte") });
@@ -756,6 +800,9 @@
     }
     const peaufinees = r.publies.filter((p) => p.peaufine).map((p) => p.f);
     if (peaufinees.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.peaufinees", { liste: peaufinees.join(", ") }), texte: t2("jeu.ex.peaufinees.texte", { gamers: gainPeaufiner() }) });
+    // Les visuels d'ARTY, choisis par le designer (GDD 0.73).
+    const visuels = r.publies.filter((p) => p.visuel);
+    if (visuels.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.visuels", { liste: visuels.map((p) => Plateau.nomF(p.ticket)).join(", ") }), texte: t2("jeu.ex.visuels.texte", { gamers: gainVisuel() }) });
     // Retour du 11 déc. : la note ne monte que quand on livre ce que les gamers ont demandé (une carte Feedback
     // livrée) ; de nouvelles fonctionnalités apportent des gamers, pas de note. La fiche le dit quand la note ne
     // bouge pas (sans problème publié : sinon, les problèmes listés au-dessus parlent déjà), ou quand elle monte.
@@ -819,7 +866,10 @@
       page: "../spaceplan-builds/1-mvp/index.html?f=" + extra.join(",") + "&pasfun=" + pasfun.join(",")
         + "&neuf=" + extra.filter((f) => nouvelles.includes(f)).join(",")
         // Les cartes Feedback réglées par un correctif (FB03 : le tir continu, GDD 0.66).
-        + "&regle=" + enLigne.flatMap((f) => etat.fonct[f].live.reglees || []).join(","),
+        + "&regle=" + enLigne.flatMap((f) => etat.fonct[f].live.reglees || []).join(",")
+        // Les visuels d'ARTY en ligne, avec la proposition choisie (GDD 0.73) : « vaisseaux:1 ».
+        + "&art=" + Object.entries(R.arty.visuels).filter(([, f]) => (etat.fonct[f].live || {}).visuel)
+          .map(([quoi, f]) => quoi + ":" + etat.fonct[f].live.visuel.choix).join(","),
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [],
       textes: etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
       valeurs: { n: etat.cycle }, retour: "jeu.build.retour",
@@ -889,6 +939,9 @@
     }
     if (etat.cycle === 1) return "jeu.k6.c1." + etat.temps;
     if (etat.temps === "brief" && triDuCycle() && !auTri()) return "jeu.k6.brief.choix";
+    // Les visuels d'ARTY (cycle 5) : K6 n'en parle que si l'équipe en a demandé un.
+    if (etat.temps === "planning" && etat.backlog.some((id) => etat.tickets[id].visuel)) return "jeu.k6.arty.planning";
+    if (etat.temps === "build" && visuelsAChoisir().length) return "jeu.k6.arty.build";
     // Au Test du cycle 2, K6 ne parle des cartes Qualité des développeurs que s'ils ont codé.
     const codeHumain = ticketsEnRoute().some((tk) => tk.efforts.some((x) => x.carte && x.qui !== "pix"));
     if (etat.cycle === 2 && etat.temps === "test" && !codeHumain) return "jeu.k6.test";
@@ -948,7 +1001,7 @@
     const def = Plateau.def(tk.id || tk);
     const id = tk.id || tk;
     return {
-      id: Plateau.idBase(id), nom: Plateau.nomF(id), correctif: !!def.correctif, peaufine: !!def.peaufine, gamer: !!def.ideeGamer,
+      id: Plateau.idBase(id), nom: Plateau.nomF(id), correctif: !!def.correctif, peaufine: !!def.peaufine, visuel: !!def.visuel, gamer: !!def.ideeGamer,
       detail: detail !== undefined ? detail : t2("jeu.detail.taille", { efforts: def.efforts, gamers: def.etoiles * R.gamersParEtoile, lettre: t("role." + def.resp + ".court") }),
       boutons
     };
@@ -957,7 +1010,7 @@
   function ligneCompacte(id) {
     const d = Plateau.def(id);
     return {
-      id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, peaufine: !!d.peaufine, gamers: d.etoiles * R.gamersParEtoile, efforts: d.efforts,
+      id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, peaufine: !!d.peaufine, visuel: !!d.visuel, gamers: d.etoiles * R.gamersParEtoile, efforts: d.efforts,
       titreValeur: d.etoiles ? t2("jeu.detail.valeur", { gamers: d.etoiles * R.gamersParEtoile }) : "",
       titreEfforts: t2("jeu.detail.efforts", { n: d.efforts }), lettre: t("role." + d.resp + ".court")
     };
@@ -986,6 +1039,91 @@
         });
       })
     }];
+  }
+
+  // --- ARTY, l'agent artiste (GDD 0.73) : les visuels définitifs, au cycle 5 ---
+  function gainVisuel() { return R.arty.etoiles * R.gamersParEtoile; }
+  function visuelsPossibles() {
+    return Object.keys(R.arty.visuels).filter((quoi) => [null, "raison.backlogPlein"].includes(Moteur.raison(etat, "visuel", { quoi })));
+  }
+  function sectionVisuels() {
+    const liste = visuelsPossibles();
+    if (!liste.length) return [];
+    return [{
+      titre: t2("jeu.section.visuels", { n: liste.length }), compacte: true,
+      note: t2("jeu.note.visuels", { gamers: gainVisuel(), n: R.arty.propositions, nom: NOM("designer") }),
+      lignes: liste.map((quoi) => {
+        const r = peut("visuel", { quoi }), action = () => agir("visuel", { quoi });
+        return Object.assign(ligneCompacte(R.arty.visuels[quoi] + "-v"), { action, raison: r,
+          boutons: [{ texte: t("jeu.b.auBacklog"), titre: t("jeu.b.auBacklog.titre"), genre: "backlog", raison: r, action }] });
+      })
+    }];
+  }
+  function visuelsAChoisir() { return Object.values(etat.tickets).filter((tk) => tk.serie && !Moteur.fini(tk)); }
+  // Le designer peut-il avancer sur ce visuel (choisir, ou demander une autre série) ?
+  function raisonVisuel(tk) {
+    if (etat.heures.designer < 1) return t("raison.plusDHeure.designer");
+    return tk.serie.horsStyle ? peut("refaireVisuel", { ticket: tk.id }) : null;
+  }
+
+  // Les propositions d'ARTY en grand : trois séries de dessins ; le designer en choisit une, ou fait recommencer ARTY
+  // si elles sont hors style. Le chrono attend, comme pour toutes les fiches. Rend l'action choisie, ou null.
+  async function montrerPropositions(tk) {
+    const V = S.visuels, hors = tk.serie.horsStyle;
+    const couche = document.getElementById("couche-cartes");
+    const fond = h("div", "couche-fond aig-fond fiche-fond jeu-fiche-fond");
+    fond.style.cursor = "default";
+    couche.insertBefore(fond, couche.firstChild);
+    const panneau = h("div", "aiguillage jeu-fiche arty-fiche", undefined, fond);
+    const entete = h("div", "aig-entete", undefined, panneau);
+    const visage = h("img", "jeu-fiche-visage pixel", undefined, entete);
+    visage.src = "../../assets/personnages/arty-portrait.png";
+    visage.alt = "";
+    h("span", "aig-titre", t2("jeu.arty.titre." + tk.visuel, { n: R.arty.propositions }), entete);
+    h("div", "aig-question", t2(hors ? "jeu.arty.hors" : "jeu.arty.question", { nom: NOM("designer") }), panneau);
+    const rangee = h("div", "arty-propositions" + (hors ? " hors-style" : ""), undefined, panneau);
+    const fini = new Promise((ok) => {
+      for (let i = 0; i < R.arty.propositions; i++) {
+        const b = h("button", "arty-proposition", undefined, rangee);
+        b.disabled = hors;
+        h("strong", "", t2("jeu.arty.proposition", { lettre: "ABC"[i] }), b);
+        const images = h("div", "arty-images", undefined, b);
+        V[tk.visuel].forEach((chemin) => {
+          const img = h("img", "", undefined, images);
+          img.src = V.dossier + chemin.replace("{p}", V.propositions[i]);
+          img.alt = "";
+        });
+        if (!hors) {
+          h("span", "arty-choisir", t2("jeu.arty.choisir", { nom: NOM("designer") }), b);
+          b.addEventListener("click", () => ok({ nom: "choisirVisuel", args: { ticket: tk.id, choix: i } }));
+        }
+      }
+      const pied = h("div", "arty-pied", undefined, fond);
+      if (hors) {
+        const refaire = h("button", "couche-bouton bouton-continuer", t2("jeu.arty.refaire", { n: R.arty.refaire }), pied);
+        refaire.disabled = !!Moteur.raison(etat, "refaireVisuel", { ticket: tk.id });
+        refaire.addEventListener("click", () => ok({ nom: "refaireVisuel", args: { ticket: tk.id } }));
+      }
+      h("button", "couche-bouton secondaire", t("jeu.arty.plusTard"), pied).addEventListener("click", () => ok(null));
+    });
+    requestAnimationFrame(() => fond.classList.add("visible"));
+    const choix = await fini;
+    fond.classList.remove("visible");
+    await Anim.pause(250);
+    fond.remove();
+    return choix;
+  }
+  async function choisirVisuel(id) {
+    if (occupe || bloque()) return;
+    occupe = true;
+    PanneauJeu.verrouiller(true);
+    let choix = null;
+    try { choix = await montrerPropositions(etat.tickets[id]); } catch (err) { console.warn("arty", err); }
+    occupe = false;
+    PanneauJeu.verrouiller(false);
+    if (!choix) return;
+    await agir(choix.nom, choix.args);
+    if (choix.nom === "refaireVisuel") await choisirVisuel(id);   // la nouvelle série se regarde tout de suite
   }
 
   // Retour du 13 déc. : le Brief se joue en deux étapes quand des cartes Feedback attendent, comme le Planning et le
@@ -1048,7 +1186,7 @@
         ] });
       })
     });
-    sections.push(...sectionPeaufiner());
+    sections.push(...sectionVisuels(), ...sectionPeaufiner());
     return { titre: t(triDuCycle() ? "jeu.panneau.titre.brief.choix" : "jeu.panneau.titre.brief"), aide: t("jeu.panneau.aide.brief"), infos: infosEquipe(), sections };
   }
 
@@ -1058,6 +1196,10 @@
     const res = reservations();
     const assigner = etat.backlog.map((id) => {
       const tk = etat.tickets[id], resp = respDe(id);
+      // Les visuels vont à ARTY (GDD 0.73) : un seul bouton.
+      if (tk.visuel) return ligneTicket(tk, t2("jeu.detail.visuel", { nom: NOM("designer") }), [
+        { texte: t2("jeu.b.arty", { n: R.arty.tokensParVisuel }), titre: t2("jeu.b.arty.titre", { n: R.arty.refaire }), genre: "arty", raison: peut("assigner", { ticket: id, par: "arty" }), action: () => agir("assigner", { ticket: id, par: "arty" }) }
+      ]);
       // PIX fait {cap} efforts par cycle : au-delà, le ticket attend le cycle suivant (le bouton le dit).
       // Au cycle 1 (GDD 0.49), un ticket qui n'entre pas en entier chez PIX ne peut pas lui être confié : le bouton
       // se grise et dit pourquoi (« confiez-le à un développeur »).
@@ -1091,6 +1233,8 @@
     // Une ligne compacte par ticket confié (retour du 11 déc. : tout doit tenir sur un écran de 13 pouces).
     const chezDevs = ticketsEnRoute().filter((tk) => tk.par === "resp" && tk.station === "build")
       .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
+    const chezArty = ticketsEnRoute().filter((tk) => tk.par === "arty" && tk.station === "build")
+      .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
     const prets = etat.filePix.map((id) => etat.tickets[id]).filter((tk) => tk.prompt)
       .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + tk.prompt), []));
     // La charge de PIX se lit sur le plateau (sa réserve) et sur ses boutons : plus de pastille ici.
@@ -1109,6 +1253,7 @@
       titre: t("jeu.panneau.titre.planning"), aide: t("jeu.panneau.aide.planning"), infos,
       sections: [{ titre: t("jeu.section.assigner"), vide: t("jeu.vide.assigner"), lignes: assigner }]
         .concat(chezPix.length ? [{ titre: t2("jeu.section.chezPix", { n: chezPix.length }), compacte: true, lignes: chezPix }] : [])
+        .concat(chezArty.length ? [{ titre: t2("jeu.section.chezArty", { n: chezArty.length }), compacte: true, lignes: chezArty }] : [])
         .concat(chezDevs.length ? [{ titre: t2("jeu.section.chezDevs", { n: chezDevs.length }), compacte: true, lignes: chezDevs }] : [])
     };
   }
@@ -1148,6 +1293,16 @@
   // puis « Passer au Test ».
   function suivantDuBuild(s) {
     const tout = simulerToutCoder();
+    // Les propositions d'ARTY d'abord : elles prennent une heure au designer (GDD 0.73).
+    const visuels = visuelsAChoisir().filter((tk) => !raisonVisuel(tk));
+    if (visuels.length && etat.ecran.sansArty !== etat.cycle) {
+      return {
+        texte: t2("jeu.suivant.arty", { nom: NOM("designer") }), genre: "arty", aide: t2("jeu.suivant.aide.arty", { n: visuels.length }),
+        action: () => choisirVisuel(visuels[0].id),
+        autre: { texte: t("jeu.suivant.sansArty"), action: () => { etat.ecran.sansArty = etat.cycle; sauver(); majPanneau(); } }
+      };
+    }
+    if (visuels.length && !(tout.n && tout.complet)) s.aide = t("jeu.suivant.aide.artyAttend");
     if (!tout.n || !tout.complet) return s;
     return {
       texte: t2(tout.n > 1 ? "jeu.b.toutCoder" : "jeu.b.toutCoder.un", { n: tout.n }), genre: "resp",
@@ -1173,11 +1328,15 @@
     if (tout.n && !tout.complet) sectionCoder.note = t("jeu.note.choisirCoder");
     const pix = ticketsEnRoute().filter((tk) => tk.par === "pix" && tk.station !== "test")
       .map((tk) => ligneTicket(tk, t2(tk.prompt ? "jeu.detail.pixAttend" : "jeu.detail.sansPrompt", { faits: tk.efforts.length, total: tk.total }), []));
-    const finis = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => ligneTicket(tk, t("jeu.detail.fini"), []));
+    const finis = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => ligneTicket(tk, t(tk.visuel ? "jeu.detail.visuelFini" : "jeu.detail.fini"), []));
+    const arty = visuelsAChoisir().map((tk) => ligneTicket(tk, t2(tk.serie.horsStyle ? "jeu.detail.horsStyle" : "jeu.detail.propositions", { n: R.arty.propositions }), [
+      { texte: t("jeu.b.propositions"), genre: "arty", raison: raisonVisuel(tk), action: () => choisirVisuel(tk.id) }
+    ]));
     return {
       titre: t("jeu.panneau.titre.build"), aide: t("jeu.panneau.aide.build"), infos: infosEquipe().concat(infoVersionLongue()),
       sections: [
-        sectionCoder,
+        ...(arty.length ? [{ titre: t("jeu.section.arty"), lignes: arty }] : []),
+        ...(humains.length || !arty.length ? [sectionCoder] : []),
         // Retour du 11 déc. : la section PIX n'apparaît que s'il a du travail en cours (« PIX n'a rien en cours » prenait de la place).
         ...(pix.length ? [{ titre: t("jeu.section.pix"), lignes: pix }] : []),
         { titre: t("jeu.section.finis"), vide: t("jeu.vide.finis"), lignes: finis }
@@ -1247,6 +1406,8 @@
     // (et ceux qui ont encore un problème connu). Sans étape du fun, une seule liste, comme avant.
     const choisis = tous.filter((tk) => fun2 ? tk.fun || Moteur.problemesConnus(tk).length : aUneCarte(tk));
     const lignes = (choisis.length ? choisis : tous).map((tk) => {
+      // Un visuel d'ARTY n'a rien à vérifier : le choix du designer était la vérification.
+      if (tk.visuel) return ligneTicket(tk, t("jeu.detail.visuelFini"), []);
       const b = [];
       // GDD 0.59 : un bug se corrige par PIX (1 token) ou par le responsable (1 heure) ; un Pas fun, par le responsable.
       const quoi = deux && !fun2 ? "bug" : undefined;
@@ -1255,7 +1416,7 @@
       if (problemes.length) b.push({ texte: t2("jeu.b.corriger", { nom: NOM(respDe(tk.id)) }), genre: "corriger", raison: peut("corriger", { ticket: tk.id, quoi }), action: () => agir("corriger", { ticket: tk.id, quoi }) });
       if (!fun2) tk.efforts.forEach((e, i) => {
         if (!e.carte || e.connue) return;
-        b.push({ texte: t2("jeu.b.scan", { n: i + 1 }), genre: "pix", raison: peut("scanner", { ticket: tk.id, effort: i }), action: () => agir("scanner", { ticket: tk.id, effort: i }) });
+        b.push({ texte: plusDeTokens() ? t("jeu.b.scan.vide") : t2("jeu.b.scan", { n: i + 1 }), genre: "pix", raison: peut("scanner", { ticket: tk.id, effort: i }), action: () => agir("scanner", { ticket: tk.id, effort: i }) });
         b.push({ texte: t2("jeu.b.review", { n: i + 1, nom: NOM("programmeur") }), genre: "resp", raison: peut("codeReview", { ticket: tk.id, effort: i }), action: () => agir("codeReview", { ticket: tk.id, effort: i }) });
       });
       const cartes = tk.efforts.map((e, i) => t2("jeu.detail.effort", { n: i + 1, etat: etatCarte(e, tk) })).join(" · ");
@@ -1264,7 +1425,8 @@
       return ligneTicket(tk, (fun2 ? [fun, bugs ? cartes : ""] : [cartes, deux ? "" : fun]).filter(Boolean).join(" · "), b);
     });
     const infos = infosEquipe();
-    if (!fun2) infos.push({ texte: t2("jeu.info.scan", { n: Moteur.regle(etat, "scanCapacite") - etat.scanFaits }), genre: "pix" });
+    if (!fun2 && plusDeTokens()) infos.push({ texte: t("jeu.info.scan.vide"), genre: "alerte" });
+    else if (!fun2) infos.push({ texte: t2("jeu.info.scan", { n: Moteur.regle(etat, "scanCapacite") - etat.scanFaits }), genre: "pix" });
     const noms = { designer: NOM("designer"), programmeur: NOM("programmeur"), h: Moteur.heuresTestVersion(etat) };
     if (fun2) {
       const pasfun = tous.some((tk) => Moteur.problemesConnus(tk).length);
@@ -1278,7 +1440,7 @@
     const note = funCache() && !funATester() ? t2("jeu.note.plusDeFun", noms) : undefined;
     return {
       titre: t(deux ? "jeu.panneau.titre.test.bugs" : "jeu.panneau.titre.test"),
-      aide: t2("jeu.panneau.aide.test.bugs", noms),
+      aide: t2("jeu.panneau.aide.test.bugs" + (plusDeTokens() ? ".vide" : ""), noms),
       infos, sections: [{ titre: t("jeu.section.atester"), note, vide: t("jeu.vide.atester"), lignes }]
     };
   }
@@ -1319,7 +1481,7 @@
       const cachees = tk.efforts.filter((e) => e.carte && !e.connue).length + (tk.fun && !tk.fun.connue ? 1 : 0);
       const detail = eteinte ? t("jeu.detail.desactivee")
         : pb.length ? t2("jeu.detail.problemes", { liste: pb.map((p) => t2("jeu.detail.probleme", { resultat: t("jeu.resultat." + p.type).replace(/\s*!$/, ""), phrase: Pioches.phrase(p.carte, tk.id) })).join(" · ") })
-        : cachees ? t("jeu.detail.nonVerifie") : t("jeu.detail.verifie");
+        : cachees ? t("jeu.detail.nonVerifie") : t2(tk.visuel ? "jeu.detail.visuelChoisi" : "jeu.detail.verifie", { nom: NOM("designer") });
       // Un petit interrupteur On / Off sur chaque fonctionnalité, dans sa ligne : l'équipe choisit ce qu'elle publie.
       const interrupteur = {
         allume: !eteinte, on: t("jeu.interrupteur.on"), off: t("jeu.interrupteur.off"),
@@ -1422,7 +1584,7 @@
   function rienEnCours() {
     if (etat.fini || !["brief", "planning"].includes(etat.temps)) return false;
     if (Object.values(etat.tickets).some((tk) => ["prompt", "build", "test"].includes(tk.station))) return false;
-    if (etat.temps === "brief") return !etat.backlog.length && (etat.idees.length > 0 || etat.fileFeedback.length > 0 || peaufinables().length > 0);
+    if (etat.temps === "brief") return !etat.backlog.length && (etat.idees.length > 0 || etat.fileFeedback.length > 0 || peaufinables().length > 0 || visuelsPossibles().length > 0);
     return etat.backlog.length > 0;
   }
 
@@ -1461,6 +1623,7 @@
   async function lancerChrono() {
     if (occupe) return;
     if (etat.evenement) await retournerEvenement();
+    if (etat.arty && etat.cycle === R.arty.desLeCycle && !dejaVu("arty")) await presenterArty();
     etat.ecran.lance = etat.cycle;
     etat.ecran.chronoEnPause = false;
     sauver();
@@ -1648,14 +1811,11 @@
       }
     } else {
       element("h2", "accueil-titre", t2("jeu.depart.titre", { min }), boite);
-      element("p", "depart-intro", t("jeu.depart.intro"), boite);
       blocVera(boite);
       // GDD 0.54 : une nouvelle idée de l'équipe arrive avec le cycle (F19 au cycle 2) ; la carte l'annonce.
       Object.keys(etat.fonct).filter((f) => etat.fonct[f].arrivee === etat.cycle).forEach((f) => {
         element("p", "depart-intro", t2("jeu.depart.nouvelleIdee", { nom: Plateau.nomF(f) }), boite);
       });
-      if (peaufinables().length && etat.cycle === R.peaufiner.desLeCycle) element("p", "depart-intro", t("jeu.depart.peaufiner"), boite);
-      if (feedbackEnPlus()) element("p", "depart-intro", t("jeu.depart.feedbackPlus"), boite);
     }
     boutonsDepart(boite, min, pages);
     carte.replaceChildren(boite);
@@ -1695,9 +1855,10 @@
       // La Beta : ce que l'équipe a ajouté, peaufiné et corrigé (la question du débrief, GDD 0.64).
       const publies = x.publies || [], peaufinees = publies.filter((id) => Plateau.def(id).peaufine).length;
       const correctifs = publies.filter((id) => Plateau.def(id).correctif).length;
+      const visuels = publies.filter((id) => Plateau.def(id).visuel).length;
       const cleTexte = mvpAtteint ? ".mvp" : x.cycle >= R.peaufiner.desLeCycle && publies.length ? ".beta" : "";
       element("span", undefined, t2("jeu.fin.cycle.texte" + cleTexte,
-        { ajouts: publies.length - peaufinees - correctifs, peaufinees, correctifs, n: publies.length, gamers: formater(x.gamers), score: formater(x.score) }), li);
+        { ajouts: publies.length - peaufinees - correctifs - visuels, visuels, peaufinees, correctifs, n: publies.length, gamers: formater(x.gamers), score: formater(x.score) }), li);
     });
     element("p", "depart-question", t(suite ? "jeu.fin.suite" : "jeu.fin.test.suite"), boite);
     if (suite) {
@@ -1773,7 +1934,9 @@
       return;
     }
     const ticket = evt.target.closest(".ticket");
-    if (ticket && etat.temps === "build" && etat.tickets[ticket.dataset.f]) agir("coder", { ticket: ticket.dataset.f });
+    const tk = ticket && etat.tickets[ticket.dataset.f];
+    if (tk && tk.serie && etat.temps === "build" && !Moteur.fini(tk)) return void choisirVisuel(tk.id);
+    if (tk && etat.temps === "build") agir("coder", { ticket: ticket.dataset.f });
   });
 
   // --- Les boutons de l'en-tête ---------------------------------------------------------------
@@ -1819,6 +1982,8 @@
   if (!etat) nouvellePartie();
   // Une partie avec licence, arrêtée au dernier cycle prêt à l'époque, continue quand un nouveau cycle est prêt.
   if (Moteur.prolonger(etat)) sauver();
+  // Une partie commencée avant une mise à jour du jeu reçoit ce qui lui manque (F21, ARTY : GDD 0.73).
+  if (Moteur.completer(etat)) sauver();
   PanneauJeu.init({ element: document.getElementById("jeu-panneau"), traduire: t });
   // Les cartes en grand et la build jouable : les mêmes que dans la démo (js/pioches.js, js/build-jouable.js).
   Pioches.initVue({ scenario: S, traduire: t, cadre: document.querySelector(".plateau-cadre"), couche: document.getElementById("couche-cartes") });

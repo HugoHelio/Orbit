@@ -97,18 +97,19 @@ Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cy
 | F18 | Fond étoilé défilant | Immersion | 1 | +75 | Art | Should | « Des étoiles. Beaucoup d'étoiles. » | Idée de gamer |
 | F19 | Intro : SpaceTron, le boss alien | Immersion | 3 | +50 | Art | Could | « Il était temps qu'on se présente. » | Cycle 2 (idée de l'équipe) |
 | F20 | Combat de boss contre SpaceTron | Aliens | 3 | +50 | Prog | Could | « Toute une armée, et le chef reste à la maison ? » | Idée de gamer |
+| F21 | Plusieurs types d'aliens | Aliens | 2 | +75 | Art | Should | « Les mêmes, mais en pire. » | Idée de gamer |
 
 ### Les idées de l'équipe et les idées de gamers
 
 - **Au départ, 10 fonctionnalités sont visibles** (GDD 0.54 : F19, l'intro, arrive au cycle 2, nouvelle idée de l'équipe) : la première liste assemblée par l'équipe pour son jeu, Star Squadron (on la donne aux joueurs pour simplifier le cycle 1 ; Vera n'a demandé qu'un jeu en pixel art dans l'esprit de Space Invaders). Elles sont posées, face visible, dans la zone **Idées** du plateau. Pendant le Planning, l'équipe choisit celles qu'elle veut faire et les range dans le **Backlog**, par ordre de priorité.
-- **Les 9 autres sont des idées de gamers** (colonne « Origine ») : F08 Réglage de la difficulté, F11 Grille jusqu'aux bords, F12 Nouvelles vagues, F14 Système de score, F15 Types de missiles, F16 Victoire et récompense, F17 Explosions, F18 Fond étoilé défilant, F20 Combat de boss contre SpaceTron (GDD 0.39 : demandé par la carte FB24, comme dans SpacePlan, où les playtesteurs l'ont réclamé après l'Alpha ; cher pour ce qu'il rapporte, 3 efforts pour 2 étoiles : « prenez leur feedback avec des pincettes »). Elles restent **cachées** (pile face cachée) tant qu'un gamer ne les demande pas.
+- **Les 10 autres sont des idées de gamers** (colonne « Origine ») : F08 Réglage de la difficulté, F11 Grille jusqu'aux bords, F12 Nouvelles vagues, F14 Système de score, F15 Types de missiles, F16 Victoire et récompense, F17 Explosions, F18 Fond étoilé défilant, F20 Combat de boss contre SpaceTron (GDD 0.39 : demandé par la carte FB24, comme dans SpacePlan, où les playtesteurs l'ont réclamé après l'Alpha ; cher pour ce qu'il rapporte, 3 efforts pour 2 étoiles : « prenez leur feedback avec des pincettes »), F21 Plusieurs types d'aliens (GDD 0.73 : demandé par la carte FB17, jusque-là hors liste). Elles restent **cachées** (pile face cachée) tant qu'un gamer ne les demande pas.
 - **Quand le chef de projet trie une carte Feedback qui cite une idée de gamer encore cachée, cette fonctionnalité apparaît** : elle rejoint la zone Idées, face visible, et la carte Feedback se pose dessus (la note montera quand elle sera publiée). Plus le jeu a de gamers, plus il y a d'idées… et plus il y a à trier.
 - Le piège de la priorisation reste entier : parmi les 10 de départ, F05 et F10 valent +75 gamers, mais ne sont pas essentielles.
 - *GDD 0.39 : « Visuels, univers et ton » (l'ancienne F20) est supprimée. Elle était floue (on ne savait pas ce qu'elle codait) et SpacePlan l'a abandonnée au Closing (« Context & tone in UI », annulée dans la build CL6). Le numéro F20 passe au combat de boss, une idée de gamer de la catégorie Aliens.*
 
 **Les 5 Must (la solution, pour l'animateur) :** F02 Affichage du vaisseau, F07 Contrôles du vaisseau, F09 Grille d'aliens, F06 Collision missile / alien ou vaisseau, F13 Game over : on peut perdre (la boucle de jeu complète : on joue, et le jeu s'arrête quand on perd), soit 5 efforts et 10 étoiles (250 gamers).
 
-**Repères pour l'équilibrage :** 36 efforts au total (5 pour les Must, 20 pour les Should, 11 pour les Could) et 1 250 gamers au maximum. Une équipe ne peut pas tout faire en 4 cycles : **elle doit choisir**.
+**Repères pour l'équilibrage :** 38 efforts au total (5 pour les Must, 22 pour les Should, 11 pour les Could) et 1 325 gamers au maximum, sans compter les fonctionnalités peaufinées et les visuels d'ARTY (cycle 5). Une équipe ne peut pas tout faire en 4 cycles : **elle doit choisir**.
 
 ---
 
@@ -160,6 +161,7 @@ Pour chaque effort produit par PIX, une carte Qualité est glissée **face cach�
 | F18 Fond étoilé défilant | « Le jeu ralentit, puis se fige au bout d'une minute. » | « Le fond étoilé saute à chaque tour. » | « Les étoiles défilent trop vite : on en a mal aux yeux. » |
 | F19 Intro : SpaceTron, le boss alien | « Le jeu se fige à la fin de l'intro. » | « Le texte de l'intro déborde de l'écran. » | « L'intro est trop longue et on ne peut pas la passer. » |
 | F20 Combat de boss contre SpaceTron | « Le jeu plante quand SpaceTron apparaît. » | « SpaceTron reste parfois coincé dans un coin. » | « SpaceTron se bat comme un alien ordinaire : aucun frisson. » |
+| F21 Plusieurs types d'aliens | « Le jeu plante quand un nouveau type d'alien apparaît. » | « Un alien change parfois de forme en plein vol. » | « Les nouveaux aliens ont tous la même couleur : on voit à peine la différence. » |
 
 *Probabilités pour l'équilibrage : un effort de PIX a 25 % de risque de bug avec des specs et un prompt simples (5 sur 20), environ 6 % avec des specs détaillées (GDD 0.38 : seulement pour une fonctionnalité de 2 efforts ou plus).*
 
@@ -238,7 +240,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | FB13 | Idée | « On pourrait avoir un bouton pause ? » | Hors liste |
 | FB14 | Pas fun | « L'icône "Shield S", j'ai cru que c'était un 5. » | F03 (suppose en ligne : F03) |
 | FB16 | Compliment | « Les graphismes sont cool ! Il y a du potentiel. » | Hors liste |
-| FB17 | Idée | « On pourrait avoir différents types d'aliens ? » | Hors liste |
+| FB17 | Idée | « On pourrait avoir différents types d'aliens ? » | F21 |
 | FB18 | Pas fun | « Quand je touche ou que je suis touchée, il ne se passe rien. Il faut des explosions ! » | F17 |
 | FB19 | Pas fun | « L'espace paraît un peu statique. » | F18 |
 | FB20 | Idée | « Dommage qu'il n'y ait pas de son… » | Hors liste |
@@ -300,7 +302,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 
 ## 8. Le cycle 1 (libre, avec un Test allégé, GDD 0.40)
 
-- Les **11 cartes Fonctionnalité de départ** sont posées dans la zone Idées, **mélangées**, sans indication de priorité. Les 9 idées de gamers restent cachées.
+- Les **11 cartes Fonctionnalité de départ** sont posées dans la zone Idées, **mélangées**, sans indication de priorité. Les 10 idées de gamers restent cachées.
 - L'animateur lit le message de Vera (V1) : un jeu en pixel art dans l'esprit de Space Invaders, rien de plus. L'équipe reçoit sa **première liste de fonctionnalités** (les 10 de départ ; l'intro, F19, arrive au cycle 2) : dans le récit, c'est elle qui l'a assemblée ; on la lui donne pour simplifier le cycle 1. Elle doit en déduire les 5 Must : qu'est-ce qui rend ce jeu jouable ?
 - Les actions sont les actions normales (heures, prompts, PIX, Test). **Le Test est allégé** : les efforts de PIX ont leur carte Qualité et les fonctionnalités finies leur carte Fun, mais le code des développeurs n'a pas encore de carte (le paquet Contrôle Qualité développeurs arrive au cycle 2). **Chaque joueur a 5 heures** au lieu de 4, pour avoir le temps de vérifier et de corriger. Les efforts de PIX coûtent déjà 1 token chacun (au plus 3). Pas d'événement ni de feedback.
 - Capacité du cycle 1 : PIX produit jusqu'à 3 efforts (si le chef de projet écrit les prompts) et **chaque développeur peut coder 2 efforts** sur ses fonctionnalités (4 de ses 5 heures). Les 5 efforts des Must tiennent de plusieurs façons (GDD 0.55 : Game over ne fait plus qu'un effort), et il reste du temps pour vérifier et corriger : par exemple, 3 Must chez PIX, un codé par Max, un par Sam, et chacun des deux garde 3 heures pour le Test.
@@ -315,7 +317,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 |---|---|
 | Plateau A2 de l'orbite d'itération | 1 |
 | Fiches de rôle A5 (R1 à R3) | 3 |
-| Cartes Fonctionnalité (F01 à F20) | 20 |
+| Cartes Fonctionnalité (F01 à F21) | 21 |
 | Cartes Qualité, Contrôle Qualité PIX (T01 à T20) | 20 |
 | Cartes Qualité, Contrôle Qualité développeurs (H01 à H20) | 20 |
 | Cartes Fun (FN01 à FN20) | 20 |

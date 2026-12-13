@@ -57,7 +57,7 @@
 
   // Une ligne compacte : [rang] [F09] Grille d'aliens 👤+50 ▭ P [pastilles] (les gamers qu'elle attire, GDD 0.47)
   function ligneCompacte(parent, l) {
-    const ligne = h("div", "jeu-compacte" + (l.gamer ? " gamer" : "") + (l.peaufine ? " peaufine" : "") + (l.action && !l.raison ? " cliquable" : ""), undefined, parent);
+    const ligne = h("div", "jeu-compacte" + (l.gamer ? " gamer" : "") + (l.peaufine ? " peaufine" : "") + (l.visuel ? " visuel" : "") + (l.action && !l.raison ? " cliquable" : ""), undefined, parent);
     if (l.rang) h("span", "jeu-compacte-rang", l.rang, ligne);
     h("span", "jeu-compacte-id", l.id, ligne);
     h("span", "jeu-compacte-nom", l.nom, ligne).title = l.nom;   // le nom entier au survol, s'il est coupé
@@ -124,7 +124,7 @@
       }
       s.lignes.forEach((l) => {
         const ligne = h("div", "jeu-ligne" + (l.eteinte ? " eteinte" : ""), undefined, sec);
-        const ticket = h("div", "aig-ticket jeu-ticket" + (l.correctif ? " correctif" : "") + (l.peaufine ? " peaufine" : "") + (l.gamer ? " gamer" : "") + (l.feedback ? " feedback" : ""), undefined, ligne);
+        const ticket = h("div", "aig-ticket jeu-ticket" + (l.correctif ? " correctif" : "") + (l.peaufine ? " peaufine" : "") + (l.visuel ? " visuel" : "") + (l.gamer ? " gamer" : "") + (l.feedback ? " feedback" : ""), undefined, ligne);
         const haut = h("div", "aig-ticket-haut", undefined, ticket);
         if (l.id) h("span", "aig-ticket-id", l.id, haut);
         h("span", "aig-ticket-nom", l.nom, haut);

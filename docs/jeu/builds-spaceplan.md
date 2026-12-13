@@ -185,12 +185,12 @@ Le robot moyen s'arrête vers la 5e vague avec les boucliers. Le record est gard
 
 **Les dessins, en trois étapes (13 déc. 2026, GDD 0.72) :** pour comparer, ouvrir `game/spaceplan-builds/essai-visuels.html`.
 
-| | 1. Forme | 2. Design (Sam) | 3. Final (ARTY, `&art=vaisseaux,aliens`) |
+| | 1. Forme | 2. Design (Sam) | 3. Final (ARTY, `&art=vaisseaux:1,aliens:0` : la proposition choisie, GDD 0.73) |
 |---|---|---|---|
-| Éclaireur | Triangle rouge | Avec F01 : `spaceship002`, cyan | `spaceship01` |
-| Chasseur | Triangle rouge | Avec F01 : `spaceship000`, rouge | `spaceship00` |
-| Croiseur | Triangle rouge | Avec F01 : `spaceship001`, blanc | `spaceship04` |
-| Aliens (classique, Impériaux, Golgoths) | Rond vert | Avec F21 : `invaderdesign-SP0x-shape0y` | `invader-SP0x-shape0y` |
+| Éclaireur | Triangle rouge | Avec F01 : `spaceship002`, cyan | `arty/vaisseau-p-eclaireur` |
+| Chasseur | Triangle rouge | Avec F01 : `spaceship000`, rouge | `arty/vaisseau-p-chasseur` |
+| Croiseur | Triangle rouge | Avec F01 : `spaceship001`, blanc | `arty/vaisseau-p-croiseur` |
+| Aliens (classique, Impériaux, Golgoths) | Rond vert | Avec F21 : `invaderdesign-SP0x-shape0y` | `arty/alien-p-type-couleur` (p : la proposition a, b ou c) |
 
 Dans les noms des fichiers, `shape00`, `01`, `02` sont le classique, les Impériaux, les Golgoths ; `SP00`, `01`, `02`, le vert, l'orange, le rose. Avec F21, un type par vague, et les couleurs tournent à partir de la 4e ; sans vagues (ou F12 en Pas fun), un type par rangée ; en Pas fun, ils sont tous verts. Sans F21, seulement le classique vert. L'alien bonus est le même dessin, en doré. Les aliens gardent la boîte de collision du MVP ; celle du vaisseau suit la hauteur de son dessin. `&vague=3` commence à la 3e vague, pour essayer.
 

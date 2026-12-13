@@ -128,10 +128,18 @@
     });
   }
 
-  function afficherTokens(restants) {
+  // total : le budget de la partie (GDD 0.73 : ARTY apporte des tokens au cycle 5) ; la grille gagne alors des cases.
+  function afficherTokens(restants, total) {
+    total = total || S.tokensIA;
+    const grille = document.getElementById("tokens-grille");
+    while (grille.children.length < total) h("span", "token", undefined, grille);
     document.querySelectorAll("#tokens-grille .token").forEach((e, i) => e.classList.toggle("depense", i >= restants));
-    document.getElementById("valeur-tokens").textContent =
-      t("tableau.tokens.aide").replace("{n}", restants).replace("{total}", S.tokensIA);
+    // Retour du 13 déc. : un budget épuisé doit se voir (sinon, SCAN grisé passe pour un bug).
+    const bloc = grille.closest(".bloc-tokens");
+    bloc.classList.toggle("vide", restants <= 0);
+    bloc.classList.toggle("bientot", restants > 0 && restants <= 3);
+    document.getElementById("valeur-tokens").textContent = restants <= 0 ? t("tableau.tokens.vide") :
+      t("tableau.tokens.aide").replace("{n}", restants).replace("{total}", total);
   }
 
   // jetons : { chef: { pris: [false, false, true, true] }, … } (Plateau.jetons())

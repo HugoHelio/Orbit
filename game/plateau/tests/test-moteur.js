@@ -392,6 +392,90 @@ console.log("1 nonies. PIX corrige au Test ; un seul problème par fonctionnalit
   S.regles.rechute = garde;
 }
 
+// ------------------------------------------------------------------ 1 duodecies. F21 et ARTY (GDD 0.73)
+console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
+{
+  // FB17 fait apparaître F21.
+  const e = Moteur.nouvellePartie(S, { graine: 3 });
+  egal(e.fonct.F21.zone, "cachee", "F21 est cachée au départ");
+  e.fileFeedback = ["FB17"];
+  faire(e, "trier");
+  egal(e.fonct.F21.zone, "idee", "FB17 triée, F21 apparaît dans les Idées");
+}
+{
+  const R = S.regles, A = R.arty;
+  // Une partie au Brief du cycle 5, avec le MVP en ligne.
+  const auCycle5 = (graine) => {
+    const e = Moteur.nouvellePartie(S, { graine });
+    for (const f of R.musts) { e.fonct[f].zone = "live"; e.fonct[f].live = { bloquant: false, mineur: false, pasfun: false, publieAu: 1, defauts: [] }; }
+    e.idees = e.idees.filter((f) => !R.musts.includes(f));
+    e.cycle = 4; e.temps = "review"; e.tokens = 0;
+    faire(e, "passer");
+    return e;
+  };
+  const avant = Moteur.nouvellePartie(S, { graine: 1 });
+  egal(Moteur.raison(avant, "visuel", { quoi: "vaisseaux" }), "raison.artyPlusTard", "pas d'ARTY avant le cycle 5");
+
+  let hors = 0, dedans = 0;
+  for (let g = 0; g < 400; g++) {
+    const e = auCycle5(g);
+    egal([e.cycle, e.arty, e.tokens], [5, true, A.tokens], "ARTY arrive au cycle 5 avec ses tokens");
+    const gamers = Moteur.gamersSiPublie(e), hist = e.backlog.length;
+    faire(e, "visuel", { quoi: "vaisseaux" });
+    faire(e, "visuel", { quoi: "aliens" });
+    egal(Moteur.raison(e, "visuel", { quoi: "aliens" }), "raison.visuelDejaPris", "une seule fois par visuel");
+    faire(e, "versIdees", { ticket: "F09-v" });
+    egal(e.backlog.length, hist + 1, "un visuel retiré quitte le Backlog");
+    vrai(!e.idees.includes("F09") && e.fonct.F09.zone === "live", "… et F09 reste en ligne");
+    faire(e, "visuel", { quoi: "aliens" });
+    faire(e, "passer");
+    egal(Moteur.raison(e, "assigner", { ticket: "F02-v", par: "pix" }), "raison.visuelPourArty", "un visuel n'est pas pour PIX");
+    egal(Moteur.raison(e, "assigner", { ticket: "F02-v", par: "resp" }), "raison.visuelPourArty", "… ni pour un développeur");
+    faire(e, "assigner", { ticket: "F02-v", par: "arty" });
+    faire(e, "assigner", { ticket: "F09-v", par: "arty" });
+    faire(e, "desassigner", { ticket: "F09-v" });
+    egal(e.fonct.F09.zone, "live", "annuler : F09 reste en ligne");
+    e.tokens = 3;
+    egal(Moteur.raison(e, "assigner", { ticket: "F09-v", par: "arty" }), "raison.pasAssezDeTokens", "les tokens du premier visuel sont pris");
+    e.tokens = A.tokens;
+    faire(e, "assigner", { ticket: "F09-v", par: "arty" });
+    egal(Moteur.tailleVersion(e, true), 5, "un visuel n'est pas une fonctionnalité de plus");
+    const heures = e.heures.designer;
+    faire(e, "passer");
+    egal(e.tokens, 0, "ARTY dessine les deux visuels : 4 tokens");
+    const t = e.tickets["F02-v"];
+    if (t.serie.horsStyle) {
+      hors++;
+      egal(Moteur.raison(e, "choisirVisuel", { ticket: t.id, choix: 0 }), "raison.horsStyle", "on ne choisit pas une série hors style");
+      egal(Moteur.raison(e, "refaireVisuel", { ticket: t.id }), "raison.plusDeTokens", "recommencer coûte un token");
+      e.tokens = 1;
+      faire(e, "refaireVisuel", { ticket: t.id });
+      egal(e.tokens, 0, "… un seul");
+      continue;
+    }
+    dedans++;
+    egal(Moteur.raison(e, "refaireVisuel", { ticket: t.id }), "raison.dansLeStyle", "pas de série de plus si elle est dans le style");
+    faire(e, "choisirVisuel", { ticket: t.id, choix: 2 });
+    egal([e.heures.designer, t.station], [heures - 1, "test"], "choisir prend 1 heure du designer, le visuel est fini");
+    faire(e, "passer");
+    egal(Moteur.raison(e, "testVersion"), "raison.pasDeCarteFun", "un visuel n'a pas de carte Fun");
+    faire(e, "passer");
+    const note = e.note, r = faire(e, "publier", { tickets: ["F02-v"] });
+    egal(e.fonct.F02.live.visuel, { choix: 2 }, "la proposition choisie est en ligne");
+    egal(e.gamers - gamers, A.etoiles * R.gamersParEtoile, "un visuel publié : +50 gamers");
+    egal(e.note, note, "la note ne bouge pas");
+    vrai(r.effets.some((x) => x.type === "publier" && x.visuel === "vaisseaux"), "l'effet dit quel visuel est publié");
+  }
+  vrai(hors > 60 && hors < 140, `environ une série sur quatre est hors style (${hors} sur ${hors + dedans})`);
+
+  // Une partie sauvegardée avant la 0.73, au cycle 5 : elle reçoit F21 et ARTY, une seule fois.
+  const vieille = auCycle5(1);
+  delete vieille.fonct.F21; delete vieille.arty; vieille.tokens = 6;
+  vrai(Moteur.completer(vieille), "une vieille partie est complétée");
+  egal([vieille.fonct.F21.zone, vieille.tokens], ["cachee", 10], "F21 et les tokens d'ARTY");
+  vrai(!Moteur.completer(vieille), "… une seule fois");
+}
+
 // ------------------------------------------------------------------ 2. le MVP cassé, puis réparé
 console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0.49)");
 {

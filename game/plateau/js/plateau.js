@@ -528,7 +528,7 @@
   function dessinerSatellites() {
     const places = {
       pix:  { x: 1205, y: 225, r: 36 },
-      arty: { x: 1290, y: 385, r: 28 },
+      arty: { x: 1075, y: 132, r: 28 },     // au-dessus du Build, loin des pioches (cycle 5, GDD 0.73)
       scan: { x: 1205, y: 785, r: 36 }
     };
     S.agents.forEach((a) => {
@@ -784,6 +784,8 @@
   // 1 effort, pas d'étoile de plus (elle est déjà live).
   function def(f) {
     const base = S.fonctionnalites[idBase(f)];
+    // Les visuels d'ARTY (« F02-v », GDD 0.73) : ils habillent une fonctionnalité en ligne ; le designer les choisit.
+    if (estVisuel(f)) return Object.assign({}, base, { efforts: 1, etoiles: S.regles.arty.etoiles, visuel: true, resp: "designer", ideeGamer: false });
     if (!estCorrectif(f)) return base;
     // Peaufiner (« F09-p », GDD 0.64) : 1 effort aussi, mais la fonctionnalité attire des gamers de plus.
     if (estPeaufine(f)) return Object.assign({}, base, { efforts: 1, etoiles: S.regles.peaufiner.etoiles, peaufine: true, ideeGamer: false });
@@ -792,8 +794,10 @@
   // Un correctif : « F06-c », puis « F06-c2 » si la même fonctionnalité en a un deuxième (moteur de règles).
   function estCorrectif(f) { return /-(c\d*|p)$/.test(f); }
   function estPeaufine(f) { return /-p$/.test(f); }
-  function idBase(f) { return f.replace(/-(c\d*|p)$/, ""); }
+  function estVisuel(f) { return /-v$/.test(f); }
+  function idBase(f) { return f.replace(/-(c\d*|p|v)$/, ""); }
   function nomF(f) {
+    if (estVisuel(f)) return t("ticket.visuel." + idBase(f));
     if (estPeaufine(f)) return t("ticket.peaufiner.nom").replace("{nom}", t("f." + idBase(f)));
     return estCorrectif(f) ? t("ticket.correctif.nom").replace("{nom}", t("f." + idBase(f))) : t("f." + f);
   }
@@ -801,9 +805,9 @@
   // Une tuile : une fonctionnalité pas encore lancée (dans les Idées ou le Backlog).
   function tuile(parent, f, x, y, l, classe) {
     const d = def(f);
-    const g = el("g", { class: "tuile " + classe + (d.ideeGamer ? " idee-gamer" : "") + (d.correctif ? " correctif" : d.peaufine ? " peaufine" : ""), "data-f": f, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, parent);
+    const g = el("g", { class: "tuile " + classe + (d.ideeGamer ? " idee-gamer" : "") + (d.correctif ? " correctif" : d.peaufine ? " peaufine" : d.visuel ? " visuel" : ""), "data-f": f, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, parent);
     el("rect", { x: 0, y: 0, width: l, height: TUILE.h, rx: 8, class: "tuile-fond" }, g);
-    el("path", { d: `M8,0 H32 V${TUILE.h} H8 Q0,${TUILE.h} 0,${TUILE.h - 8} V8 Q0,0 8,0 Z`, class: "tuile-talon" + (d.ideeGamer ? " gamer" : "") + (d.correctif ? " correctif" : d.peaufine ? " peaufine" : "") }, g);
+    el("path", { d: `M8,0 H32 V${TUILE.h} H8 Q0,${TUILE.h} 0,${TUILE.h - 8} V8 Q0,0 8,0 Z`, class: "tuile-talon" + (d.ideeGamer ? " gamer" : "") + (d.correctif ? " correctif" : d.peaufine ? " peaufine" : d.visuel ? " visuel" : "") }, g);
     // La bordure par-dessus le talon : le talon coloré ne mord plus sur elle (comme le contour des tickets).
     el("rect", { x: 0, y: 0, width: l, height: TUILE.h, rx: 8, class: "tuile-contour" }, g);
     el("text", { x: 16, y: 17, class: "tuile-id", "text-anchor": "middle", texte: idBase(f) }, g);
@@ -896,7 +900,7 @@
     }, calques.tickets);
     const L = -COMPACT.l / 2, R = COMPACT.l / 2, H = COMPACT.h / 2, T = L + COMPACT.talon;
     el("rect", { x: L, y: -H, width: COMPACT.l, height: COMPACT.h, rx: 8, class: "ticket-fond" }, g);
-    el("path", { d: `M${L + 8},${-H} H${T} V${H} H${L + 8} Q${L},${H} ${L},${H - 8} V${-H + 8} Q${L},${-H} ${L + 8},${-H} Z`, class: "ticket-talon" + (def.ideeGamer ? " gamer" : "") + (def.correctif ? " correctif" : def.peaufine ? " peaufine" : "") }, g);
+    el("path", { d: `M${L + 8},${-H} H${T} V${H} H${L + 8} Q${L},${H} ${L},${H - 8} V${-H + 8} Q${L},${-H} ${L + 8},${-H} Z`, class: "ticket-talon" + (def.ideeGamer ? " gamer" : "") + (def.correctif ? " correctif" : def.peaufine ? " peaufine" : def.visuel ? " visuel" : "") }, g);
     el("rect", { x: L, y: -H, width: COMPACT.l, height: COMPACT.h, rx: 8, class: "ticket-contour" }, g);
     el("text", { x: (L + T) / 2, y: -2, class: "ticket-id compact", "text-anchor": "middle", texte: idBase(v.f) }, g);
     el("text", { x: (L + T) / 2, y: 13, class: "tuile-lettre", "text-anchor": "middle", texte: t("role." + def.resp + ".court") }, g);
@@ -907,7 +911,7 @@
       const qui = (v.efforts || [])[i];
       el("rect", {
         x: x0 + i * (lc + ecart), y: 5, width: lc, height: 7, rx: 3.5,
-        class: "case-effort" + (qui ? " faite par-" + (qui === "pix" ? "agent" : "humain") : ""), "data-index": i
+        class: "case-effort" + (qui ? " faite par-" + (qui === "pix" || qui === "arty" ? "agent" : "humain") : ""), "data-index": i
       }, g);
     }
     poserCartesTest(g, v, x0, lc, ecart, H, true, R);
@@ -943,7 +947,7 @@
     const d = def(v.f);
     const faits = (v.efforts || []).filter(Boolean).length;
     if (v.enCorrection) return "corr";
-    if ((v.station === "prompt" || v.station === "build") && faits < d.efforts && v.par) return v.par === "pix" ? "pix" : "humain";
+    if ((v.station === "prompt" || v.station === "build") && faits < d.efforts && v.par) return v.par === "pix" || v.par === "arty" ? v.par : "humain";
     if (v.station === "test" && ((v.cartesTest || []).some((c) => !c.revelee) || (v.carteFun && !v.carteFun.revelee))) return "verif";
     return null;
   }
@@ -951,10 +955,11 @@
     const a = attente(v);
     if (!a) return;
     const d = def(v.f);
-    const b = el("g", { class: "attente attente-" + a, transform: `translate(${R - 6},${-H - 3})` }, g);
+    // « arty » : le designer choisira une de ses propositions (le badge est à sa lettre).
+    const b = el("g", { class: "attente attente-" + (a === "arty" ? "humain" : a), transform: `translate(${R - 6},${-H - 3})` }, g);
     el("circle", { r: 11, class: "attente-fond" }, b);
     if (a === "pix") el("text", { x: 0, y: 3.5, class: "attente-texte code", "text-anchor": "middle", texte: "</>" }, b);
-    else if (a === "humain" || a === "corr") el("text", { x: 0, y: 4, class: "attente-texte", "text-anchor": "middle", texte: t("role." + d.resp + ".court") }, b);
+    else if (a === "humain" || a === "arty" || a === "corr") el("text", { x: 0, y: 4, class: "attente-texte", "text-anchor": "middle", texte: t("role." + d.resp + ".court") }, b);
     else el("path", { d: ICONES.test, class: "attente-icone", transform: "scale(0.42)" }, b);
     el("title", { texte: t("ticket.attend." + a) }, b);
   }
@@ -983,7 +988,7 @@
     el("path", {
       d: `M${L + 8},${-H} H${T - 6} A6,6 0 0,0 ${T},${-H + 6} V${H - 6} A6,6 0 0,0 ${T - 6},${H} H${L + 8}
         Q${L},${H} ${L},${H - 8} V${-H + 8} Q${L},${-H} ${L + 8},${-H} Z`,
-      class: "ticket-talon" + (def.ideeGamer ? " gamer" : "") + (def.correctif ? " correctif" : def.peaufine ? " peaufine" : "")
+      class: "ticket-talon" + (def.ideeGamer ? " gamer" : "") + (def.correctif ? " correctif" : def.peaufine ? " peaufine" : def.visuel ? " visuel" : "")
     }, g);
     el("line", { x1: T, y1: -H + 8, x2: T, y2: H - 8, class: "ticket-decoupe" }, g);
     el("path", { d: forme, class: "ticket-contour" }, g);
@@ -1007,7 +1012,7 @@
       const qui = (v.efforts || [])[i];
       el("rect", {
         x: x0 + i * (lc + ecart), y: 15, width: lc, height: 8, rx: 4,
-        class: "case-effort" + (qui ? " faite par-" + (qui === "pix" ? "agent" : "humain") : ""), "data-index": i
+        class: "case-effort" + (qui ? " faite par-" + (qui === "pix" || qui === "arty" ? "agent" : "humain") : ""), "data-index": i
       }, g);
     }
 

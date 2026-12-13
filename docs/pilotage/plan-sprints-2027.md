@@ -118,7 +118,7 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | **Retouche des portraits en pixel art** (Vera, Max, Sam, Nora, et la réserve Bill) pour qu'ils soient uniques et issus de nos propres générations d'IA | Avant toute diffusion publique (S4, vidéo de démo) | À faire |
 | Feuille de score gamifiée du jeu numérique : score global, XP, niveau du studio, badges | S3 | Idée notée dans le GDD ; premier compteur dans le plateau |
 | ~~Impression finale du kit papier~~ | — | Abandonné (29 nov.) |
-| **Vrais vaisseaux et vrais aliens** (GDD 0.72) : les dessins de SpacePlan dans la build, puis F21 et ARTY au cycle 5. L’image du MVP ne change pas | Avant toute diffusion publique | Visuels faits, à valider ; F21 et ARTY à coder |
+| **Vrais vaisseaux et vrais aliens** (GDD 0.72) : les dessins de SpacePlan dans la build, puis F21 et ARTY au cycle 5. L’image du MVP ne change pas | Avant toute diffusion publique | Visuels validés ; F21 et ARTY codés (GDD 0.73), à valider en jouant ; reste le débat sur l'art et l'IA au débrief |
 | **Équilibrer la fin de partie** : les idées s'épuisent dès le cycle 4, la note touche souvent 5 sur 5 | Avec le cycle 5 | À surveiller |
 | Relecture de la licence par un juriste | Avant la première vente | À faire |
 | **Personnaliser l'équipe au départ (jeu, pas la démo)** : à l'inscription, l'équipe choisit **le nom de son studio** (à la place d'Orbital Studio) | Avec le moteur de règles ou N1 | Idée (30 nov.) |

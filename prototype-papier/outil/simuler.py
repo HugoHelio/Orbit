@@ -105,6 +105,11 @@ REGLES = dict(
     # Ce que fait l'équipe au cycle 5 est dans son profil, clé « beta » : ajouter (défaut), peaufiner (gel strict),
     # ecoute (gel, sauf les idées demandées par les gamers) ou melange (les humains peaufinent, PIX ajoute).
     peaufiner=dict(etoiles=2, toujours=True),   # GDD 0.64
+    # GDD 0.73 (étude v28) : ARTY, l'agent artiste, au cycle 5, avec des tokens en plus. Deux visuels (vaisseaux, aliens) :
+    # 2 tokens chacun, 1 heure du designer pour choisir ; parfois la série est hors style (1 token pour la refaire).
+    # None = la 0.72 : pas d'ARTY.
+    arty=dict(cycle=5, tokens=4, cout=2, hors_style=0.25, refaire=1, etoiles=2),
+    sans=(),              # étude v28 : les fonctionnalités à retirer du jeu (F21 : la carte FB17 redevient hors liste)
     # Étude v23 : au festival, la streameuse joue à tout le jeu : chaque fonctionnalité en ligne avec un bug coûte 1 de
     # note, même publiée avant. False = la carte E4 d'origine : seulement les bugs publiés au cycle 5.
     festival_tout=False,
@@ -149,7 +154,7 @@ class Partie:
         self.f = {x["id"]: dict(x, blocks=[], rel=False, bonus=0, attente_note=0.0, travail=0,
                                 visible=not (regles["idees_gamers"] and x["id"] in IDEES_GAMERS)
                                 and (regles.get("arrivees") or {}).get(x["id"], 1) <= 1)
-                  for x in FEATS}
+                  for x in FEATS if x["id"] not in regles.get("sans", ())}
         self.deck = list(regles.get("paquet_pix") or DECK0); rng.shuffle(self.deck); self.disc = []
         self.fdeck = list(regles.get("carte_fun") or []); rng.shuffle(self.fdeck); self.fdisc = []
         self.pasfun_c1 = 0                      # GDD 0.53 : les Pas fun tirés au cycle 1
@@ -165,7 +170,7 @@ class Partie:
         self.log = Counter()
         # les fonctionnalités que l'équipe croit être les Must au cycle 1
         self.cru_must = set()
-        autres = [x["id"] for x in FEATS if not x["must"] and self.f[x["id"]]["visible"]]
+        autres = [i for i, x in self.f.items() if not x["must"] and x["visible"]]
         for x in FEATS:
             if x["must"]:
                 self.cru_must.add(x["id"] if rng.random() < self.p["must"] else rng.choice(autres))
@@ -275,7 +280,7 @@ class Partie:
     def peaufine(self, pa, res, faits):
         """Étude v23 : les humains peaufinent les fonctionnalités en ligne, celles jamais vérifiées d'abord."""
         regle = self.R["peaufiner"]
-        places = 5 - sum(1 for f in self.f.values() if f["travail"])   # le Backlog a 5 places
+        places = 5 - self.log["visuels_demandes"] - sum(1 for f in self.f.values() if f["travail"])   # le Backlog a 5 places
         cands = [f for f in self.f.values() if f["rel"] and not f["travail"]]
         cands.sort(key=lambda f: (f.get("verifiee", False), self.r.random()))
         for f in cands:
@@ -291,6 +296,21 @@ class Partie:
             if not casse or regle["toujours"]:
                 f["bonus"] += regle["etoiles"]
             self.temps += DUREES["bloc_humain"]; self.log["peaufines"] += 1
+
+    def visuels(self, pa):
+        """GDD 0.73 : ARTY dessine les vaisseaux (F02), puis les aliens (F09) ; le designer choisit."""
+        A = self.R["arty"]
+        for fid in ("F02", "F09"):
+            if self.credits < A["cout"] or not self.agit(pa, "D", 1):
+                continue
+            self.credits -= A["cout"]; self.log["visuels_demandes"] += 1
+            while self.r.random() < A["hors_style"]:
+                self.log["hors_style"] += 1
+                if self.credits < A["refaire"]:
+                    break
+                self.credits -= A["refaire"]
+            else:
+                self.f[fid]["bonus"] += A["etoiles"]; self.log["visuels"] += 1
 
     def done(self, f):
         return len(f["blocks"]) >= f["blocs"]
@@ -370,6 +390,9 @@ class Partie:
         for fid, cy in (R.get("arrivees") or {}).items():   # GDD 0.54 : une nouvelle idée de l'équipe arrive
             if c >= cy and not self.f[fid]["visible"]:
                 self.f[fid]["visible"] = True
+        arty = R.get("arty")
+        if arty and c == arty["cycle"]:
+            self.credits += arty["tokens"]
         self.temps = D["vera"] + D["planif"] + (D["decouverte_c1"] if c == 1 else 0) + D["retro"]
         h = R.get("heures_c1", R["heures"]) if c == 1 else R["heures"]
         pa = {"CP": h, "D": h, "P": h}
@@ -436,6 +459,8 @@ class Partie:
             self.pix_file = [f for f in self.pix_file if f["blocks"] or (beta == "ecoute" and f["attente_note"])]
             if not any(f["blocks"] and not f["rel"] for f in self.f.values()):
                 res = {"P": 0, "D": 0}
+        if arty and c == arty["cycle"] and self.jouable():
+            self.visuels(pa)
         if beta != "ajouter":
             self.peaufine(pa, res, faits)
         ordre = [f for f in self.ordre() if beta not in ("peaufiner", "ecoute") or f["blocks"]
