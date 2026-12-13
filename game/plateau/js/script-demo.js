@@ -69,7 +69,7 @@ window.DEMO_SCRIPT = {
     files: { "prompt-build": 0, "build-test": 0 },
     agents: { pix: { actif: false, bulle: false }, scan: { actif: false, bulle: false } },
     gamers: 0,
-    note: 2,
+    note: 1.5,
     score: 0,
     tokensRestants: 30,
     mvp: false,
@@ -211,7 +211,7 @@ window.DEMO_SCRIPT = {
 
     // K6 explique d'où viennent les gamers et le score pendant que les compteurs défilent.
     { faire: "temps", temps: "review", station: "feedback", guide: "guide.c1.review", sansAttendre: true },
-    { faire: "tableau", gamers: 250, note: 2, score: 500 },
+    { faire: "tableau", gamers: 250, note: 1.5, score: 375 },
     { faire: "boucle", faites: 1 },
     { faire: "attendre", ms: 2500 },
     { faire: "rappel" },
@@ -379,7 +379,7 @@ window.DEMO_SCRIPT = {
     { faire: "guide", texte: "guide.c2.dette" },
 
     { faire: "temps", temps: "review", station: "feedback", guide: "guide.c2.review" },
-    { faire: "tableau", gamers: 375, note: 3, score: 1125 },
+    { faire: "tableau", gamers: 375, note: 2.5, score: 938 },
     { faire: "boucle", faites: 2 },
     { faire: "attendre", ms: 3000 },
     // La build Mise à jour de Star Squadron : le MVP + F17 (explosions trop discrètes, le Pas fun FN17) + F18 (fond étoilé).

@@ -40,8 +40,8 @@ window.VITRINE = {
 
   // Le tableau de bord.
   gamers: 250,
-  note: 2,
-  score: 500,
+  note: 1.5,
+  score: 375,
   tokensRestants: 24,
   mvp: true,
   bouclesFaites: 1

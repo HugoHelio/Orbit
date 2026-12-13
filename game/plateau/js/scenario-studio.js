@@ -94,7 +94,7 @@ window.SCENARIO = {
     // ("tous" : la règle 0.36, abandonnée : tout défaut publié en créait un.)
     correctifAuto: "bloquant",
     backlogPlaces: 5,          // le Backlog a 5 places : il faut prioriser
-    noteDepart: 2, noteMin: 1, noteMax: 5,   // GDD 0.32
+    noteDepart: 1.5, noteMin: 1, noteMax: 5,   // GDD 0.67 (2 depuis la 0.32)
     malusBug: 0.5,             // un bug publié (bloquant ou mineur) fait baisser la note
     bonusFeedback: 0.5,        // une carte Feedback livrée fait monter la note
     fileMax: 4,                // à la Release, plus de 4 cartes Feedback non triées : la note baisse
@@ -213,15 +213,17 @@ window.SCENARIO = {
     feedback: [
       { id: "FB01", type: "bug", cible: "F06" },
       { id: "FB02", type: "bug", cible: "F06" },
-      { id: "FB03", type: "idee", cible: "F08" },
+      // incontournable (GDD 0.66) : un défaut que les gamers ne peuvent pas rater. Dès la Review de ce cycle, la carte
+      // passe devant les autres ; au plus tard, elle sort au début du cycle suivant.
+      { id: "FB03", type: "bug", cible: "F07", requiert: ["F07"], incontournable: 1 },   // le tir continu : un correctif des contrôles
       { id: "FB04", type: "idee", cible: "F12" },
-      { id: "FB05", type: "idee", cible: "F11" },
+      { id: "FB05", type: "idee", cible: "F11", manque: ["F11"], incontournable: 2 },
       { id: "FB06", type: "idee", cible: "F15" },
       { id: "FB07", type: "pasfun", cible: "F14" },     // GDD 0.42 : demande un score (le MVP n'en a pas)
       // GDD 0.65 : F01 sans F03, le gros vaisseau n'a aucun atout ; la carte réclame les boucliers.
       { id: "FB08", type: "idee", cible: "F03", requiert: ["F01"], manque: ["F03"] },
       { id: "FB09", type: "compliment", cible: "hors" },
-      { id: "FB10", type: "pasfun", cible: "F12" },
+      { id: "FB10", type: "pasfun", cible: "F08" },
       { id: "FB11", type: "pasfun", cible: "F16" },
       { id: "FB12", type: "bug", cible: "F15" },
       { id: "FB13", type: "idee", cible: "hors" },
@@ -918,7 +920,7 @@ window.SCENARIO = {
       "glo.valeur.def": "La valeur d'une fonctionnalité : les gamers qu'elle attire une fois publiée, écrits sur son ticket (+50). Un Pas fun publié en attire 25 de moins.",
       "jeu.detail.valeur": "Attire {gamers} gamers une fois publiée",
       "glo.note.mot": "Note",
-      "glo.note.def": "La qualité du jeu aux yeux des gamers : de 1 à 5 étoiles. Pas de note avant le MVP ; elle démarre à 2 quand il est publié. Les étoiles ne servent qu'à la note.",
+      "glo.note.def": "La qualité du jeu aux yeux des gamers : de 1 à 5 étoiles. Pas de note avant le MVP ; elle démarre à 1,5 quand il est publié. Les étoiles ne servent qu'à la note.",
       "glo.score.mot": "Score",
       "glo.score.def": "Gamers × note.",
       "glo.feedback.mot": "Feedback",
@@ -1180,7 +1182,7 @@ window.SCENARIO = {
       "guide.c1.build": "Build : on développe le jeu. PIX code à partir de ses prompts ; les développeurs codent leurs fonctionnalités à la main.",
       "guide.c1.test": "Test : pour ce premier cycle, on simplifie. Les fonctionnalités ont été testées et relues pendant le Build : tout est validé, on passe directement à la Release. Dès le cycle 2, le Test devient une étape à part entière.",
       "guide.c1.release": "Release : les 5 fonctionnalités « Must » sont publiées : Star Squadron est jouable. Le MVP est live !",
-      "guide.c1.review": "Review : les gamers découvrent le MVP. Chaque Must publié attire les 50 gamers de son ticket : 250 gamers. Note de départ : 2 étoiles sur 5. Fin du cycle 1 : les jetons Heure reviennent.",
+      "guide.c1.review": "Review : les gamers découvrent le MVP. Chaque Must publié attire les 50 gamers de son ticket : 250 gamers. Note de départ : 1,5 étoile sur 5. Fin du cycle 1 : les jetons Heure reviennent.",
       "annonce.fini": "✓ Cycle {n} terminé",
       "annonce.texte": "En haut à droite, le rond {n} des cycles s'allume. Tout recommence par le Brief : mêmes six temps, nouvelles décisions.",
       "annonce.demo.titre": "Fin de la démo",
@@ -1200,6 +1202,7 @@ window.SCENARIO = {
       "build.nouveau": "Nouveau",
       "build.afaire": "À faire",
       "build.controles.bonus": "Alien doré : 2 canons",
+      "build.controles.missiles": "un tir par appui",
       "build.hud.score": "Score {score}",
       "build.hud.vague": "Vague {n}",
       "build.hud.bonus": "2 canons !",
@@ -1243,7 +1246,7 @@ window.SCENARIO = {
       "guide.c2.test": "Test : deux questions, deux sortes de cartes. Est-ce que ça marche ? On retourne les cartes Qualité, effort par effort, celles de PIX comme celles des développeurs. Est-ce que c'est fun ? Le designer joue la version et retourne les cartes Fun.",
       "guide.c2.release": "Release : F17 et F18 partent dans la nouvelle version du jeu. F10 reste au Build, à moitié faite.",
       "guide.c2.dette": "F17 part avec son Pas fun : 25 gamers de moins, et ça peut durer. Un crash arrive en rapport de crash : son correctif revient tout seul au Backlog. Un Pas fun ou un petit bug, lui, ne se voit que dans les chiffres. C'est une carte Feedback, la parole des gamers, qui dira pourquoi et lancera le correctif.",
-      "guide.c2.review": "Review : F17 attire 50 gamers au lieu de 75 (Pas fun), F18 en attire 75 : 375 gamers. Les retours livrés font monter la note à 3 étoiles. Score : 1 125.",
+      "guide.c2.review": "Review : F17 attire 50 gamers au lieu de 75 (Pas fun), F18 en attire 75 : 375 gamers. Les retours livrés font monter la note à 2,5 étoiles. Score : 938.",
       "guide.fin": "375 gamers : le jeu passe la tranche des 300, donc une nouvelle carte Feedback arrive. Et le correctif de F06 et F05 attendent toujours au Backlog : la charge de travail monte ! Fin de la démo.",
       "aig.detail.garde": "Sam garde 2 heures : specs de F17, puis Test",
       "aig.detail.garde.max": "Il reste 1 heure à Max ; coder en prend 2",
@@ -1310,7 +1313,7 @@ window.SCENARIO = {
       "guide.lecon.2.courte": "Trois efforts en un clin d'œil pour PIX, quatre heures pour deux efforts à la main. Deuxième leçon.",
       "guide.c1.release.courte": "Release : Star Squadron est jouable. Le MVP est live !",
       "guide.c1.jouer.courte": "À votre tour : jouez au MVP de Star Squadron !",
-      "guide.c1.review.courte": "Les gamers arrivent : 250 dès le premier cycle, et 500 points au score. Le studio est lancé !",
+      "guide.c1.review.courte": "Les gamers arrivent : 250 dès le premier cycle, et 375 points au score. Le studio est lancé !",
       "guide.courte.bug": "Vous avez touché un alien et il n'a pas disparu ? Les gamers l'ont vu aussi. Un bug est passé.",
       "guide.courte.lecon3": "Au cycle 2, il faudra tester, relire, juger si c'est fun. La troisième leçon vous attend : la review.",
       "lecon.2.vu.courte": "PIX a codé 3 efforts en un clin d'œil. À la main, chaque effort coûte 2 heures.",
@@ -1437,7 +1440,7 @@ window.SCENARIO = {
       "carte.FB07": "Pas de score ? Impossible de savoir qui de nous deux est le meilleur.",
       "carte.FB08": "Le Croiseur est gros, lent… et pas plus solide. À quoi il sert ?",
       "carte.FB09": "Le jeu est stable. Bravo, rien n'a planté.",
-      "carte.FB10": "C'était rapide et facile… on pourrait avoir plus d'aliens ?",
+      "carte.FB10": "C'était rapide et facile…",
       "carte.FB11": "Que je gagne ou que je perde, la fin est décevante.",
       "carte.FB12": "Je confonds les missiles des aliens et les miens.",
       "carte.FB13": "On pourrait avoir un bouton pause ?",
@@ -2169,7 +2172,7 @@ window.SCENARIO = {
       "glo.valeur.def": "A feature's value: the gamers it attracts once shipped, written on its ticket (+50). A shipped Not fun attracts 25 fewer.",
       "jeu.detail.valeur": "Attracts {gamers} gamers once shipped",
       "glo.note.mot": "Rating",
-      "glo.note.def": "The game's quality in the gamers' eyes: from 1 to 5 stars. No rating before the MVP; it starts at 2 once the MVP ships. Stars are only used for the rating.",
+      "glo.note.def": "The game's quality in the gamers' eyes: from 1 to 5 stars. No rating before the MVP; it starts at 1.5 once the MVP ships. Stars are only used for the rating.",
       "glo.score.mot": "Score",
       "glo.score.def": "Gamers × rating.",
       "glo.feedback.mot": "Feedback",
@@ -2431,7 +2434,7 @@ window.SCENARIO = {
       "guide.c1.build": "Build: the game gets developed. PIX codes from its prompts; the developers code their features by hand.",
       "guide.c1.test": "Test: for this first cycle, we keep it simple. The features were tested and reviewed during the Build: everything is approved, straight on to the Release. From cycle 2, Test becomes a full step of its own.",
       "guide.c1.release": "Release: the 5 “Must” features are shipped: Star Squadron is playable. The MVP is live!",
-      "guide.c1.review": "Review: the gamers discover the MVP. Each shipped Must attracts the 50 gamers on its ticket: 250 gamers. Starting rating: 2 stars out of 5. End of cycle 1: the Hour tokens come back.",
+      "guide.c1.review": "Review: the gamers discover the MVP. Each shipped Must attracts the 50 gamers on its ticket: 250 gamers. Starting rating: 1.5 stars out of 5. End of cycle 1: the Hour tokens come back.",
       "annonce.fini": "✓ Cycle {n} complete",
       "annonce.texte": "Top right, cycle ring {n} lights up. Everything starts again with the Brief: the same six steps, new decisions.",
       "annonce.demo.titre": "End of the demo",
@@ -2451,6 +2454,7 @@ window.SCENARIO = {
       "build.nouveau": "New",
       "build.afaire": "To do",
       "build.controles.bonus": "Golden alien: 2 cannons",
+      "build.controles.missiles": "one shot per press",
       "build.hud.score": "Score {score}",
       "build.hud.vague": "Wave {n}",
       "build.hud.bonus": "2 cannons!",
@@ -2494,7 +2498,7 @@ window.SCENARIO = {
       "guide.c2.test": "Test: two questions, two kinds of cards. Does it work? We turn over the Quality cards, effort by effort, PIX's as well as the developers'. Is it fun? The designer plays the version and turns over the Fun cards.",
       "guide.c2.release": "Release: F17 and F18 go into the new version of the game. F10 stays at Build, half done.",
       "guide.c2.dette": "F17 ships with its Not fun: 25 fewer gamers, and that may last. A crash comes in as a crash report: its fix goes back to the Backlog on its own. A Not fun or a small bug only shows in the numbers. A Feedback card, the gamers' voice, will tell why and start the fix.",
-      "guide.c2.review": "Review: F17 attracts 50 gamers instead of 75 (Not fun), F18 attracts 75: 375 gamers. The delivered feedback lifts the rating to 3 stars. Score: 1,125.",
+      "guide.c2.review": "Review: F17 attracts 50 gamers instead of 75 (Not fun), F18 attracts 75: 375 gamers. The delivered feedback lifts the rating to 2.5 stars. Score: 938.",
       "guide.fin": "375 gamers: the game passes the 300 mark, so a new Feedback card arrives. And F06's fix and F05 are still waiting in the Backlog: the workload is rising! End of the demo.",
       "aig.detail.garde": "Sam keeps 2 hours: F17's specs, then the Test",
       "aig.detail.garde.max": "Max has 1 hour left; coding takes 2",
@@ -2561,7 +2565,7 @@ window.SCENARIO = {
       "guide.lecon.2.courte": "Three efforts in the blink of an eye for PIX, four hours for two efforts by hand. Second lesson.",
       "guide.c1.release.courte": "Release: Star Squadron is playable. The MVP is live!",
       "guide.c1.jouer.courte": "Your turn: play the Star Squadron MVP!",
-      "guide.c1.review.courte": "The gamers arrive: 250 in the very first cycle, and 500 points. The studio is up and running!",
+      "guide.c1.review.courte": "The gamers arrive: 250 in the very first cycle, and 375 points. The studio is up and running!",
       "guide.courte.bug": "You hit an alien and it didn't disappear? The gamers saw it too. A bug slipped through.",
       "guide.courte.lecon3": "In cycle 2, you'll have to test, review, judge whether it's fun. The third lesson awaits: the review.",
       "lecon.2.vu.courte": "PIX coded 3 efforts in the blink of an eye. By hand, each effort costs 2 hours.",
@@ -2688,7 +2692,7 @@ window.SCENARIO = {
       "carte.FB07": "No score? No way to know which of us is the best.",
       "carte.FB08": "The Cruiser is big, slow… and no tougher. What's the point?",
       "carte.FB09": "The game is stable. Well done, nothing crashed.",
-      "carte.FB10": "That was quick and easy… could we have more aliens?",
+      "carte.FB10": "That was quick and easy…",
       "carte.FB11": "Win or lose, the ending is disappointing.",
       "carte.FB12": "I mix up the aliens' missiles and mine.",
       "carte.FB13": "Could we have a pause button?",

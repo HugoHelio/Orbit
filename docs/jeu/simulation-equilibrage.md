@@ -320,6 +320,43 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v25 : la note commence plus bas (13 décembre 2026, GDD 0.67)
+
+**La question** : depuis les cartes incontournables (étude v24), la note finit souvent à 5 et ne départage plus les bonnes équipes. Et si elle commençait plus bas ? 3 000 parties par profil, les mêmes pour chaque départ. Part des parties qui finissent à 5, et score moyen :
+
+| Profil | Départ à 2 | **Départ à 1,5** | Départ à 1 |
+|---|---|---|---|
+| Les fonceurs | 1 % · 1 431 | **0 % · 1 336** | 0 % · 1 312 |
+| Les élèves sérieux | 58 % · 3 601 | **39 % · 3 383** | 24 % · 3 181 |
+| Les perfectionnistes | 75 % · 3 386 | **50 % · 3 215** | 23 % · 2 953 |
+| Le chef de projet débordé | 1 % · 1 329 | **1 % · 1 213** | 1 % · 1 167 |
+| Les artistes | 11 % · 2 431 | **5 % · 2 185** | 3 % · 2 065 |
+| L'équipe experte | 76 % · 3 793 | **61 % · 3 661** | 42 % · 3 454 |
+| L'équipe experte qui vérifie tout | 83 % · 3 694 | **66 % · 3 581** | 42 % · 3 367 |
+
+**Choisi : 1,5.** À 1, la note départage encore mieux, mais elle est déjà au minimum : un bug publié au cycle 1 ne coûte plus rien. Réglage de `simuler.py` : `note_depart`.
+
+## Étude v24 : les cartes incontournables (13 décembre 2026, GDD 0.66)
+
+**La question** : le tir continu (FB03) et les aliens des côtés (FB05) sont des défauts que tout joueur remarque, mais leur carte ne sortait que dans 26 % et 27 % des parties (12 % au tri du cycle 2). Que change une sortie garantie ? Règle testée : FB03 dès la première Review avec des gamers, elle vise F07 (un correctif d'1 effort) ; FB05 dès la Review du cycle 2, si F11 n'est pas en ligne ; FB10 vise F08 au lieu de F12. 3 000 parties par profil.
+
+| Profil | Score avant (0.65) | Score après (0.66) | Écart | Note 5 avant | Note 5 après |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 295 | 1 431 | +10 % | 0 % | 1 % |
+| Les élèves sérieux | 3 444 | 3 601 | +5 % | 50 % | 58 % |
+| Les perfectionnistes | 3 176 | 3 386 | +7 % | 56 % | 75 % |
+| Le chef de projet débordé | 1 209 | 1 329 | +10 % | 1 % | 1 % |
+| Les artistes | 2 206 | 2 431 | +10 % | 7 % | 11 % |
+| L'équipe experte | 3 652 | 3 793 | +4 % | 68 % | 76 % |
+| L'équipe experte qui vérifie tout | 3 537 | 3 694 | +4 % | 74 % | 83 % |
+
+**Ce qu'on apprend :**
+- **Le classement ne change pas**, et « écouter les gamers » reste la meilleure stratégie au cycle 5 (étude v23).
+- **Tout le monde gagne un peu** : ces deux cartes demandent 1 effort chacune pour 0,5 de note, moins que la plupart des autres.
+- **La note touche 5 plus souvent** : à surveiller, elle départage moins les bonnes équipes.
+
+**Dans la build** (un robot qui garde Espace enfoncé sans bouger, 16 parties) : sans limite, il vide la grille 14 fois, en 5 secondes ; avec un tir par appui, un seul missile part. En appuyant 5 fois par seconde, il gagne 11 fois ; en bougeant sans viser, 4 fois ; à 3 appuis par seconde, 8 fois et 1 fois. Réglage de `simuler.py` : `fb_incontournables`.
+
 ## Étude v23 : la Beta, ajouter ou peaufiner ? (13 décembre 2026, adoptée à +50 : GDD 0.64)
 
 **La question** : au cycle 5 (la Beta, jouée au Nebulous Festival), un ticket « Peaufiner » peut-il apprendre à arrêter d'ajouter du contenu avant une étape importante, sans l'interdire ? Règle testée : 1 effort du responsable (2 heures, jamais PIX), une seule fois par fonctionnalité en ligne ; ses problèmes sont réparés et elle gagne des gamers. 2 000 parties par profil, les mêmes pour chaque stratégie jusqu'à la fin du cycle 4.

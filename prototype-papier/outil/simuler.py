@@ -17,7 +17,7 @@ import generer_kit as K  # noqa: E402
 FEATS = [dict(id=f["id"], blocs=f["blocs"], etoiles=f["etoiles"], must=f["prio"] == "Must",
               resp="P" if f["resp"] == "Prog" else "D") for f in K.feats]
 FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None, requiert=f["requiert"],
-           manque=f["manque"])
+           manque=f["manque"], incontournable=f["incontournable"])
       for f in K.feedbacks if f["type"] != "Surprise"]   # les surprises : REGLES["surprises"], pour pouvoir en changer le nombre
 # Ancienne règle (GDD 0.34 et avant) : le paquet PIX, 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun. Depuis la 0.35 : REGLES["paquet_pix"] et REGLES["carte_fun"].
 DECK0 = ["none"] * 12 + ["bugB"] * 2 + ["bugM"] * 3 + ["pasfun"] * 3
@@ -36,7 +36,7 @@ REGLES = dict(
     effort_humain=2,      # GDD 0.23 : coder un effort soi-même prend 2 heures (plus de jeton Prod)
     tokens=30,            # GDD 0.58 : 30 tokens IA pour la partie (23 depuis la 0.28, 20 avant)
     pix_c1_payant=True,   # GDD 0.28 : les efforts de PIX coûtent 1 token dès le cycle 1 (gratuits avant)
-    note_depart=2.0,      # GDD 0.32 : la note des gamers commence à 2 (un premier jeu, encore très mince)
+    note_depart=1.5,      # GDD 0.67 : la note des gamers commence à 1,5 (2 depuis la 0.32)
     note_min=1.0, note_max=5.0,
     fb_note=True,         # simplification : tout feedback traité rapporte de la note (au lieu d'étoiles)
     fb_requiert=True,     # GDD 0.42 : une carte Feedback ne parle que de ce que les gamers ont joué
@@ -76,6 +76,9 @@ REGLES = dict(
     # GDD 0.56 : 6 cartes Feedback où les gamers demandent les idées de l'équipe (FB32 à FB37) ; une telle carte reste
     # dans la pioche si l'idée est déjà publiée ou pas encore arrivée. False = l'ancienne règle (0.55) : pas de ces cartes.
     fb_demandes=True,
+    # GDD 0.66 (étude v24) : les cartes incontournables (FB03, le tir continu ; FB05, les aliens des côtés) sortent avant
+    # les autres dès la Review de leur cycle, et au plus tard au début du cycle suivant. False = au hasard (0.65).
+    fb_incontournables=True,
     # GDD 0.59 (étude v20). L'ancienne règle (0.58) : pix_corrige=False, rechute=0.0, un_bug_par_ticket=0.
     pix_corrige=True,     # au Test, PIX peut corriger un bug pour 1 token (au lieu de 1 heure du responsable)
     pix_corrige_fun=False,  # ... et aussi un Pas fun
@@ -193,13 +196,19 @@ class Partie:
         self.log["cartes_humaines"] += 1; self.log["defauts_humains"] += a != "none"
         return a
 
+    def pressee(self, carte):
+        return 0 < carte.get("incontournable", 0) <= self.c
+
     def tirer_feedback(self):
         """La prochaine carte Feedback dont la phrase parle de ce que les gamers ont joué (GDD 0.42) :
         une carte qui suppose une fonctionnalité pas encore publiée reste dans la pioche."""
-        for i in range(len(self.fbdeck) - 1, -1, -1):
+        ordre = list(range(len(self.fbdeck) - 1, -1, -1))
+        if self.R.get("fb_incontournables"):   # GDD 0.66 : les cartes incontournables passent devant
+            ordre.sort(key=lambda i: not self.pressee(self.fbdeck[i]))
+        for i in ordre:
             carte = self.fbdeck[i]
             if not self.R.get("fb_requiert", True) or (all(self.f[x]["rel"] for x in carte["requiert"])
-                                                        and all(not self.f[x]["rel"] and self.f[x]["visible"]
+                                                        and all(not self.f[x]["rel"] and (self.f[x]["visible"] or x in IDEES_GAMERS)
                                                                 for x in carte.get("manque", []))
                                                         and self.versions >= carte.get("versions_min", 0)):
                 return self.fbdeck.pop(i)
@@ -600,6 +609,15 @@ class Partie:
             if not carte:
                 break
             self.file.append(carte); self.pioches += 1; self.temps += D["pioche"]
+        # GDD 0.66 : une carte incontournable pas encore sortie arrive au début du cycle suivant, en plus des autres.
+        if j > 0 and R.get("fb_incontournables"):
+            while any(self.pressee(x) for x in self.fbdeck):
+                carte = self.tirer_feedback()
+                if not carte or not self.pressee(carte):
+                    if carte:
+                        self.fbdeck.insert(0, carte)
+                    break
+                self.file.append(carte); self.temps += D["pioche"]; self.log["incontournables_en_plus"] += 1
         self.t.append(self.temps)
         return j
 

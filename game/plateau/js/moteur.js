@@ -852,6 +852,8 @@
         fo.live.publieAu = etat.cycle;
         fo.signale = false;
         livres = t.feedbacks.splice(0);
+        // Les cartes Feedback réglées par un correctif : la build jouable le montre (FB03, le tir continu).
+        fo.live.reglees = (fo.live.reglees || []).concat(livres);
       } else {
         // Le correctif lui-même a un bug bloquant : rien n'est réparé ; ses cartes Feedback attendent le suivant.
         fo.reporter = (fo.reporter || []).concat(t.feedbacks.splice(0));
@@ -929,8 +931,17 @@
       && (etat.versions || 0) >= (c.versionsMin || 0);
   }
 
+  // GDD 0.66 : une carte incontournable (champ « incontournable » : un numéro de cycle) signale un défaut que les gamers
+  // ne peuvent pas rater (FB03, le tir continu ; FB05, les aliens des côtés). Dès la Review de ce cycle, elle passe
+  // devant les autres.
+  function pressee(etat, id) {
+    const n = CARTES[id].incontournable;
+    return !!n && (etat.cycle > n || (etat.cycle === n && etat.temps === "review")) && jouable(etat, id);
+  }
+
   function tirerFeedback(etat, effets, pourquoi) {
-    const i = etat.pioches.feedback.findIndex((id) => jouable(etat, id));
+    let i = etat.pioches.feedback.findIndex((id) => pressee(etat, id));
+    if (i < 0) i = etat.pioches.feedback.findIndex((id) => jouable(etat, id));
     if (i < 0) return;
     const id = etat.pioches.feedback.splice(i, 1)[0];
     etat.fileFeedback.push(id);
@@ -1045,6 +1056,8 @@
     // GDD 0.63 : en fin de partie, la communauté écrit davantage, si le jeu a des gamers.
     const plus = etat.gamers > 0 ? (R.feedbackPlus || {})[etat.cycle] || 0 : 0;
     for (let i = 0; i < plus; i++) tirerFeedback(etat, effets, "communaute");
+    // GDD 0.66 : une carte incontournable pas encore sortie arrive maintenant, en plus des autres.
+    while (etat.gamers > 0 && etat.pioches.feedback.some((id) => pressee(etat, id))) tirerFeedback(etat, effets, "incontournable");
   }
 
   // ------------------------------------------------------------------ l'interface du moteur

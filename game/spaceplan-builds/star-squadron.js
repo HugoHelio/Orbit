@@ -56,6 +56,9 @@
   const publiees = liste("f");
   const pasFun = new Set(liste("pasfun"));
   const neuves = adresse.get("neuf") === null ? publiees : publiees.filter((f) => liste("neuf").includes(f));
+  // FB03 : le correctif du tir continu est publié (index.html?regle=FB03) : un missile par appui,
+  // il faut relâcher Espace pour tirer à nouveau, comme dans les builds suivantes de SpacePlan.
+  const tirRegle = liste("regle").includes("FB03");
   const actives = new Set(publiees.filter((f) => SAIT.includes(f)));
   const avec = (f) => actives.has(f);
   const fun = (f) => avec(f) && !pasFun.has(f);      // la fonctionnalité est là, et elle est fun
@@ -770,9 +773,10 @@
     else if (event.key === "ArrowRight") keys.droite = true;
     else if (event.key === " ") {
       // Chaque appui tire, y compris les répétitions quand on garde la touche enfoncée :
-      // on peut tirer sans arrêt, sans viser (pas de cadence de tir dans Star Squadron pour l'instant).
+      // on peut tirer sans arrêt, sans viser, tant que l'équipe n'a pas publié le correctif de FB03 (GDD 0.66).
       // Pas de tir pendant le compte à rebours (retour du 12 déc. 2026).
-      if (gameStarted) tirer();
+      // Corrigé, un appui = un tir : on ignore les répétitions de la touche gardée enfoncée.
+      if (gameStarted && !(tirRegle && event.repeat)) tirer();
     }
   });
   addEventListener("keyup", (event) => {
@@ -791,7 +795,7 @@
   function majControles() {
     const p = document.querySelector(".build-controles");
     if (!p) return;
-    p.textContent = t("build.controles") + (avec("F04") ? " · " + t("build.controles.bonus") : "");
+    p.textContent = t("build.controles") + (tirRegle ? " · " + t("build.controles.missiles") : "") + (avec("F04") ? " · " + t("build.controles.bonus") : "");
   }
 
   function panneau() {

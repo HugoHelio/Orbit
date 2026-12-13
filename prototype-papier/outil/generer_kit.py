@@ -72,8 +72,14 @@ def lire_manque(brut):
     return re.findall(r"F\d\d", brut.split("pas encore en ligne", 1)[1]) if "pas encore en ligne" in brut else []
 
 
+def lire_incontournable(brut):
+    """GDD 0.66 : « incontournable dès la Review du cycle 2 » → 2 (0 : une carte tirée au hasard, comme les autres)."""
+    m = re.search(r"incontournable dès la Review du cycle (\d)", brut)
+    return int(m.group(1)) if m else 0
+
+
 feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=lire_cible(l[3])[0], requiert=lire_cible(l[3])[1],
-                  manque=lire_manque(l[3]))
+                  manque=lire_manque(l[3]), incontournable=lire_incontournable(l[3]))
              for l in tables_sous("cartes Feedback")]   # « ## 5. Les NN cartes Feedback » (le nombre change)
 events = [dict(id=l[0], type=l[1], cycle=l[2], texte=l[3], effet=l[4]) for l in tables_sous("cartes Événement")]
 veras = [dict(id=l[0], moment=l[1], msg=l[2]) for l in tables_sous("messages de Vera")]

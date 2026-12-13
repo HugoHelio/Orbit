@@ -813,7 +813,9 @@
     const nouvelles = publieesCeCycle();
     return {
       page: "../spaceplan-builds/1-mvp/index.html?f=" + extra.join(",") + "&pasfun=" + pasfun.join(",")
-        + "&neuf=" + extra.filter((f) => nouvelles.includes(f)).join(","),
+        + "&neuf=" + extra.filter((f) => nouvelles.includes(f)).join(",")
+        // Les cartes Feedback réglées par un correctif (FB03 : le tir continu, GDD 0.66).
+        + "&regle=" + enLigne.flatMap((f) => etat.fonct[f].live.reglees || []).join(","),
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [],
       textes: etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
       valeurs: { n: etat.cycle }, retour: "jeu.build.retour",

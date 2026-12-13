@@ -169,6 +169,8 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 
 F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau, grisée, « Pas encore dans cette build ». Les bugs mineurs publiés ne changent pas encore la build, et le bug de F06 du MVP reste.
 
+**Le tir continu (GDD 0.66) :** un défaut voulu du MVP. Quand le correctif de FB03 est publié (`&regle=FB03` dans l'adresse), un missile par appui : il faut relâcher Espace pour tirer à nouveau, comme dans SpacePlan (`keys.space.pressed`, dès PP25).
+
 **Les interrupteurs :** dès qu'une fonctionnalité s'ajoute au MVP, un panneau à gauche du jeu les liste, en deux groupes (13 déc. 2026) : **« Nouveau ce cycle »**, chacune avec un interrupteur On / Off (en éteindre une relance la partie sans elle), puis **« Déjà en ligne »**, celles des cycles d'avant, en petit, sans interrupteur. Un correctif ou une fonctionnalité peaufinée n'est pas une nouveauté. Dans l'adresse : `&neuf=F12` (sans lui, toutes ont un interrupteur). Une fonctionnalité éteinte à la Release n'est pas publiée : elle n'est pas dans la build.
 
 ## À décider

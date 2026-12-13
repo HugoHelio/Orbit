@@ -1,6 +1,6 @@
 // Les tests du moteur de règles (js/moteur.js), sans navigateur :
 //   node game/plateau/tests/test-moteur.js
-// 1. La démo rejouée avec les mêmes cartes retrouve ses scores (500, puis 1 125) ; le Test dès le cycle 1 (GDD 0.40).
+// 1. La démo rejouée avec les mêmes cartes retrouve ses scores (375, puis 938) ; le Test dès le cycle 1 (GDD 0.40).
 // 2. Un bug bloquant publié sur un Must casse le MVP ; son ticket correctif le répare (GDD 0.36).
 // 3. Une partie sauvegardée (JSON) reprend exactement où elle était.
 // 4. Des milliers de parties jouées au hasard ne cassent aucune règle.
@@ -32,6 +32,12 @@ function dessus(etat, paquet, ids) {
   etat.pioches[paquet] = ids.concat(etat.pioches[paquet].filter((x) => !ids.includes(x)));
 }
 
+// Retire les cartes incontournables (GDD 0.66) : la démo et les anciens tests se jouent sans elles.
+function sansIncontournables(etat) {
+  const sont = S.cartes.feedback.filter((c) => c.incontournable).map((c) => c.id);
+  etat.pioches.feedback = etat.pioches.feedback.filter((id) => !sont.includes(id));
+}
+
 // ------------------------------------------------------------------ 1. la démo rejouée
 console.log("1. La démo rejouée");
 {
@@ -41,6 +47,7 @@ console.log("1. La démo rejouée");
   dessus(e, "humain", ["H19", "H02"]);
   dessus(e, "fun", ["FN02", "FN03", "FN04", "FN05", "FN06", "FN17", "FN01"]);
   dessus(e, "feedback", ["FB18", "FB19", "FB02", "FB16", "FB12"]);
+  sansIncontournables(e);
 
   // Cycle 1 : les 5 Must.
   for (const f of ["F02", "F07", "F09", "F06", "F13"]) faire(e, "versBacklog", { f });
@@ -71,7 +78,7 @@ console.log("1. La démo rejouée");
   egal(e.tokens, 26, "SCAN sert dès le cycle 1 (1 token)");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F02", "F07", "F09", "F06", "F13"] });
-  egal([e.gamers, e.note, e.score], [250, 2, 500], "cycle 1 : 250 gamers, note 2, score 500");
+  egal([e.gamers, e.note, e.score], [250, 1.5, 375], "cycle 1 : 250 gamers, note 1,5, score 375");
   egal(e.fileFeedback, ["FB18", "FB19"], "2 cartes Feedback (paliers de 100 et 200)");
 
   // Cycle 2.
@@ -115,7 +122,7 @@ console.log("1. La démo rejouée");
   egal(Moteur.raison(e, "corriger", { ticket: "F17", quoi: "bug" }), "raison.rienACorriger", "étape des bugs : un Pas fun ne s'y corrige pas");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F17", "F18"] });
-  egal([e.gamers, e.note, e.score], [375, 3, 1125], "cycle 2 : 375 gamers, note 3, score 1 125");
+  egal([e.gamers, e.note, e.score], [375, 2.5, 938], "cycle 2 : 375 gamers, note 2,5, score 938");
   egal(e.tokens, 19, "tokens : 30 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN) − 1 (PIX corrige)");
   egal(e.fileFeedback, ["FB12"], "une carte de plus (palier de 300 gamers)");
   egal(e.tickets["F17-c"], undefined, "GDD 0.37 : un Pas fun publié ne crée pas de correctif tout seul");
@@ -139,7 +146,7 @@ console.log("1. La démo rejouée");
   faire(e, "passer");
   faire(e, "publier", { tickets: ["F17-c"] });
   egal(Moteur.etoilesLive(e, "F17"), 3, "le correctif publié rend son étoile à F17");
-  egal([e.gamers, e.note], [400, 3.5], "400 gamers, et la carte livrée fait monter la note");
+  egal([e.gamers, e.note], [400, 3], "400 gamers, et la carte livrée fait monter la note");
 }
 
 // ------------------------------------------------------------------ 1 bis. une surprise sans défaut
@@ -221,6 +228,7 @@ console.log("1 septies. Les gamers demandent les idées de l'équipe");
   dessus(e, "humain", ["H01", "H02"]);
   // FB37 attend l'arrivée de F19 (cycle 2), FB34 attend la grille qui descend (F10) ; FB32 et FB36 sortent.
   dessus(e, "feedback", ["FB37", "FB34", "FB32", "FB36"]);
+  sansIncontournables(e);
   for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(e, "versBacklog", { f });
   faire(e, "passer");
   faire(e, "assigner", { ticket: "F02", par: "pix" });
@@ -234,7 +242,22 @@ console.log("1 septies. Les gamers demandent les idées de l'équipe");
   faire(e, "passer");
   faire(e, "publier", { tickets: ["F02", "F13", "F07", "F09", "F06"] });
   egal(e.fileFeedback, ["FB32", "FB36"], "FB37 (F19 pas encore arrivée) et FB34 (F10 pas en ligne) restent dans la pioche");
-  egal(e.note, 2, "note 2 au MVP");
+  egal(e.note, 1.5, "note 1,5 au MVP");
+  // GDD 0.67 : le même MVP avec un bug mineur publié part à 1 (1,5 − 0,5).
+  {
+    const x = Moteur.nouvellePartie(S, { graine: 3 });
+    for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(x, "versBacklog", { f });
+    faire(x, "passer");
+    faire(x, "assigner", { ticket: "F02", par: "pix" });
+    for (const f of ["F13", "F07", "F09", "F06"]) faire(x, "assigner", { ticket: f, par: "resp" });
+    faire(x, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
+    faire(x, "passer");
+    for (const f of ["F13", "F07", "F09", "F06"]) faire(x, "coder", { ticket: f });
+    faire(x, "passer"); faire(x, "passer");
+    x.tickets.F02.efforts[0].carte = S.cartes.test.find((c) => Moteur.resultat(c.id) === "mineur").id;
+    faire(x, "publier", { tickets: ["F02", "F13", "F07", "F09", "F06"] });
+    egal([Moteur.mvp(x), x.note], [true, 1], "un bug mineur au MVP : le jeu est jouable, note 1");
+  }
   faire(e, "passer");                                   // cycle 2 : E1 tire 2 cartes de plus
   egal(e.fileFeedback.slice(0, 3), ["FB32", "FB36", "FB37"], "F19 est arrivée : FB37 peut sortir");
   e.fileFeedback = ["FB32", "FB36"];
@@ -248,7 +271,7 @@ console.log("1 septies. Les gamers demandent les idées de l'équipe");
   faire(e, "passer");
   faire(e, "passer");
   faire(e, "publier", { tickets: ["F01"] });
-  egal(e.note, 2.5, "F01 publiée : la carte qui la demandait fait monter la note");
+  egal(e.note, 2, "F01 publiée : la carte qui la demandait fait monter la note");
 
   const d = Moteur.nouvellePartie(S, { graine: 4 });
   d.fonct.F04.zone = "live";
@@ -263,6 +286,27 @@ console.log("1 septies. Les gamers demandent les idées de l'équipe");
     enLigne.forEach((f) => { x.fonct[f].zone = "live"; });
     egal(Moteur.jouable(x, "FB08"), attendu, "FB08 avec " + (enLigne.join(" et ") || "rien") + " en ligne");
   });
+}
+
+// ------------------------------------------------------------------ 1 octies bis. Les cartes incontournables (GDD 0.66)
+console.log("1 octies bis. Le tir continu (FB03) : un correctif des contrôles");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 8 });
+  Object.assign(e.fonct.F07, { zone: "live", live: { defauts: [], publieAu: 1 } });
+  e.idees = e.idees.filter((f) => f !== "F07");
+  e.fileFeedback = ["FB03"];
+  const tri = faire(e, "trier").effets.find((x) => x.type === "tri");
+  egal([tri.issue, tri.correctif], ["correctif", "F07-c"], "FB03 triée : un ticket correctif des contrôles");
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F07-c", par: "resp" });
+  faire(e, "passer");
+  faire(e, "coder", { ticket: "F07-c" });
+  faire(e, "passer");
+  faire(e, "passer");
+  const t = e.tickets["F07-c"];
+  t.efforts.forEach((x) => { x.carte = null; });
+  faire(e, "publier", { tickets: ["F07-c"] });
+  egal(e.fonct.F07.live.reglees, ["FB03"], "le correctif publié, la build sait que le tir continu est réglé");
 }
 
 // ------------------------------------------------------------------ 1 nonies. PIX corrige, et moins de bugs en série (GDD 0.59)
@@ -402,6 +446,7 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
     efforts: [{ qui: "pix", carte, connue: true, verifiee: true, corrigee: false }], fun: null, feedbacks: [], entree: 4, boucles: 0 });
   const partie = (cycle, bugs) => {
     const e = Moteur.nouvellePartie(S, { graine: 4 });
+    sansIncontournables(e);
     while (e.cycle < cycle - 1 || e.temps !== "review") faire(e, "passer");
     for (const f of S.regles.musts) e.fonct[f] = live({});
     if (bugs) {
@@ -553,7 +598,7 @@ console.log("2. Le MVP cassé, puis réparé");
   faire(e, "passer"); faire(e, "passer"); faire(e, "passer");
   faire(e, "publier", { tickets: ["F13"] });            // publié sans vérifier : les gamers trouvent le bug
   egal(e.gamers, 0, "bug bloquant sur un Must publié : MVP cassé, 0 gamer");
-  egal(e.note, 1.5, "−0,5 de note pour le bug publié");
+  egal(e.note, 1, "−0,5 de note pour le bug publié : 1,5 → 1");
   vrai(e.tickets["F13-c"], "le bug bloquant renvoie un ticket correctif");
   // Cycle 3 : le correctif (par le designer, responsable de F13).
   dessus(e, "humain", ["H01"]);
@@ -771,6 +816,24 @@ console.log("6. La Beta : ajouter ou peaufiner, 1 000 parties identiques jusqu'a
     console.log(`  ${beta} : score ${Math.round(s / 1000)}, ${Math.round(gamers / 1000)} gamers, note ${(note / 1000).toFixed(2)} (fin du cycle 4 : ${Math.round(c4 / 1000)})`);
   }
   vrai(moyenne.ecoute > moyenne.ajouter, "peaufiner et écouter rapporte plus que tout ajouter");
+}
+
+// 6 bis. Les cartes incontournables (GDD 0.66).
+console.log("6 bis. Le tir continu (FB03) et les aliens des côtés (FB05) sont toujours signalés, 300 parties");
+{
+  let parties = 0, fb5 = 0;
+  for (let g = 0; g < 300; g++) {
+    const e = equipeRaisonnable(Moteur.nouvellePartie(S, { graine: 70000 + g }));
+    const premier = e.historique.find((x) => x.gamers > 0);
+    const sortie = (id) => e.journal.find((l) => l.a === "feedback" && l.carte === id);
+    if (!premier || premier.cycle > 1) continue;
+    parties++;
+    vrai(sortie("FB03") && sortie("FB03").c === 1, "FB03 sort à la première Review avec des gamers");
+    const f11 = e.journal.find((l) => l.a === "publier" && l.ticket === "F11");
+    if (sortie("FB05")) { fb5++; vrai(sortie("FB05").c <= 3, "FB05 sort au plus tard au début du cycle 3"); }
+    else vrai(f11 && f11.c <= 2, "sans FB05, F11 était déjà en ligne");
+  }
+  console.log(`  ${parties} parties avec un MVP au cycle 1 ; FB05 sortie dans ${fb5}`);
 }
 
 // 7. Chaque carte Feedback a son dessin : sans lui, la carte montrait un écran noir (retour du 12 déc. 2026).
