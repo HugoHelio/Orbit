@@ -77,20 +77,20 @@
     FB02: (o) => { o.alien(100, 52, 32); o.boite(80, 32, 40, 40); o.tir(128, 76); o.fleche(146, 100, 131, 80); o.alerte(56, 22); },
     // Appuyer sans arrêt sur espace : un mur de tirs.
     FB03: (o) => { o.grille(46, 18, 7, 1, 18, 6); for (let y = 34; y < 82; y += 8) o.tir(100, y); o.vaisseau(100, 92); o.boite(130, 80, 44, 18); o.texte(152, 93, "SPACE ×∞", 9); },
-    // Moins d'aliens et plus gros → plus d'aliens et plus petits.
-    FB04: (o) => { o.alien(36, 40, 14); o.alien(70, 40, 14); o.fleche(92, 45, 112, 45); o.grille(124, 22, 5, 3, 14, 4.5); o.vaisseau(100, 94, 0.8); },
+    // Une vague, puis une autre, puis une autre (GDD 0.68).
+    FB04: (o) => { [0, 1, 2].forEach((i) => o.grille(22 + i * 64, 20, 3, 2, 14, 4.5)); o.fleche(54, 27, 80, 27, "sch-souhait"); o.fleche(118, 27, 144, 27, "sch-souhait"); [1, 2, 3].forEach((v, i) => o.texte(36 + i * 64, 58, String(v), 13)); o.vaisseau(100, 94); },
     // On détruit les côtés : les aliens restants devraient aller jusqu'aux bords.
     FB05: (o) => { o.grille(64, 22, 5, 3, 18, 6, (i) => i === 0 || i === 4); for (let j = 0; j < 3; j++) { o.croix(64, 22 + j * 18, 4); o.croix(136, 22 + j * 18, 4); } o.fleche(58, 76, 16, 76, "sch-souhait"); o.fleche(142, 76, 184, 76, "sch-souhait"); o.vaisseau(100, 96, 0.8); },
     // Mon missile pourrait détruire celui de l'alien.
     FB06: (o) => { o.alien(100, 18, 10); o.vaisseau(100, 96); o.fleche(100, 82, 100, 62); o.fleche(100, 30, 100, 48, "sch-alien-trait"); o.explosion(100, 56, 13, "sch-souhait"); },
-    // Pas de score : deux joueurs, et impossible de savoir qui est le meilleur (GDD 0.42).
-    FB07: (o) => { o.etoiles(12); o.vaisseau(56, 80); o.vaisseau(144, 80); o.texte(100, 84, "VS", 15); o.texte(56, 38, "SCORE ?", 12); o.texte(144, 38, "SCORE ?", 12); o.texte(100, 40, "?", 26, "sch-question"); },
+    // Pas de score : deux parties séparées, sur deux écrans, et impossible de savoir qui est le meilleur (GDD 0.42).
+    FB07: (o) => { [0, 104].forEach((x) => { o.grille(x + 20, 18, 5, 2, 14, 4.5); o.vaisseau(x + 48, 92, 0.9); o.texte(x + 48, 64, "SCORE ?", 14, "sch-question"); }); el("rect", { x: 96, y: 0, width: 8, height: HAUTEUR, class: "sch-separation" }, o.g); },
     // FB08 (GDD 0.65) : un tir, et le gros vaisseau explose comme le petit. À quoi sert-il ?
     FB08: (o) => { o.tirAlien(44, 16); o.fleche(44, 22, 44, 36, "sch-alien-trait"); o.vaisseau(44, 74); o.explosion(44, 52, 10); o.texte(76, 72, "=", 18); o.tirAlien(116, 16); o.fleche(116, 22, 116, 36, "sch-alien-trait"); o.vaisseauLarge(116, 80); o.explosion(116, 52, 10); o.texte(172, 74, "?", 28, "sch-question"); },
     // Le jeu est stable, rien n'a planté.
     FB09: (o) => { o.etoiles(18); o.grille(64, 22, 5, 2, 18, 6); o.vaisseau(100, 90); o.ok(160, 80); },
-    // Rapide et facile : 13 secondes, plus d'aliens ?
-    FB10: (o) => { o.alien(60, 30, 8); o.alien(90, 30, 8); o.vaisseau(75, 90); el("circle", { cx: 150, cy: 52, r: 26, class: "sch-horloge" }, o.g); o.trait("M150,52 L150,34 M150,52 L162,58"); o.texte(150, 96, "0:13", 13); },
+    // Trop facile : moins d'aliens et plus gros → plus d'aliens et plus petits (GDD 0.68).
+    FB10: (o) => { o.alien(30, 40, 14); o.alien(64, 40, 14); o.fleche(88, 40, 108, 40, "sch-souhait"); o.grille(122, 20, 5, 4, 14, 4.5); o.vaisseau(100, 94, 0.8); },
     // Gagner ou perdre : la fin est décevante.
     FB11: (o) => { el("rect", { x: 14, y: 30, width: 78, height: 44, rx: 6, class: "sch-panneau" }, o.g); o.texte(53, 58, "YOU WIN", 12); el("rect", { x: 108, y: 30, width: 78, height: 44, rx: 6, class: "sch-panneau" }, o.g); o.texte(147, 58, "GAME OVER", 11); o.texte(100, 96, "…", 22); },
     // Je confonds mes missiles et ceux des aliens : ils ont la même couleur.

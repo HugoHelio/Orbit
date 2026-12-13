@@ -235,7 +235,7 @@
   function poserEvenement(id) {
     calques.evenement.innerHTML = "";
     if (!id) return;
-    const g = el("g", { class: "evenement-pose", "data-partie": "evenement", transform: "translate(445,104)" }, calques.evenement);
+    const g = el("g", { class: "evenement-pose", "data-partie": "evenement", transform: "translate(445,104)", tabindex: 0, role: "button" }, calques.evenement);
     el("rect", { x: -17, y: -23, width: 34, height: 46, rx: 4, class: "dos-carte evenement-mini" }, g);
     el("text", { x: 0, y: 6, class: "evenement-mini-id", "text-anchor": "middle", texte: id }, g);
     el("text", { x: 26, y: -6, class: "evenement-titre" , texte: t("evenement.du.cycle") }, g);

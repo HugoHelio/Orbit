@@ -1742,7 +1742,25 @@
 
   // --- Les clics sur le plateau : une idée va au Backlog, un ticket du Backlog revient aux Idées ---------
 
+  // Relire l'événement du cycle : un clic sur sa petite carte, à côté de Vera, ou sur la pioche « Événements ».
+  // Elle se rouvre en grand, même pendant une pause ; le chrono attend qu'on la ferme.
+  async function relireEvenement() {
+    const posee = document.querySelector(".evenement-pose rect");
+    if (occupe || !posee || !etat.evenement) return;
+    occupe = true;
+    PanneauJeu.verrouiller(true);
+    try { await Pioches.montrerCarte({ id: etat.evenement, retourner: true, depuis: posee, fermer: true }); }
+    catch (err) { console.warn("evenement", err); }
+    PanneauJeu.verrouiller(false);
+    occupe = false;
+  }
+  const surEvenement = (evt) => evt.target.closest(".evenement-pose, .pioche-evenement");
+  document.getElementById("plateau").addEventListener("keydown", (evt) => {
+    if ((evt.key === "Enter" || evt.key === " ") && surEvenement(evt)) { evt.preventDefault(); relireEvenement(); }
+  });
+
   document.getElementById("plateau").addEventListener("click", (evt) => {
+    if (etat && surEvenement(evt)) return relireEvenement();
     if (!etat || etat.fini || bloque()) return;
     const tuile = evt.target.closest(".tuile");
     if (tuile && etat.temps === "brief") {

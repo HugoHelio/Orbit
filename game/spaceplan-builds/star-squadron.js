@@ -93,9 +93,14 @@
   // de 5 × 3 au lieu de 4 × 2 : dans Orbit, il n'y a pas d'étape entre le MVP et les builds suivantes.
   // Le dessin définitif du vaisseau et des aliens pourra garder ces dimensions.
   const VAISSEAU_HAUT = 45;
-  const ALIEN_RAYON = 27;
-  const ALIEN_PAS = 69;                          // d'un alien au suivant
-  const GRILLE = { colonnes: 5, rangs: 3, colonnesMax: 7, rangsMax: 5 };   // au départ, et au plus avec les vagues (F12)
+  // Les aliens : leur rayon, le pas d'un alien au suivant, et la grille, au départ et au plus avec les vagues (F12).
+  const ALIENS = { rayon: 27, pas: 69, colonnes: 5, rangs: 3, colonnesMax: 7, rangsMax: 5 };
+  // F08 (GDD 0.68) : ce que demande la carte FB10, des aliens plus petits (15 %) et plus nombreux (un rang de plus),
+  // dès la première grille. En Pas fun (« on gagne trop rapidement »), la grille reste celle du MVP.
+  const ALIENS_F08 = { rayon: 23, pas: 59, colonnes: 5, rangs: 4, colonnesMax: 7, rangsMax: 6 };
+  // La vitesse de la grille, en pixels par image : 3 au départ, 10 % de moins depuis le 13 déc. 2026 (elle allait trop vite).
+  const ALIEN_VITESSE = 2.7;
+  const lesAliens = () => (fun("F08") ? ALIENS_F08 : ALIENS);
 
   // --- F01 : les trois vaisseaux (en Pas fun, ils se pilotent exactement pareil) ---
   // GDD 0.65 : plus un vaisseau est facile à toucher, plus il est solide. Tous ont un seul canon.
@@ -186,10 +191,10 @@
 
   // F09 : un alien, un rond vert. F14 : il rapporte des points (plus haut dans la grille, plus de points).
   class Invader {
-    constructor({ position, points, dore }) {
+    constructor({ position, points, dore, rayon }) {
       this.position = { x: position.x, y: position.y };
       this.dore = dore;                     // F04 : l'alien bonus
-      this.radius = ALIEN_RAYON;
+      this.radius = rayon;
       this.points = points;
     }
     draw() {
@@ -220,19 +225,21 @@
   }
 
   // F09 : la grille, 5 aliens sur 3 rangs (15 aliens), qui va et vient de gauche à droite.
+  // F08 : 5 sur 4 rangs (20 aliens), plus petits.
   // F12 : chaque vague est plus grande (Pas fun : toutes identiques). F10 : elle descend à chaque bord.
   // F11 : elle va jusqu'aux bords quand des aliens meurent sur un côté (Pas fun : par à-coups).
   class Grid {
     constructor(numero) {
       this.position = { x: 0, y: 0 };
-      this.velocity = { x: 3 + (fun("F08") ? niveau() * 0.5 : 0), y: 0 };
+      this.velocity = { x: ALIEN_VITESSE + (fun("F08") ? niveau() * 0.5 : 0), y: 0 };
       this.pas = { x: 0, y: 0 };            // le déplacement de cette image (les aliens le suivent)
       this.attente = 0;                     // F11 Pas fun : les images accumulées avant l'à-coup
       this.invaders = [];
+      const taille = this.taille = lesAliens();
       const grandir = fun("F12") ? numero - 1 : 0;
-      const columns = Math.min(GRILLE.colonnes + Math.ceil(grandir / 2), GRILLE.colonnesMax);
-      const rows = Math.min(GRILLE.rangs + Math.floor(grandir / 2), GRILLE.rangsMax);
-      this.width = columns * ALIEN_PAS;
+      const columns = Math.min(taille.colonnes + Math.ceil(grandir / 2), taille.colonnesMax);
+      const rows = Math.min(taille.rangs + Math.floor(grandir / 2), taille.rangsMax);
+      this.width = columns * taille.pas;
       for (let x = 0; x < columns; x++) {
         for (let y = 0; y < rows; y++) {
           // F04 : l'alien doré, un par grille, au milieu : il faut d'abord dégager ceux de devant.
@@ -240,7 +247,8 @@
           const points = fun("F14") ? (rows - y) * 10 : 10;
           // Avec un tableau de bord en haut (boucliers, vague, score), la grille commence un peu plus bas.
           const haut = avec("F03") || avec("F12") || avec("F14") ? 34 : 0;
-          this.invaders.push(new Invader({ position: { x: x * ALIEN_PAS + ALIEN_RAYON, y: y * ALIEN_PAS + ALIEN_RAYON + 10 + haut }, points, dore }));
+          const position = { x: x * taille.pas + taille.rayon, y: y * taille.pas + taille.rayon + 10 + haut };
+          this.invaders.push(new Invader({ position, points, dore, rayon: taille.rayon }));
         }
       }
     }
@@ -248,9 +256,9 @@
     bords() {
       if (avec("F11") && this.invaders.length) {
         const xs = this.invaders.map((i) => i.position.x);
-        return { gauche: Math.min(...xs) - ALIEN_RAYON, droite: Math.max(...xs) + ALIEN_RAYON };
+        return { gauche: Math.min(...xs) - this.taille.rayon, droite: Math.max(...xs) + this.taille.rayon };
       }
-      return { gauche: this.position.x - 2, droite: this.position.x + this.width - (ALIEN_PAS - 2 * ALIEN_RAYON) };
+      return { gauche: this.position.x - 2, droite: this.position.x + this.width - (this.taille.pas - 2 * this.taille.rayon) };
     }
     update() {
       let dx = this.velocity.x, dy = 0;

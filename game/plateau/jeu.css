@@ -18,6 +18,10 @@
 
 /* Les tuiles et les tickets qu'on peut cliquer sur le plateau. */
 .mode-jeu .tuile, .mode-jeu .ticket { cursor: pointer; }
+/* L'événement du cycle, à côté de Vera : un clic rouvre sa carte en grand. */
+.mode-jeu .evenement-pose { cursor: pointer; outline: none; }
+.mode-jeu .evenement-pose .evenement-titre, .mode-jeu .evenement-pose .evenement-texte { pointer-events: none; }
+.mode-jeu .evenement-pose:hover .evenement-mini, .mode-jeu .evenement-pose:focus-visible .evenement-mini { stroke: var(--agent); stroke-width: 3; }
 
 /* --- Le panneau d'actions ------------------------------------------------------------------ */
 

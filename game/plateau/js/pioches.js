@@ -630,6 +630,7 @@
   // Une carte (Qualité, Fun ou Feedback) montrée en grand, avec une légende à sa droite.
   // o : { id, f (le ticket écrit sur sa face), depuis (l'élément d'où elle part), retourner (true : on la retourne),
   //       titre, texte, suite (la légende), genre ("ok", "probleme" : la couleur de la légende),
+  //       fermer (true : une carte qu'on relit ; « Fermer », un clic n'importe où sur le plateau ou Échap la ferme),
   //       duree (ms : elle se ferme seule ; sinon on attend « Continuer »), vers (l'élément où elle repart ; sinon d'où elle vient) }
   async function montrerCarte(o) {
     const carte = S.cartes.test.find((c) => c.id === o.id) || S.cartes.feedback.find((c) => c.id === o.id)
@@ -655,10 +656,17 @@
       (Array.isArray(o.texte) ? o.texte : [o.texte]).filter(Boolean).forEach((x) => h("p", "carte-legende-texte", x, legende));
       if (o.suite) h("p", "carte-legende-suite", o.suite, legende);
     }
-    const bouton = h("button", "couche-bouton bouton-continuer", t("pioche.continuer"), legende || fond);
+    const bouton = h("button", "couche-bouton bouton-continuer", t(o.fermer ? "pioche.fermer" : "pioche.continuer"), legende || fond);
     await new Promise((ok) => {
       bouton.addEventListener("click", ok, { once: true });
       if (o.duree) setTimeout(ok, o.duree);
+      if (!o.fermer) return;
+      const echap = (e) => { if (e.key === "Escape") { e.stopPropagation(); fin(); } };
+      const fin = () => { document.removeEventListener("keydown", echap, true); ok(); };
+      [bouton, fond].forEach((x) => x.addEventListener("click", fin, { once: true }));
+      document.addEventListener("keydown", echap, true);
+      fond.style.cursor = "pointer";
+      bouton.focus({ preventScroll: true });
     });
     fond.classList.remove("visible");
     const cible = o.vers || o.depuis;

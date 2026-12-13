@@ -144,7 +144,7 @@ Une fonctionnalité publiée dont la dépendance manque **compte au score mais n
 
 ## La build du jeu, selon les choix de l'équipe (11 déc. 2026)
 
-*Les tailles (12 déc. 2026, GDD 0.61), les mêmes dans toutes les builds : écran de 680 × 600, vaisseau 48 × 45, aliens de 54 de diamètre tous les 69 pixels, grille de 5 × 3 au départ. Le prototype de SpacePlan avait un vaisseau de 64 × 60 et des aliens de 72 ; sa 2e build, des aliens de 40 en grille de 7 × 4, sur un écran de 882 × 600. Pendant le compte à rebours (3, 2, 1), on peut se déplacer, mais pas tirer.*
+*Les tailles (12 déc. 2026, GDD 0.61), les mêmes dans toutes les builds : écran de 680 × 600, vaisseau 48 × 45, aliens de 54 de diamètre tous les 69 pixels, grille de 5 × 3 au départ. Avec F08 (GDD 0.68) : aliens de 46 tous les 59 pixels, grille de 5 × 4. La grille avance de 2,7 pixels par image (3 avant le 13 déc. 2026). Le prototype de SpacePlan avait un vaisseau de 64 × 60 et des aliens de 72 ; sa 2e build, des aliens de 40 en grille de 7 × 4, sur un écran de 882 × 600. Pendant le compte à rebours (3, 2, 1), on peut se déplacer, mais pas tirer.*
 
 Dans le jeu (`game/plateau/jeu.html`), la build jouable n'est plus une build fixe : à chaque Review, elle contient **les fonctionnalités que l'équipe a publiées**, et chacune joue **son Pas fun** s'il est parti avec elle. Le moteur commun (`game/spaceplan-builds/star-squadron.js`) reçoit la liste dans l'adresse de la page du MVP : `1-mvp/index.html?f=F03,F12&pasfun=F12`.
 
@@ -156,7 +156,7 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 | F03 | Boucliers (vies) | Des écus bleus marqués d'un S, en haut à gauche (l'icône dont parle la carte FB14) : 2, ou ceux du vaisseau choisi avec F01 (1, 2 ou 3). Chacun arrête un tir ; sans bouclier, le tir suivant est le dernier. Touché, le vaisseau clignote et l'écu perdu reste en filigrane | 9 boucliers : on ne craint plus rien |
 | F04 | Alien bonus : puissance de feu | Un alien doré au milieu de chaque grille ; touché, il donne 2 canons pendant 8 secondes à n'importe quel vaisseau, avec une jauge qui se vide | Le bonus dure une seconde |
 | F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | L'alien disparaît, rien d'autre |
-| F08 | Réglage de la difficulté | Les aliens vont plus vite et tirent plus souvent, vague après vague et avec le temps | Ils tirent moins, et ça ne monte jamais |
+| F08 | Réglage de la difficulté | Dès la première grille, des aliens 15 % plus petits et un rang de plus (20 au lieu de 15, GDD 0.68) ; puis ils vont plus vite et tirent plus souvent, vague après vague et avec le temps | La grille du MVP, ils tirent moins, et ça ne monte jamais |
 | F10 | Grille qui descend | Un cran à chaque bord | Un cran minuscule : aucune menace |
 | F11 | Grille jusqu'aux bords | La grille va jusqu'aux bords quand un côté est vidé | Elle avance par à-coups |
 | F12 | Nouvelles vagues | Une grille vidée, et la vague suivante arrive, plus grande | Chaque vague est identique |

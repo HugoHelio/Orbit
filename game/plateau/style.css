@@ -597,6 +597,7 @@ html, body {
 /* Les schémas des cartes Feedback : un petit écran de jeu */
 .schema-feedback { display: block; width: 100%; height: auto; border-radius: 10px; }
 .sch-ecran { fill: var(--ecran-fond); }
+.sch-separation { fill: var(--surface); }   /* entre deux écrans : la couleur de la carte */
 .sch-vaisseau { fill: var(--ecran-vaisseau); }
 .sch-alien { fill: var(--ecran-alien); }
 .sch-alien.sch-boss { stroke: var(--ecran-texte); stroke-width: 2; }
