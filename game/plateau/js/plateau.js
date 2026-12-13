@@ -785,21 +785,25 @@
   function def(f) {
     const base = S.fonctionnalites[idBase(f)];
     if (!estCorrectif(f)) return base;
+    // Peaufiner (« F09-p », GDD 0.64) : 1 effort aussi, mais la fonctionnalité attire des gamers de plus.
+    if (estPeaufine(f)) return Object.assign({}, base, { efforts: 1, etoiles: S.regles.peaufiner.etoiles, peaufine: true, ideeGamer: false });
     return Object.assign({}, base, { efforts: 1, etoiles: 0, correctif: true, ideeGamer: false });
   }
   // Un correctif : « F06-c », puis « F06-c2 » si la même fonctionnalité en a un deuxième (moteur de règles).
-  function estCorrectif(f) { return /-c\d*$/.test(f); }
-  function idBase(f) { return f.replace(/-c\d*$/, ""); }
+  function estCorrectif(f) { return /-(c\d*|p)$/.test(f); }
+  function estPeaufine(f) { return /-p$/.test(f); }
+  function idBase(f) { return f.replace(/-(c\d*|p)$/, ""); }
   function nomF(f) {
+    if (estPeaufine(f)) return t("ticket.peaufiner.nom").replace("{nom}", t("f." + idBase(f)));
     return estCorrectif(f) ? t("ticket.correctif.nom").replace("{nom}", t("f." + idBase(f))) : t("f." + f);
   }
 
   // Une tuile : une fonctionnalité pas encore lancée (dans les Idées ou le Backlog).
   function tuile(parent, f, x, y, l, classe) {
     const d = def(f);
-    const g = el("g", { class: "tuile " + classe + (d.ideeGamer ? " idee-gamer" : "") + (d.correctif ? " correctif" : ""), "data-f": f, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, parent);
+    const g = el("g", { class: "tuile " + classe + (d.ideeGamer ? " idee-gamer" : "") + (d.correctif ? " correctif" : d.peaufine ? " peaufine" : ""), "data-f": f, transform: `translate(${x},${y})`, tabindex: 0, role: "button" }, parent);
     el("rect", { x: 0, y: 0, width: l, height: TUILE.h, rx: 8, class: "tuile-fond" }, g);
-    el("path", { d: `M8,0 H32 V${TUILE.h} H8 Q0,${TUILE.h} 0,${TUILE.h - 8} V8 Q0,0 8,0 Z`, class: "tuile-talon" + (d.ideeGamer ? " gamer" : "") + (d.correctif ? " correctif" : "") }, g);
+    el("path", { d: `M8,0 H32 V${TUILE.h} H8 Q0,${TUILE.h} 0,${TUILE.h - 8} V8 Q0,0 8,0 Z`, class: "tuile-talon" + (d.ideeGamer ? " gamer" : "") + (d.correctif ? " correctif" : d.peaufine ? " peaufine" : "") }, g);
     // La bordure par-dessus le talon : le talon coloré ne mord plus sur elle (comme le contour des tickets).
     el("rect", { x: 0, y: 0, width: l, height: TUILE.h, rx: 8, class: "tuile-contour" }, g);
     el("text", { x: 16, y: 17, class: "tuile-id", "text-anchor": "middle", texte: idBase(f) }, g);
@@ -892,7 +896,7 @@
     }, calques.tickets);
     const L = -COMPACT.l / 2, R = COMPACT.l / 2, H = COMPACT.h / 2, T = L + COMPACT.talon;
     el("rect", { x: L, y: -H, width: COMPACT.l, height: COMPACT.h, rx: 8, class: "ticket-fond" }, g);
-    el("path", { d: `M${L + 8},${-H} H${T} V${H} H${L + 8} Q${L},${H} ${L},${H - 8} V${-H + 8} Q${L},${-H} ${L + 8},${-H} Z`, class: "ticket-talon" + (def.ideeGamer ? " gamer" : "") + (def.correctif ? " correctif" : "") }, g);
+    el("path", { d: `M${L + 8},${-H} H${T} V${H} H${L + 8} Q${L},${H} ${L},${H - 8} V${-H + 8} Q${L},${-H} ${L + 8},${-H} Z`, class: "ticket-talon" + (def.ideeGamer ? " gamer" : "") + (def.correctif ? " correctif" : def.peaufine ? " peaufine" : "") }, g);
     el("rect", { x: L, y: -H, width: COMPACT.l, height: COMPACT.h, rx: 8, class: "ticket-contour" }, g);
     el("text", { x: (L + T) / 2, y: -2, class: "ticket-id compact", "text-anchor": "middle", texte: idBase(v.f) }, g);
     el("text", { x: (L + T) / 2, y: 13, class: "tuile-lettre", "text-anchor": "middle", texte: t("role." + def.resp + ".court") }, g);
@@ -979,7 +983,7 @@
     el("path", {
       d: `M${L + 8},${-H} H${T - 6} A6,6 0 0,0 ${T},${-H + 6} V${H - 6} A6,6 0 0,0 ${T - 6},${H} H${L + 8}
         Q${L},${H} ${L},${H - 8} V${-H + 8} Q${L},${-H} ${L + 8},${-H} Z`,
-      class: "ticket-talon" + (def.ideeGamer ? " gamer" : "") + (def.correctif ? " correctif" : "")
+      class: "ticket-talon" + (def.ideeGamer ? " gamer" : "") + (def.correctif ? " correctif" : def.peaufine ? " peaufine" : "")
     }, g);
     el("line", { x1: T, y1: -H + 8, x2: T, y2: H - 8, class: "ticket-decoupe" }, g);
     el("path", { d: forme, class: "ticket-contour" }, g);

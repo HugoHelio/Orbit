@@ -937,6 +937,10 @@ html, body {
 .tuile-talon.correctif, .ticket-talon.correctif { fill: var(--danger); }
 .plateau .tuile-talon.correctif ~ .tuile-id, .plateau .tuile-talon.correctif ~ .tuile-lettre,
 .plateau .ticket-talon.correctif ~ .ticket-id, .plateau .ticket-talon.correctif ~ .tuile-lettre { fill: var(--sur-danger); }
+/* Le ticket « Peaufiner » (la Beta, GDD 0.64) : talon violet, la couleur du fun. */
+.tuile-talon.peaufine, .ticket-talon.peaufine { fill: var(--fun); }
+.plateau .tuile-talon.peaufine ~ .tuile-id, .plateau .tuile-talon.peaufine ~ .tuile-lettre,
+.plateau .ticket-talon.peaufine ~ .ticket-id, .plateau .ticket-talon.peaufine ~ .tuile-lettre { fill: var(--sur-fun); }
 .puce-publiee.signalee { position: relative; padding-right: 17px; background: var(--danger); color: var(--sur-danger); animation: signale 1s ease-out 3; }
 .puce-marque { position: absolute; right: 5px; top: 50%; translate: 0 -50%; font-weight: 900; }
 @keyframes signale { 50% { box-shadow: 0 0 0 4px var(--danger); } }

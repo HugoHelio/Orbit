@@ -299,7 +299,8 @@
 
   // Les animations déjà prêtes dans la démo. Elles ne changent rien à la partie : le redessin qui suit fait foi.
   async function animer(effets) {
-    const release = { decouvertes: [], correctifs: [], feedback: [], demoVera: [], tableau: null, publies: [] };
+    const release = { decouvertes: [], correctifs: [], feedback: [], demoVera: [], bugs: [], tableau: null, publies: [] };
+    const peaufinees = [];   // peaufinées sans rien trouver : un seul message, à la fin
     for (let k = 0; k < effets.length; k++) {
       const e = effets[k];
       if (e.type === "heures") {
@@ -363,6 +364,11 @@
         release.feedback.push(e);
       } else if (e.type === "note" && e.raison === "demoVera") {
         release.demoVera.push(e);
+      } else if (e.type === "note" && ["bloquant", "mineur"].includes(e.raison)) {
+        release.bugs.push(e);
+      } else if (e.type === "peaufinee") {
+        if (e.defauts.length) await montrerPeaufinee(e);
+        else peaufinees.push(e.f);
       } else if (e.type === "tableau") {
         release.tableau = e;
       } else if (e.type === "tri") {
@@ -376,7 +382,18 @@
         }
       }
     }
+    if (peaufinees.length) avis(t2("jeu.avis.peaufinee", { liste: peaufinees.join(", ") }));
     if (release.tableau) await apresRelease(release);
+  }
+
+  // GDD 0.64 : peaufiner fait découvrir les problèmes cachés de la fonctionnalité. Leur carte se retourne, c'est réparé.
+  async function montrerPeaufinee(e) {
+    for (const d of e.defauts) {
+      await Pioches.montrerCarte({
+        id: d.carte, f: e.f, retourner: true, genre: "ok", depuis: Plateau.elementTicket(e.ticket),
+        titre: t2("jeu.ex.peaufinee.titre", { f: e.f, nom: NOM(respDe(e.ticket)) }), texte: t("jeu.ex.peaufinee.texte")
+      });
+    }
   }
 
   // Un ticket confié à un développeur arrive au Build : ses heures quittent le pilotage et volent jusqu'à lui.
@@ -711,17 +728,18 @@
   async function ficheGamers(r) {
     const nomF = (f) => f + " · " + Plateau.nomF(f);
     const problemes = problemesPublies(r);
+    const dernier = etat.cycle >= R.cycles;   // après le dernier cycle, plus de prochain Brief : pas de boucle du feedback
     const lignes = problemes.map((d) => chiffresSeuls(d) ? {
       // Un bug mineur ou un Pas fun que personne n'avait vu : les chiffres seuls, sans le pourquoi.
       marque: "!", genre: "probleme",
       titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t("jeu.ex.chiffres." + d.resultat) }),
-      texte: t("jeu.ex.chiffres.texte")
+      texte: t(dernier ? "jeu.chiffres.fin." + d.resultat : "jeu.ex.chiffres.texte")
     } : {
       marque: "!", genre: "probleme",
       titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t(d.decouvert ? "jeu.ex.crash" : "jeu.resultat." + d.resultat).replace(/\s*!$/, "") }),
       texte: [guillemets(Pioches.phrase(d.carte, d.f)), t((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat)].filter(Boolean).join(" ")
     });
-    const fBons = [...new Set(r.publies.map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
+    const fBons = [...new Set(r.publies.filter((p) => !p.peaufine).map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
     // « Ce que vous n'aviez pas vérifié était bon » : seulement si les gamers ont retourné des cartes.
     if (fBons.length && r.decouvertes.length) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.gamers.bons", { liste: fBons.join(", ") }), texte: t("jeu.ex.gamers.bons.texte") });
     if (!r.decouvertes.length && !problemes.length) lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.gamers.rien"), texte: t("jeu.ex.gamers.rien.texte") });
@@ -735,6 +753,15 @@
     } else if (Moteur.regle(etat, "malusDemo") && r.tableau.mvp) {
       lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.demo.ok"), texte: t("jeu.ex.demo.ok.texte") });
     }
+    // E4 (cycle 5) : la streameuse joue en direct à ce que l'équipe vient de publier.
+    if ((R.evenements[etat.cycle] || {}).enDirect && r.tableau.mvp) {
+      const vus = [...new Set(r.bugs.map((b) => Plateau.idBase(b.ticket)))];
+      lignes.push(vus.length
+        ? { marque: "!", genre: "probleme", titre: t2("jeu.ex.direct.bug", { liste: vus.join(", ") }), texte: t2("jeu.ex.direct.bug.texte", { n: formaterNote(-r.bugs[0].delta) }) }
+        : { marque: "✓", genre: "ok", titre: t("jeu.ex.direct.ok"), texte: t("jeu.ex.direct.ok.texte") });
+    }
+    const peaufinees = r.publies.filter((p) => p.peaufine).map((p) => p.f);
+    if (peaufinees.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.peaufinees", { liste: peaufinees.join(", ") }), texte: t2("jeu.ex.peaufinees.texte", { gamers: gainPeaufiner() }) });
     // Retour du 11 déc. : la note ne monte que quand on livre ce que les gamers ont demandé (une carte Feedback
     // livrée) ; de nouvelles fonctionnalités apportent des gamers, pas de note. La fiche le dit quand la note ne
     // bouge pas (sans problème publié : sinon, les problèmes listés au-dessus parlent déjà), ou quand elle monte.
@@ -752,11 +779,11 @@
     const sousBoucle = r.correctifs.length
       ? t2("jeu.ex.fb.correctif", { liste: r.correctifs.map((c) => c.f).join(", ") })
       : t("jeu.ex.fb.sous");
-    blocs.push({ sous: sousBoucle, lignes: [], boucle });
+    if (!dernier) blocs.push({ sous: sousBoucle, lignes: [], boucle });
     await fiche({
       iconeHTML: Plateau.silhouetteHTML(), titre: t2(r.tableau.mvp ? "jeu.ex.gamers.titre" : "jeu.ex.gamers.titre.pasmvp", { gamers: formater(r.tableau.gamers) }),
       question: t(r.tableau.mvp ? "jeu.ex.gamers.question" : "jeu.ex.gamers.question.pasmvp"),
-      blocs, pied: t("jeu.ex.fb.pied")
+      blocs, pied: dernier ? null : t("jeu.ex.fb.pied")
     });
   }
 
@@ -852,7 +879,8 @@
     // Au Test du cycle 2, K6 ne parle des cartes Qualité des développeurs que s'ils ont codé.
     const codeHumain = ticketsEnRoute().some((tk) => tk.efforts.some((x) => x.carte && x.qui !== "pix"));
     if (etat.cycle === 2 && etat.temps === "test" && !codeHumain) return "jeu.k6.test";
-    if (etat.cycle === 2 && t("jeu.k6.c2." + etat.temps) !== "jeu.k6.c2." + etat.temps) return "jeu.k6.c2." + etat.temps;
+    const propre = "jeu.k6.c" + etat.cycle + "." + etat.temps;   // un message propre à ce cycle (cycles 2 et 5)
+    if (t(propre) !== propre) return propre;
     return "jeu.k6." + etat.temps;
   }
 
@@ -907,7 +935,7 @@
     const def = Plateau.def(tk.id || tk);
     const id = tk.id || tk;
     return {
-      id: Plateau.idBase(id), nom: Plateau.nomF(id), correctif: !!def.correctif, gamer: !!def.ideeGamer,
+      id: Plateau.idBase(id), nom: Plateau.nomF(id), correctif: !!def.correctif, peaufine: !!def.peaufine, gamer: !!def.ideeGamer,
       detail: detail !== undefined ? detail : t2("jeu.detail.taille", { efforts: def.efforts, gamers: def.etoiles * R.gamersParEtoile, lettre: t("role." + def.resp + ".court") }),
       boutons
     };
@@ -916,10 +944,35 @@
   function ligneCompacte(id) {
     const d = Plateau.def(id);
     return {
-      id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, gamers: d.etoiles * R.gamersParEtoile, efforts: d.efforts,
+      id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, peaufine: !!d.peaufine, gamers: d.etoiles * R.gamersParEtoile, efforts: d.efforts,
       titreValeur: d.etoiles ? t2("jeu.detail.valeur", { gamers: d.etoiles * R.gamersParEtoile }) : "",
       titreEfforts: t2("jeu.detail.efforts", { n: d.efforts }), lettre: t("role." + d.resp + ".court")
     };
+  }
+
+  // La Beta (GDD 0.64) : les fonctionnalités en ligne que l'équipe peut encore peaufiner (celles qui ont déjà un ticket
+  // en route, ou qui l'ont déjà été, n'y sont pas).
+  function gainPeaufiner() { return R.peaufiner.etoiles * R.gamersParEtoile; }
+  function peaufinables() {
+    if (etat.cycle < R.peaufiner.desLeCycle || !Moteur.mvp(etat)) return [];
+    return live().filter((f) => [null, "raison.backlogPlein"].includes(Moteur.raison(etat, "peaufiner", { f })));
+  }
+  function sectionPeaufiner() {
+    const liste = peaufinables();
+    if (!liste.length) return [];
+    return [{
+      titre: t2("jeu.section.peaufiner", { n: liste.length }), compacte: true,
+      note: t2("jeu.note.peaufiner", { gamers: gainPeaufiner(), h: R.effortHumain }),
+      lignes: liste.map((f) => {
+        const r = peut("peaufiner", { f }), action = () => agir("peaufiner", { f }), l = etat.fonct[f].live;
+        return Object.assign(ligneCompacte(f + "-p"), {
+          nom: Plateau.nomF(f), titreValeur: t2("jeu.detail.peaufiner", { gamers: gainPeaufiner() }), action, raison: r,
+          // Les chiffres ont déjà dit à l'équipe que cette fonctionnalité a un problème (GDD 0.51).
+          alerte: l.mineur || l.pasfun ? t("jeu.peaufiner.probleme") : null,
+          boutons: [{ texte: t("jeu.b.auBacklog"), titre: t("jeu.b.peaufiner.titre"), genre: "backlog", raison: r, action }]
+        });
+      })
+    }];
   }
 
   function panneauBrief() {
@@ -956,6 +1009,7 @@
         ] });
       })
     });
+    sections.push(...sectionPeaufiner());
     return { titre: t("jeu.panneau.titre.brief"), aide: t("jeu.panneau.aide.brief"), infos: infosEquipe(), sections };
   }
 
@@ -1188,19 +1242,20 @@
     const sections = [{ titre: t("jeu.section.publies"), vide: t("jeu.vide.publies"), lignes }];
     // Ce que les gamers ont découvert (les cartes que l'équipe n'avait pas retournées), et ce qui revient vers l'équipe.
     const problemes = etat.ecran.decouvertes || [];
+    const dernier = etat.cycle >= R.cycles;
     if (lignes.length) {
       sections.push({
         titre: t("jeu.section.decouvertes"), vide: t("jeu.vide.decouvertes"),
         lignes: problemes.map((d) => ({
           id: d.f, nom: Plateau.nomF(d.f), marque: "!",
-          detail: chiffresSeuls(d) ? t("jeu.detail.chiffres." + d.resultat) :
-            t2(d.decouvert ? "jeu.detail.decouverte" : "jeu.detail.connu", { resultat: t(d.decouvert ? "jeu.ex.crash" : "jeu.resultat." + d.resultat).replace(/\s*!$/, "") }) + " " +
-            t((etat.ecran.correctifs || []).includes(d.f) && d.resultat === "bloquant" ? "jeu.detail.correctifAuto" : "jeu.detail.attendFeedback"),
+          detail: chiffresSeuls(d) ? t((dernier ? "jeu.chiffres.fin." : "jeu.detail.chiffres.") + d.resultat) :
+            t2(d.decouvert ? "jeu.detail.decouverte" : "jeu.detail.connu", { resultat: t(d.decouvert ? "jeu.ex.crash" : "jeu.resultat." + d.resultat).replace(/\s*!$/, "") }) +
+            (dernier ? "" : " " + t((etat.ecran.correctifs || []).includes(d.f) && d.resultat === "bloquant" ? "jeu.detail.correctifAuto" : "jeu.detail.attendFeedback")),
           boutons: []
         }))
       });
     }
-    if (nouvelles) sections.push({ titre: t2("jeu.section.nouveauxFeedback", { n: nouvelles }), lignes: [], vide: t("jeu.feedback.prochainBrief") });
+    if (nouvelles && !dernier) sections.push({ titre: t2("jeu.section.nouveauxFeedback", { n: nouvelles }), lignes: [], vide: t("jeu.feedback.prochainBrief") });
     if (etat.fini) {
       return {
         titre: t(aDebloquer() ? "jeu.fin.titre" : "jeu.fin.test.titre"),
@@ -1262,7 +1317,7 @@
   function rienEnCours() {
     if (etat.fini || !["brief", "planning"].includes(etat.temps)) return false;
     if (Object.values(etat.tickets).some((tk) => ["prompt", "build", "test"].includes(tk.station))) return false;
-    if (etat.temps === "brief") return !etat.backlog.length && (etat.idees.length > 0 || etat.fileFeedback.length > 0);
+    if (etat.temps === "brief") return !etat.backlog.length && (etat.idees.length > 0 || etat.fileFeedback.length > 0 || peaufinables().length > 0);
     return etat.backlog.length > 0;
   }
 
@@ -1451,7 +1506,7 @@
         // 1. La mission : la commande de Vera et l'image du MVP, pour voir tout de suite ce qu'on va construire.
         // L'image ne nomme aucune fonctionnalité : elle donnerait la réponse du cycle 1 (retour du 12 déc.).
         element("h2", "accueil-titre", t2("jeu.depart.titre.1", { studio: t("studio.nom") }), boite);
-        element("p", "depart-intro", t2("jeu.depart.intro.1", { min }), boite);
+        element("p", "depart-intro", t("jeu.depart.intro.1"), boite);
         const mission = element("div", "depart-mission", undefined, boite);
         blocVera(mission);
         const vue = element("figure", "depart-mvp", undefined, mission);
@@ -1459,6 +1514,7 @@
         img.src = "../../assets/builds/mvp.png";
         img.alt = t("jeu.depart.mvp.alt");
         element("figcaption", undefined, t("jeu.depart.mvp"), vue);
+        element("p", "depart-question depart-mission-but", t2("jeu.depart.mission.1", { min }), boite);
       } else if (pageDepart === 1) {
         // 2. Les idées de l'équipe, et ce qu'on attend d'elle : choisir par quoi commencer.
         element("h2", "accueil-titre", t("jeu.depart.idees.titre"), boite);
@@ -1493,6 +1549,7 @@
       Object.keys(etat.fonct).filter((f) => etat.fonct[f].arrivee === etat.cycle).forEach((f) => {
         element("p", "depart-intro", t2("jeu.depart.nouvelleIdee", { nom: Plateau.nomF(f) }), boite);
       });
+      if (peaufinables().length && etat.cycle === R.peaufiner.desLeCycle) element("p", "depart-intro", t("jeu.depart.peaufiner"), boite);
       if (feedbackEnPlus()) element("p", "depart-intro", t("jeu.depart.feedbackPlus"), boite);
     }
     boutonsDepart(boite, min, pages);
@@ -1530,8 +1587,12 @@
       const mvpAtteint = x.mvp && !(i > 0 && etat.historique[i - 1].mvp);
       const li = element("li", undefined, undefined, cycles);
       element("strong", undefined, t2("jeu.fin.cycle", { n: x.cycle }), li);
-      element("span", undefined, t2(mvpAtteint ? "jeu.fin.cycle.texte.mvp" : "jeu.fin.cycle.texte",
-        { n: (x.publies || []).length, gamers: formater(x.gamers), score: formater(x.score) }), li);
+      // La Beta : ce que l'équipe a ajouté, peaufiné et corrigé (la question du débrief, GDD 0.64).
+      const publies = x.publies || [], peaufinees = publies.filter((id) => Plateau.def(id).peaufine).length;
+      const correctifs = publies.filter((id) => Plateau.def(id).correctif).length;
+      const cleTexte = mvpAtteint ? ".mvp" : x.cycle >= R.peaufiner.desLeCycle && publies.length ? ".beta" : "";
+      element("span", undefined, t2("jeu.fin.cycle.texte" + cleTexte,
+        { ajouts: publies.length - peaufinees - correctifs, peaufinees, correctifs, n: publies.length, gamers: formater(x.gamers), score: formater(x.score) }), li);
     });
     element("p", "depart-question", t(suite ? "jeu.fin.suite" : "jeu.fin.test.suite"), boite);
     if (suite) {

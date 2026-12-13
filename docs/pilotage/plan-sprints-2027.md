@@ -1,14 +1,16 @@
 # Plan de sprints, décembre 2026 – juin 2027
 
-*Document vivant : mis à jour à chaque fin de sprint. Version 9, 8 décembre 2026. Scénarios du jeu : voir `docs/offre/scenarios-business-game.md`. Design du jeu : `docs/jeu/gdd-orbit-studio.md`. Étape en cours : `docs/jeu/spec-jeu-n1.md` (le jeu numérique). Démo animée : `docs/jeu/spec-prototype-plateau.md`. Builds de SpacePlan : `docs/jeu/builds-spaceplan.md`.*
+*Document vivant : mis à jour à chaque fin de sprint. Version 11, 13 décembre 2026. Scénarios du jeu : voir `docs/offre/scenarios-business-game.md`. Design du jeu : `docs/jeu/gdd-orbit-studio.md`. Étape en cours : `docs/jeu/spec-jeu-n1.md` (le jeu numérique). Démo animée : `docs/jeu/spec-prototype-plateau.md`. Builds de SpacePlan : `docs/jeu/builds-spaceplan.md`.*
 
 ## Où on en est (pour reprendre une session, y compris avec Claude Code)
 
-- **Fait :** GDD jusqu'à la 0.41, cartes, règles sur une page, simulateur ; **la démo animée du plateau** (`game/plateau/index.html`, 69 moments, son, voix de K6, les 3 leçons) et **la démo courte** (`index.html?demo=courte`, environ 3 min) ; les builds jouables **MVP** et **Mise à jour** de Star Squadron (`game/spaceplan-builds/`, moteur commun à interrupteurs) ; **le moteur de règles** et ses tests (6 déc., étape 1 de `docs/jeu/spec-jeu-n1.md`) ; **l'écran du jeu, cycle 1** (étape 2), revu en 12 séries de retours de l'utilisateur (6 au 8 déc.), jusqu'au MVP jouable en fin de cycle.
-- **En cours : l'étape 3 du jeu, le cycle 2** : le tri des cartes Feedback au Brief, la build jouable à chaque Release, la fin du chapitre gratuit.
+- **Fait :** GDD jusqu'à la 0.64, cartes, règles sur une page, simulateur (étude v23) ; **la démo animée** (`game/plateau/index.html`, 69 moments) et **la démo courte** (`index.html?demo=courte`, environ 3 min) ; **le moteur de règles** et ses tests (17 347 vérifications) ; **le jeu, cycles 1 à 5** (`game/plateau/jeu.html`), avec une licence simulée à la fin du cycle 2 ; **la build jouable** de Star Squadron, qui suit les choix de l'équipe à chaque version (19 fonctionnalités sur 20).
+- **En cours : la revue complète des cycles 1 à 5 par l'utilisateur.** Les retours sont numérotés dans `docs/jeu/spec-jeu-n1.md` (section 5).
+- **Ensuite :** le débrief (score, indicateurs de flux).
+- **Puis :** la partie test avec 2 ou 3 proches (étape 4), le vrai code de licence (étape 5), la mise en ligne sur orbit.helioso.com et la page de présentation (étape 6).
 - **En parallèle :** montrer la démo à 3 ou 4 personnes.
-- **Ensuite :** la partie test des cycles 1 et 2 avec 2 ou 3 proches (étape 4), puis les cycles 3 à 5, le débrief et le cadenas (étape 5), puis la mise en ligne sur orbit.helioso.com (étape 6).
-- **En avance sur le plan :** le moteur de règles, prévu en S1, est fait ; les builds MVP et Mise à jour, prévues en S2, aussi.
+- **En avance sur le plan :** les cycles 3 à 5, prévus en S2, sont codés ; la build Alpha, prévue en S2, n'est plus nécessaire (la build commune joue déjà ses fonctionnalités).
+- **À surveiller :** les idées s'épuisent dès le cycle 4 ; la note touche souvent 5 sur 5 en fin de partie.
 
 ## Cadre
 
@@ -66,7 +68,9 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Démo, étapes 1 à 4 : plateau joli, briques animées, script des 2 boucles, gamification | **Fait** : démo complète et démo courte (environ 3 min) |
 | Démo, étape 5 : la montrer à 3 ou 4 personnes sans rien expliquer, puis retoucher | 3 personnes sur 4 racontent le flux sans aide et notent l'envie de jouer à 4 sur 5 ou plus. *Retouches faites ; le test reste à faire* |
 | Jeu N1, étapes 1 et 2 : moteur de règles, écran du jeu au cycle 1 | **Fait** (6 au 8 déc.) |
-| Jeu N1, étape 3 : le cycle 2 et la fin du chapitre gratuit | Une partie des cycles 1 et 2 se joue sans calcul à la main. *En cours* |
+| Jeu N1, étape 3 : le cycle 2 et la fin du chapitre gratuit | Une partie des cycles 1 et 2 se joue sans calcul à la main. *Codé (11 et 12 déc.), à valider en jouant* |
+| Jeu N1, étape 5 (en avance) : les cycles 3 et 4 | Une partie se joue du cycle 1 à la fin du cycle 4. *Codé (12 et 13 déc.), à valider en jouant* |
+| Revue complète des cycles 1 à 4 par l'utilisateur | Tous les retours sont traités ou placés dans le backlog. *En cours (13 déc.)* |
 | Relecture des règles + ~~mini-test papier~~ *(abandonné le 29 nov.)* | Liste des points incompris, corrections dans le GDD |
 
 **Fin décembre (fêtes, peu de temps), des tâches courtes, qu'on peut sauter :**
@@ -77,8 +81,8 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 
 | Sprint | Dates | Objectif | Production (≈ 12 h) | Prospection (≈ 6 h) |
 |---|---|---|---|---|
-| **S1** | 4 – 17 janv. | Chapitre gratuit testé | *(le moteur de règles est fait en décembre)* **Première partie test** (cycles 1 et 2) avec 2 ou 3 proches, puis les retouches (étape 4 de la spécification du jeu) | Premier message à l'ancienne école et à l'IUT proche |
-| **S2** | 18 – 31 janv. | Jeu complet | *(les builds MVP et Mise à jour sont faites en décembre)* Les **cycles 3 à 5**, le débrief (score, indicateurs de flux), le cadenas (étape 5) ; build **Alpha** à interrupteurs | Guide d'entretien ; 2 messages vers le réseau indirect |
+| **S1** | 4 – 17 janv. | Chapitre gratuit testé | *(le moteur de règles et les cycles 1 à 4 sont codés en décembre)* **Première partie test** (cycles 1 et 2) avec 2 ou 3 proches, puis les retouches (étape 4 de la spécification du jeu) | Premier message à l'ancienne école et à l'IUT proche |
+| **S2** | 18 – 31 janv. | Jeu complet | *(les cycles 3 à 5 et la build jouable sont codés en décembre)* Le **débrief** (score, indicateurs de flux), le cadenas (vrai code de licence, étape 5) | Guide d'entretien ; 2 messages vers le réseau indirect |
 | **S3** | 1er – 14 févr. | En ligne | Partie test complète (cycles 1 à 5) ; **mise en ligne** sur orbit.helioso.com et page de présentation (étape 6) ; feuille de score gamifiée | 2 ou 3 rendez-vous découverte, démo en main |
 | **S4** | 15 – 28 févr. | Montrer | Corrections ; plusieurs équipes et leaderboard (N1) ; vidéo de démo de 2 min | 2 ou 3 rendez-vous de plus |
 | **S5** | 1er – 14 mars | Porte d'entrée | Kit D v0 : 3 activités pour les profs | 2 rendez-vous de plus ; repérer l'école la plus chaude |
@@ -102,17 +106,19 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | **Démo animée du plateau** (`docs/jeu/spec-prototype-plateau.md`), 5 étapes, sans règles | Début décembre | Faite (démo complète et démo courte) ; reste le test auprès de 3 ou 4 personnes |
 | Corriger le script de la boucle 2 de la démo (il ne suit plus les règles 0.19 et 0.20) | Début de l'étape 3 | Fait (27 nov.) |
 | Remettre les sections 5 à 11 du GDD au vocabulaire de la section 0 (PA, blocs, carte défaut, brief…) | Avant le moteur de règles | À faire |
-| Moteur de règles numérique, qui pilote les animations de la démo | Décembre → S1, si la démo convainc | Fait (6 déc.) : `game/plateau/js/moteur.js`, 6 048 vérifications |
-| **Jeu N1** (`docs/jeu/spec-jeu-n1.md`) : écran du jeu, cycles 1 et 2, puis 3 à 5 | Décembre → S2 | Cycle 1 fait (8 déc.), cycle 2 en cours |
+| Moteur de règles numérique, qui pilote les animations de la démo | Décembre → S1, si la démo convainc | Fait (6 déc.) : `game/plateau/js/moteur.js`, 10 586 vérifications au 13 déc. |
+| **Jeu N1** (`docs/jeu/spec-jeu-n1.md`) : écran du jeu, cycles 1 et 2, puis 3 à 5 | Décembre → S2 | Cycles 1 à 5 codés (13 déc.), en cours de revue ; restent le débrief et le vrai code de licence |
 | ~~Mini-test papier~~ | — | Abandonné (29 nov.) |
 | Builds Mise à jour et MVP + README + page de lancement | S2 | Builds MVP et Mise à jour faites (5 déc.), jouables dans la démo et dans le jeu ; reste la page de lancement |
-| Build Alpha à interrupteurs | S3 | À faire |
-| Build Beta à interrupteurs | Après le pilote | Optionnel |
-| Interrupteur « bug » par fonctionnalité (jouer une fonctionnalité publiée avec une carte Bug) | Après S3 | Idée |
-| **Coder le combat de boss contre SpaceTron** (F20, GDD 0.39) dans le moteur des builds (`game/spaceplan-builds/star-squadron.js`) : il n'existe dans aucune build de SpacePlan | Avec la build Beta | Priorité basse |
+| ~~Build Alpha à interrupteurs~~ | — | Remplacée : la build commune (`star-squadron.js`) joue 19 fonctionnalités sur 20, avec un interrupteur On / Off pour chacune |
+| ~~Build Beta à interrupteurs~~ | — | Remplacée de la même façon ; seule F20 manque (ligne plus bas) |
+| Bugs mineurs visibles dans la build (jouer une fonctionnalité publiée avec son bug) | Après S3 | Idée |
+| **Coder le combat de boss contre SpaceTron** (F20, GDD 0.39) dans le moteur des builds (`game/spaceplan-builds/star-squadron.js`) : il n'existe dans aucune build de SpacePlan | Après le pilote | Priorité basse |
 | **Retouche des portraits en pixel art** (Vera, Max, Sam, Nora, et la réserve Bill) pour qu'ils soient uniques et issus de nos propres générations d'IA | Avant toute diffusion publique (S4, vidéo de démo) | À faire |
 | Feuille de score gamifiée du jeu numérique : score global, XP, niveau du studio, badges | S3 | Idée notée dans le GDD ; premier compteur dans le plateau |
 | ~~Impression finale du kit papier~~ | — | Abandonné (29 nov.) |
+| **Vrai vaisseau et vrais aliens** dessinés par un artiste, puis refaire l'image du MVP (`assets/builds/mvp.png`) | Avant toute diffusion publique | À faire |
+| **Équilibrer la fin de partie** : les idées s'épuisent dès le cycle 4, la note touche souvent 5 sur 5 | Avec le cycle 5 | À surveiller |
 | Relecture de la licence par un juriste | Avant la première vente | À faire |
 | **Personnaliser l'équipe au départ (jeu, pas la démo)** : à l'inscription, l'équipe choisit **le nom de son studio** (à la place d'Orbital Studio) | Avec le moteur de règles ou N1 | Idée (30 nov.) |
 | **Personnaliser le nom du jeu (jeu, pas la démo)** : l'équipe édite **le nom de son jeu** (à la place de Star Squadron). Le logo garde le même vaisseau pour tous ; seul le nom change, écrit en texte (pas en image). Le nom choisi s'affiche sur le plateau et **dans les builds SpacePlan** lancées pendant la partie (écran titre), à côté du vaisseau du logo | Avec les builds SpacePlan | Idée (30 nov.) |

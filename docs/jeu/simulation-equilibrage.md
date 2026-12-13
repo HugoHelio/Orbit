@@ -320,6 +320,35 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v23 : la Beta, ajouter ou peaufiner ? (13 décembre 2026, adoptée à +50 : GDD 0.64)
+
+**La question** : au cycle 5 (la Beta, jouée au Nebulous Festival), un ticket « Peaufiner » peut-il apprendre à arrêter d'ajouter du contenu avant une étape importante, sans l'interdire ? Règle testée : 1 effort du responsable (2 heures, jamais PIX), une seule fois par fonctionnalité en ligne ; ses problèmes sont réparés et elle gagne des gamers. 2 000 parties par profil, les mêmes pour chaque stratégie jusqu'à la fin du cycle 4.
+
+Quatre stratégies au cycle 5 : **ajouter** (comme avant) ; **gel strict** (on finit ce qui est commencé et on peaufine) ; **gel à l'écoute** (pareil, plus les idées demandées par les gamers et pas encore livrées) ; **mélange** (les développeurs peaufinent, PIX ajoute).
+
+Score moyen, avec **+50 gamers** par fonctionnalité peaufinée :
+
+| Profil | Ajouter | Gel strict | **Gel à l'écoute** | Mélange | Écoute contre ajouter |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 301 | 1 376 | **1 473** | 1 471 | +13 % |
+| Les élèves sérieux | 3 442 | 3 702 | **3 879** | 3 880 | +13 % |
+| Les perfectionnistes | 3 194 | 3 308 | **3 502** | 3 369 | +10 % |
+| Le chef de projet débordé | 1 223 | 1 343 | **1 435** | 1 434 | +17 % |
+| Les artistes | 2 232 | 2 324 | **2 487** | 2 422 | +11 % |
+| L'équipe experte | 3 636 | 4 081 | **4 150** | 4 032 | +14 % |
+| L'équipe experte qui vérifie tout | 3 527 | 3 850 | **3 887** | 3 752 | +10 % |
+
+**Ce qu'on apprend :**
+- **À +25 gamers, la leçon ne passe pas** : le gel strict fait moins bien qu'ajouter pour 5 profils sur 7. À +50, il fait mieux pour tous.
+- **Le gel strict coûte de la note** : il laisse tomber des idées demandées par les gamers (+0,5 de note chacune). La meilleure Beta finit ce qui est commencé, livre ce que les gamers ont demandé, et peaufine le reste.
+- **Ce n'est pas une recette** : même à +50, la meilleure stratégie fait moins bien qu'ajouter dans 11 à 26 % des parties.
+- **L'écart entre gel à l'écoute et mélange est faible**, nul pour 3 profils : PIX peut encore ajouter sans gêner les développeurs. La leçon porte surtout sur le temps des développeurs.
+- **Trois règles de plus n'apportent rien de nécessaire** : la streameuse joue à tout le jeu (essayé aussi à +25), un Pas fun publié au festival coûte 1 de note, une Beta sans nouveauté gagne 0,5 de note. Écartées.
+
+**Vérifié avec le moteur du jeu** (équipe « raisonnable » des tests) : ajouter 3 206, gel strict 3 423, gel à l'écoute 3 420, soit environ +7 %. La leçon passe aussi, avec un écart plus petit.
+
+*Limites : le simulateur ne limite pas le Backlog à 5 places quand l'équipe ajoute, et ne dit pas si de vrais joueurs verront le choix.* Réglages de `simuler.py` : `peaufiner` (allumé à +50 depuis la 0.64 ; les profils de base continuent d'ajouter, leurs résultats ne changent pas), `festival_tout`, `festival_pasfun`, `bonus_gel`, et la clé `beta` d'un profil.
+
 ## Étude v22 : la démo de Vera et une carte Feedback de plus (13 décembre 2026, GDD 0.63)
 
 **Deux questions** : l'événement E3 du cycle 4 ne jouait presque jamais (au plus 16 parties sur 1 000), et les idées s'épuisaient aux cycles 4 et 5. Deux règles testées ensemble, 6 000 parties par profil :

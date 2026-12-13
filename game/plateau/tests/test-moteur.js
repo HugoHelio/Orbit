@@ -4,7 +4,7 @@
 // 2. Un bug bloquant publié sur un Must casse le MVP ; son ticket correctif le répare (GDD 0.36).
 // 3. Une partie sauvegardée (JSON) reprend exactement où elle était.
 // 4. Des milliers de parties jouées au hasard ne cassent aucune règle.
-// 5. Chaque carte Feedback a son dessin.
+// 5. Une équipe raisonnable joue 1 000 parties ; 6. au cycle 5, ajouter ou peaufiner ; 7. chaque carte Feedback a son dessin.
 
 const path = require("path");
 global.window = global;
@@ -451,6 +451,71 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   egal(Moteur.prolonger(e), false, "rien à prolonger deux fois");
 }
 
+console.log("1 undecies. Le cycle 5 : la Beta, ajouter ou peaufiner (GDD 0.64)");
+{
+  const live = (x) => ({ zone: "live", feedbacks: [], live: Object.assign({ bloquant: false, mineur: false, pasfun: false, publieAu: 1, defauts: [] }, x) });
+  const beta = (cycle) => {
+    const e = Moteur.nouvellePartie(S, { graine: 4 });
+    while (e.cycle < cycle - 1 || e.temps !== "review") faire(e, "passer");
+    for (const f of S.regles.musts) { e.fonct[f] = live({}); e.idees = e.idees.filter((x) => x !== f); }
+    e.fonct.F13 = live({ pasfun: true, defauts: [{ carte: "FN17", type: "pasfun" }] });
+    e.fonct.F09 = live({ mineur: true, defauts: [{ carte: "T18", type: "mineur" }] });
+    e.note = 3; e.gamers = 225; e.maxGamers = 250; e.paliers = 2; e.versions = 2;
+    faire(e, "passer");
+    e.tickets = {}; e.backlog = []; e.fileFeedback = [];
+    return e;
+  };
+  egal(Moteur.raison(beta(4), "peaufiner", { f: "F02" }), "raison.peaufinerPlusTard", "au cycle 4, on ne peaufine pas encore");
+  const e = beta(5);
+  egal([e.evenement, Moteur.regle(e, "malusBug")], ["E4", 1], "E4 tombe au cycle 5 : un bug publié coûte 1 de note");
+  egal(Moteur.raison(e, "peaufiner", { f: "F01" }), "raison.pasEnLigne", "seulement une fonctionnalité en ligne");
+  for (const f of ["F13", "F02", "F09"]) faire(e, "peaufiner", { f });
+  egal(e.backlog, ["F13-p", "F02-p", "F09-p"], "trois tickets « Peaufiner » au Backlog");
+  egal(Moteur.raison(e, "peaufiner", { f: "F13" }), "raison.dejaPeaufinee", "une seule fois par fonctionnalité");
+  faire(e, "versIdees", { ticket: "F09-p" });
+  egal([e.backlog.length, e.fonct.F09.zone, e.idees.includes("F09")], [2, "live", false], "un ticket « Peaufiner » se retire ; F09 reste en ligne");
+  faire(e, "peaufiner", { f: "F09" });
+  for (const f of e.idees.slice(0, 2)) faire(e, "versBacklog", { f });
+  egal(Moteur.raison(e, "peaufiner", { f: "F06" }), "raison.backlogPlein", "les mêmes 5 places que les nouveautés");
+  faire(e, "passer");
+  egal(Moteur.raison(e, "assigner", { ticket: "F13-p", par: "pix" }), "raison.pixPasPeaufiner", "PIX ne peaufine pas");
+  for (const id of ["F13-p", "F02-p", "F09-p"]) faire(e, "assigner", { ticket: id, par: "resp" });
+  faire(e, "passer");
+  e.hasard = 2;   // une graine où aucune correction ne laisse de bug (vérifié juste en dessous)
+  const r = [["F13-p"], ["F02-p"], ["F09-p"]].map(([ticket]) => faire(e, "coder", { ticket }).effets);
+  egal(r.map((x) => x.find((y) => y.type === "peaufinee").defauts.map((d) => d.type)), [["pasfun"], [], ["mineur"]], "peaufiner fait découvrir les problèmes cachés");
+  egal(r.flat().filter((x) => x.type === "rechute" || x.type === "carteFun").length, 0, "ni bug restant, ni carte Fun");
+  egal(Moteur.gamersSiPublie(e), 225, "rien ne change avant la Release");
+  faire(e, "passer"); faire(e, "passer");
+  faire(e, "publier", { tickets: ["F13-p", "F02-p", "F09-p"] });
+  egal([e.gamers, e.note], [400, 3], "250 (le Pas fun est réparé) + 3 × 50 ; la note ne bouge pas");
+  egal([e.fonct.F09.live.mineur, e.fonct.F13.live.pasfun, e.fonct.F02.live.peaufinee], [false, false, true], "tout est réparé");
+  faire(e, "passer");
+  egal([e.fini, e.cycle], [true, 5], "la partie finit après le cycle 5");
+  egal(Moteur.raison(e, "debloquer", { par: "licence" }), "raison.rienADebloquer", "rien de plus à débloquer");
+
+  // Une carte Feedback rejoint le ticket « Peaufiner » : il ne se retire plus, et la note monte à la Release.
+  const c = beta(5);
+  faire(c, "peaufiner", { f: "F09" });
+  c.fileFeedback = [S.cartes.feedback.find((x) => x.cible === "F09").id];
+  faire(c, "trier");
+  egal([c.backlog, c.tickets["F09-p"].feedbacks.length], [["F09-p"], 1], "pas de second ticket pour F09");
+  egal(Moteur.raison(c, "versIdees", { ticket: "F09-p" }), "raison.correctifReste", "il reste au Backlog");
+  // Sans MVP, ou avec un correctif déjà en route, on ne peaufine pas.
+  const d = beta(5);
+  d.fileFeedback = [S.cartes.feedback.find((x) => x.cible === "F09").id];
+  faire(d, "trier");
+  egal(Moteur.raison(d, "peaufiner", { f: "F09" }), "raison.correctifEnRoute", "un correctif est déjà en route");
+  d.fonct.F02.live.bloquant = true;
+  egal(Moteur.raison(d, "peaufiner", { f: "F07" }), "raison.peaufinerSansMvp", "d'abord le MVP");
+  // Un bug publié au festival coûte 1.
+  const b = beta(5);
+  b.temps = "release";
+  b.tickets["F07-c"] = { id: "F07-c", f: "F07", correctif: true, station: "test", par: "resp", total: 1, efforts: [{ qui: "humain", carte: "T18", connue: true }], feedbacks: [], entree: 5, boucles: 0 };
+  faire(b, "publier", { tickets: ["F07-c"] });
+  egal(b.note, 2, "3 − 1 : le bug se voit en direct");
+}
+
 console.log("2. Le MVP cassé, puis réparé");
 {
   const e = Moteur.nouvellePartie(S, { graine: 2 });
@@ -534,6 +599,7 @@ function joueurAuHasard(graine) {
     const c = [];
     const ids = Object.keys(e.tickets);
     for (const f of e.idees) c.push(["versBacklog", { f }]);
+    if (e.cycle === 5) for (const f of Object.keys(e.fonct)) if (e.fonct[f].zone === "live") c.push(["peaufiner", { f }]);
     for (const id of e.backlog) {
       c.push(["versIdees", { ticket: id }]);
       c.push(["assigner", { ticket: id, par: r() < 0.5 ? "pix" : "resp" }]);
@@ -601,7 +667,9 @@ console.log("4. 2 000 parties au hasard");
 // les bugs corrigés. Les chiffres ne sont pas ceux du simulateur au point près (ses équipes se trompent parfois,
 // et il répare un défaut publié pour 1 heure, sans ticket), mais ils doivent rester du même ordre.
 const versions10 = { tests: 0, longs: 0, parCycle: {} };   // GDD 0.60 : les versions de 10 fonctionnalités ou plus
-function equipeRaisonnable(e) {
+// beta : ce qu'elle fait au cycle 5 (étude v23) : "ajouter", "strict" (elle peaufine, rien de neuf) ou "ecoute"
+// (elle peaufine, et livre seulement ce que les gamers ont demandé).
+function equipeRaisonnable(e, beta) {
   const R = S.regles, F = S.fonctionnalites;
   const agir = (n, a) => Moteur.agir(e, n, a).ok;
   const valeur = (f) => F[f].etoiles / F[f].efforts;
@@ -610,7 +678,15 @@ function equipeRaisonnable(e) {
     if (e.temps === "brief") {
       while (e.fileFeedback.length && e.heures.chef > 1 && agir("trier"));
       const idees = e.idees.slice().sort((a, b) => (R.musts.includes(b) - R.musts.includes(a)) || valeur(b) - valeur(a));
-      for (const f of idees) if (e.backlog.length < R.backlogPlaces) agir("versBacklog", { f });
+      const gel = e.cycle === 5 && Moteur.mvp(e) && beta && beta !== "ajouter";
+      if (gel) {
+        if (beta === "ecoute") for (const f of idees) if (e.fonct[f].feedbacks.length) agir("versBacklog", { f });
+        const enLigne = Object.keys(e.fonct).filter((f) => e.fonct[f].zone === "live");
+        const probleme = (f) => (e.fonct[f].live.mineur || e.fonct[f].live.pasfun ? 1 : 0);
+        const places = { designer: 2, programmeur: 2 };   // pas plus que ce que chacun peut coder (4 heures)
+        for (const t of tickets()) if (t.station !== "test") places[F[t.f].resp] -= t.par === "pix" ? 0 : 1;
+        enLigne.sort((a, b) => probleme(b) - probleme(a)).forEach((f) => { if (places[F[f].resp] > 0 && agir("peaufiner", { f })) places[F[f].resp]--; });
+      } else for (const f of idees) if (e.backlog.length < R.backlogPlaces) agir("versBacklog", { f });
     } else if (e.temps === "planning") {
       let pix = tickets().filter((t) => t.par === "pix").reduce((n, t) => n + t.total - t.efforts.length, 0);
       const heures = { designer: e.heures.designer, programmeur: e.heures.programmeur - 1 };   // il garde 1 heure pour la code review
@@ -674,7 +750,22 @@ console.log("5. Une équipe raisonnable, 1 000 parties de 5 cycles");
   vrai(moyenne > 1500 && moyenne < 5000, "un score moyen du même ordre que le simulateur");
 }
 
-// 5. Chaque carte Feedback a son dessin : sans lui, la carte montrait un écran noir (retour du 12 déc. 2026).
+console.log("6. La Beta : ajouter ou peaufiner, 1 000 parties identiques jusqu'au cycle 4 (étude v23)");
+{
+  const moyenne = {};
+  for (const beta of ["ajouter", "strict", "ecoute"]) {
+    let s = 0, gamers = 0, note = 0, c4 = 0;
+    for (let g = 0; g < 1000; g++) {
+      const e = equipeRaisonnable(Moteur.nouvellePartie(S, { graine: 9000 + g }), beta);
+      s += e.score; gamers += e.gamers; note += e.note; c4 += e.historique[3].score;
+    }
+    moyenne[beta] = s / 1000;
+    console.log(`  ${beta} : score ${Math.round(s / 1000)}, ${Math.round(gamers / 1000)} gamers, note ${(note / 1000).toFixed(2)} (fin du cycle 4 : ${Math.round(c4 / 1000)})`);
+  }
+  vrai(moyenne.ecoute > moyenne.ajouter, "peaufiner et écouter rapporte plus que tout ajouter");
+}
+
+// 7. Chaque carte Feedback a son dessin : sans lui, la carte montrait un écran noir (retour du 12 déc. 2026).
 require(path.join(__dirname, "../js/schemas-feedback.js"));
 S.cartes.feedback.forEach((c) => vrai(window.SchemasFeedback.ids.includes(c.id), `la carte ${c.id} a son dessin`));
 

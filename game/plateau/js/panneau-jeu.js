@@ -9,7 +9,7 @@
 //   sections: [{ titre, vide, note (une phrase sous le titre), bouton (un bouton pour toute la section), lignes: [{ id, nom, detail, correctif, gamer, marque, eteinte,
 //                                       boutons: [{ texte, titre, action, raison, genre, choisi }] }] }],
 //   Une section « compacte » tient chaque ticket sur une ligne, pour voir toute la liste d'un coup :
-//   { compacte: true, lignes: [{ rang, id, nom, gamer, etoiles, efforts, lettre, action, raison, boutons }] }
+//   { compacte: true, lignes: [{ rang, id, nom, gamer, alerte (un « ! » et sa raison au survol), etoiles, efforts, lettre, action, raison, boutons }] }
 //   (action : un clic sur la ligne entière ; les boutons sont de petites pastilles à droite).
 //   pied: [{ texte, action, principal }],
 //   suivant: { texte, aide, action, raison, retour: { texte, action } }   // le bouton du temps suivant, toujours visible en bas du panneau
@@ -56,10 +56,11 @@
 
   // Une ligne compacte : [rang] [F09] Grille d'aliens 👤+50 ▭ P [pastilles] (les gamers qu'elle attire, GDD 0.47)
   function ligneCompacte(parent, l) {
-    const ligne = h("div", "jeu-compacte" + (l.gamer ? " gamer" : "") + (l.action && !l.raison ? " cliquable" : ""), undefined, parent);
+    const ligne = h("div", "jeu-compacte" + (l.gamer ? " gamer" : "") + (l.peaufine ? " peaufine" : "") + (l.action && !l.raison ? " cliquable" : ""), undefined, parent);
     if (l.rang) h("span", "jeu-compacte-rang", l.rang, ligne);
     h("span", "jeu-compacte-id", l.id, ligne);
     h("span", "jeu-compacte-nom", l.nom, ligne).title = l.nom;   // le nom entier au survol, s'il est coupé
+    if (l.alerte) h("span", "jeu-marque", "!", ligne).title = l.alerte;
     const meta = h("span", "jeu-compacte-meta", undefined, ligne);
     const valeur = h("span", "jeu-compacte-valeur", undefined, meta);
     valeur.innerHTML = l.gamers ? Plateau.valeurHTML(l.gamers) : "";
@@ -122,7 +123,7 @@
       }
       s.lignes.forEach((l) => {
         const ligne = h("div", "jeu-ligne" + (l.eteinte ? " eteinte" : ""), undefined, sec);
-        const ticket = h("div", "aig-ticket jeu-ticket" + (l.correctif ? " correctif" : "") + (l.gamer ? " gamer" : ""), undefined, ligne);
+        const ticket = h("div", "aig-ticket jeu-ticket" + (l.correctif ? " correctif" : "") + (l.peaufine ? " peaufine" : "") + (l.gamer ? " gamer" : ""), undefined, ligne);
         const haut = h("div", "aig-ticket-haut", undefined, ticket);
         if (l.id) h("span", "aig-ticket-id", l.id, haut);
         h("span", "aig-ticket-nom", l.nom, haut);

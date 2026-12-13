@@ -158,9 +158,10 @@
 
   function responsable(ticket) { return fonctionnalite(ticket.f).resp; }
 
-  function creerTicket(etat, f, correctif, origine) {
+  function creerTicket(etat, f, correctif, origine, peaufine) {
     let id = f;
-    if (correctif) {
+    if (peaufine) id = f + "-p";
+    else if (correctif) {
       const n = (etat.nCorrectifs[f] || 0) + 1;
       etat.nCorrectifs[f] = n;
       id = n === 1 ? f + "-c" : f + "-c" + n;
@@ -173,6 +174,7 @@
       feedbacks: [],           // pour un correctif : les cartes Feedback qu'il livre
       entree: etat.cycle, boucles: 0
     };
+    if (peaufine) t.peaufine = true;
     etat.tickets[id] = t;
     etat.backlog.push(id);
     return t;
@@ -235,7 +237,8 @@
   function etoilesLive(etat, f) {
     const l = etat.fonct[f].live;
     if (!l || l.bloquant) return 0;
-    return fonctionnalite(f).etoiles - (l.pasfun ? 1 : 0);
+    // GDD 0.64 : une fonctionnalité peaufinée attire des gamers de plus.
+    return fonctionnalite(f).etoiles - (l.pasfun ? 1 : 0) + (l.peaufinee ? R.peaufiner.etoiles : 0);
   }
 
   // Le MVP : les 5 Must publiés, sans bug bloquant.
@@ -341,17 +344,46 @@
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
       if (!t || t.station !== "backlog") return "raison.pasAuBacklog";
-      if (t.correctif) return "raison.correctifReste";
+      // Un ticket « Peaufiner » se retire, sauf si une carte Feedback l'a rejoint entre-temps.
+      if (t.correctif && !(t.peaufine && !t.feedbacks.length)) return "raison.correctifReste";
       return null;
     },
     faire(etat, a, effets) {
       const t = etat.tickets[a.ticket];
       etat.backlog.splice(etat.backlog.indexOf(t.id), 1);
       delete etat.tickets[t.id];
+      if (t.peaufine) {
+        effets.push({ type: "peaufinerRetire", f: t.f });
+        noter(etat, "peaufinerRetire", { f: t.f });
+        return;
+      }
       etat.fonct[t.f].zone = "idee";
       etat.idees.push(t.f);
       effets.push({ type: "auxIdees", f: t.f });
       noter(etat, "versIdees", { f: t.f });
+    }
+  };
+
+  // GDD 0.64, la Beta : au dernier cycle, peaufiner une fonctionnalité en ligne. C'est un ticket correctif particulier
+  // (1 effort, « F09-p ») : son responsable le code, jamais PIX ; ses problèmes cachés sont trouvés et réparés, et, une fois
+  // publié, la fonctionnalité attire des gamers de plus. Une seule fois par fonctionnalité.
+  ACTIONS.peaufiner = {
+    temps: ["brief"],
+    verif(etat, a) {
+      const fo = etat.fonct[a.f];
+      if (etat.cycle < R.peaufiner.desLeCycle) return "raison.peaufinerPlusTard";
+      if (!fo || fo.zone !== "live") return "raison.pasEnLigne";
+      if (!mvp(etat)) return "raison.peaufinerSansMvp";
+      const enRoute = correctifEnRoute(etat, a.f);
+      if (fo.live.peaufinee || (enRoute && enRoute.peaufine)) return "raison.dejaPeaufinee";
+      if (enRoute) return "raison.correctifEnRoute";
+      if (etat.backlog.length >= R.backlogPlaces) return "raison.backlogPlein";
+      return null;
+    },
+    faire(etat, a, effets) {
+      const t = creerTicket(etat, a.f, true, "equipe", true);
+      effets.push({ type: "peaufiner", ticket: t.id, f: a.f });
+      noter(etat, "peaufiner", { f: a.f });
     }
   };
 
@@ -384,6 +416,8 @@
       const t = etat.tickets[a.ticket];
       if (!t || t.station !== "backlog") return "raison.pasAuBacklog";
       if (a.par !== "pix" && a.par !== "resp") return "raison.choixInconnu";
+      // GDD 0.64 : PIX corrige les bugs, mais il ne peaufine pas.
+      if (a.par === "pix" && t.peaufine) return "raison.pixPasPeaufiner";
       // GDD 0.49 : au cycle 1, un ticket qui n'entre pas en entier chez PIX va à un développeur.
       if (a.par === "pix" && etat.cycle <= (R.pixSansDebordJusquAuCycle || 0) && pixLibre(etat) < t.total - t.efforts.length) {
         return pixLibre(etat) > 0 ? "raison.pixPresquePlein" : "raison.pixPlein";
@@ -548,6 +582,12 @@
       const reste = rechute(etat, qui);
       t.efforts.push({ qui: qui, carte: reste, connue: true, verifiee: true, corrigee: false });
       effets.push({ type: "effort", ticket: t.id, qui: qui, index: t.efforts.length - 1, carte: null });
+      // Peaufiner fait découvrir les problèmes cachés de la fonctionnalité : on les montre, ils sont réparés.
+      if (t.peaufine) {
+        const defauts = (etat.fonct[t.f].live.defauts || []).slice();
+        effets.push({ type: "peaufinee", ticket: t.id, f: t.f, defauts: defauts });
+        noter(etat, "peaufinee", { f: t.f, defauts: defauts.map((d) => d.type) });
+      }
       if (reste) signalerRechute(etat, t, t.efforts.length - 1, qui, effets);
     } else {
       let carte = carteQualite(etat, qui, qui === "pix" && t.prompt === "detaille");
@@ -807,6 +847,7 @@
         fo.live.mineur = false;
         fo.live.pasfun = false;
         fo.live.defauts = [];
+        if (t.peaufine) fo.live.peaufinee = true;
         fo.live.publieAu = etat.cycle;
         fo.signale = false;
         livres = t.feedbacks.splice(0);
@@ -822,7 +863,7 @@
       const i = etat.filePix.indexOf(id);
       if (i >= 0) etat.filePix.splice(i, 1);
       publies.push(id);
-      effets.push({ type: "publier", ticket: id, f: t.f, bloquant: bloquant, pasfun: pasfun });
+      effets.push({ type: "publier", ticket: id, f: t.f, bloquant: bloquant, pasfun: pasfun, peaufine: !!t.peaufine });
       noter(etat, "publier", { ticket: id, f: t.f, bugs: bugs.length, bloquant: bloquant, pasfun: pasfun,
                               delai: etat.cycle - t.entree, boucles: t.boucles, feedbacks: livres.length });
       // GDD 0.37 : un crash (bug bloquant), toute la communauté le voit : un ticket correctif part aussitôt.
@@ -862,7 +903,8 @@
     etat.maxGamers = Math.max(etat.maxGamers, etat.gamers);
     effets.push({ type: "tableau", gamers: etat.gamers, note: etat.note, score: etat.score, mvp: mvp(etat) });
     // Une carte Feedback à chaque nouveau palier de 100 gamers.
-    const paliers = Math.floor(etat.maxGamers / R.palierFeedback);
+    // Après le dernier cycle, plus personne ne trierait ces cartes : on n'en tire pas.
+    const paliers = etat.cycle < R.cycles ? Math.floor(etat.maxGamers / R.palierFeedback) : 0;
     while (etat.paliers < paliers) {
       etat.paliers++;
       tirerFeedback(etat, effets, "palier");

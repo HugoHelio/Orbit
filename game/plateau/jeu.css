@@ -194,6 +194,7 @@
 .depart-def dt { font-size: 15px; font-weight: 800; }
 .depart-def dd { margin: 2px 0 0; font-size: 14px; line-height: 1.4; }
 .depart-question { margin: 0; font-size: 16px; font-weight: 800; color: var(--accent-text); }
+.depart-mission-but { margin-top: 18px; font-size: 18px; text-align: center; }
 .depart-pied { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; }
 .depart-pied .couche-bouton { margin: 0; }
 .depart-carte .depart-pied .annonce-appel { margin: 0; }
@@ -218,6 +219,7 @@
   flex: none; padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 800;
   background: var(--accent); color: var(--sur-accent);
 }
+.jeu-compacte.peaufine .jeu-compacte-id, .jeu-ticket.peaufine .aig-ticket-id { background: var(--fun); color: var(--sur-fun); }
 .jeu-compacte.gamer .jeu-compacte-id { background: var(--sun); color: var(--ink); }
 .jeu-compacte-nom { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jeu-compacte-meta { flex: none; display: flex; align-items: center; gap: 6px; }
@@ -240,6 +242,7 @@
   .depart-def { padding: 6px 12px; }
   .depart-carte { padding: 12px 22px 16px; }
   .depart-intro { font-size: 14px; margin-bottom: 10px; }
+  .depart-mission-but { margin-top: 10px; font-size: 16px; }
   .depart-zone { padding: 7px 10px; }
   .depart-pied { margin-top: 10px; }
   .depart-carte .annonce-appel { padding: 10px 24px; font-size: 16px; }

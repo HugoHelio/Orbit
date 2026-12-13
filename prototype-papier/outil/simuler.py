@@ -92,6 +92,17 @@ REGLES = dict(
     # ticket correctif ; à la Release, s'il reste un bug en ligne, la note baisse de 0,5 (une seule fois).
     # False = la 0.62 : 0,5 de plus par bug publié au cycle 4 sur un Must.
     demo_vera=True,
+    # Étude v23 (la Beta) : au dernier cycle, un ticket « Peaufiner » sur une fonctionnalité en ligne : 1 effort de son
+    # responsable (jamais PIX), une seule fois par fonctionnalité ; ses problèmes sont réparés et elle gagne des gamers.
+    # etoiles : le gain (1 = 25 gamers) ; toujours=False : pas de gain si un problème a été réparé. None = pas de règle.
+    # Ce que fait l'équipe au cycle 5 est dans son profil, clé « beta » : ajouter (défaut), peaufiner (gel strict),
+    # ecoute (gel, sauf les idées demandées par les gamers) ou melange (les humains peaufinent, PIX ajoute).
+    peaufiner=dict(etoiles=2, toujours=True),   # GDD 0.64
+    # Étude v23 : au festival, la streameuse joue à tout le jeu : chaque fonctionnalité en ligne avec un bug coûte 1 de
+    # note, même publiée avant. False = la carte E4 d'origine : seulement les bugs publiés au cycle 5.
+    festival_tout=False,
+    festival_pasfun=False,   # étude v23 : un Pas fun publié au cycle 5 coûte aussi 1 de note
+    bonus_gel=0.0,           # étude v23 : la note gagnée si la Beta ne contient aucune nouveauté
 )
 
 # Les 8 idées de gamers : cachées au départ, elles apparaissent quand une carte Feedback qui les cite est triée.
@@ -248,6 +259,26 @@ class Partie:
     def bug_en_ligne(self, f):
         return f["rel"] and any(b["c"] in BUGS for b in f["blocks"])
 
+    def peaufine(self, pa, res, faits):
+        """Étude v23 : les humains peaufinent les fonctionnalités en ligne, celles jamais vérifiées d'abord."""
+        regle = self.R["peaufiner"]
+        places = 5 - sum(1 for f in self.f.values() if f["travail"])   # le Backlog a 5 places
+        cands = [f for f in self.f.values() if f["rel"] and not f["travail"]]
+        cands.sort(key=lambda f: (f.get("verifiee", False), self.r.random()))
+        for f in cands:
+            q = f["resp"]
+            if places <= 0 or pa[q] - res[q] < self.R["effort_humain"]:
+                continue
+            places -= 1; faits[q] += 1
+            if not self.agit(pa, q, self.R["effort_humain"]):
+                continue
+            casse = any(b["c"] != "none" for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun")
+            if casse:
+                self.reparer(f); self.log["peaufines_repares"] += 1
+            if not casse or regle["toujours"]:
+                f["bonus"] += regle["etoiles"]
+            self.temps += DUREES["bloc_humain"]; self.log["peaufines"] += 1
+
     def done(self, f):
         return len(f["blocks"]) >= f["blocs"]
 
@@ -387,7 +418,15 @@ class Partie:
                     if f.get("bonus_att"):
                         f["bonus"] += f["bonus_att"]; f["bonus_att"] = 0
         res = {"P": 1 if p["relire"] > 0.5 and verif else 0, "D": 1 if p["playtest"] > 0.5 and verif else 0}
-        ordre = self.ordre()
+        beta = p.get("beta", "ajouter") if c == R["cycles"] and R.get("peaufiner") and self.jouable() else "ajouter"
+        if beta in ("peaufiner", "ecoute"):   # on ne commence rien de nouveau, on finit ce qui est commencé
+            self.pix_file = [f for f in self.pix_file if f["blocks"] or (beta == "ecoute" and f["attente_note"])]
+            if not any(f["blocks"] and not f["rel"] for f in self.f.values()):
+                res = {"P": 0, "D": 0}
+        if beta != "ajouter":
+            self.peaufine(pa, res, faits)
+        ordre = [f for f in self.ordre() if beta not in ("peaufiner", "ecoute") or f["blocks"]
+                 or (beta == "ecoute" and f["attente_note"])]
         en_pix = {x["id"] for x in self.pix_file}
         # 3a. les humains produisent (1 bloc, 2 au cycle 1) sur leurs fonctionnalités
         for f in ordre:
@@ -495,6 +534,8 @@ class Partie:
             if connus and self.r.random() < p["garder_bug"]:
                 continue
             f["rel"] = True; sortis += 1; f["publie_au"] = c
+            f["verifiee"] = all(b["s"] or b["k"] for b in f["blocks"]) and bool(f.get("fun") and f["fun"]["k"])
+            self.log[f"publiees_c{c}"] += 1
             if f.get("fun") and not f["fun"]["k"]:   # pas testée fun : les gamers la testent
                 f["fun"]["k"] = True; reveles += 1; self.log["fun_par_gamers"] += 1
                 self.log["pasfun_publies"] += f["fun"]["c"] == "pasfun"
@@ -503,11 +544,21 @@ class Partie:
                     b["k"] = True; reveles += 1
                 if b["c"] in BUGS:
                     bugs += 1
-                    self.note -= 1.0 if c == 5 else 0.5
+                    if not (c == 5 and R.get("festival_tout")):
+                        self.note -= 1.0 if c == 5 else 0.5
                     if c == 4 and f["must"] and not R.get("demo_vera"):
                         self.note -= 0.5
         if c == 4 and R.get("demo_vera") and any(self.bug_en_ligne(f) for f in self.f.values()):
             self.note -= 0.5; self.log["demo_ratee"] += 1
+        if c == 5:
+            en_ligne = sum(self.bug_en_ligne(f) for f in self.f.values())
+            self.log["bugs_festival"] += en_ligne
+            if R.get("festival_tout"):
+                self.note -= en_ligne
+            if R.get("festival_pasfun"):
+                self.note -= sum(1 for f in self.f.values() if f.get("publie_au") == 5 and f["fun"]["c"] == "pasfun")
+            if not sortis and self.jouable():
+                self.note += R.get("bonus_gel") or 0
         self.versions += sortis > 0
         # Un défaut vu par les gamers renvoie un ticket correctif : seulement le bug bloquant (0.37), ou tout défaut (0.36).
         mode = R.get("correctif_auto")
