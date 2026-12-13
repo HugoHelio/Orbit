@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v29 : les finitions à la place de « Peaufiner » (13 décembre 2026, GDD 0.74)
+
+Deux finitions seulement (F07 et F06 : +50 gamers chacune, les deux : +0,5 de note) ; ailleurs, les humains réparent les problèmes connus, sans gain (`finitions` et `toutes` dans `simuler.py`). 2 000 parties par profil, même graine. Écart avec une équipe qui ne fait qu'ajouter :
+
+| Profil | Peaufiner (0.73) | Finitions (0.74), à l'écoute | Finitions faites (sur 2) |
+|---|---|---|---|
+| Les fonceurs | +9 % | +15 % | 1,4 |
+| Les élèves sérieux | +7 % | +8 % | 1,4 |
+| Les perfectionnistes | +5 % | +5 % | 1,0 |
+| Le chef de projet débordé | +5 % | +15 % | 1,6 |
+| Les artistes | +8 % | +9 % | 1,1 |
+| L'équipe experte | +9 % | +7 % | 1,2 |
+
+Finir le jeu reste plus payant qu'ajouter, pour tous les profils, et le classement ne change pas. La prime de note aide surtout les équipes qui n'ont pas encore 5. *Limite : sans joueurs, on ne sait pas si le choix est tentant.*
+
 ## Étude v28 : F21 et ARTY (13 décembre 2026, GDD 0.73)
 
 F21 « Plusieurs types d'aliens » (2 efforts, +75 gamers) devient une idée de gamer, révélée par FB17. Au cycle 5, ARTY arrive avec 4 tokens : deux visuels à 2 tokens et 1 heure du designer, une série sur quatre à refaire pour 1 token, +50 gamers chacun (`arty` et `sans` dans `simuler.py`). 3 000 parties par profil, même graine, l'équipe peaufine au cycle 5 et écoute les gamers (`beta="ecoute"`).

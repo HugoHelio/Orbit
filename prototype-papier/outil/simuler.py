@@ -104,7 +104,10 @@ REGLES = dict(
     # etoiles : le gain (1 = 25 gamers) ; toujours=False : pas de gain si un problème a été réparé. None = pas de règle.
     # Ce que fait l'équipe au cycle 5 est dans son profil, clé « beta » : ajouter (défaut), peaufiner (gel strict),
     # ecoute (gel, sauf les idées demandées par les gamers) ou melange (les humains peaufinent, PIX ajoute).
-    peaufiner=dict(etoiles=2, toujours=True),   # GDD 0.64
+    # GDD 0.74 (étude v29) : finitions = les seules fonctionnalités à peaufiner (les idées de l'équipe pour la
+    # streameuse) ; toutes publiées, la note monte de « toutes » ; ailleurs, on répare les problèmes connus, sans gain.
+    # finitions=None : la 0.64, n'importe quelle fonctionnalité en ligne.
+    peaufiner=dict(etoiles=2, toujours=True, finitions=("F07", "F06"), toutes=0.5),
     # GDD 0.73 (étude v28) : ARTY, l'agent artiste, au cycle 5, avec des tokens en plus. Deux visuels (vaisseaux, aliens) :
     # 2 tokens chacun, 1 heure du designer pour choisir ; parfois la série est hors style (1 token pour la refaire).
     # None = la 0.72 : pas d'ARTY.
@@ -283,6 +286,11 @@ class Partie:
         places = 5 - self.log["visuels_demandes"] - sum(1 for f in self.f.values() if f["travail"])   # le Backlog a 5 places
         cands = [f for f in self.f.values() if f["rel"] and not f["travail"]]
         cands.sort(key=lambda f: (f.get("verifiee", False), self.r.random()))
+        fins = regle.get("finitions")
+        casses = lambda f: any(b["c"] != "none" for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun")
+        if fins:
+            cands = [self.f[x] for x in fins if self.f[x]["rel"]] + [f for f in cands if f["id"] not in fins and casses(f)]
+        faites = 0
         for f in cands:
             q = f["resp"]
             if places <= 0 or pa[q] - res[q] < self.R["effort_humain"]:
@@ -293,9 +301,14 @@ class Partie:
             casse = any(b["c"] != "none" for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun")
             if casse:
                 self.reparer(f); self.log["peaufines_repares"] += 1
-            if not casse or regle["toujours"]:
+            if fins:
+                if f["id"] in fins:
+                    f["bonus"] += regle["etoiles"]; faites += 1; self.log["finitions"] += 1
+            elif not casse or regle["toujours"]:
                 f["bonus"] += regle["etoiles"]
             self.temps += DUREES["bloc_humain"]; self.log["peaufines"] += 1
+        if fins and faites == len(fins):
+            self.note = min(5, self.note + regle["toutes"])
 
     def visuels(self, pa):
         """GDD 0.73 : ARTY dessine les vaisseaux (F02), puis les aliens (F09) ; le designer choisit."""

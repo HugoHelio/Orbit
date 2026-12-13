@@ -194,6 +194,8 @@ Le robot moyen s'arrête vers la 5e vague avec les boucliers. Le record est gard
 
 Dans les noms des fichiers, `shape00`, `01`, `02` sont le classique, les Impériaux, les Golgoths ; `SP00`, `01`, `02`, le vert, l'orange, le rose. Avec F21, un type par vague, et les couleurs tournent à partir de la 4e ; sans vagues (ou F12 en Pas fun), un type par rangée ; en Pas fun, ils sont tous verts. Sans F21, seulement le classique vert. L'alien bonus est le même dessin, en doré. Les aliens gardent la boîte de collision du MVP ; celle du vaisseau suit la hauteur de son dessin. `&vague=3` commence à la 3e vague, pour essayer.
 
+**Les finitions (13 déc. 2026, GDD 0.74) :** `&fin=F07,F06`. F07 : le vaisseau s'incline dans les virages (le dessin seul : la boîte de collision ne bouge pas). F06 : nos tirs laissent une traînée lumineuse, et un alien touché fait un éclair, une onde, des étincelles et une petite secousse, même sans F17. Elles ont leurs interrupteurs, « Pour la streameuse ».
+
 **Les interrupteurs :** dès qu'une fonctionnalité s'ajoute au MVP, un panneau à gauche du jeu les liste, en deux groupes (13 déc. 2026) : **« Nouveau ce cycle »**, chacune avec un interrupteur On / Off (en éteindre une relance la partie sans elle), puis **« Déjà en ligne »**, celles des cycles d'avant, en petit, sans interrupteur. Un correctif ou une fonctionnalité peaufinée n'est pas une nouveauté. Dans l'adresse : `&neuf=F12` (sans lui, toutes ont un interrupteur). Une fonctionnalité éteinte à la Release n'est pas publiée : elle n'est pas dans la build.
 
 ## À décider

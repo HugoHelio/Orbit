@@ -403,8 +403,8 @@
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
       if (!t || t.station !== "backlog") return "raison.pasAuBacklog";
-      // Un ticket « Peaufiner » se retire, sauf si une carte Feedback l'a rejoint entre-temps.
-      if (t.correctif && !(t.peaufine && !t.feedbacks.length)) return "raison.correctifReste";
+      // Une finition, ou un correctif décidé par l'équipe, se retire, sauf si une carte Feedback l'a rejoint entre-temps.
+      if (t.correctif && !((t.peaufine || t.repare) && !t.feedbacks.length)) return "raison.correctifReste";
       return null;
     },
     faire(etat, a, effets) {
@@ -414,6 +414,12 @@
       if (t.visuel) {
         effets.push({ type: "visuelRetire", f: t.f });
         noter(etat, "visuelRetire", { visuel: t.visuel });
+        return;
+      }
+      if (t.repare) {
+        etat.nCorrectifs[t.f]--;       // son numéro se libère
+        effets.push({ type: "reparerRetire", f: t.f });
+        noter(etat, "reparerRetire", { f: t.f });
         return;
       }
       if (t.peaufine) {
@@ -428,19 +434,18 @@
     }
   };
 
-  // GDD 0.64, la Beta : au dernier cycle, peaufiner une fonctionnalité en ligne. C'est un ticket correctif particulier
-  // (1 effort, « F09-p ») : son responsable le code, jamais PIX ; ses problèmes cachés sont trouvés et réparés, et, une fois
-  // publié, la fonctionnalité attire des gamers de plus. Une seule fois par fonctionnalité.
+  // GDD 0.74, la Beta : une finition, une idée de l'équipe pour la streameuse. C'est un ticket correctif particulier
+  // (1 effort, « F07-p ») : son responsable le code, jamais PIX ; une fois publié, la fonctionnalité attire des gamers de
+  // plus (et ses problèmes cachés sont réparés au passage). Elle ne gêne pas un correctif déjà en route.
   ACTIONS.peaufiner = {
     temps: ["brief"],
     verif(etat, a) {
       const fo = etat.fonct[a.f];
       if (etat.cycle < R.peaufiner.desLeCycle) return "raison.peaufinerPlusTard";
       if (!fo || fo.zone !== "live") return "raison.pasEnLigne";
+      if (!R.peaufiner.finitions.includes(a.f)) return "raison.pasFinition";
       if (!mvp(etat)) return "raison.peaufinerSansMvp";
-      const enRoute = correctifEnRoute(etat, a.f);
-      if (fo.live.peaufinee || (enRoute && enRoute.peaufine)) return "raison.dejaPeaufinee";
-      if (enRoute) return "raison.correctifEnRoute";
+      if (fo.live.peaufinee || etat.tickets[a.f + "-p"]) return "raison.dejaPeaufinee";
       if (etat.backlog.length >= R.backlogPlaces) return "raison.backlogPlein";
       return null;
     },
@@ -448,6 +453,27 @@
       const t = creerTicket(etat, a.f, true, "equipe", true);
       effets.push({ type: "peaufiner", ticket: t.id, f: a.f });
       noter(etat, "peaufiner", { f: a.f });
+    }
+  };
+
+  // GDD 0.74 : au cycle de la Beta, l'équipe répare d'elle-même un problème en ligne (les chiffres le lui ont montré),
+  // sans attendre qu'une carte Feedback le signale : un ticket correctif ordinaire, sans bonus.
+  ACTIONS.reparer = {
+    temps: ["brief"],
+    verif(etat, a) {
+      const fo = etat.fonct[a.f];
+      if (etat.cycle < R.peaufiner.desLeCycle) return "raison.peaufinerPlusTard";
+      if (!fo || fo.zone !== "live") return "raison.pasEnLigne";
+      if (!(fo.live.bloquant || fo.live.mineur || fo.live.pasfun)) return "raison.rienAReparer";
+      if (correctifEnRoute(etat, a.f)) return "raison.correctifEnRoute";
+      if (etat.backlog.length >= R.backlogPlaces) return "raison.backlogPlein";
+      return null;
+    },
+    faire(etat, a, effets) {
+      const t = creerTicket(etat, a.f, true, "equipe");
+      t.repare = true;
+      effets.push({ type: "reparer", ticket: t.id, f: a.f });
+      noter(etat, "reparer", { f: a.f });
     }
   };
 
@@ -1020,6 +1046,13 @@
         effets.push({ type: "correctifGamers", ticket: c.id, f: t.f });
         noter(etat, "correctifGamers", { ticket: c.id, f: t.f });
       }
+    }
+    // GDD 0.74 : toutes les finitions sont en ligne, la streameuse est conquise : la note monte, une seule fois.
+    const P = R.peaufiner;
+    if (!etat.finitionsPrimees && P.finitions.every((f) => etat.fonct[f].live && etat.fonct[f].live.peaufinee)) {
+      etat.finitionsPrimees = true;
+      etat.note += P.toutes;
+      effets.push({ type: "note", delta: P.toutes, raison: "finitions" });
     }
     // E3 (cycle 4, GDD 0.71) : Vera montre l'Alpha à ses investisseurs. L'effet est à part : l'écran dit le résultat et sa cause.
     const demo = jugerDemo(etat, bugsDuCycle, crashsDuCycle);

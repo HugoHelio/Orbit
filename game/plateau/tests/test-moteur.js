@@ -604,7 +604,7 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   egal(Moteur.prolonger(e), false, "rien à prolonger deux fois");
 }
 
-console.log("1 undecies. Le cycle 5 : la Beta, ajouter ou peaufiner (GDD 0.64)");
+console.log("1 undecies. Le cycle 5 : la Beta, les finitions et les réparations (GDD 0.74)");
 {
   const live = (x) => ({ zone: "live", feedbacks: [], live: Object.assign({ bloquant: false, mineur: false, pasfun: false, publieAu: 1, defauts: [] }, x) });
   const beta = (cycle) => {
@@ -618,49 +618,72 @@ console.log("1 undecies. Le cycle 5 : la Beta, ajouter ou peaufiner (GDD 0.64)")
     e.tickets = {}; e.backlog = []; e.fileFeedback = [];
     return e;
   };
-  egal(Moteur.raison(beta(4), "peaufiner", { f: "F02" }), "raison.peaufinerPlusTard", "au cycle 4, on ne peaufine pas encore");
-  const e = beta(5);
+  const problemes = (e) => {
+    e.fonct.F07 = live({ pasfun: true, defauts: [{ carte: "FN17", type: "pasfun" }] });
+    e.fonct.F13 = live({});
+    e.gamers = 225;
+    return e;
+  };
+  egal(Moteur.raison(beta(4), "peaufiner", { f: "F07" }), "raison.peaufinerPlusTard", "au cycle 4, pas encore de finitions");
+  egal(Moteur.raison(beta(4), "reparer", { f: "F13" }), "raison.peaufinerPlusTard", "ni de réparation décidée par l'équipe");
+  const e = problemes(beta(5));
   egal([e.evenement, Moteur.regle(e, "malusBug")], ["E4", 1], "E4 tombe au cycle 5 : un bug publié coûte 1 de note");
-  egal(Moteur.raison(e, "peaufiner", { f: "F01" }), "raison.pasEnLigne", "seulement une fonctionnalité en ligne");
-  for (const f of ["F13", "F02", "F09"]) faire(e, "peaufiner", { f });
-  egal(e.backlog, ["F13-p", "F02-p", "F09-p"], "trois tickets « Peaufiner » au Backlog");
-  egal(Moteur.raison(e, "peaufiner", { f: "F13" }), "raison.dejaPeaufinee", "une seule fois par fonctionnalité");
-  faire(e, "versIdees", { ticket: "F09-p" });
-  egal([e.backlog.length, e.fonct.F09.zone, e.idees.includes("F09")], [2, "live", false], "un ticket « Peaufiner » se retire ; F09 reste en ligne");
-  faire(e, "peaufiner", { f: "F09" });
+  egal(Moteur.raison(e, "peaufiner", { f: "F09" }), "raison.pasFinition", "seulement les finitions pour la streameuse");
+  egal(Moteur.raison(e, "reparer", { f: "F02" }), "raison.rienAReparer", "on ne répare que ce qui a un problème");
+  for (const f of ["F07", "F06"]) faire(e, "peaufiner", { f });
+  faire(e, "reparer", { f: "F09" });
+  egal(e.backlog, ["F07-p", "F06-p", "F09-c"], "deux finitions et une réparation au Backlog");
+  egal(Moteur.raison(e, "peaufiner", { f: "F07" }), "raison.dejaPeaufinee", "une seule fois par finition");
+  egal(Moteur.raison(e, "reparer", { f: "F09" }), "raison.correctifEnRoute", "une seule réparation à la fois");
+  faire(e, "versIdees", { ticket: "F09-c" });
+  faire(e, "versIdees", { ticket: "F06-p" });
+  egal([e.backlog.length, e.fonct.F09.zone, e.idees.includes("F09"), e.idees.includes("F06")], [1, "live", false, false], "elles se retirent ; F09 et F06 restent en ligne");
+  faire(e, "peaufiner", { f: "F06" });
+  faire(e, "reparer", { f: "F09" });
   for (const f of e.idees.slice(0, 2)) faire(e, "versBacklog", { f });
-  egal(Moteur.raison(e, "peaufiner", { f: "F06" }), "raison.backlogPlein", "les mêmes 5 places que les nouveautés");
+  e.fonct.F13.live.mineur = true;
+  egal(Moteur.raison(e, "reparer", { f: "F13" }), "raison.backlogPlein", "les mêmes 5 places que les nouveautés");
+  e.fonct.F13.live.mineur = false;
   faire(e, "passer");
-  egal(Moteur.raison(e, "assigner", { ticket: "F13-p", par: "pix" }), "raison.pixPasPeaufiner", "PIX ne peaufine pas");
-  for (const id of ["F13-p", "F02-p", "F09-p"]) faire(e, "assigner", { ticket: id, par: "resp" });
+  egal(Moteur.raison(e, "assigner", { ticket: "F07-p", par: "pix" }), "raison.pixPasPeaufiner", "PIX ne fait pas de finition");
+  const T = ["F07-p", "F06-p", "F09-c"];
+  for (const id of T) faire(e, "assigner", { ticket: id, par: "resp" });
   faire(e, "passer");
   e.hasard = 2;   // une graine où aucune correction ne laisse de bug (vérifié juste en dessous)
-  const r = [["F13-p"], ["F02-p"], ["F09-p"]].map(([ticket]) => faire(e, "coder", { ticket }).effets);
-  egal(r.map((x) => x.find((y) => y.type === "peaufinee").defauts.map((d) => d.type)), [["pasfun"], [], ["mineur"]], "peaufiner fait découvrir les problèmes cachés");
+  const r = T.map((ticket) => faire(e, "coder", { ticket }).effets);
+  egal(r.slice(0, 2).map((x) => x.find((y) => y.type === "peaufinee").defauts.map((d) => d.type)), [["pasfun"], []], "une finition répare au passage le problème caché");
   egal(r.flat().filter((x) => x.type === "rechute" || x.type === "carteFun").length, 0, "ni bug restant, ni carte Fun");
-  egal(Moteur.gamersSiPublie(e), 225, "rien ne change avant la Release");
   faire(e, "passer"); faire(e, "passer");
-  faire(e, "publier", { tickets: ["F13-p", "F02-p", "F09-p"] });
-  egal([e.gamers, e.note], [400, 3], "250 (le Pas fun est réparé) + 3 × 50 ; la note ne bouge pas");
-  egal([e.fonct.F09.live.mineur, e.fonct.F13.live.pasfun, e.fonct.F02.live.peaufinee], [false, false, true], "tout est réparé");
+  const pub = faire(e, "publier", { tickets: T }).effets;
+  egal([e.gamers, e.note], [350, 3.5], "250 (le Pas fun est réparé) + 2 × 50 ; les deux finitions : +0,5 de note");
+  egal(pub.filter((x) => x.raison === "finitions").map((x) => x.delta), [0.5], "la prime tombe une seule fois");
+  egal([e.fonct.F09.live.mineur, e.fonct.F07.live.pasfun, e.fonct.F06.live.peaufinee, !!e.fonct.F09.live.peaufinee], [false, false, true, false], "tout est réparé");
   faire(e, "passer");
   egal([e.fini, e.cycle], [true, 5], "la partie finit après le cycle 5");
   egal(Moteur.raison(e, "debloquer", { par: "licence" }), "raison.rienADebloquer", "rien de plus à débloquer");
 
-  // Une carte Feedback rejoint le ticket « Peaufiner » : il ne se retire plus, et la note monte à la Release.
+  // Une seule finition : des gamers, pas de note.
+  const u = beta(5);
+  faire(u, "peaufiner", { f: "F07" }); faire(u, "passer"); faire(u, "assigner", { ticket: "F07-p", par: "resp" }); faire(u, "passer");
+  u.hasard = 2; faire(u, "coder", { ticket: "F07-p" }); faire(u, "passer"); faire(u, "passer"); faire(u, "publier", { tickets: ["F07-p"] });
+  egal([u.gamers, u.note], [275, 3], "une seule finition : +50 gamers, la note ne bouge pas");
+
+  // Une carte Feedback rejoint une finition, ou une réparation : elle ne se retire plus.
+  const FB = (f) => S.cartes.feedback.find((x) => x.cible === f).id;
   const c = beta(5);
-  faire(c, "peaufiner", { f: "F09" });
-  c.fileFeedback = [S.cartes.feedback.find((x) => x.cible === "F09").id];
+  faire(c, "reparer", { f: "F09" });
+  c.fileFeedback = [FB("F09")];
   faire(c, "trier");
-  egal([c.backlog, c.tickets["F09-p"].feedbacks.length], [["F09-p"], 1], "pas de second ticket pour F09");
-  egal(Moteur.raison(c, "versIdees", { ticket: "F09-p" }), "raison.correctifReste", "il reste au Backlog");
-  // Sans MVP, ou avec un correctif déjà en route, on ne peaufine pas.
+  egal([c.backlog, c.tickets["F09-c"].feedbacks.length], [["F09-c"], 1], "pas de second ticket pour F09");
+  egal(Moteur.raison(c, "versIdees", { ticket: "F09-c" }), "raison.correctifReste", "il reste au Backlog");
+  // Un correctif déjà en route n'empêche pas la finition : le tir réglé (FB03) et le vaisseau qui s'incline.
   const d = beta(5);
-  d.fileFeedback = [S.cartes.feedback.find((x) => x.cible === "F09").id];
+  d.fileFeedback = [FB("F07")];
   faire(d, "trier");
-  egal(Moteur.raison(d, "peaufiner", { f: "F09" }), "raison.correctifEnRoute", "un correctif est déjà en route");
+  faire(d, "peaufiner", { f: "F07" });
+  egal(d.backlog, ["F07-c", "F07-p"], "le correctif et la finition, deux tickets");
   d.fonct.F02.live.bloquant = true;
-  egal(Moteur.raison(d, "peaufiner", { f: "F07" }), "raison.peaufinerSansMvp", "d'abord le MVP");
+  egal(Moteur.raison(d, "peaufiner", { f: "F06" }), "raison.peaufinerSansMvp", "d'abord le MVP");
   // Un bug publié au festival coûte 1.
   const b = beta(5);
   b.temps = "release";
@@ -752,7 +775,7 @@ function joueurAuHasard(graine) {
     const c = [];
     const ids = Object.keys(e.tickets);
     for (const f of e.idees) c.push(["versBacklog", { f }]);
-    if (e.cycle === 5) for (const f of Object.keys(e.fonct)) if (e.fonct[f].zone === "live") c.push(["peaufiner", { f }]);
+    if (e.cycle === 5) for (const f of Object.keys(e.fonct)) if (e.fonct[f].zone === "live") c.push([r() < 0.5 ? "peaufiner" : "reparer", { f }]);
     for (const id of e.backlog) {
       c.push(["versIdees", { ticket: id }]);
       c.push(["assigner", { ticket: id, par: r() < 0.5 ? "pix" : "resp" }]);
@@ -838,7 +861,9 @@ function equipeRaisonnable(e, beta) {
         const probleme = (f) => (e.fonct[f].live.mineur || e.fonct[f].live.pasfun ? 1 : 0);
         const places = { designer: 2, programmeur: 2 };   // pas plus que ce que chacun peut coder (4 heures)
         for (const t of tickets()) if (t.station !== "test") places[F[t.f].resp] -= t.par === "pix" ? 0 : 1;
-        enLigne.sort((a, b) => probleme(b) - probleme(a)).forEach((f) => { if (places[F[f].resp] > 0 && agir("peaufiner", { f })) places[F[f].resp]--; });
+        for (const f of R.peaufiner.finitions) if (places[F[f].resp] > 0 && agir("peaufiner", { f })) places[F[f].resp]--;
+        for (const f of enLigne.filter(probleme)) if (places[F[f].resp] > 0 && agir("reparer", { f })) places[F[f].resp]--;
+        if (beta === "finir") for (const f of idees) if (places[F[f].resp] >= F[f].efforts && agir("versBacklog", { f })) places[F[f].resp] -= F[f].efforts;
       } else for (const f of idees) if (e.backlog.length < R.backlogPlaces) agir("versBacklog", { f });
     } else if (e.temps === "planning") {
       let pix = tickets().filter((t) => t.par === "pix").reduce((n, t) => n + t.total - t.efforts.length, 0);
@@ -903,10 +928,10 @@ console.log("5. Une équipe raisonnable, 1 000 parties de 5 cycles");
   vrai(moyenne > 1500 && moyenne < 5000, "un score moyen du même ordre que le simulateur");
 }
 
-console.log("6. La Beta : ajouter ou peaufiner, 1 000 parties identiques jusqu'au cycle 4 (étude v23)");
+console.log("6. La Beta : ajouter ou finir le jeu, 1 000 parties identiques jusqu'au cycle 4 (étude v23)");
 {
   const moyenne = {};
-  for (const beta of ["ajouter", "strict", "ecoute"]) {
+  for (const beta of ["ajouter", "strict", "ecoute", "finir"]) {
     let s = 0, gamers = 0, note = 0, c4 = 0;
     for (let g = 0; g < 1000; g++) {
       const e = equipeRaisonnable(Moteur.nouvellePartie(S, { graine: 9000 + g }), beta);
@@ -915,7 +940,7 @@ console.log("6. La Beta : ajouter ou peaufiner, 1 000 parties identiques jusqu'a
     moyenne[beta] = s / 1000;
     console.log(`  ${beta} : score ${Math.round(s / 1000)}, ${Math.round(gamers / 1000)} gamers, note ${(note / 1000).toFixed(2)} (fin du cycle 4 : ${Math.round(c4 / 1000)})`);
   }
-  vrai(moyenne.ecoute > moyenne.ajouter, "peaufiner et écouter rapporte plus que tout ajouter");
+  vrai(moyenne.ecoute > moyenne.ajouter, "finir le jeu et écouter rapporte plus que tout ajouter");
 }
 
 // 6 bis. Les cartes incontournables (GDD 0.66).

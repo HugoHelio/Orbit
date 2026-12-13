@@ -129,6 +129,7 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 .build-interrupteur.absent { cursor: default; opacity: 0.55; }
 /* Les fonctionnalités des cycles d'avant : une petite liste, sans interrupteur. */
 .build-interrupteurs ul:not(:empty) + .build-interrupteurs-titre.en-ligne { margin-top: 22px; }
+.build-finitions + .build-interrupteurs-titre { margin-top: 22px; }
 .build-interrupteurs-titre.en-ligne { color: var(--build-texte-doux); font-size: 11px; }
 .build-interrupteurs ul.build-en-ligne { gap: 4px; font-size: 12px; color: var(--build-texte-doux); }
 .build-en-ligne .build-interrupteur-id { color: inherit; }

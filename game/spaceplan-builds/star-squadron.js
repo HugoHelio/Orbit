@@ -64,6 +64,10 @@
   const visuels = new Map(liste("art").map((x) => x.split(":")).map(([quoi, choix]) => [quoi, S.visuels.propositions[+choix || 0] || "a"]));
   const actives = new Set(publiees.filter((f) => SAIT.includes(f)));
   const avec = (f) => actives.has(f);
+  // Les finitions du cycle 5 (GDD 0.74, index.html?fin=F07,F06) : F07, le vaisseau s'incline dans les virages ;
+  // F06, les tirs laissent une traînée lumineuse et font un impact. Elles se voient aussi avec les formes du MVP.
+  const finitions = liste("fin").filter((f) => ["F07", "F06"].includes(f));
+  const finies = new Set(finitions);
   const fun = (f) => avec(f) && !pasFun.has(f);      // la fonctionnalité est là, et elle est fun
 
   // --- Les couleurs du jeu (son dessin, pas l'interface d'Orbit) ---
@@ -83,6 +87,8 @@
     hudDoux: "#8a96a3",
     bouclier: "#3fd8ff",        // F03
     points: "#ffd84d",          // F14
+    trainee: "255, 170, 40",    // la finition des tirs : la traînée et l'onde de l'impact (rouge, vert, bleu)
+    coeur: "#fffbe6",           // … et leur cœur presque blanc
     confettis: ["#ffd84d", "#3fd8ff", "#ff5c5c", "#b6ff3b", "#ffffff"]   // F16
   };
 
@@ -191,10 +197,20 @@
       this.position = { x: canvas.width / 2, y: canvas.height - 20 - this.height / 2 };
       this.velocity = { x: 0, y: 0 };
       this.opacity = 1;
+      this.penche = 0;                      // la finition F07 : −1 (à gauche) à 1 (à droite)
     }
     draw() {
       c.save();
       c.globalAlpha = this.opacity;
+      // La finition F07 : le vaisseau s'incline et se resserre un peu, comme s'il roulait sur l'aile.
+      // Seul le dessin bouge : la boîte de collision et le départ des tirs ne changent pas.
+      if (finies.has("F07")) {
+        const { x, y } = this.position;
+        c.translate(x, y);
+        c.rotate(this.penche * 0.3);
+        c.scale(1 - Math.abs(this.penche) * 0.2, 1);
+        c.translate(-x, -y);
+      }
       // F03 : touché, le vaisseau clignote le temps de son invulnérabilité.
       if (invulnerable > 0 && Math.floor(invulnerable / 6) % 2) c.globalAlpha = 0.25;
       const d = this.width / 2;
@@ -222,6 +238,7 @@
       return bonus > 0 ? [-ECART_CANONS, ECART_CANONS].map((dx) => ({ x: x + dx, y: haut + 8 })) : [{ x, y: haut }];
     }
     update() {
+      this.penche += (Math.sign(this.velocity.x) - this.penche) * 0.16;      // il penche vite, et se redresse en douceur
       this.draw();
       this.position.x += this.velocity.x;
     }
@@ -241,6 +258,27 @@
         c.fillRect(this.position.x - 2, this.position.y - 9, 4, 18);
         return;
       }
+      // La finition F06 : nos tirs sont des traits de lumière, avec une traînée qui s'éteint.
+      if (!this.alien && finies.has("F06")) {
+        const { x, y } = this.position, longueur = Math.min(58, this.parcouru || 0);
+        const lueur = c.createLinearGradient(0, y - 6, 0, y + longueur);
+        lueur.addColorStop(0, `rgba(${ART.trainee}, 0.95)`);
+        lueur.addColorStop(1, `rgba(${ART.trainee}, 0)`);
+        c.fillStyle = lueur;
+        c.beginPath();
+        c.moveTo(x - 6, y);
+        c.lineTo(x + 6, y);
+        c.lineTo(x, y + longueur);
+        c.closePath();
+        c.fill();
+        c.save();
+        c.shadowColor = `rgb(${ART.trainee})`;
+        c.shadowBlur = 14;
+        c.fillStyle = ART.coeur;
+        c.fillRect(x - 2.5, y - 9, 5, 18);
+        c.restore();
+        return;
+      }
       c.beginPath();
       c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
       c.fillStyle = this.alien && avec("F15") ? ART.missileAlienTerne : ART.missile;
@@ -250,6 +288,7 @@
       this.draw();
       this.position.x += this.velocity.x;
       this.position.y += this.velocity.y;
+      this.parcouru = (this.parcouru || 0) + Math.abs(this.velocity.y);
     }
   }
 
@@ -429,7 +468,44 @@
     }
   }
 
+  // La finition F06 : l'impact d'un tir sur un alien, un éclair et une onde (même sans les explosions de F17),
+  // avec une gerbe d'étincelles. L'écran tremble à peine, un instant.
+  function impacter(x, y) {
+    if (!finies.has("F06")) return;
+    impacts.push({ x, y, vie: IMPACT });
+    for (let i = 0; i < 10; i++) {
+      const angle = Math.random() * Math.PI * 2, v = 2 + Math.random() * 4;
+      eclats.push(new Particle({
+        position: { x, y }, velocity: { x: Math.cos(angle) * v, y: Math.sin(angle) * v },
+        radius: 1 + Math.random() * 1.8, color: i % 2 ? ART.coeur : `rgb(${ART.trainee})`, fades: true, fondu: 0.05
+      }));
+    }
+  }
+  function dessinerImpacts() {
+    impacts.forEach((i) => {
+      const p = 1 - i.vie / IMPACT;                       // de 0 (le choc) à 1 (éteint)
+      c.save();
+      c.globalAlpha = 1 - p;
+      if (p < 0.4) {
+        c.fillStyle = ART.coeur;
+        c.beginPath();
+        c.arc(i.x, i.y, 16 * (1 - p), 0, Math.PI * 2);
+        c.fill();
+      }
+      c.strokeStyle = `rgb(${ART.trainee})`;
+      c.lineWidth = 5 * (1 - p) + 1;
+      c.beginPath();
+      c.arc(i.x, i.y, 10 + p * 34, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+      i.vie--;
+    });
+    impacts = impacts.filter((i) => i.vie > 0);
+  }
+
   // --- L'état d'une partie ---
+  const IMPACT = 20;           // la durée d'un impact, en images
+  let impacts = [];            // la finition F06
   let player, projectiles, invaderProjectiles, grids, frames, randomInterval, game, gameStarted;
   let eclats = [];             // F17 : les éclats des explosions
   let etoiles = [];            // F18 : le fond étoilé
@@ -656,6 +732,9 @@
   function tick() {
     c.fillStyle = ART.fond;
     c.fillRect(0, 0, canvas.width, canvas.height);
+    c.save();
+    // La finition F06 : un choc tout neuf secoue un peu l'image (le tableau de bord, lui, ne bouge pas).
+    if (impacts.some((i) => i.vie > IMPACT - 5)) c.translate((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
 
     // F18 : les étoiles défilent (Pas fun : elles scintillent aussi).
     etoiles.forEach((e) => {
@@ -704,6 +783,7 @@
         const p = projectiles.find((q) => toucheAlien(q, invader));
         if (p) {
           exploser(invader, invader.couleur);
+          impacter(p.position.x, invader.position.y);
           if (invader.dore) bonus = dureeBonus();
           retirer(grid.invaders, invader);
           retirer(projectiles, p);
@@ -719,6 +799,8 @@
         }
       });
     });
+    dessinerImpacts();
+    c.restore();
     gains.forEach((g) => { g.y -= 1; g.vie--; });
     gains = gains.filter((g) => g.vie > 0);
 
@@ -872,6 +954,7 @@
     projectiles = [];
     invaderProjectiles = [];
     eclats = [];
+    impacts = [];
     gains = [];
     grids = [];
     frames = 0;
@@ -954,7 +1037,7 @@
   }
 
   function panneau() {
-    if (!publiees.length) return;
+    if (!publiees.length && !finitions.length) return;
     document.body.classList.add("avec-interrupteurs");
     const main = document.querySelector(".build");
     const colonne = h("div", "build-colonne");
@@ -971,25 +1054,32 @@
       if (!SAIT.includes(f)) h("em", "build-interrupteur-note", t("build.interrupteurs.absent"), txt);
       else if (pasFun.has(f)) h("em", "build-interrupteur-pasfun", t("build.pasfun"), txt);
     };
-    if (neuves.length) h("p", "build-interrupteurs-titre", t("build.interrupteurs.titre"), aside);
-    const ul = h("ul", undefined, undefined, aside);
-    neuves.forEach((f) => {
+    // Une ligne avec son interrupteur : basculer relance une partie avec la nouvelle version.
+    const interrupteur = (ul, sait, ecrire, quand) => {
       const li = h("li", undefined, undefined, ul);
-      const sait = SAIT.includes(f);
       const label = h("label", "build-interrupteur" + (sait ? "" : " absent"), undefined, li);
       const box = h("input", undefined, undefined, label);
       box.type = "checkbox";
       box.checked = sait;
       box.disabled = !sait;
       h("span", "build-interrupteur-curseur", undefined, label);
-      nommer(f, h("span", "build-interrupteur-texte", undefined, label));
+      ecrire(h("span", "build-interrupteur-texte", undefined, label));
       box.addEventListener("change", () => {
-        if (box.checked) actives.add(f); else actives.delete(f);
+        quand(box.checked);
         box.blur();
         majControles();
         nouvellePartie();
       });
-    });
+    };
+    const basculer = (liste, f) => (oui) => { if (oui) liste.add(f); else liste.delete(f); };
+    if (finitions.length) {
+      h("p", "build-interrupteurs-titre", t("build.interrupteurs.finitions"), aside);
+      const ulF = h("ul", "build-finitions", undefined, aside);
+      finitions.forEach((f) => interrupteur(ulF, true, (txt) => { h("span", "build-interrupteur-id", f, txt); h("span", undefined, t("ticket.finition." + f), txt); }, basculer(finies, f)));
+    }
+    if (neuves.length) h("p", "build-interrupteurs-titre", t("build.interrupteurs.titre"), aside);
+    const ul = h("ul", undefined, undefined, aside);
+    neuves.forEach((f) => interrupteur(ul, SAIT.includes(f), (txt) => nommer(f, txt), basculer(actives, f)));
     const anciennes = publiees.filter((f) => !neuves.includes(f));
     if (!anciennes.length) return;
     h("p", "build-interrupteurs-titre en-ligne", t("build.interrupteurs.enLigne"), aside);

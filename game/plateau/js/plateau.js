@@ -787,7 +787,7 @@
     // Les visuels d'ARTY (« F02-v », GDD 0.73) : ils habillent une fonctionnalité en ligne ; le designer les choisit.
     if (estVisuel(f)) return Object.assign({}, base, { efforts: 1, etoiles: S.regles.arty.etoiles, visuel: true, resp: "designer", ideeGamer: false });
     if (!estCorrectif(f)) return base;
-    // Peaufiner (« F09-p », GDD 0.64) : 1 effort aussi, mais la fonctionnalité attire des gamers de plus.
+    // Une finition (« F07-p », GDD 0.74) : 1 effort aussi, mais la fonctionnalité attire des gamers de plus.
     if (estPeaufine(f)) return Object.assign({}, base, { efforts: 1, etoiles: S.regles.peaufiner.etoiles, peaufine: true, ideeGamer: false });
     return Object.assign({}, base, { efforts: 1, etoiles: 0, correctif: true, ideeGamer: false });
   }
@@ -798,6 +798,9 @@
   function idBase(f) { return f.replace(/-(c\d*|p|v)$/, ""); }
   function nomF(f) {
     if (estVisuel(f)) return t("ticket.visuel." + idBase(f));
+    // Une finition a son propre nom (GDD 0.74) ; « Peaufiner … » reste pour les parties commencées avant.
+    const finition = "ticket.finition." + idBase(f);
+    if (estPeaufine(f) && t(finition) !== finition) return t(finition);
     if (estPeaufine(f)) return t("ticket.peaufiner.nom").replace("{nom}", t("f." + idBase(f)));
     return estCorrectif(f) ? t("ticket.correctif.nom").replace("{nom}", t("f." + idBase(f))) : t("f." + f);
   }

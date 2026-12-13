@@ -377,11 +377,13 @@
         release.demoVera = e;
       } else if (e.type === "note" && e.raison === "feedback") {
         release.demandes++;
+      } else if (e.type === "note" && e.raison === "finitions") {
+        release.finitions = e.delta;
       } else if (e.type === "note" && ["bloquant", "mineur"].includes(e.raison)) {
         release.bugs.push(e);
       } else if (e.type === "peaufinee") {
         if (e.defauts.length) await montrerPeaufinee(e);
-        else peaufinees.push(e.f);
+        else peaufinees.push(Plateau.nomF(e.ticket));
       } else if (e.type === "tableau") {
         release.tableau = e;
       } else if (e.type === "tri") {
@@ -798,8 +800,9 @@
         ? { marque: "!", genre: "probleme", titre: t2("jeu.ex.direct.bug", { liste: vus.join(", ") }), texte: t2("jeu.ex.direct.bug.texte", { n: formaterNote(-r.bugs[0].delta) }) }
         : { marque: "✓", genre: "ok", titre: t("jeu.ex.direct.ok"), texte: t("jeu.ex.direct.ok.texte") });
     }
-    const peaufinees = r.publies.filter((p) => p.peaufine).map((p) => p.f);
+    const peaufinees = r.publies.filter((p) => p.peaufine).map((p) => Plateau.nomF(p.ticket));
     if (peaufinees.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.peaufinees", { liste: peaufinees.join(", ") }), texte: t2("jeu.ex.peaufinees.texte", { gamers: gainPeaufiner() }) });
+    if (r.finitions && r.tableau.mvp) lignes.push({ marque: "★", genre: "ok", titre: t("jeu.ex.finitions.toutes"), texte: t2("jeu.ex.finitions.toutes.texte", { n: formaterNote(r.finitions) }) });
     // Les visuels d'ARTY, choisis par le designer (GDD 0.73).
     const visuels = r.publies.filter((p) => p.visuel);
     if (visuels.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.visuels", { liste: visuels.map((p) => Plateau.nomF(p.ticket)).join(", ") }), texte: t2("jeu.ex.visuels.texte", { gamers: gainVisuel() }) });
@@ -867,6 +870,8 @@
         + "&neuf=" + extra.filter((f) => nouvelles.includes(f)).join(",")
         // Les cartes Feedback réglées par un correctif (FB03 : le tir continu, GDD 0.66).
         + "&regle=" + enLigne.flatMap((f) => etat.fonct[f].live.reglees || []).join(",")
+        // Les finitions en ligne (GDD 0.74).
+        + "&fin=" + R.peaufiner.finitions.filter((f) => etat.fonct[f].live.peaufinee).join(",")
         // Les visuels d'ARTY en ligne, avec la proposition choisie (GDD 0.73) : « vaisseaux:1 ».
         + "&art=" + Object.entries(R.arty.visuels).filter(([, f]) => (etat.fonct[f].live || {}).visuel)
           .map(([quoi, f]) => quoi + ":" + etat.fonct[f].live.visuel.choix).join(","),
@@ -1016,29 +1021,29 @@
     };
   }
 
-  // La Beta (GDD 0.64) : les fonctionnalités en ligne que l'équipe peut encore peaufiner (celles qui ont déjà un ticket
-  // en route, ou qui l'ont déjà été, n'y sont pas).
+  // La Beta (GDD 0.74) : les finitions, les idées de l'équipe pour la streameuse ; et les problèmes en ligne que
+  // l'équipe peut réparer d'elle-même (sans ticket correctif en route).
   function gainPeaufiner() { return R.peaufiner.etoiles * R.gamersParEtoile; }
-  function peaufinables() {
-    if (etat.cycle < R.peaufiner.desLeCycle || !Moteur.mvp(etat)) return [];
-    return live().filter((f) => [null, "raison.backlogPlein"].includes(Moteur.raison(etat, "peaufiner", { f })));
-  }
+  const proposables = (action, liste) => liste.filter((f) => [null, "raison.backlogPlein"].includes(Moteur.raison(etat, action, { f })));
+  function peaufinables() { return proposables("peaufiner", R.peaufiner.finitions); }
+  function reparables() { return proposables("reparer", live()); }
   function sectionPeaufiner() {
-    const liste = peaufinables();
-    if (!liste.length) return [];
-    return [{
-      titre: t2("jeu.section.peaufiner", { n: liste.length }), compacte: true,
-      note: t2("jeu.note.peaufiner", { gamers: gainPeaufiner(), h: R.effortHumain }),
-      lignes: liste.map((f) => {
-        const r = peut("peaufiner", { f }), action = () => agir("peaufiner", { f }), l = etat.fonct[f].live;
-        return Object.assign(ligneCompacte(f + "-p"), {
-          nom: Plateau.nomF(f), titreValeur: t2("jeu.detail.peaufiner", { gamers: gainPeaufiner() }), action, raison: r,
-          // Les chiffres ont déjà dit à l'équipe que cette fonctionnalité a un problème (GDD 0.51).
-          alerte: l.mineur || l.pasfun ? t("jeu.peaufiner.probleme") : null,
-          boutons: [{ texte: t("jeu.b.auBacklog"), titre: t("jeu.b.peaufiner.titre"), genre: "backlog", raison: r, action }]
-        });
-      })
-    }];
+    const ligne = (nom, f, suffixe, reste) => {
+      const r = peut(nom, { f }), action = () => agir(nom, { f });
+      return Object.assign(ligneCompacte(f + suffixe), { action, raison: r,
+        boutons: [{ texte: t("jeu.b.auBacklog"), titre: t("jeu.b." + nom + ".titre"), genre: "backlog", raison: r, action }] }, reste);
+    };
+    const finitions = peaufinables(), problemes = reparables(), sections = [];
+    if (finitions.length) sections.push({
+      titre: t2("jeu.section.peaufiner", { n: finitions.length }), compacte: true,
+      note: t2("jeu.note.peaufiner", { gamers: gainPeaufiner(), note: formaterNote(R.peaufiner.toutes) }),
+      lignes: finitions.map((f) => ligne("peaufiner", f, "-p", { titreValeur: t("jeu.finition." + f) }))
+    });
+    if (problemes.length) sections.push({
+      titre: t2("jeu.section.reparer", { n: problemes.length }), compacte: true, note: t("jeu.note.reparer"),
+      lignes: problemes.map((f) => ligne("reparer", f, "-c", { alerte: t("jeu.resultat." + (etat.fonct[f].live.pasfun ? "pasfun" : "mineur")) }))
+    });
+    return sections;
   }
 
   // --- ARTY, l'agent artiste (GDD 0.73) : les visuels définitifs, au cycle 5 ---
@@ -1584,7 +1589,7 @@
   function rienEnCours() {
     if (etat.fini || !["brief", "planning"].includes(etat.temps)) return false;
     if (Object.values(etat.tickets).some((tk) => ["prompt", "build", "test"].includes(tk.station))) return false;
-    if (etat.temps === "brief") return !etat.backlog.length && (etat.idees.length > 0 || etat.fileFeedback.length > 0 || peaufinables().length > 0 || visuelsPossibles().length > 0);
+    if (etat.temps === "brief") return !etat.backlog.length && (etat.idees.length > 0 || etat.fileFeedback.length > 0 || peaufinables().length > 0 || reparables().length > 0 || visuelsPossibles().length > 0);
     return etat.backlog.length > 0;
   }
 
