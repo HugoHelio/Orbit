@@ -8,8 +8,9 @@
 //   window.BUILD = { f: ["F17", "F18"], pasfun: ["F17"] }   (sans BUILD, ou f vide : le MVP seul)
 // On peut aussi les passer dans l'adresse : index.html?f=F03,F12&pasfun=F12
 // Le jeu (game/plateau/js/jeu.js) ouvre la page du MVP avec les fonctionnalités que l'équipe a publiées.
-// Dès qu'il y a une fonctionnalité en plus du MVP, un panneau d'interrupteurs (On / Off) permet de les éteindre
-// une à une, pour sentir ce que chacune apporte.
+// Dès qu'il y a une fonctionnalité en plus du MVP, un panneau à gauche les liste : les nouvelles du cycle ont un
+// interrupteur (On / Off), pour sentir ce que chacune apporte ; les autres sont « Déjà en ligne », sans interrupteur.
+// « neuf » dit lesquelles sont nouvelles (index.html?f=F03,F12&neuf=F12) ; sans lui, elles le sont toutes.
 //
 // --- 1-mvp : le MVP, fin du cycle 1 ---
 // Les 5 Must : F02 Affichage du vaisseau · F07 Contrôles du vaisseau · F09 Grille d'aliens
@@ -54,6 +55,7 @@
   };
   const publiees = liste("f");
   const pasFun = new Set(liste("pasfun"));
+  const neuves = adresse.get("neuf") === null ? publiees : publiees.filter((f) => liste("neuf").includes(f));
   const actives = new Set(publiees.filter((f) => SAIT.includes(f)));
   const avec = (f) => actives.has(f);
   const fun = (f) => avec(f) && !pasFun.has(f);      // la fonctionnalité est là, et elle est fun
@@ -408,18 +410,35 @@
     })));
   }
 
+  // F03 : un bouclier du tableau de bord, un écu bleu marqué d'un S. C'est l'icône dont parle la carte Feedback FB14
+  // (« L'icône "Shield S", j'ai cru que c'était un 5. ») : la même forme que son schéma (js/schemas-feedback.js).
+  function dessinerBouclier(x, y) {
+    c.save();
+    c.translate(x, y);
+    c.scale(0.48, 0.48);
+    c.beginPath();
+    c.moveTo(0, -32); c.lineTo(24, -24); c.lineTo(24, 0);
+    c.quadraticCurveTo(24, 22, 0, 32); c.quadraticCurveTo(-24, 22, -24, 0);
+    c.lineTo(-24, -24); c.closePath();
+    c.strokeStyle = ART.bouclier;
+    c.lineWidth = 4.5;
+    c.lineJoin = "round";
+    c.stroke();
+    c.fillStyle = ART.hud;
+    c.font = "900 44px Inter, system-ui, sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("S", 0, 1);
+    c.restore();
+  }
+
   // Le tableau de bord du jeu, dans le canvas : boucliers (F03), score (F14), vague (F12), canons (F04).
   function hud() {
     c.save();
     c.font = "700 17px Inter, system-ui, sans-serif";
     c.textBaseline = "top";
     if (avec("F03")) {
-      for (let i = 0; i < Math.max(vies, 0); i++) {
-        c.fillStyle = ART.bouclier;
-        c.beginPath();
-        c.arc(22 + i * 24, 22, 8, 0, Math.PI * 2);
-        c.fill();
-      }
+      for (let i = 0; i < Math.max(vies, 0); i++) dessinerBouclier(22 + i * 29, 22);
     }
     if (avec("F14")) {
       c.fillStyle = ART.hud;
@@ -721,7 +740,7 @@
   canvas.tabIndex = 0;
   canvas.addEventListener("pointerdown", () => window.focus());
 
-  // --- Les interrupteurs : une ligne par fonctionnalité publiée en plus du MVP, On ou Off ---
+  // --- Les interrupteurs : une ligne par nouvelle fonctionnalité du cycle, On ou Off ; puis celles déjà en ligne ---
   // Basculer un interrupteur relance une partie avec la nouvelle version.
   function majControles() {
     const p = document.querySelector(".build-controles");
@@ -740,9 +759,16 @@
     if (controles) colonne.appendChild(controles);
     const aside = h("aside", "build-interrupteurs");
     main.insertBefore(aside, colonne);
-    h("p", "build-interrupteurs-titre", t("build.interrupteurs.titre"), aside);
+    // Le nom d'une fonctionnalité, et ce qu'il faut en savoir (pas encore dans la build, ou partie avec son Pas fun).
+    const nommer = (f, txt) => {
+      h("span", "build-interrupteur-id", f, txt);
+      h("span", undefined, t("f." + f), txt);
+      if (!SAIT.includes(f)) h("em", "build-interrupteur-note", t("build.interrupteurs.absent"), txt);
+      else if (pasFun.has(f)) h("em", "build-interrupteur-pasfun", t("build.pasfun"), txt);
+    };
+    if (neuves.length) h("p", "build-interrupteurs-titre", t("build.interrupteurs.titre"), aside);
     const ul = h("ul", undefined, undefined, aside);
-    publiees.forEach((f) => {
+    neuves.forEach((f) => {
       const li = h("li", undefined, undefined, ul);
       const sait = SAIT.includes(f);
       const label = h("label", "build-interrupteur" + (sait ? "" : " absent"), undefined, li);
@@ -751,11 +777,7 @@
       box.checked = sait;
       box.disabled = !sait;
       h("span", "build-interrupteur-curseur", undefined, label);
-      const txt = h("span", "build-interrupteur-texte", undefined, label);
-      h("span", "build-interrupteur-id", f, txt);
-      h("span", undefined, t("f." + f), txt);
-      if (!sait) h("em", "build-interrupteur-note", t("build.interrupteurs.absent"), txt);
-      else if (pasFun.has(f)) h("em", "build-interrupteur-pasfun", t("build.pasfun"), txt);
+      nommer(f, h("span", "build-interrupteur-texte", undefined, label));
       box.addEventListener("change", () => {
         if (box.checked) actives.add(f); else actives.delete(f);
         box.blur();
@@ -763,6 +785,11 @@
         nouvellePartie();
       });
     });
+    const anciennes = publiees.filter((f) => !neuves.includes(f));
+    if (!anciennes.length) return;
+    h("p", "build-interrupteurs-titre en-ligne", t("build.interrupteurs.enLigne"), aside);
+    const ul2 = h("ul", "build-en-ligne", undefined, aside);
+    anciennes.forEach((f) => nommer(f, h("li", "build-interrupteur-texte", undefined, ul2)));
   }
 
   panneau();

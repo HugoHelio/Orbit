@@ -129,7 +129,7 @@
     FB31: (o) => { o.etoiles(12); o.texte(100, 52, "GAME OVER", 20); o.texte(100, 80, "?", 26, "sch-question"); o.texte(28, 98, "0:40", 12, "", "start"); o.texte(172, 98, "×3", 12); },
     // GDD 0.56 : les gamers demandent les idées de l'équipe.
     // Un seul tir et c'est perdu : on voudrait quelques vies.
-    FB32: (o) => { o.alien(56, 18, 10); o.tirAlien(56, 44); o.fleche(56, 50, 56, 66, "sch-alien-trait"); o.vaisseau(56, 90); o.croix(56, 88, 13); o.fleche(88, 56, 108, 56); [128, 152, 176].forEach((x) => o.vaisseau(x, 58, 0.8)); },
+    FB32: (o) => { o.alien(56, 18, 10); o.tirAlien(56, 37); o.fleche(56, 43, 56, 57, "sch-alien-trait"); o.vaisseau(56, 89, 1.5); o.explosion(56, 71, 11); o.fleche(88, 56, 108, 56); [128, 152, 176].forEach((x) => o.vaisseau(x, 58, 0.8)); },
     // Les aliens restent en haut : loin du vaisseau, on n'a jamais peur.
     FB33: (o) => { o.grille(46, 16, 7, 2, 18, 6); o.fleche(100, 46, 100, 72, "sch-souhait"); o.vaisseau(100, 94); o.texte(40, 98, "z Z z", 13); },
     // Un alien traverse le vaisseau sans rien lui faire.
@@ -141,7 +141,7 @@
     // Qui sont ces aliens, et pourquoi se battre ?
     FB37: (o) => { o.etoiles(12); o.alien(100, 46, 26, "sch-boss"); o.texte(100, 56, "?", 30, "sch-sur-alerte"); o.vaisseau(100, 96, 0.9); },
     // Trois vies, ce serait plus juste : on en perd une, il en reste deux.
-    FB38: (o) => { o.vaisseau(52, 52, 1.5); o.croix(52, 50, 15); o.vaisseau(100, 52, 1.5); o.vaisseau(148, 52, 1.5); o.texte(100, 98, "×3", 16); },
+    FB38: (o) => { o.vaisseau(52, 52, 1.5); o.vaisseau(100, 52, 1.5); o.vaisseau(148, 52, 1.5); o.texte(100, 98, "×3", 16); },
     // Les aliens ne bougent pas : on voudrait que la grille avance et descende.
     FB39: (o) => { o.grille(28, 22, 5, 2, 18, 6); o.trait("M118,31 H168 V62 H60", "sch-souhait"); o.fleche(64, 62, 48, 62, "sch-souhait"); o.vaisseau(100, 94); o.texte(160, 98, "z Z z", 13); },
     // Les aliens arrivent tout en bas, et rien ne se passe.

@@ -153,7 +153,7 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 | Id | Fonctionnalité | Fun | Pas fun (la phrase de sa carte) |
 |---|---|---|---|
 | F01 | 3 types de vaisseaux | Choix avant la partie : Éclaireur (rapide, petit), Chasseur, Croiseur (lent, large). La puissance vient du nombre de boucliers et de canons ; le gros vaisseau est ralenti et le petit un peu accéléré (SpacePlan ne le faisait pas ; décision du 12 déc. 2026) | Les trois se pilotent exactement pareil |
-| F03 | Boucliers (vies) | 3 boucliers ; touché, le vaisseau clignote et en perd un | 9 boucliers : on ne craint plus rien |
+| F03 | Boucliers (vies) | 3 boucliers en haut à gauche, des écus bleus marqués d'un S (l'icône dont parle la carte FB14) ; touché, le vaisseau clignote et en perd un | 9 boucliers : on ne craint plus rien |
 | F04 | 3 puissances de feu | Touches 1, 2, 3 : un, deux ou trois canons | Le nombre change, un seul missile part |
 | F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | L'alien disparaît, rien d'autre |
 | F08 | Réglage de la difficulté | Les aliens vont plus vite et tirent plus souvent, vague après vague et avec le temps | Ils tirent moins, et ça ne monte jamais |
@@ -169,7 +169,7 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 
 F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau, grisée, « Pas encore dans cette build ». Les bugs mineurs publiés ne changent pas encore la build, et le bug de F06 du MVP reste.
 
-**Les interrupteurs :** dès qu'une fonctionnalité s'ajoute au MVP, un panneau à gauche du jeu les liste, chacune avec un interrupteur On / Off ; en éteindre une relance la partie sans elle. Une fonctionnalité éteinte à la Release n'est pas publiée : elle n'est pas dans la build.
+**Les interrupteurs :** dès qu'une fonctionnalité s'ajoute au MVP, un panneau à gauche du jeu les liste, en deux groupes (13 déc. 2026) : **« Nouveau ce cycle »**, chacune avec un interrupteur On / Off (en éteindre une relance la partie sans elle), puis **« Déjà en ligne »**, celles des cycles d'avant, en petit, sans interrupteur. Un correctif ou une fonctionnalité peaufinée n'est pas une nouveauté. Dans l'adresse : `&neuf=F12` (sans lui, toutes ont un interrupteur). Une fonctionnalité éteinte à la Release n'est pas publiée : elle n'est pas dans la build.
 
 ## À décider
 

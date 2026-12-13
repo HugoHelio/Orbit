@@ -124,7 +124,7 @@
       }
       s.lignes.forEach((l) => {
         const ligne = h("div", "jeu-ligne" + (l.eteinte ? " eteinte" : ""), undefined, sec);
-        const ticket = h("div", "aig-ticket jeu-ticket" + (l.correctif ? " correctif" : "") + (l.peaufine ? " peaufine" : "") + (l.gamer ? " gamer" : ""), undefined, ligne);
+        const ticket = h("div", "aig-ticket jeu-ticket" + (l.correctif ? " correctif" : "") + (l.peaufine ? " peaufine" : "") + (l.gamer ? " gamer" : "") + (l.feedback ? " feedback" : ""), undefined, ligne);
         const haut = h("div", "aig-ticket-haut", undefined, ticket);
         if (l.id) h("span", "aig-ticket-id", l.id, haut);
         h("span", "aig-ticket-nom", l.nom, haut);

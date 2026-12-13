@@ -685,7 +685,7 @@
       });
     }
     // Au cycle 1, l'équipe essaie toujours le MVP : le sien, ou celui qu'elle visera au cycle 2.
-    if ((r.tableau.mvp && r.publies.length) || etat.cycle === 1) await proposerBuild(r);
+    if ((r.tableau.mvp && r.publies.length) || etat.cycle === 1) await proposerBuild();
   }
 
   // Le tri du feedback (Brief) : chaque carte se retourne en grand, dit ce qu'elle devient, puis vole là où elle va :
@@ -792,7 +792,10 @@
   // Au cycle 1, jouer au MVP est obligatoire : les fonctionnalités sont les mêmes pour toutes les équipes,
   // donc une équipe qui atteint le MVP a toujours la même build ; on ne continue qu'après l'avoir essayée.
   // Sans MVP, l'équipe essaie quand même le MVP : les 5 Must, ceux qui lui manquent marqués « À faire ».
-  function optionsBuild(nouvelles) {
+  // Les fonctionnalités ajoutées à ce cycle (un correctif ou une fonctionnalité peaufinée n'est pas une nouveauté).
+  const publieesCeCycle = () => etat.journal.filter((l) => l.a === "publier" && l.c === etat.cycle && l.ticket === l.f).map((l) => l.f);
+
+  function optionsBuild() {
     if (!Moteur.mvp(etat)) {
       return {
         page: "../spaceplan-builds/1-mvp/index.html", f: R.musts,
@@ -806,8 +809,11 @@
     // à la Release (interrupteur Off) n'est pas publiée : elle n'est pas dans la build.
     const extra = enLigne.filter((f) => !R.musts.includes(f));
     const pasfun = extra.filter((f) => etat.fonct[f].live && etat.fonct[f].live.pasfun);
+    // Dans la build, seules les nouvelles ont un interrupteur On / Off ; les autres sont « Déjà en ligne » (retour 65).
+    const nouvelles = publieesCeCycle();
     return {
-      page: "../spaceplan-builds/1-mvp/index.html?f=" + extra.join(",") + "&pasfun=" + pasfun.join(","),
+      page: "../spaceplan-builds/1-mvp/index.html?f=" + extra.join(",") + "&pasfun=" + pasfun.join(",")
+        + "&neuf=" + extra.filter((f) => nouvelles.includes(f)).join(","),
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [],
       textes: etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
       valeurs: { n: etat.cycle }, retour: "jeu.build.retour",
@@ -816,9 +822,9 @@
       obligatoire: true
     };
   }
-  async function proposerBuild(r) {
+  async function proposerBuild() {
     if (Moteur.mvp(etat) && !dejaVu("mvp")) Sons.jouer("nouveau");
-    await BuildJouable.montrer(optionsBuild(r.publies.filter((p) => !p.ticket.includes("-")).map((p) => p.f)));
+    await BuildJouable.montrer(optionsBuild());
   }
 
   // Après une action : K6 parle quand il le faut, le chrono change de cycle.
@@ -876,6 +882,7 @@
       return Moteur.mvp(etat) ? "jeu.k6.review" : "jeu.k6.review.pasmvp";
     }
     if (etat.cycle === 1) return "jeu.k6.c1." + etat.temps;
+    if (etat.temps === "brief" && triDuCycle() && !auTri()) return "jeu.k6.brief.choix";
     // Au Test du cycle 2, K6 ne parle des cartes Qualité des développeurs que s'ils ont codé.
     const codeHumain = ticketsEnRoute().some((tk) => tk.efforts.some((x) => x.carte && x.qui !== "pix"));
     if (etat.cycle === 2 && etat.temps === "test" && !codeHumain) return "jeu.k6.test";
@@ -975,19 +982,45 @@
     }];
   }
 
+  // Retour du 13 déc. : le Brief se joue en deux étapes quand des cartes Feedback attendent, comme le Planning et le
+  // Test. 1. Trier le feedback (le gros bouton du bas : avant, « Trier » était petit, en haut, et « Passer au
+  // Planning » attirait l'œil) ; 2. le Backlog. L'étape 2 arrive seule quand tout est trié ; l'équipe peut aussi
+  // passer sans tout trier, et y revenir. Un état d'écran, pas une règle.
+  function aTrier() { return etat.temps === "brief" && !etat.fini && !Moteur.raison(etat, "trier"); }
+  function auTri() { return aTrier() && etat.ecran.sansTri !== etat.cycle; }
+  function triDuCycle() { return etat.fileFeedback.length > 0 || etat.journal.some((j) => j.a === "tri" && j.c === etat.cycle); }
+
+  function allerAuTri(oui) {
+    etat.ecran.sansTri = oui ? 0 : etat.cycle;
+    sauver();
+    majPanneau();
+    parlerDuTemps();
+  }
+
+  function suivantDuBrief(s) {
+    const n = etat.fileFeedback.length, lot = Math.min(n, R.triParHeure);
+    if (!auTri()) return aTrier() ? Object.assign(s, { retour: { texte: t2("jeu.suivant.retour.tri", { n }), action: () => allerAuTri(true) } }) : s;
+    return {
+      texte: t2(lot > 1 ? "jeu.b.trier" : "jeu.b.trier.un", { nom: NOM("chef"), n: lot }), genre: "feedback", action: () => agir("trier"),
+      aide: n > R.fileMax ? t2("jeu.suivant.aide.tri.trop", { max: R.fileMax }) : t("jeu.suivant.aide.tri"),
+      autre: { texte: t("jeu.suivant.sansTri"), action: () => allerAuTri(false) }
+    };
+  }
+
   function panneauBrief() {
-    const sections = [];
-    if (etat.cycle > 1 || etat.fileFeedback.length) {
-      sections.push({
-        titre: t2("jeu.section.feedback", { n: etat.fileFeedback.length }),
-        vide: t("jeu.vide.feedback"),
-        lignes: etat.fileFeedback.length ? [{
-          nom: t2("jeu.feedback.attente", { n: etat.fileFeedback.length }),
-          detail: t("jeu.feedback.aide"),
-          boutons: [{ texte: t2("jeu.b.trier", { nom: NOM("chef") }), genre: "resp", raison: peut("trier"), action: () => agir("trier") }]
-        }] : []
-      });
+    const n = etat.fileFeedback.length;
+    if (auTri()) {
+      return {
+        titre: t("jeu.panneau.titre.brief.tri"), aide: t("jeu.panneau.aide.brief.tri"), infos: infosEquipe(),
+        sections: [{
+          titre: t2("jeu.section.feedback", { n }),
+          lignes: [{ nom: t2(n > 1 ? "jeu.feedback.attente" : "jeu.feedback.attente.un", { n }), detail: t2("jeu.feedback.aide", { nom: NOM("chef") }), feedback: true, boutons: [] }]
+        }]
+      };
     }
+    const sections = [];
+    // Le chef de projet n'a plus d'heure : les cartes qui restent attendent le prochain Brief.
+    if (n && !aTrier()) sections.push({ titre: t2("jeu.section.feedback", { n }), vide: peut("trier"), lignes: [] });
     // Une ligne par ticket : on voit toutes les idées d'un coup. Un clic sur une idée l'envoie au Backlog.
     sections.push({
       titre: t2("jeu.section.backlog", { n: etat.backlog.length, max: R.backlogPlaces }),
@@ -1010,7 +1043,7 @@
       })
     });
     sections.push(...sectionPeaufiner());
-    return { titre: t("jeu.panneau.titre.brief"), aide: t("jeu.panneau.aide.brief"), infos: infosEquipe(), sections };
+    return { titre: t(triDuCycle() ? "jeu.panneau.titre.brief.choix" : "jeu.panneau.titre.brief"), aide: t("jeu.panneau.aide.brief"), infos: infosEquipe(), sections };
   }
 
   function panneauPlanning() {
@@ -1090,8 +1123,8 @@
 
   // Pendant l'écriture des prompts, Nora et Sam ressortent au pilotage ; les autres s'estompent.
   function eclairerRedacteurs() {
-    // Au Test, la deuxième étape est celle du designer : il ressort de la même façon.
-    const roles = auxPrompts() ? ["chef", "designer"] : auFun() && funATester() ? ["designer"] : [];
+    // Au Test, l'étape du fun est celle du designer ; au Brief, le tri est celle du chef de projet : même effet.
+    const roles = auxPrompts() ? ["chef", "designer"] : auFun() && funATester() ? ["designer"] : auTri() ? ["chef"] : [];
     const oui = roles.length > 0;
     const soleil = document.querySelector(".soleil");
     if (!soleil) return;
@@ -1103,6 +1136,18 @@
   function boutonAnnuler(tk) {
     return { texte: t("jeu.b.annuler"), titre: t("jeu.b.annuler.titre"), genre: "garder",
              raison: peut("desassigner", { ticket: tk.id }), action: () => agir("desassigner", { ticket: tk.id }) };
+  }
+
+  // Retour du 13 déc. : l'action attendue est toujours le gros bouton du bas. Au Build, « Tout coder » d'abord,
+  // puis « Passer au Test ».
+  function suivantDuBuild(s) {
+    const tout = simulerToutCoder();
+    if (!tout.n || !tout.complet) return s;
+    return {
+      texte: t2(tout.n > 1 ? "jeu.b.toutCoder" : "jeu.b.toutCoder.un", { n: tout.n }), genre: "resp",
+      aide: t("jeu.suivant.aide.toutCoder"), action: toutCoder,
+      autre: coderDAbord() ? null : { texte: t("jeu.suivant.sansCoder"), action: suivant }
+    };
   }
 
   function panneauBuild() {
@@ -1118,9 +1163,8 @@
       ] : []);
     });
     const sectionCoder = { titre: t("jeu.section.coder"), vide: t("jeu.vide.coder"), lignes: humains };
-    if (tout.n && tout.complet) {
-      sectionCoder.bouton = { texte: t2("jeu.b.toutCoder", { n: tout.n }), titre: t("jeu.b.toutCoder.titre"), genre: "resp", action: toutCoder };
-    } else if (tout.n) sectionCoder.note = t("jeu.note.choisirCoder");
+    // « Tout coder » est le gros bouton du bas (suivantDuBuild).
+    if (tout.n && !tout.complet) sectionCoder.note = t("jeu.note.choisirCoder");
     const pix = ticketsEnRoute().filter((tk) => tk.par === "pix" && tk.station !== "test")
       .map((tk) => ligneTicket(tk, t2(tk.prompt ? "jeu.detail.pixAttend" : "jeu.detail.sansPrompt", { faits: tk.efforts.length, total: tk.total }), []));
     const finis = ticketsEnRoute().filter((tk) => tk.station === "test").map((tk) => ligneTicket(tk, t("jeu.detail.fini"), []));
@@ -1224,8 +1268,8 @@
         sections: [{ titre: t2("jeu.section.version", { n: Moteur.tailleVersion(etat) }), lignes }]
       };
     }
-    // Sam corrige aussi des bugs : on rappelle de lui garder l'heure du test de la version, ou qu'il ne l'a plus.
-    const note = funATester() ? t2("jeu.note.garderFun", noms) : funCache() ? t2("jeu.note.plusDeFun", noms) : undefined;
+    // Pas d'étape du fun si le designer n'a plus assez d'heures : on le dit.
+    const note = funCache() && !funATester() ? t2("jeu.note.plusDeFun", noms) : undefined;
     return {
       titre: t(deux ? "jeu.panneau.titre.test.bugs" : "jeu.panneau.titre.test"),
       aide: t2("jeu.panneau.aide.test.bugs", noms),
@@ -1318,7 +1362,7 @@
     // Rejouer à la version en ligne, tant que la Review est ouverte.
     const cleRejouer = !Moteur.mvp(etat) ? "jeu.build.viser.rejouer" : etat.cycle === 1 ? "jeu.build.mvp.rejouer" : "jeu.build.version.rejouer";
     const pied = Moteur.mvp(etat) || etat.cycle === 1
-      ? [{ texte: t(cleRejouer), action: () => BuildJouable.jouer(optionsBuild([])) }]
+      ? [{ texte: t(cleRejouer), action: () => BuildJouable.jouer(optionsBuild()) }]
       : [];
     return { titre: t2("jeu.panneau.titre.review", { n: etat.cycle }), aide: t("jeu.panneau.aide.review"), infos, sections, pied };
   }
@@ -1337,8 +1381,10 @@
       }
     }
     if (c.suivant && etat.temps === "test") c.suivant = suivantDuTest(c.suivant);
+    if (c.suivant && etat.temps === "build") c.suivant = suivantDuBuild(c.suivant);
+    if (c.suivant && etat.temps === "brief") c.suivant = suivantDuBrief(c.suivant);
     const vide = rienEnCours();
-    if (c.suivant && vide) {
+    if (c.suivant && c.suivant.action === suivant && vide) {
       c.suivant.raison = t("raison.rienEnCours." + etat.temps);
       c.suivant.aide = t("jeu.suivant.aide." + etat.temps + ".bloque");
     }
@@ -1346,7 +1392,7 @@
       c.suivant.raison = t("raison.verifierDAbord");
       c.suivant.aide = t("jeu.suivant.aide.test.bloque");
     }
-    if (c.suivant && coderDAbord()) {
+    if (c.suivant && c.suivant.action === suivant && coderDAbord()) {
       c.suivant.raison = t("raison.coderDAbord");
       c.suivant.aide = t("jeu.suivant.aide.build.bloque");
     }
@@ -1659,7 +1705,7 @@
     // Retour du 11 déc. : après le bilan, on peut encore jouer à la version publiée.
     if (Moteur.mvp(etat)) {
       const jouer = element("button", "couche-bouton depart-retour", t("jeu.fin.jouer"), pied);
-      jouer.addEventListener("click", () => BuildJouable.jouer(optionsBuild([])));
+      jouer.addEventListener("click", () => BuildJouable.jouer(optionsBuild()));
     }
     voir.addEventListener("click", () => { etat.ecran.finVue = true; sauver(); majDepart(); });
     // Avec une suite à jouer, le bouton « Nouvelle partie » de l'en-tête suffit.
