@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v26 : FB22 demande la difficulté (13 décembre 2026, GDD 0.69)
+
+**La question** : FB22 visait F16 (avec F01 en ligne) ; elle vise maintenant F08, et ne sort que si les boucliers (F03) sont en ligne, pas F08. Est-ce que cela change l'équilibre ? 3 000 parties par profil.
+
+| Profil | Avant (0.68) | Après (0.69) | Écart | Note avant | Note après |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 300 | 1 317 | +1 % | 1,90 | 1,92 |
+| Les élèves sérieux | 3 391 | 3 369 | −1 % | 4,31 | 4,28 |
+| Les perfectionnistes | 3 210 | 3 213 | 0 % | 4,56 | 4,56 |
+| Le chef de projet débordé | 1 177 | 1 185 | +1 % | 1,76 | 1,77 |
+| Les artistes | 2 142 | 2 196 | +3 % | 2,98 | 3,03 |
+| L'équipe experte | 3 644 | 3 681 | +1 % | 4,60 | 4,63 |
+
+**Effet faible, classement inchangé.**
+
 ## Étude v25 : la note commence plus bas (13 décembre 2026, GDD 0.67)
 
 **La question** : depuis les cartes incontournables (étude v24), la note finit souvent à 5 et ne départage plus les bonnes équipes. Et si elle commençait plus bas ? 3 000 parties par profil, les mêmes pour chaque départ. Part des parties qui finissent à 5, et score moyen :

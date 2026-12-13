@@ -159,17 +159,29 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 | F08 | Réglage de la difficulté | Dès la première grille, des aliens 15 % plus petits et un rang de plus (20 au lieu de 15, GDD 0.68) ; puis ils vont plus vite et tirent plus souvent, vague après vague et avec le temps | La grille du MVP, ils tirent moins, et ça ne monte jamais |
 | F10 | Grille qui descend | Un cran à chaque bord | Un cran minuscule : aucune menace |
 | F11 | Grille jusqu'aux bords | La grille va jusqu'aux bords quand un côté est vidé | Elle avance par à-coups |
-| F12 | Nouvelles vagues | Une grille vidée, et la vague suivante arrive, plus grande | Chaque vague est identique |
+| F12 | Nouvelles vagues | Une grille vidée, et la vague suivante arrive, plus grande (jusqu'à la 5e), sans fin | Chaque vague est identique |
 | F14 | Système de score | Score en haut à droite ; les aliens du haut rapportent plus, « +30 » s'envole | Tous les aliens rapportent pareil |
 | F15 | Types de missiles | Les missiles des aliens deviennent un trait vert | Presque la même couleur que les nôtres |
-| F16 | Victoire et récompense | Après la 3e vague (la 1re sans F12) : « Victoire ! », étoiles, score, confettis | « Gagné. », rien de plus |
+| F16 | Victoire et récompense | Après la 7e vague : « Vous avez sauvé la Terre ! », la Terre en pixel art de SpacePlan (`PlanetSaved.png`), étoiles et confettis pendant 5 secondes, puis la partie continue. Quand on perd : le score (F14), la vague atteinte (F12) et le record à battre. Sans F12, la victoire dès la grille vidée, et la partie s'arrête | « Gagné. », rien de plus ; et pas de bilan quand on perd |
 | F17 | Explosions | 16 éclats qui jaillissent | 4 éclats minuscules (la démo) |
 | F18 | Fond étoilé défilant | Étoiles qui descendent lentement | Elles filent et scintillent |
-| F19 | Intro : SpaceTron | Une phrase, Espace pour passer, une fois | Trois paragraphes, 14 s, impossible à passer, à chaque partie |
+| F19 | Intro : SpaceTron | Le portrait fuchsia de SpaceTron (celui de SpacePlan) et une phrase, au début de chaque partie ; elle attend Espace ou un clic | Trois paragraphes, 20 s, impossible à passer |
 
 F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau, grisée, « Pas encore dans cette build ». Les bugs mineurs publiés ne changent pas encore la build, et le bug de F06 du MVP reste.
 
 **Le tir continu (GDD 0.66) :** un défaut voulu du MVP. Quand le correctif de FB03 est publié (`&regle=FB03` dans l'adresse), un missile par appui : il faut relâcher Espace pour tirer à nouveau, comme dans SpacePlan (`keys.space.pressed`, dès PP25).
+
+**Les vagues infinies (GDD 0.70) :** F08 ajoute un niveau à chaque vague et toutes les 25 secondes. À chaque niveau : la grille gagne 0,2 pixel par image (6 au plus ; au-delà, elle tremble sur place et devient facile), les tirs 0,15 (9 au plus), et les aliens tirent 5 images plus tôt. Réglages : `MONTEE` et `VAGUE_VICTOIRE`, dans `star-squadron.js`. Mesuré avec un robot joueur (24 parties par cas), avec F12 et F16 ; part des parties qui passent la 7e vague :
+
+| Avec | Robot moyen | Très bon robot | Très bon robot : vague médiane, durée |
+|---|---|---|---|
+| Rien d'autre | 0 % | 50 % | 10e, 2 min |
+| F03 (boucliers) | 13 % | 100 % | 23e, 5 min |
+| F08 | 0 % | 42 % | 6e, 1 min 20 |
+| F03, F08 | 4 % | 83 % | 12e, 2 min 45 |
+| F03, F05, F08, F10 | 0 % | 92 % | 10e, 2 min |
+
+Le robot moyen s'arrête vers la 5e vague avec les boucliers. Le record est gardé dans le navigateur (`orbit.build.records`) ; une nouvelle partie d'Orbit l'efface.
 
 **Les interrupteurs :** dès qu'une fonctionnalité s'ajoute au MVP, un panneau à gauche du jeu les liste, en deux groupes (13 déc. 2026) : **« Nouveau ce cycle »**, chacune avec un interrupteur On / Off (en éteindre une relance la partie sans elle), puis **« Déjà en ligne »**, celles des cycles d'avant, en petit, sans interrupteur. Un correctif ou une fonctionnalité peaufinée n'est pas une nouveauté. Dans l'adresse : `&neuf=F12` (sans lui, toutes ont un interrupteur). Une fonctionnalité éteinte à la Release n'est pas publiée : elle n'est pas dans la build.
 

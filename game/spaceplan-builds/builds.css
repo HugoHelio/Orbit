@@ -10,6 +10,8 @@
   --build-voile: rgba(5, 8, 13, 0.78);
   --build-pasfun: #c79bff;
   --build-cadre: #e8edf2;
+  --build-spacetron: #ff00c8;
+  --build-terre: #1ec8f0;
 }
 
 html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(--build-texte); font-family: "Inter", system-ui, sans-serif; }
@@ -33,6 +35,13 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 }
 .build-perdu[hidden] { display: none; }
 .build-perdu p { margin: 0; }
+/* La Terre sauvée (F16), en pixel art ; son contour noir se fond dans l'espace, un halo bleu la détache. */
+.build-terre { width: 22%; image-rendering: pixelated; filter: drop-shadow(0 0 16px var(--build-terre)); }
+.build-perdu .build-terre { width: 13%; }
+/* F16 : le bilan quand on perd (score, vague, record). */
+.build-perdu .build-bilan { font-size: 17px; font-weight: 600; color: var(--build-texte-doux); }
+.build-perdu .build-bilan.resultat { font-size: 30px; font-weight: 900; color: var(--build-texte); }
+.build-perdu .build-bilan.record { font-size: 20px; font-weight: 800; color: var(--build-accent); }
 .build-perdu button {
   padding: 10px 22px; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--build-accent); color: var(--build-sur-accent); font: 800 16px "Inter", system-ui, sans-serif;
@@ -49,7 +58,21 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 .build-voile p { margin: 0; }
 .build-intro-titre { font-size: 30px; font-weight: 900; color: var(--build-accent); letter-spacing: 0.02em; }
 .build-intro-texte { max-width: 460px; font-size: 17px; line-height: 1.5; }
-.build-intro-passer { font-size: 13px; color: var(--build-texte-doux); }
+/* SpaceTron surgit du fond, dans un halo fuchsia. L'image a des marges vides : on les rogne. */
+.build-intro { background: var(--build-fond); }
+.build-intro-portrait {
+  width: 48%; aspect-ratio: 570 / 372; object-fit: cover; min-height: 0;
+  filter: drop-shadow(0 0 18px var(--build-spacetron)); animation: build-spacetron 1.1s ease-out;
+}
+.build-intro.longue { gap: 8px; }
+.build-intro.longue .build-intro-portrait { width: 26%; }
+.build-intro.longue .build-intro-texte { max-width: 540px; font-size: 15px; line-height: 1.4; }
+@keyframes build-spacetron { from { opacity: 0; transform: scale(0.35); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .build-intro-portrait { animation: none; } }
+.build-intro-passer {
+  margin-top: 6px; padding: 10px 22px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--build-accent); color: var(--build-sur-accent); font: 800 16px "Inter", system-ui, sans-serif;
+}
 .build-choix-rangee { display: flex; gap: 12px; }
 .build-choix-vaisseau {
   display: flex; flex-direction: column; align-items: center; gap: 4px; width: 150px; padding: 14px 10px;
@@ -70,6 +93,9 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 .build-victoire.plate { background: var(--build-voile); }
 .build-victoire.plate .build-victoire-titre { font-size: 20px; font-weight: 600; color: var(--build-texte); text-shadow: none; }
 .build-victoire [hidden] { display: none; }
+/* La victoire d'étape : la partie continue derrière, pas de bouton. */
+.build-victoire.etape { pointer-events: none; }
+.build-victoire.etape button { display: none; }
 .build-victoire button {
   padding: 10px 22px; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--build-accent); color: var(--build-sur-accent); font: 800 16px "Inter", system-ui, sans-serif;

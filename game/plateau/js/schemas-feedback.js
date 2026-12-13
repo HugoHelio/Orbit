@@ -112,8 +112,8 @@
     FB20: (o) => { el("path", { d: "M70,44 H84 L102,30 V82 L84,68 H70 Z", class: "sch-hautparleur" }, o.g); o.croix(128, 56, 10); },
     // La sensation de puissance du vaisseau est géniale.
     FB21: (o) => { o.vaisseau(100, 80, 1.5); for (let y = 14; y < 56; y += 9) { o.tir(92, y); o.tir(108, y); } o.trait("M66,92 L54,102 M134,92 L146,102 M74,60 L60,56 M126,60 L140,56", "sch-puissance"); o.ok(168, 24); },
-    // Finir le jeu avec le meilleur vaisseau n'est pas gratifiant.
-    FB22: (o) => { o.vaisseau(70, 70, 1.6); o.trait("M54,40 L60,30 L70,38 L80,30 L86,40 Z", "sch-couronne"); o.texte(124, 66, "→", 20); o.texte(162, 70, "…", 26); },
+    // FB22 (GDD 0.69) : le vaisseau derrière sa bulle, les tirs s'y écrasent ; la difficulté devrait monter, marche après marche.
+    FB22: (o) => { el("circle", { cx: 52, cy: 72, r: 28, class: "sch-souhait-fond" }, o.g); o.vaisseau(52, 74, 1.2); [26, 52, 78].forEach((x) => o.alien(x, 14, 7)); o.tirAlien(38, 36); o.tirAlien(66, 36); o.trait("M108,96 H126 V76 H146 V54 H166 V32", "sch-souhait"); o.fleche(166, 38, 166, 18, "sch-souhait"); },
     // Un classement en ligne, et je fais un live.
     FB23: (o) => { el("rect", { x: 40, y: 50, width: 32, height: 44, class: "sch-podium" }, o.g); el("rect", { x: 74, y: 34, width: 32, height: 60, class: "sch-podium" }, o.g); el("rect", { x: 108, y: 62, width: 32, height: 32, class: "sch-podium" }, o.g); o.texte(90, 28, "1", 13); o.texte(56, 44, "2", 13); o.texte(124, 56, "3", 13); el("circle", { cx: 160, cy: 24, r: 5, class: "sch-live" }, o.g); o.texte(176, 28, "LIVE", 10, "", "middle"); },
     // Un combat de boss pour finir en beauté.

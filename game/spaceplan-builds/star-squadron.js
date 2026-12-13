@@ -101,6 +101,13 @@
   // La vitesse de la grille, en pixels par image : 3 au départ, 10 % de moins depuis le 13 déc. 2026 (elle allait trop vite).
   const ALIEN_VITESSE = 2.7;
   const lesAliens = () => (fun("F08") ? ALIENS_F08 : ALIENS);
+  // F08 : ce que chaque niveau de difficulté ajoute (voir niveau()). Les vagues sont infinies : la montée est douce,
+  // pour que la 7e vague reste à portée, mais elle ne s'arrête pas, pour qu'on finisse par perdre. La vitesse de la
+  // grille est plafonnée : au-delà, elle tremble sur place au lieu de traverser l'écran, et devient facile à viser.
+  // Réglé avec un robot joueur (13 déc. 2026).
+  const MONTEE = { grille: 0.2, grilleMax: 6, tir: 0.15, tirMax: 9, cadence: 5, cadenceMin: 12 };
+  // F16 : la victoire d'étape. Avec F12, elle arrive quand cette vague est vidée, puis les vagues continuent.
+  const VAGUE_VICTOIRE = 7;
 
   // --- F01 : les trois vaisseaux (en Pas fun, ils se pilotent exactement pareil) ---
   // GDD 0.65 : plus un vaisseau est facile à toucher, plus il est solide. Tous ont un seul canon.
@@ -218,7 +225,7 @@
     shoot(invaderProjectiles) {
       invaderProjectiles.push(new Projectile({
         position: { x: this.position.x, y: this.position.y + this.radius },
-        velocity: { x: 0, y: 3 + (fun("F08") ? niveau() * 0.3 : 0) },
+        velocity: { x: 0, y: fun("F08") ? Math.min(MONTEE.tirMax, 3 + niveau() * MONTEE.tir) : 3 },
         alien: true
       }));
     }
@@ -231,7 +238,7 @@
   class Grid {
     constructor(numero) {
       this.position = { x: 0, y: 0 };
-      this.velocity = { x: ALIEN_VITESSE + (fun("F08") ? niveau() * 0.5 : 0), y: 0 };
+      this.velocity = { x: fun("F08") ? Math.min(MONTEE.grilleMax, ALIEN_VITESSE + niveau() * MONTEE.grille) : ALIEN_VITESSE, y: 0 };
       this.pas = { x: 0, y: 0 };            // le déplacement de cette image (les aliens le suivent)
       this.attente = 0;                     // F11 Pas fun : les images accumulées avant l'à-coup
       this.invaders = [];
@@ -356,7 +363,6 @@
   let score = 0, gains = [];               // F14 : le score, et les « +30 » qui s'envolent
   let vague = 1, pause = 0, banniere = 0;  // F12 : la vague en cours, l'attente avant la suivante, son annonce
   let images = 0;                          // F08 : le temps de jeu (en images)
-  let introVue = false;                    // F19 : l'intro, une fois par session (Pas fun : à chaque partie)
   const keys = { gauche: false, droite: false };
 
   // F08 : le niveau de difficulté monte avec les vagues (F12) et avec le temps (toutes les 25 secondes).
@@ -403,40 +409,92 @@
     }
     exploser(player, player.couleur);
     player.opacity = 0;
-    game.over = true;
+    const partie = game;
+    partie.over = true;
     setTimeout(() => {
+      if (game !== partie) return;         // « Rejouer » a déjà relancé une partie
       game.active = false;
+      bilan();
       document.getElementById("build-perdu").hidden = false;
       document.getElementById("build-rejouer").focus();
     }, 700);
   }
 
-  // F16 : la victoire. Fun : un écran de victoire, des étoiles, le score, des confettis.
-  // Pas fun (« tombe à plat ») : un simple message, aucune récompense.
-  function gagner() {
-    game.over = true;
-    const belle = fun("F16");
-    if (belle) {
-      for (let i = 0; i < 120; i++) {
-        eclats.push(new Particle({
-          position: { x: canvas.width / 2, y: canvas.height / 2 },
-          velocity: { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.8) * 10 },
-          radius: Math.random() * 3 + 2,
-          color: ART.confettis[i % ART.confettis.length], fades: true, fondu: 0.008
-        }));
-      }
+  // F16 : le bilan quand on perd (en Pas fun ou sans F16, juste « Pas de chance, réessayez ! »).
+  // Le score (F14), la vague atteinte (F12), et le record à battre : le meilleur score ou, sans score, la vague.
+  // Le record se garde d'une version à l'autre ; une nouvelle partie d'Orbit l'efface (js/jeu.js).
+  function bilan() {
+    const boite = document.getElementById("build-perdu");
+    boite.querySelectorAll(".build-bilan, .build-terre").forEach((e) => e.remove());
+    const sauvee = fun("F16") && avec("F12") && vague > VAGUE_VICTOIRE;
+    boite.querySelector("p").textContent = t(sauvee ? "build.perdu.sauvee" : "build.perdu");
+    if (sauvee) boite.prepend(laTerre());
+    if (!fun("F16") || !(avec("F14") || avec("F12"))) return;
+    const bouton = document.getElementById("build-rejouer");
+    const ligne = (classe, texte) => boite.insertBefore(h("p", "build-bilan " + classe, texte), bouton);
+    const parties = [];
+    if (avec("F14")) parties.push(t2("build.hud.score", { score }));
+    if (avec("F12")) parties.push(t2("build.hud.vague", { n: vague }));
+    ligne("resultat", parties.join(" · "));
+    const type = avec("F14") ? "score" : "vague", valeur = avec("F14") ? score : vague;
+    let records = {};
+    try { records = JSON.parse(localStorage.getItem("orbit.build.records")) || {}; } catch (e) { /* pas de mémoire : pas de record */ }
+    const ancien = records[type] || 0;
+    if (valeur > ancien) {
+      records[type] = valeur;
+      try { localStorage.setItem("orbit.build.records", JSON.stringify(records)); } catch (e) { /* tant pis */ }
     }
+    if (ancien && valeur > ancien) ligne("record", t("build.record.nouveau"));
+    else if (ancien) ligne("", t2(type === "score" ? "build.record.score" : "build.record.vague", { n: ancien }));
+  }
+
+  function lancerConfettis() {
+    for (let i = 0; i < 120; i++) {
+      eclats.push(new Particle({
+        position: { x: canvas.width / 2, y: canvas.height / 2 },
+        velocity: { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.8) * 10 },
+        radius: Math.random() * 3 + 2,
+        color: ART.confettis[i % ART.confettis.length], fades: true, fondu: 0.008
+      }));
+    }
+  }
+
+  // F16 avec F12 : la victoire d'étape, après la 7e vague. On fête la Terre sauvée quelques secondes, sans danger
+  // ni bouton, puis la vague suivante arrive. Pas fun (« tombe à plat ») : « Gagné. », et on repart aussitôt.
+  function victoireEtape() {
+    const belle = fun("F16");
+    invaderProjectiles = [];
+    if (belle) lancerConfettis();
+    afficherVictoire(belle, t("build.victoire.suite"));
+    ecranVictoire.classList.add("etape");
+    pause = belle ? 300 : 100;
+  }
+
+  function afficherVictoire(belle, message) {
+    const v = ecranVictoire;
+    v.classList.remove("etape");
+    v.classList.toggle("plate", !belle);
+    v.querySelector(".build-victoire-titre").textContent = t(belle ? "build.victoire.titre" : "build.victoire.plate");
+    v.querySelector(".build-terre").hidden = !belle;
+    v.querySelector(".build-victoire-etoiles").hidden = !belle;
+    const texte = v.querySelector(".build-victoire-texte");
+    texte.hidden = !belle;
+    texte.textContent = message;
+    v.hidden = false;
+  }
+
+  // F16 sans F12 : pas d'autre vague à attendre, la partie se termine sur la victoire.
+  // Fun : un écran de victoire, des étoiles, le score, des confettis. Pas fun : un simple message, aucune récompense.
+  function gagner() {
+    const partie = game;
+    partie.over = true;
+    const belle = fun("F16");
+    if (belle) lancerConfettis();
     setTimeout(() => {
+      if (game !== partie) return;
       game.active = belle;      // les confettis continuent de tomber derrière l'écran de victoire
-      const v = ecranVictoire;
-      v.classList.toggle("plate", !belle);
-      v.querySelector(".build-victoire-titre").textContent = t(belle ? "build.victoire.titre" : "build.victoire.plate");
-      v.querySelector(".build-victoire-etoiles").hidden = !belle;
-      const texte = v.querySelector(".build-victoire-texte");
-      texte.hidden = !belle;
-      texte.textContent = avec("F14") ? t2("build.victoire.score", { score }) : t("build.victoire.texte");
-      v.hidden = false;
-      v.querySelector("button").focus();
+      afficherVictoire(belle, avec("F14") ? t2("build.victoire.score", { score }) : t("build.victoire.texte"));
+      ecranVictoire.querySelector("button").focus();
     }, belle ? 400 : 200);
   }
 
@@ -560,7 +618,7 @@
 
     // Les aliens tirent : un au hasard, toutes les 100 images (F08 : plus souvent à chaque niveau ;
     // Pas fun : on gagne trop facilement, ils tirent moins et la difficulté ne monte pas).
-    const cadence = !avec("F08") ? 100 : fun("F08") ? Math.max(40, 100 - niveau() * 12) : 160;
+    const cadence = !avec("F08") ? 100 : fun("F08") ? Math.max(MONTEE.cadenceMin, 100 - niveau() * MONTEE.cadence) : 160;
     grids.forEach((grid) => {
       grid.update();
       if (frames % cadence === 0 && grid.invaders.length >= 1 && gameStarted && !game.over) {
@@ -595,15 +653,17 @@
     else player.velocity.x = 0;
 
     if (avec("F12") || avec("F16")) {
-      // F12 : une grille vidée, et la vague suivante arrive (F16 : la victoire, après la 3e vague ou, sans F12, la 1re).
+      // F12 : une grille vidée, et la vague suivante arrive, sans fin. F16 : la victoire d'étape après la 7e vague ;
+      // sans F12, la victoire dès la grille vidée, et la partie s'arrête.
       const vide = grids.length && grids.every((g) => !g.invaders.length);
       if (vide && !game.over && !pause) {
-        const derniere = avec("F12") ? 3 : 1;
-        if (avec("F16") && vague >= derniere) gagner();
-        else if (avec("F12")) pause = 90;
+        if (!avec("F12")) gagner();
+        else if (avec("F16") && vague === VAGUE_VICTOIRE) victoireEtape();
+        else pause = 90;
       }
       if (pause > 0 && --pause === 0) {
         vague++;
+        ecranVictoire.hidden = true;
         grids = [new Grid(vague)];
         banniere = 90;
       }
@@ -660,6 +720,9 @@
   const ecranIntro = voile("build-intro");
   const ecranChoix = voile("build-choix");
   const ecranVictoire = voile("build-victoire");
+  // La Terre en pixel art de SpacePlan (son écran de victoire).
+  const laTerre = (parent) => { const i = h("img", "build-terre", undefined, parent); i.src = "../assets/img/games/PlanetSaved.png"; i.alt = ""; return i; };
+  laTerre(ecranVictoire);
   h("p", "build-victoire-titre", "", ecranVictoire);
   h("p", "build-victoire-etoiles", "★ ★ ★", ecranVictoire);
   h("p", "build-victoire-texte", "", ecranVictoire);
@@ -668,21 +731,26 @@
   let etape = null;            // l'écran ouvert avant la partie : « intro », « choix » ou null
   let finIntro = null;
 
-  // F19 : l'intro. Fun : courte, Espace pour la passer, une fois par session.
-  // Pas fun (« trop longue et on ne peut pas la passer ») : trois paragraphes, 14 secondes, à chaque partie.
+  // F19 : l'intro, au début de chaque partie, avec le portrait de SpaceTron (celui de SpacePlan).
+  // Fun : courte, et elle attend le joueur (Espace ou un clic) : on a le temps de regarder et de lire.
+  // Pas fun (« trop longue et on ne peut pas la passer ») : trois paragraphes, 20 secondes, impossible à passer.
   function montrerIntro(ensuite) {
     etape = "intro";
     ecranIntro.replaceChildren();
+    const portrait = h("img", "build-intro-portrait", undefined, ecranIntro);
+    portrait.src = "../assets/img/brand/SpaceTron-v3-pink.png";
+    portrait.alt = "SpaceTron";
     h("p", "build-intro-titre", t("build.intro.titre"), ecranIntro);
     const longue = !fun("F19");
+    ecranIntro.classList.toggle("longue", longue);
     (longue ? ["build.intro.long1", "build.intro.long2", "build.intro.long3"] : ["build.intro.texte"])
       .forEach((k) => h("p", "build-intro-texte", t(k), ecranIntro));
-    if (!longue) h("p", "build-intro-passer", t("build.intro.passer"), ecranIntro);
     ecranIntro.hidden = false;
     // Une intro interrompue (un interrupteur basculé, « Rejouer ») ne doit pas fermer la suivante : chacune a sa fin.
-    const fin = () => { if (finIntro !== fin) return; finIntro = null; ecranIntro.hidden = true; introVue = true; ensuite(); };
+    const fin = () => { if (finIntro !== fin) return; finIntro = null; ecranIntro.hidden = true; ensuite(); };
     finIntro = fin;
-    setTimeout(fin, longue ? 14000 : 6000);
+    if (longue) setTimeout(fin, 20000);
+    else h("button", "build-intro-passer", t("build.intro.passer"), ecranIntro).addEventListener("click", fin);
   }
 
   // F01 : le choix du vaisseau, avant chaque partie (touches 1, 2, 3, ou un clic).
@@ -748,8 +816,8 @@
       compteARebours();
     };
     const choix = () => (avec("F01") ? montrerChoix(jouer) : jouer());
-    // L'intro (F19) : fun, une fois par session ; Pas fun, à chaque partie.
-    if (avec("F19") && (!introVue || !fun("F19"))) montrerIntro(choix);
+    // L'intro (F19) : au début de chaque partie, « Rejouer » compris.
+    if (avec("F19")) montrerIntro(choix);
     else choix();
     // On dessine l'écran une fois (le fond, les étoiles) derrière l'intro ou le choix.
     tickImmobile();
@@ -770,7 +838,7 @@
       return;
     }
     if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
-    if (etape === "intro") { if (event.key === " " && fun("F19") && finIntro) finIntro(); return; }
+    if (etape === "intro") { if (event.key === " " && !event.repeat && fun("F19") && finIntro) finIntro(); return; }
     if (etape === "choix") {
       const m = Object.keys(VAISSEAUX)[Number(event.key) - 1];
       if (m && choisir) choisir(m);

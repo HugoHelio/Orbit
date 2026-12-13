@@ -70,6 +70,7 @@
     const options = { dernierCycle: R.chapitreGratuit };
     if (url.get("graine")) options.graine = +url.get("graine");
     etat = Moteur.nouvellePartie(S, options);
+    localStorage.removeItem("orbit.build.records");   // le record de Star Squadron repart de zéro (star-squadron.js)
     // Ce que l'écran garde avec la partie (le moteur l'ignore) : le chrono, le dernier cycle dont le chrono a été lancé,
     // ce que K6 a déjà dit, le choix de la Release.
     etat.ecran = { chrono: dureeChrono(1), chronoEnPause: true, lance: 0, dits: [], desactivees: [] };
