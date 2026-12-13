@@ -1076,6 +1076,7 @@
     regle: (etat, nom) => regle(etat, nom),
     resultat: (id) => resultat(id),
     mvp: (etat) => mvp(etat),
+    jouable: (etat, id) => jouable(etat, id),
     heuresDuCycle: (cycle) => heuresDuCycle(cycle),
     gamersSiPublie: (etat) => calculerGamers(etat),
     etoilesLive: (etat, f) => etoilesLive(etat, f),

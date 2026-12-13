@@ -52,7 +52,7 @@ Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta
 | F01 | 3 types de vaisseaux | PR7 (0.14) |
 | F02 | Affichage du vaisseau | Proto (C14) |
 | F03 | Boucliers | PR9 (0.15) |
-| F04 | 3 puissances de feu | PR7 (0.14) |
+| F04 | Alien bonus : puissance de feu (« 3 puissances de feu » dans SpacePlan) | PR7 (0.14) |
 | F05 | Collision alien / vaisseau | PR4 (0.11) |
 | F06 | Collision missile / alien ou vaisseau | Proto (C13, C14) |
 | F07 | Contrôles du vaisseau | Proto (C14) |
@@ -97,7 +97,7 @@ Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta
 | Fonctionnalité | Dépend de | Pourquoi |
 |---|---|---|
 | F05 Collision alien / vaisseau | F10 Grille qui descend | Sans descente, les aliens ne touchent jamais le vaisseau |
-| F04 3 puissances de feu | F01 3 types de vaisseaux | Dans le code, le nombre de canons dépend du type de vaisseau |
+| F04 (dans SpacePlan) | F01 3 types de vaisseaux | Dans le code de SpacePlan, le nombre de canons dépend du type de vaisseau ; plus dans Orbit (GDD 0.65) |
 | F08 Difficulté | F12 Nouvelles vagues | La difficulté monte de vague en vague |
 | Tout le reste | les 5 *Must* | Règle du MVP |
 
@@ -152,9 +152,9 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 
 | Id | Fonctionnalité | Fun | Pas fun (la phrase de sa carte) |
 |---|---|---|---|
-| F01 | 3 types de vaisseaux | Choix avant la partie : Éclaireur (rapide, petit), Chasseur, Croiseur (lent, large). La puissance vient du nombre de boucliers et de canons ; le gros vaisseau est ralenti et le petit un peu accéléré (SpacePlan ne le faisait pas ; décision du 12 déc. 2026) | Les trois se pilotent exactement pareil |
-| F03 | Boucliers (vies) | 3 boucliers en haut à gauche, des écus bleus marqués d'un S (l'icône dont parle la carte FB14) ; touché, le vaisseau clignote et en perd un | 9 boucliers : on ne craint plus rien |
-| F04 | 3 puissances de feu | Touches 1, 2, 3 : un, deux ou trois canons | Le nombre change, un seul missile part |
+| F01 | 3 types de vaisseaux | Choix avant la partie. Plus un vaisseau est facile à toucher, plus il est solide : Éclaireur (petit, rapide, 1 bouclier), Chasseur (2 boucliers), Croiseur (gros, lent, 3 boucliers). Tous ont 1 canon (GDD 0.65). Sans F03, pas de boucliers : le Croiseur n'a aucun atout, et la carte FB08 les réclame | Les trois se pilotent exactement pareil |
+| F03 | Boucliers (vies) | Des écus bleus marqués d'un S, en haut à gauche (l'icône dont parle la carte FB14) : 2, ou ceux du vaisseau choisi avec F01 (1, 2 ou 3). Chacun arrête un tir ; sans bouclier, le tir suivant est le dernier. Touché, le vaisseau clignote et l'écu perdu reste en filigrane | 9 boucliers : on ne craint plus rien |
+| F04 | Alien bonus : puissance de feu | Un alien doré au milieu de chaque grille ; touché, il donne 2 canons pendant 8 secondes à n'importe quel vaisseau, avec une jauge qui se vide | Le bonus dure une seconde |
 | F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | L'alien disparaît, rien d'autre |
 | F08 | Réglage de la difficulté | Les aliens vont plus vite et tirent plus souvent, vague après vague et avec le temps | Ils tirent moins, et ça ne monte jamais |
 | F10 | Grille qui descend | Un cran à chaque bord | Un cran minuscule : aucune menace |

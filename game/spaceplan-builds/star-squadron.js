@@ -66,6 +66,9 @@
     vaisseau: "red",
     vaisseaux: { eclaireur: "#ff5c5c", chasseur: "red", croiseur: "#b80000" },   // F01
     alien: "rgb(4, 236, 62)",
+    alienDore: "#ffc21a",       // F04 : l'alien bonus
+    alienDoreBord: "#fff3c4",
+    canon: "#fff3c4",           // F04 : les deux canons, le temps du bonus
     etoile: "white",
     missile: "orange",          // le missile du vaisseau (et, sans F15, celui des aliens aussi)
     missileAlien: "#b6ff3b",    // F15 : le trait vert des aliens
@@ -92,19 +95,27 @@
   const GRILLE = { colonnes: 5, rangs: 3, colonnesMax: 7, rangsMax: 5 };   // au départ, et au plus avec les vagues (F12)
 
   // --- F01 : les trois vaisseaux (en Pas fun, ils se pilotent exactement pareil) ---
+  // GDD 0.65 : plus un vaisseau est facile à toucher, plus il est solide. Tous ont un seul canon.
+  // Les boucliers ne comptent que si F03 est là ; sans F01, le vaisseau de départ est le Chasseur.
   const VAISSEAUX = {
-    eclaireur: { largeur: 35, vitesse: 10 },
-    chasseur: { largeur: 48, vitesse: 7 },
-    croiseur: { largeur: 65, vitesse: 4.5 }
+    eclaireur: { largeur: 35, vitesse: 10, boucliers: 1 },
+    chasseur: { largeur: 48, vitesse: 7, boucliers: 2 },
+    croiseur: { largeur: 65, vitesse: 4.5, boucliers: 3 }
   };
   let modele = "chasseur";
+  const leModele = () => (fun("F01") ? VAISSEAUX[modele] : VAISSEAUX.chasseur);
+
+  // --- F04, l'alien bonus : un alien doré au milieu de la grille ; touché, il donne 2 canons pendant 8 secondes ---
+  // (Pas fun : le bonus dure une seconde). En images, à 60 par seconde.
+  const dureeBonus = () => (fun("F04") ? 8 : 1) * 60;
+  const ECART_CANONS = 14;      // assez serré pour que les deux missiles touchent l'alien visé
 
   // --- Les objets du jeu ---
 
   // F02 : le vaisseau, un triangle rouge (sa largeur et sa vitesse dépendent du modèle choisi, F01).
   class Player {
     constructor() {
-      const m = fun("F01") ? VAISSEAUX[modele] : VAISSEAUX.chasseur;
+      const m = leModele();
       this.width = m.largeur;
       this.vitesse = m.vitesse;
       this.couleur = avec("F01") ? ART.vaisseaux[modele] : ART.vaisseau;
@@ -126,7 +137,17 @@
       c.lineTo(this.position.x, this.position.y - this.height / 2);
       c.closePath();
       c.fill();
+      // F04 : pendant le bonus, les deux canons se voient.
+      if (bonus > 0) {
+        c.fillStyle = ART.canon;
+        this.bouches().forEach((b) => c.fillRect(b.x - 3, b.y, 6, 20));
+      }
       c.restore();
+    }
+    // D'où partent les missiles : du nez ou, pendant le bonus (F04), des deux canons, de chaque côté du nez.
+    bouches() {
+      const { x, y } = this.position, haut = y - this.height / 2;
+      return bonus > 0 ? [-ECART_CANONS, ECART_CANONS].map((dx) => ({ x: x + dx, y: haut + 8 })) : [{ x, y: haut }];
     }
     update() {
       this.draw();
@@ -162,16 +183,24 @@
 
   // F09 : un alien, un rond vert. F14 : il rapporte des points (plus haut dans la grille, plus de points).
   class Invader {
-    constructor({ position, points }) {
+    constructor({ position, points, dore }) {
       this.position = { x: position.x, y: position.y };
+      this.dore = dore;                     // F04 : l'alien bonus
       this.radius = ALIEN_RAYON;
       this.points = points;
     }
     draw() {
-      c.fillStyle = ART.alien;
+      c.fillStyle = this.dore ? ART.alienDore : ART.alien;
       c.beginPath();
       c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
       c.fill();
+      if (this.dore) {
+        c.beginPath();
+        c.arc(this.position.x, this.position.y, this.radius - 5, 0, Math.PI * 2);
+        c.strokeStyle = ART.alienDoreBord;
+        c.lineWidth = 3;
+        c.stroke();
+      }
     }
     update({ velocity }) {
       this.draw();
@@ -203,10 +232,12 @@
       this.width = columns * ALIEN_PAS;
       for (let x = 0; x < columns; x++) {
         for (let y = 0; y < rows; y++) {
+          // F04 : l'alien doré, un par grille, au milieu : il faut d'abord dégager ceux de devant.
+          const dore = avec("F04") && x === Math.floor(columns / 2) && y === Math.floor(rows / 2);
           const points = fun("F14") ? (rows - y) * 10 : 10;
           // Avec un tableau de bord en haut (boucliers, vague, score), la grille commence un peu plus bas.
           const haut = avec("F03") || avec("F12") || avec("F14") ? 34 : 0;
-          this.invaders.push(new Invader({ position: { x: x * ALIEN_PAS + ALIEN_RAYON, y: y * ALIEN_PAS + ALIEN_RAYON + 10 + haut }, points }));
+          this.invaders.push(new Invader({ position: { x: x * ALIEN_PAS + ALIEN_RAYON, y: y * ALIEN_PAS + ALIEN_RAYON + 10 + haut }, points, dore }));
         }
       }
     }
@@ -309,8 +340,8 @@
   let player, projectiles, invaderProjectiles, grids, frames, randomInterval, game, gameStarted;
   let eclats = [];             // F17 : les éclats des explosions
   let etoiles = [];            // F18 : le fond étoilé
-  let vies = 1, invulnerable = 0;          // F03
-  let canons = 1;                          // F04
+  let boucliers = 0, boucliersMax = 0, invulnerable = 0;   // F03
+  let bonus = 0;                           // F04 : les images qui restent au bonus (2 canons)
   let score = 0, gains = [];               // F14 : le score, et les « +30 » qui s'envolent
   let vague = 1, pause = 0, banniere = 0;  // F12 : la vague en cours, l'attente avant la suivante, son annonce
   let images = 0;                          // F08 : le temps de jeu (en images)
@@ -353,13 +384,12 @@
   // Le vaisseau est touché. F03 : il perd un bouclier et clignote ; sans bouclier, c'est la défaite (F13).
   function touche() {
     if (game.over || invulnerable > 0) return;
-    if (avec("F03") && vies > 1) {
-      vies--;
+    if (boucliers > 0) {
+      boucliers--;
       invulnerable = 90;
       exploser(player, ART.bouclier);
       return;
     }
-    vies = 0;
     exploser(player, player.couleur);
     player.opacity = 0;
     game.over = true;
@@ -399,21 +429,20 @@
     }, belle ? 400 : 200);
   }
 
-  // Le vaisseau tire. F04 : 1, 2 ou 3 canons (Pas fun : un seul missile part, quel que soit le nombre de canons).
+  // Le vaisseau tire : un missile, ou deux pendant le bonus (F04).
   function tirer() {
-    const y = player.position.y - player.height / 2 - 7;
-    const n = fun("F04") ? canons : 1;
-    const ecarts = n === 1 ? [0] : n === 2 ? [-11, 11] : [-16, 0, 16];
-    ecarts.forEach((dx) => projectiles.push(new Projectile({
-      position: { x: player.position.x + dx, y },
-      velocity: { x: n === 3 ? dx / 16 : 0, y: -4 }
+    player.bouches().forEach((b) => projectiles.push(new Projectile({
+      position: { x: b.x, y: b.y - 7 },
+      velocity: { x: 0, y: -4 }
     })));
   }
 
   // F03 : un bouclier du tableau de bord, un écu bleu marqué d'un S. C'est l'icône dont parle la carte Feedback FB14
   // (« L'icône "Shield S", j'ai cru que c'était un 5. ») : la même forme que son schéma (js/schemas-feedback.js).
-  function dessinerBouclier(x, y) {
+  // Un bouclier perdu reste en filigrane.
+  function dessinerBouclier(x, y, perdu) {
     c.save();
+    if (perdu) c.globalAlpha = 0.25;
     c.translate(x, y);
     c.scale(0.48, 0.48);
     c.beginPath();
@@ -432,13 +461,13 @@
     c.restore();
   }
 
-  // Le tableau de bord du jeu, dans le canvas : boucliers (F03), score (F14), vague (F12), canons (F04).
+  // Le tableau de bord du jeu, dans le canvas : boucliers (F03), score (F14), vague (F12), bonus (F04).
   function hud() {
     c.save();
     c.font = "700 17px Inter, system-ui, sans-serif";
     c.textBaseline = "top";
     if (avec("F03")) {
-      for (let i = 0; i < Math.max(vies, 0); i++) dessinerBouclier(22 + i * 29, 22);
+      for (let i = 0; i < boucliersMax; i++) dessinerBouclier(22 + i * 29, 22, i >= boucliers);
     }
     if (avec("F14")) {
       c.fillStyle = ART.hud;
@@ -450,10 +479,15 @@
       c.textAlign = "center";
       c.fillText(t2("build.hud.vague", { n: vague }), canvas.width / 2, 12);
     }
-    if (avec("F04")) {
-      c.fillStyle = ART.hudDoux;
+    // F04 : le temps qui reste au bonus, une jauge qui se vide.
+    if (bonus > 0) {
+      c.fillStyle = ART.alienDore;
       c.textAlign = "left";
-      c.fillText(t2("build.hud.canons", { n: canons }), 14, canvas.height - 28);
+      c.fillText(t("build.hud.bonus"), 14, canvas.height - 42);
+      c.globalAlpha = 0.3;
+      c.fillRect(14, canvas.height - 18, 130, 6);
+      c.globalAlpha = 1;
+      c.fillRect(14, canvas.height - 18, 130 * bonus / dureeBonus(), 6);
     }
     // F12 : l'annonce d'une nouvelle vague.
     if (banniere > 0) {
@@ -495,6 +529,7 @@
     player.update();
     if (invulnerable > 0) invulnerable--;
     if (gameStarted && !game.over) images++;
+    if (bonus > 0) bonus--;
 
     // Les missiles des aliens.
     [...invaderProjectiles].forEach((p) => {
@@ -524,7 +559,8 @@
         invader.update({ velocity: grid.pas });
         const p = projectiles.find((q) => toucheAlien(q, invader));
         if (p) {
-          exploser(invader, ART.alien);
+          exploser(invader, invader.dore ? ART.alienDore : ART.alien);
+          if (invader.dore) bonus = dureeBonus();
           retirer(grid.invaders, invader);
           retirer(projectiles, p);
           if (avec("F14")) {
@@ -649,12 +685,23 @@
       h("span", "build-choix-touche", String(i + 1), b);
       h("strong", undefined, t("build.vaisseau." + m), b);
       h("span", undefined, t("build.vaisseau." + m + ".texte"), b);
+      // Les boucliers du vaisseau, si F03 est là (en Pas fun, tous en ont beaucoup trop : rien à comparer).
+      if (fun("F01") && fun("F03")) {
+        const n = VAISSEAUX[m].boucliers;
+        h("span", "build-choix-boucliers", t2(n > 1 ? "build.vaisseau.boucliers" : "build.vaisseau.bouclier", { n }), b);
+      }
       b.addEventListener("click", () => choisir(m));
     });
     ecranChoix.hidden = false;
     choisir = (m) => { modele = m; ecranChoix.hidden = true; choisir = null; ensuite(); };
   }
   let choisir = null;
+
+  // F03 : les boucliers du vaisseau choisi ; chacun arrête un tir, et le tir suivant est le dernier.
+  // Pas fun : 9 boucliers, tellement qu'on ne craint plus rien.
+  function poserBoucliers() {
+    boucliers = boucliersMax = avec("F03") ? (fun("F03") ? leModele().boucliers : 9) : 0;
+  }
 
   // F13 : une nouvelle partie (au chargement, par « Rejouer », ou quand on bascule un interrupteur).
   function nouvellePartie() {
@@ -672,9 +719,9 @@
     frames = 0;
     images = 0;
     vague = 1; pause = 0; banniere = 0;
-    vies = avec("F03") ? (fun("F03") ? 3 : 9) : 1;   // F03 Pas fun : tellement de vies qu'on ne craint plus rien
+    bonus = 0;
+    poserBoucliers();
     invulnerable = 0;
-    canons = 1;
     score = 0;
     etoiles = avec("F18") ? creerEtoiles() : [];
     randomInterval = Math.floor(Math.random() * 600 + 1000);
@@ -685,6 +732,7 @@
     const jouer = () => {
       etape = null;
       player = new Player();          // le modèle choisi (F01)
+      poserBoucliers();
       game.active = true;
       compteARebours();
     };
@@ -725,8 +773,6 @@
       // on peut tirer sans arrêt, sans viser (pas de cadence de tir dans Star Squadron pour l'instant).
       // Pas de tir pendant le compte à rebours (retour du 12 déc. 2026).
       if (gameStarted) tirer();
-    } else if (avec("F04") && ["1", "2", "3"].includes(event.key)) {
-      canons = Number(event.key);
     }
   });
   addEventListener("keyup", (event) => {
@@ -745,7 +791,7 @@
   function majControles() {
     const p = document.querySelector(".build-controles");
     if (!p) return;
-    p.textContent = t("build.controles") + (avec("F04") ? " · " + t("build.controles.canons") : "");
+    p.textContent = t("build.controles") + (avec("F04") ? " · " + t("build.controles.bonus") : "");
   }
 
   function panneau() {

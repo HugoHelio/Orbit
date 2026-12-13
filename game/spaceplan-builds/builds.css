@@ -57,6 +57,7 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
   background: transparent; color: var(--build-texte); font: 600 13px "Inter", system-ui, sans-serif;
 }
 .build-choix-vaisseau strong { font-size: 17px; }
+.build-choix-boucliers { font-weight: 700; color: var(--build-accent); }
 .build-choix-vaisseau:hover, .build-choix-vaisseau.choisi { border-color: var(--build-accent); }
 .build-choix-touche {
   width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
@@ -77,7 +78,7 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 /* --- Les interrupteurs : les fonctionnalités publiées en plus du MVP, On ou Off --- */
 .avec-interrupteurs .build { flex-direction: row; gap: 20px; padding: 0 16px; box-sizing: border-box; }
 .build-colonne { height: 100%; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-.build-interrupteurs { flex: 0 0 230px; max-height: 100%; overflow: auto; font-size: 13px; }
+.build-interrupteurs { flex: 0 0 250px; max-height: 100%; overflow: auto; font-size: 13px; }
 .build-interrupteurs-titre { margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--build-accent); }
 .build-interrupteurs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .build-interrupteur { display: flex; align-items: center; gap: 10px; cursor: pointer; }

@@ -85,8 +85,8 @@
     FB06: (o) => { o.alien(100, 18, 10); o.vaisseau(100, 96); o.fleche(100, 82, 100, 62); o.fleche(100, 30, 100, 48, "sch-alien-trait"); o.explosion(100, 56, 13, "sch-souhait"); },
     // Pas de score : deux joueurs, et impossible de savoir qui est le meilleur (GDD 0.42).
     FB07: (o) => { o.etoiles(12); o.vaisseau(56, 80); o.vaisseau(144, 80); o.texte(100, 84, "VS", 15); o.texte(56, 38, "SCORE ?", 12); o.texte(144, 38, "SCORE ?", 12); o.texte(100, 40, "?", 26, "sch-question"); },
-    // Plus de canons ET plus de boucliers ? Ce n'est pas logique.
-    FB08: (o) => { o.vaisseau(70, 66, 1.3); o.tir(56, 46); o.tir(70, 40); o.tir(84, 46); o.texte(70, 100, "×3", 12); o.texte(102, 66, "+", 20); el("path", { d: "M136,46 L156,52 V68 Q156,82 136,90 Q116,82 116,68 V52 Z", class: "sch-bouclier" }, o.g); o.texte(136, 74, "×3", 12); o.texte(178, 70, "?", 26, "sch-question"); },
+    // FB08 (GDD 0.65) : un tir, et le gros vaisseau explose comme le petit. À quoi sert-il ?
+    FB08: (o) => { o.tirAlien(44, 16); o.fleche(44, 22, 44, 36, "sch-alien-trait"); o.vaisseau(44, 74); o.explosion(44, 52, 10); o.texte(76, 72, "=", 18); o.tirAlien(116, 16); o.fleche(116, 22, 116, 36, "sch-alien-trait"); o.vaisseauLarge(116, 80); o.explosion(116, 52, 10); o.texte(172, 74, "?", 28, "sch-question"); },
     // Le jeu est stable, rien n'a planté.
     FB09: (o) => { o.etoiles(18); o.grille(64, 22, 5, 2, 18, 6); o.vaisseau(100, 90); o.ok(160, 80); },
     // Rapide et facile : 13 secondes, plus d'aliens ?
@@ -135,7 +135,7 @@
     // Un alien traverse le vaisseau sans rien lui faire.
     FB34: (o) => { o.trait("M100,12 V44", "sch-defile"); o.vaisseau(100, 72, 2); o.alien(100, 66, 13); o.fleche(100, 82, 100, 104); o.texte(154, 78, "?", 28, "sch-question"); },
     // Toujours le même petit tir → un tir plus fort.
-    FB35: (o) => { o.vaisseau(50, 90); o.tir(50, 58); o.tir(50, 34); o.fleche(82, 60, 104, 60); o.vaisseau(146, 90); [58, 34].forEach((y) => [130, 146, 162].forEach((x) => o.tir(x, y))); },
+    FB35: (o) => { o.vaisseau(50, 90); o.tir(50, 58); o.tir(50, 34); o.fleche(82, 60, 104, 60); o.vaisseau(146, 90); [58, 34].forEach((y) => [138, 154].forEach((x) => o.tir(x, y))); },
     // Choisir son vaisseau : trois modèles, un cadre autour de celui qu'on prend.
     FB36: (o) => { o.vaisseauFin(44, 56); o.vaisseau(100, 56, 1.5); o.vaisseauLarge(156, 56); o.boite(74, 26, 52, 54); o.texte(44, 98, "1", 12); o.texte(100, 98, "2", 12); o.texte(156, 98, "3", 12); },
     // Qui sont ces aliens, et pourquoi se battre ?

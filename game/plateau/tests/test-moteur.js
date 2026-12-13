@@ -256,6 +256,13 @@ console.log("1 septies. Les gamers demandent les idées de l'équipe");
   const t2 = faire(d, "trier").effets.find((x) => x.type === "tri");
   egal([t2.issue, t2.dejaLivree], ["ecartee", true], "une demande d'une idée publiée entre-temps est écartée");
   vrai(!Object.keys(d.tickets).some((id) => id.startsWith("F04")), "pas de correctif pour une demande déjà livrée");
+
+  // GDD 0.65 : FB08 (« le Croiseur n'est pas plus solide ») ne sort que si F01 est en ligne sans F03.
+  [[[], false], [["F01"], true], [["F01", "F03"], false], [["F03"], false]].forEach(([enLigne, attendu]) => {
+    const x = Moteur.nouvellePartie(S, { graine: 5 });
+    enLigne.forEach((f) => { x.fonct[f].zone = "live"; });
+    egal(Moteur.jouable(x, "FB08"), attendu, "FB08 avec " + (enLigne.join(" et ") || "rien") + " en ligne");
+  });
 }
 
 // ------------------------------------------------------------------ 1 nonies. PIX corrige, et moins de bugs en série (GDD 0.59)
