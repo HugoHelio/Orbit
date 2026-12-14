@@ -1773,6 +1773,9 @@
     const carte = document.getElementById("jeu-depart");
     // À la fin du chapitre gratuit, la même place accueille la carte de fin (jusqu'à « Voir le plateau »).
     const finale = etat.fini && !etat.ecran.finVue;
+    // GDD 0.77 : après le dernier cycle, la soirée du Nebulous Festival se joue avant le bilan (une seule fois).
+    if (!soireeDuFestival()) Festival.fermer();
+    else if (finale && !etat.ecran.festivalVu && !Festival.estOuvert()) ouvrirFestival("scene");
     const montrer = (chronoActif() && !lance()) || finale;
     document.body.classList.toggle("depart-ouvert", montrer);
     // Les numéros des zones ne s'affichent qu'avec la dernière page de l'accueil, qui les présente.
@@ -1849,6 +1852,13 @@
     carte.replaceChildren(boite);
   }
 
+  // La soirée du festival (js/festival.js) : à la fin du dernier cycle, ou depuis le bilan (« Diplômes et affiche »).
+  function soireeDuFestival() { return etat.fini && etat.cycle >= R.cycles; }
+  function ouvrirFestival(ecran) {
+    Voix.couper();
+    Festival.ouvrir({ etat, ecran, finir: () => { etat.ecran.festivalVu = true; sauver(); } });
+  }
+
   // La fin du chapitre gratuit : la même partie continue avec une licence. En phase de test, on la simule (aucun code).
   function aDebloquer() { return etat.fini && etat.cycle < R.cyclesPrets; }
   async function debloquer(par) {
@@ -1903,8 +1913,9 @@
       jouer.addEventListener("click", () => BuildJouable.jouer(optionsBuild()));
     }
     voir.addEventListener("click", () => { etat.ecran.finVue = true; sauver(); majDepart(); });
-    // Avec une suite à jouer, le bouton « Nouvelle partie » de l'en-tête suffit.
-    if (!suite) element("button", "couche-bouton annonce-appel", t("bouton.nouvelle"), pied).addEventListener("click", recommencer);
+    // Les souvenirs du festival (GDD 0.77). « Nouvelle partie » est dans l'en-tête.
+    if (soireeDuFestival()) element("button", "couche-bouton annonce-appel", t("jeu.fin.souvenirs"), pied)
+      .addEventListener("click", () => ouvrirFestival("souvenirs"));
     return boite;
   }
 
@@ -2000,6 +2011,7 @@
     appliquerSon();
     document.getElementById("guide-texte").textContent = "";
     dessiner();
+    Festival.rafraichir();
     parlerDuTemps();
   });
 
@@ -2016,6 +2028,7 @@
   // Les cartes en grand et la build jouable : les mêmes que dans la démo (js/pioches.js, js/build-jouable.js).
   Pioches.initVue({ scenario: S, traduire: t, cadre: document.querySelector(".plateau-cadre"), couche: document.getElementById("couche-cartes") });
   BuildJouable.init({ traduire: t, langue: () => prefs.langue });
+  Festival.init({ scenario: S, traduire: t, langue: () => prefs.langue });
   document.getElementById("marque-logo").replaceChildren(logoOrbit("logo-orbit-petit"));
   traduirePage();
   appliquerTheme();

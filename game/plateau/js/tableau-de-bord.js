@@ -210,7 +210,8 @@
 
   function afficherBoucles(faites, enCours) {
     document.querySelectorAll("#anneaux .anneau").forEach((a, i) => {
-      a.classList.toggle("allume", i < faites);
+      // Le rond du festival (★), le dernier : il s'allume quand la partie est finie, après le dernier cycle (GDD 0.77).
+      a.classList.toggle("allume", i < S.cycles.length ? i < faites : faites >= S.cycles.length && enCours === null);
       a.classList.toggle("en-cours", i === S.cycles.indexOf(enCours));
     });
   }

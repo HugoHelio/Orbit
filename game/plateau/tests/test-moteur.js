@@ -1003,6 +1003,39 @@ console.log("6 bis. Le tir continu (FB03) et les aliens des côtés (FB05) sont 
   console.log(`  ${parties} parties avec un MVP au cycle 1 ; FB05 sortie dans ${fb5}`);
 }
 
+// 6 ter. La soirée du Nebulous Festival (GDD 0.77) : le verdict suit les seuils, et chaque équipe a au moins un prix.
+console.log("6 ter. La soirée du festival : le verdict et les prix, 300 parties");
+{
+  const partie = (gamers, note) => {
+    const e = Moteur.nouvellePartie(S, { graine: 1 });
+    for (const f of S.regles.musts) Object.assign(e.fonct[f], { zone: "live", live: { bloquant: false, mineur: false, pasfun: false } });
+    return Object.assign(e, { gamers, note });
+  };
+  const verdict = (g, n) => Moteur.festival(partie(g, n)).resultat;
+  egal(verdict(500, 4), "selection", "500 gamers et 4 de note : la sélection officielle");
+  egal(verdict(475, 5), "presente", "moins de 500 gamers : présenté, même avec une très bonne note");
+  egal(verdict(500, 3.5), "coeur", "500 gamers et 3,5 de note : le coup de cœur du public");
+  egal(verdict(900, 2.5), "presente", "une note sous 3 : présenté");
+  const sansMvp = partie(0, 1);
+  sansMvp.fonct[S.regles.musts[0]].live.bloquant = true;
+  egal(Moteur.festival(sansMvp).resultat, "essai", "un Must qui plante : pas de jeu jouable le soir du festival");
+  egal(Moteur.festival(sansMvp).prix.join(), S.regles.festival.prixDeRepli, "… mais un prix quand même");
+  const connus = S.regles.festival.prix.map((p) => p.id).concat(S.regles.festival.prixDeRepli);
+  for (const l of ["fr", "en"]) {
+    for (const p of connus) vrai(S.textes[l][`jeu.festival.prix.${p}.titre`] && S.textes[l][`jeu.festival.prix.${p}.texte`], `le prix ${p} a ses textes (${l})`);
+    for (const r of S.regles.festival.resultats) vrai(S.textes[l][`jeu.festival.resultat.${r.id}.titre`] && S.textes[l][`jeu.festival.resultat.${r.id}.texte`], `le résultat ${r.id} a ses textes (${l})`);
+  }
+  const compte = {};
+  for (let g = 0; g < 300; g++) {
+    const e = equipeRaisonnable(Moteur.nouvellePartie(S, { graine: 80000 + g })), avant = JSON.stringify(e);
+    const f = Moteur.festival(e);
+    compte[f.resultat] = (compte[f.resultat] || 0) + 1;
+    vrai(f.prix.length >= 1 && f.prix.length <= S.regles.festival.prixMax && new Set(f.prix).size === f.prix.length, "un ou deux prix, différents");
+    vrai(JSON.stringify(e) === avant, "le verdict ne change rien à la partie");
+  }
+  console.log("  " + JSON.stringify(compte));
+}
+
 // 7. Chaque carte Feedback a son dessin : sans lui, la carte montrait un écran noir (retour du 12 déc. 2026).
 require(path.join(__dirname, "../js/schemas-feedback.js"));
 S.cartes.feedback.forEach((c) => vrai(window.SchemasFeedback.ids.includes(c.id), `la carte ${c.id} a son dessin`));

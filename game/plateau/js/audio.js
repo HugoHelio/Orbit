@@ -88,12 +88,22 @@
       note(c, N.C6, 0.33, 0.6, "square", 0.035);
       note(c, N.G5, 0.33, 0.6, "triangle", 0.04);
     },
+    // La soirée du festival (GDD 0.77). Le roulement de tambour, avant d'ouvrir la lettre : des coups de plus en plus forts.
+    roulement(c) { for (let k = 0; k < 34; k++) souffle(c, k * 0.048, 0.05, 260, 180, 0.08 + k * 0.009); },
+    // La grande fanfare : le jeu est choisi.
+    fanfare(c) {
+      [[N.G4, 0], [N.C5, 0.15], [N.E5, 0.3], [N.G5, 0.45], [N.E5, 0.68], [N.G5, 0.83]].forEach(([f, d]) => note(c, f, d, 0.16, "square", 0.04));
+      [N.C5, N.E5, N.G5, N.C6].forEach((f) => note(c, f, 1.02, 1.3, "square", 0.022));
+      [N.C4, N.G4].forEach((f) => note(c, f, 1.02, 1.3, "triangle", 0.06));
+    },
+    // Le public applaudit : une pluie de petits souffles.
+    foule(c) { for (let k = 0; k < 70; k++) souffle(c, Math.random() * 1.8, 0.05, 1200 + Math.random() * 900, 2400, 0.05 * (1 - k / 110)); },
     // Une carte qu'on retourne : un souffle bref.
     carte(c) { souffle(c, 0, 0.16, 1800, 5000, 0.12); }
   };
 
   // La durée de chaque son (en secondes), pour que K6 attende la fin du son avant de parler.
-  const DUREES = { k6: 0.4, pix: 0.25, scan: 0.45, vera: 0.66, equipe: 0.42, nouveau: 0.57, temps: 0.22, cycle: 0.93, carte: 0.16 };
+  const DUREES = { k6: 0.4, pix: 0.25, scan: 0.45, vera: 0.66, equipe: 0.42, nouveau: 0.57, temps: 0.22, cycle: 0.93, carte: 0.16, roulement: 1.7, fanfare: 2.3, foule: 1.9 };
   // La règle : entre la fin d'un signal sonore et le début d'une phrase de K6, toujours un petit silence.
   const ECART = 450;
   let finDuSon = 0;   // l'instant (performance.now) où le dernier son se termine

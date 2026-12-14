@@ -68,6 +68,30 @@
     location.href = "jeu.html?essai=1";
   }
 
+  // La soirée du festival, avec le résultat demandé : une partie jouée jusqu'au bout, puis retouchée pour l'essai.
+  const VERDICTS = { selection: [850, 4.5], coeur: [650, 3.5], presente: [400, 2.5], essai: [0, 1] };
+  function ouvrirFestival(resultat) {
+    let e = null;
+    for (let i = 0; i < 60; i++) {
+      e = jouerJusquau(R.cycles + 1, Math.floor(Math.random() * 1e9));
+      if (e.fini && Moteur.mvp(e)) break;
+    }
+    [e.gamers, e.note] = VERDICTS[resultat];
+    e.score = Math.round(e.gamers * e.note);
+    Object.assign(e.historique[e.historique.length - 1], { gamers: e.gamers, note: e.note, score: e.score });
+    if (resultat === "essai") e.fonct.F13.live.bloquant = true;
+    else if (resultat !== "presente") {
+      // L'équipe automatique ne prend ni ARTY ni les finitions : on en ajoute, au hasard, pour voir les dessins.
+      const choix = () => ({ choix: Math.floor(Math.random() * R.arty.propositions), retouche: Math.random() < 0.6 });
+      Object.values(R.arty.visuels).forEach((f) => { if (e.fonct[f].live) e.fonct[f].live.visuel = choix(); });
+      R.peaufiner.finitions.forEach((f) => { if (e.fonct[f].live) e.fonct[f].live.peaufinee = Math.random() < 0.7; });
+    }
+    e.ecran = { chrono: 0, chronoEnPause: true, lance: R.cycles, dits: [], desactivees: [], vus: [], filesVues: [], finVue: false };
+    localStorage.setItem("helioso-orbit-essai", JSON.stringify(e));
+    location.href = "jeu.html?essai=1";
+  }
+
+  document.querySelectorAll("[data-festival]").forEach((b) => b.addEventListener("click", () => ouvrirFestival(b.dataset.festival)));
   document.querySelectorAll("[data-cycle]").forEach((b) => b.addEventListener("click", () => ouvrir(+b.dataset.cycle)));
   // Pour les essais automatiques.
   window.Essais = { jouerJusquau };

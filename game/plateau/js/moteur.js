@@ -1264,6 +1264,36 @@
     while (etat.gamers > 0 && etat.pioches.feedback.some((id) => pressee(etat, id))) tirerFeedback(etat, effets, "incontournable");
   }
 
+  // ------------------------------------------------------------------ la soirée du festival (GDD 0.77)
+
+  // Le verdict du jury de Nebulous : le premier résultat (dans l'ordre du scénario) dont les seuils sont atteints.
+  // Les prix : les premiers de la liste que la partie mérite, « max » au plus ; le prix de repli si elle n'en mérite aucun.
+  // Tout se calcule à partir de la partie finie : rien n'est gardé dans l'état.
+  function festival(etat) {
+    const P = R.festival;
+    const jouable = mvp(etat);
+    const resultat = P.resultats.find((r) => (!r.mvp || jouable)
+      && etat.gamers >= (r.gamers || 0) && etat.note >= (r.note || 0)).id;
+    const compter = (nom) => etat.journal.filter((l) => l.a === nom).length;
+    const publies = etat.journal.filter((l) => l.a === "publier");
+    const live = Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live").map((f) => etat.fonct[f].live);
+    const mesures = {
+      visuels: live.filter((l) => l.visuel).length,
+      feedbacks: publies.reduce((n, l) => n + (l.feedbacks || 0), 0),
+      pix: compter("pix"),
+      scan: compter("scanner"),
+      crashs: publies.filter((l) => l.bloquant).length,
+      fonctionnalites: live.filter((l) => !l.bloquant).length,
+      bugs: live.filter((l) => l.bloquant || l.mineur).length,
+      cycleMvp: (etat.historique.find((h) => h.mvp) || { cycle: 99 }).cycle
+    };
+    // Une condition du scénario : « min » (au moins) et « max » (au plus), mesure par mesure.
+    const merite = (p) => Object.keys(p.min || {}).every((m) => mesures[m] >= p.min[m])
+      && Object.keys(p.max || {}).every((m) => mesures[m] <= p.max[m]);
+    const prix = jouable ? P.prix.filter(merite).slice(0, P.prixMax).map((p) => p.id) : [];
+    return { resultat: resultat, prix: prix.length ? prix : [P.prixDeRepli], mesures: mesures };
+  }
+
   // ------------------------------------------------------------------ l'interface du moteur
 
   function raison(etat, nom, args) {
@@ -1295,6 +1325,7 @@
     resultat: (id) => resultat(id),
     mvp: (etat) => mvp(etat),
     contenuDemo: (etat) => contenuDemo(etat),
+    festival: (etat) => festival(etat),
     jouable: (etat, id) => jouable(etat, id),
     heuresDuCycle: (cycle) => heuresDuCycle(cycle),
     gamersSiPublie: (etat) => calculerGamers(etat),
