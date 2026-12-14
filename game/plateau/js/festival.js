@@ -129,7 +129,7 @@
     foule(corps);
     const phrases = commentaires();
     if (vide) { compteur.textContent = t("jeu.festival.compteur.essai"); ecranVide(toile); }
-    else { jouerTout(toile, etat, ceTour); compter(compteur, etat.gamers, ceTour); }
+    else { jouerTout(toile, Souvenirs.dessins(etat), () => ceTour === tour); compter(compteur, etat.gamers, ceTour); }
     const suite = () => boutonSuite(pied, t("jeu.festival.scene.suite"), () => montrer("lettre"));
     if (calme()) { phrases.forEach((p) => h("p", "festival-bulle", t("jeu.festival.dit." + p), liste)); suite(); return; }
     Sons.jouer("foule");
@@ -178,8 +178,9 @@
 
   // Le jeu de l'équipe se joue tout seul : ses dessins, et ce qu'elle a publié (étoiles, explosions, score, vagues).
   // Ce n'est pas la vraie build, seulement une image animée : la build se joue avec « Jouer à votre version ».
-  function jouerTout(toile, etat, ceTour) {
-    const c = toile.getContext("2d"), L = toile.width, H = toile.height, d = Souvenirs.dessins(etat);
+  // d : les dessins (Souvenirs.dessins) ; actif : rend faux quand l'écran est fermé. Sert aussi à l'intro (js/intro.js).
+  function jouerTout(toile, d, actif) {
+    const c = toile.getContext("2d"), L = toile.width, H = toile.height;
     const charger = (nom) => { if (!nom) return null; const i = new Image(); i.src = S.visuels.dossier + nom; return i; };
     const pret = (i) => (i && i.complete && i.naturalWidth ? i : null);
     const vaisseau = charger(d.vaisseaux[d.vaisseaux.length > 1 ? 1 : 0]), dessinsAliens = d.aliens.map(charger);
@@ -225,9 +226,9 @@
       eclats = eclats.filter((e) => e.vie > 0);
       if (!aliens.length) { vague++; grille(); }
     }
-    if (calme()) { setTimeout(() => ceTour === tour && dessiner(), 400); return; }
+    if (calme()) { setTimeout(() => actif() && dessiner(), 400); return; }
     requestAnimationFrame(function pas(maintenant) {
-      if (ceTour !== tour) return;
+      if (!actif()) return;
       requestAnimationFrame(pas);
       if (maintenant - avant < 15) return;       // la même vitesse sur un écran à 120 images par seconde
       avant = maintenant;
@@ -376,5 +377,5 @@
   }
 
   // noms : ceux que les joueurs viennent d'écrire, pour la page du débrief (en mémoire seulement).
-  window.Festival = { init, ouvrir, fermer, rafraichir, noms: () => S.roles.map((r) => noms[r]).filter(Boolean), estOuvert: () => !!ouvert };
+  window.Festival = { init, ouvrir, fermer, rafraichir, jouerTout, noms: () => S.roles.map((r) => noms[r]).filter(Boolean), estOuvert: () => !!ouvert };
 })();

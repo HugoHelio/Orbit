@@ -111,79 +111,18 @@
   background: var(--surface); color: var(--text); box-shadow: var(--ombre); border: 1px solid var(--border);
   animation: avis-entree 0.4s ease-out;
 }
-/* La première page : le message de Vera à gauche, l'image du MVP à droite. */
-.depart-carte.depart-large { width: min(820px, 100%); }
-.depart-mission { display: grid; grid-template-columns: 1fr 34%; gap: 26px; align-items: center; }
-.depart-mission .depart-vera { gap: 10px; margin: 0; }
-.depart-mission .depart-vera-portrait { width: 48px; height: 48px; border-width: 2px; }
-.depart-mission .depart-vera-texte { padding: 12px 14px; }
-.depart-mission .depart-vera-texte p { font-size: 16px; line-height: 1.45; }
-.depart-mvp { margin: 0; text-align: center; }
-.depart-mvp img { display: block; margin: 0 auto; max-width: 100%; max-height: 34vh; border-radius: 12px; border: 3px solid var(--accent); background: var(--ink); box-sizing: border-box; }
-.depart-mvp figcaption { margin-top: 8px; text-wrap: balance; font-size: 14px; font-weight: 800; color: var(--accent-text); }
 .depart-intro { margin: 0 0 14px; font-size: 16px; line-height: 1.45; font-weight: 600; }
 .depart-sous-titre {
   margin: 0 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--text-muted);
 }
-.depart-zones {
-  list-style: none; margin: 12px 0; padding: 0;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left;
-}
-.depart-zone { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
-.depart-zone div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.35; }
-.depart-zone strong { font-size: 14px; }
-
-/* Les repères numérotés : sur la carte, et sur chaque zone de l'écran pendant l'accueil du cycle 1. */
+/* Les repères numérotés des zones (js/visite.js). */
 .repere {
   flex: none; width: 26px; height: 26px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--sun); color: var(--ink); font-size: 14px; font-weight: 900;
 }
-.depart-c1 .jeu-depart::before,
-.depart-c1 .jeu-panneau::before,
-.depart-c1 .tableau::before,
-.depart-c1 .barre-jeu::before {
-  position: absolute; z-index: 5; width: 30px; height: 30px; border-radius: 50%;
-  display: grid; place-items: center; box-shadow: var(--ombre);
-  background: var(--sun); color: var(--ink); font: 900 16px "Inter", sans-serif;
-}
-.depart-c1 .jeu-depart::before { content: "1"; top: 12px; right: 14px; }
-.depart-c1 .jeu-panneau::before { content: "2"; top: 10px; right: 54px; }
-.depart-c1 .tableau { position: relative; }
-.depart-c1 .tableau::before { content: "3"; top: 2px; right: 6px; }
-.depart-c1 .barre-jeu { position: relative; }
-.depart-c1 .barre-jeu::before { content: "4"; top: -12px; left: 12px; }
-/* Les numéros s'allument l'un après l'autre (1, 2, 3, 4), pour que l'œil les trouve ; chaque zone de l'écran
-   (2, 3, 4) est cernée d'un trait pointillé. Survoler une ligne de la carte fait briller sa zone. */
-.depart-c1 .jeu-depart::before, .depart-c1 .jeu-panneau::before,
-.depart-c1 .tableau::before, .depart-c1 .barre-jeu::before { animation: repere-allume 4s ease-in-out infinite; }
-.depart-c1 .jeu-panneau::before { animation-delay: 1s; }
-.depart-c1 .tableau::before { animation-delay: 2s; }
-.depart-c1 .barre-jeu::before { animation-delay: 3s; }
-@keyframes repere-allume {
-  0%, 30%, 100% { transform: scale(1); box-shadow: var(--ombre); }
-  12% { transform: scale(1.35); box-shadow: 0 0 0 6px color-mix(in srgb, var(--sun) 35%, transparent), 0 0 22px 6px var(--sun); }
-}
-.depart-c1 .jeu-depart, .depart-c1 .jeu-panneau, .depart-c1 .tableau, .depart-c1 .barre-jeu {
-  outline: 2px dashed color-mix(in srgb, var(--sun) 70%, transparent); outline-offset: -4px;
-  transition: outline-color 0.2s, box-shadow 0.2s;
-}
-.depart-c1[data-zone-vue="1"] .jeu-depart, .depart-c1[data-zone-vue="2"] .jeu-panneau, .depart-c1[data-zone-vue="3"] .tableau, .depart-c1[data-zone-vue="4"] .barre-jeu {
-  outline: 3px solid var(--sun); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--sun) 25%, transparent), 0 0 24px var(--sun);
-}
-.depart-c1[data-zone-vue="1"] .jeu-depart::before, .depart-c1[data-zone-vue="2"] .jeu-panneau::before,
-.depart-c1[data-zone-vue="3"] .tableau::before, .depart-c1[data-zone-vue="4"] .barre-jeu::before {
-  animation: none; transform: scale(1.35); box-shadow: 0 0 22px 6px var(--sun);
-}
-.depart-zone { cursor: default; transition: background 0.2s; }
-.depart-zone:hover { background: color-mix(in srgb, var(--sun) 22%, var(--surface-2)); }
-@media (prefers-reduced-motion: reduce) {
-  .depart-c1 .jeu-depart::before, .depart-c1 .jeu-panneau::before,
-  .depart-c1 .tableau::before, .depart-c1 .barre-jeu::before { animation: none; }
-}
-
-/* Les pages suivantes : le message de Vera en grand, puis les idées et le Backlog. */
+/* Le message de Vera, en grand. */
 .depart-vera { display: flex; gap: 18px; align-items: flex-start; margin: 10px 0 4px; text-align: left; }
 .depart-vera-portrait {
   flex: none; width: 92px; height: 92px; border-radius: 50%; object-fit: cover;
@@ -193,19 +132,11 @@
 .depart-vera-texte p { margin: 0 0 8px; font-size: 19px; line-height: 1.45; font-weight: 600; }
 .depart-vera-texte .depart-vera-annonce { font-size: 15px; color: var(--text-muted); }
 .depart-vera-qui { font-size: 13px; font-weight: 700; color: var(--accent-text); }
-.depart-defs { margin: 0 0 12px; display: grid; gap: 8px; text-align: left; }
-.depart-def { padding: 9px 14px; border-radius: 14px; background: var(--surface-2); }
-.depart-def dt { font-size: 15px; font-weight: 800; }
-.depart-def dd { margin: 2px 0 0; font-size: 14px; line-height: 1.4; }
 .depart-question { margin: 0; font-size: 16px; font-weight: 800; color: var(--accent-text); }
-.depart-mission-but { margin-top: 18px; font-size: 18px; text-align: center; }
 .depart-pied { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; }
 .depart-pied .couche-bouton { margin: 0; }
 .depart-carte .depart-pied .annonce-appel { margin: 0; }
 .depart-retour { padding: 12px 18px; font-size: 15px; background: var(--surface-2); color: var(--text); }
-.depart-points { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
-.depart-point { width: 8px; height: 8px; border-radius: 50%; background: var(--line-soft); }
-.depart-point.actif { background: var(--accent); }
 
 /* --- Les lignes compactes (le Brief) : un ticket par ligne, toute la liste d'un coup d'œil --- */
 
@@ -241,14 +172,8 @@
 
 @media (max-height: 820px) {
   .depart-vera-texte p { font-size: 17px; }
-  .depart-mission .depart-vera-texte { padding: 8px 12px; }
-  .depart-mission .depart-vera-texte p { font-size: 13.5px; line-height: 1.35; }
-  .depart-mission .depart-vera-qui, .depart-mvp figcaption { font-size: 12px; }
-  .depart-def { padding: 6px 12px; }
   .depart-carte { padding: 12px 22px 16px; }
   .depart-intro { font-size: 14px; margin-bottom: 10px; }
-  .depart-mission-but { margin-top: 10px; font-size: 16px; }
-  .depart-zone { padding: 7px 10px; }
   .depart-pied { margin-top: 10px; }
   .depart-carte .annonce-appel { padding: 10px 24px; font-size: 16px; }
 }
@@ -773,3 +698,135 @@
   .debrief-blocs, .debrief-cases { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .debrief-corps { animation: none; } }
+
+/* --- Le cycle 1 : l'écran se remplit petit à petit (GDD 0.80, js/jeu.js) --------------------------
+   Une zone encore cachée ne prend pas de place ; quand elle arrive, elle glisse à sa place. */
+
+.mode-jeu .zone, .mode-jeu .plateau-cadre { transition: grid-template-columns 0.6s ease, gap 0.6s ease; }
+.mode-jeu :is(.jeu-panneau, .tableau, .barre-jeu, .temps, .boucles-entete) { transition: opacity 0.5s ease 0.25s; }
+.mode-jeu.sans-tableau .ecran .zone { grid-template-columns: minmax(0, 1fr) 0px; gap: 0; }
+.mode-jeu.sans-action .ecran .zone .plateau-cadre { grid-template-columns: minmax(0, 1fr) 0px; }
+.sans-tableau .tableau, .sans-action .jeu-panneau { overflow: hidden; border: 0; opacity: 0; visibility: hidden; transition: none; }
+.sans-barre :is(.barre-jeu, .temps, .boucles-entete) { opacity: 0; visibility: hidden; transition: none; }
+.sans-resultats .tableau :is(.bloc-mvp, .bloc-live, .rangee, .bloc-note) { display: none; }
+
+/* La bulle d'une zone (js/visite.js) : la zone reste claire, cernée d'ambre ; le reste s'assombrit. */
+.visite { position: fixed; inset: 0; z-index: 46; }
+.visite-halo {
+  position: absolute; border-radius: 20px; pointer-events: none;
+  outline: 4px solid var(--sun); box-shadow: 0 0 34px 6px var(--halo-soleil), 0 0 0 200vmax rgba(13, 35, 41, 0.5);
+  animation: visite-halo 2s ease-in-out infinite;
+}
+@keyframes visite-halo { 50% { outline-color: color-mix(in srgb, var(--sun) 55%, transparent); } }
+.visite-halo .repere { position: absolute; top: -14px; left: -10px; width: 36px; height: 36px; font-size: 18px; box-shadow: var(--ombre); }
+.visite-bulle {
+  position: absolute; box-sizing: border-box; width: min(440px, calc(100vw - 32px)); padding: 20px 24px 22px; border-radius: 20px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 18px 46px rgba(13, 35, 41, 0.4);
+  animation: avis-entree 0.4s ease-out;
+}
+.visite-titre { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 23px; line-height: 1.15; }
+.visite-bulle p { margin: 0 0 9px; font-size: 16px; line-height: 1.42; font-weight: 500; }
+.visite-bulle p.visite-signe { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 12px; margin: 0 0 6px; }
+.visite-exemple { display: flex; justify-content: center; align-items: center; gap: 3px; min-height: 28px; border-radius: 9px; background: var(--surface-2); font-size: 14px; font-weight: 800; }
+.visite-exemple .jeu-compacte-case { width: 13px; height: 9px; }
+.visite-pied { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 18px; }
+.visite-pied .couche-bouton { margin: 0; white-space: nowrap; }
+
+/* --- L'entrée dans le jeu (GDD 0.79, js/intro.js) -----------------------------------------------
+   Quatre écrans sur la table à dessin du studio. Le fond est toujours sombre (data-theme posé sur le fond) ;
+   les papiers posés dessus sont clairs (data-theme="clair"). Les tailles suivent la hauteur de la fenêtre. */
+
+.intro-fond {
+  position: fixed; inset: 0; z-index: 48; overflow: hidden auto; display: flex;
+  background: var(--surface-2); color: var(--text); transition: opacity 0.4s;
+  --intro-titre: "Bricolage Grotesque", "Inter", "Segoe UI", sans-serif;
+}
+.intro-fond.sortie { opacity: 0; pointer-events: none; }
+.intro-decor { position: fixed; inset: 0; width: 100%; height: 100%; }
+.intro-page { position: relative; display: flex; flex-direction: column; box-sizing: border-box; margin: auto; padding: 5vh 24px 3.5vh; animation: intro-entree 0.5s ease-out; }
+@keyframes intro-entree { from { opacity: 0; transform: translateY(14px); } }
+.intro-fond button { font-family: "Inter", "Segoe UI", sans-serif; cursor: pointer; }
+.intro-fond button:focus-visible { outline: 3px solid var(--agent); outline-offset: 4px; }
+
+.intro-reglages { position: fixed; top: 16px; right: 18px; display: flex; gap: 8px; }
+.intro-reglage {
+  padding: 8px 14px; border: 0; border-radius: 999px; font-size: 13px; font-weight: 700;
+  color: var(--text); background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+.intro-reglage:hover { background: var(--bg); }
+.intro-suite {
+  padding: 0.75em 1.9em; border: 0; border-radius: 999px; font-size: clamp(17px, 2.5vh, 25px); font-weight: 800;
+  color: var(--ink); background: var(--sun); box-shadow: 0 6px 22px color-mix(in srgb, var(--bg) 45%, transparent);
+  animation: intro-appel 2.6s ease-in-out infinite;
+}
+.intro-fond .intro-suite { font-family: var(--intro-titre); }
+.intro-suite:hover { filter: brightness(1.08); }
+@keyframes intro-appel { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--sun) 18%, transparent), 0 6px 22px color-mix(in srgb, var(--bg) 45%, transparent); } }
+.intro-lien { padding: 10px 12px; border: 0; background: none; color: var(--text); font-size: 15px; font-weight: 600; }
+.intro-lien:hover { text-decoration: underline; text-underline-offset: 4px; }
+.intro-lien.invisible { visibility: hidden; }
+
+/* 1. L'écran-titre : à gauche de la feuille. */
+.intro-page.intro-titre { margin: auto 0; padding-left: 7vw; width: 50vw; align-items: flex-start; }
+.intro-presente { margin: 0 0 0.6em; font-size: clamp(13px, 1.9vh, 18px); font-weight: 700; color: var(--sun); }
+.intro-nom { display: flex; align-items: center; gap: 0.12em; margin: 0; font: 800 clamp(60px, 13vh, 150px)/0.95 var(--intro-titre); letter-spacing: -0.03em; }
+.intro-logo { display: block; width: 1.3em; height: 1.04em; overflow: visible; }
+.intro-accroche { margin: 0.8em 0 0; max-width: 19em; font-size: clamp(18px, 3.2vh, 32px); line-height: 1.3; font-weight: 700; text-wrap: balance; }
+.intro-atouts { display: flex; flex-wrap: wrap; gap: 8px; margin: 2.6vh 0 0; padding: 0; list-style: none; }
+.intro-atouts li { padding: 7px 14px; border-radius: 999px; font-size: clamp(13px, 1.9vh, 17px); font-weight: 700; background: color-mix(in srgb, var(--bg) 45%, transparent); }
+.intro-atouts li::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--sun); }
+.intro-atouts li.ia::before { background: var(--agent); }
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 4.6vh; }
+
+/* 2 à 4 : un titre, des papiers posés sur la table, et la suite. */
+.intro-vera, .intro-equipe, .intro-mission { align-items: center; width: min(1180px, 100%); text-align: center; }
+h2.intro-titre { margin: 0; font: 800 clamp(28px, 5.4vh, 56px)/1.08 var(--intro-titre); letter-spacing: -0.02em; text-wrap: balance; }
+.intro-sous { margin: 1vh 0 0; font-size: clamp(16px, 2.5vh, 22px); font-weight: 600; }
+.intro-pied { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; width: min(760px, 100%); margin-top: 4vh; }
+.intro-pied .intro-lien:first-child { justify-self: end; }
+.intro-pied .intro-lien:last-child { justify-self: start; }
+.intro-papier { background: var(--surface); color: var(--text); border-radius: 6px; box-shadow: 0 18px 42px rgba(3, 18, 20, 0.5), 0 2px 6px rgba(3, 18, 20, 0.35); }
+
+.intro-deux { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: center; margin-top: 4vh; }
+.intro-tablette { margin: 0; rotate: -1.6deg; }
+.intro-dalle { position: relative; width: min(100%, 78vh); margin: 0 auto; padding: 14px; box-sizing: border-box; border-radius: 22px; background: var(--bg); box-shadow: 0 22px 50px rgba(3, 18, 20, 0.6), inset 0 0 0 2px var(--line); }
+.intro-dalle canvas { display: block; width: 100%; border-radius: 10px; background: var(--ecran-fond); }
+.intro-dalle .logo-jeu { position: absolute; right: -18px; bottom: -20px; height: clamp(46px, 8vh, 74px); rotate: 3deg; filter: drop-shadow(0 6px 10px rgba(3, 18, 20, 0.5)); }
+.intro-tablette figcaption { margin-top: 16px; font-size: clamp(15px, 2.2vh, 20px); font-weight: 700; }
+.intro-lettre { position: relative; padding: clamp(20px, 4vh, 38px) 28px clamp(18px, 3vh, 28px); rotate: 1.4deg; text-align: left; }
+.intro-photo { display: block; width: clamp(72px, 13vh, 120px); height: clamp(72px, 13vh, 120px); object-fit: cover; border: 6px solid var(--surface); border-radius: 4px; background: var(--accent); box-shadow: 0 4px 12px rgba(3, 18, 20, 0.35); rotate: -4deg; }
+.intro-lettre blockquote { margin: 2vh 0 0; }
+.intro-lettre blockquote p { margin: 0 0 0.6em; font-size: clamp(16px, 2.6vh, 23px); line-height: 1.4; font-weight: 600; }
+.intro-lettre-entete { display: flex; align-items: center; gap: 20px; }
+.intro-lettre-entete .intro-photo { flex: none; }
+.intro-lettre-entete p { margin: 0; font-size: clamp(13px, 1.9vh, 16px); line-height: 1.35; font-weight: 600; color: var(--accent-text); }
+.intro-lettre-entete strong { display: block; font: 800 clamp(20px, 3.2vh, 28px)/1.2 var(--intro-titre); color: var(--text); }
+
+.intro-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 270px)); gap: clamp(16px, 2.6vw, 36px); justify-content: center; margin-top: 3.6vh; }
+.intro-badge { position: relative; padding: clamp(24px, 4vh, 34px) 18px clamp(14px, 2.4vh, 24px); border-radius: 16px; }
+.intro-badge:nth-child(1) { rotate: -2deg; } .intro-badge:nth-child(3) { rotate: 1.8deg; }
+/* La fente du badge, là où passe le cordon. */
+.intro-badge::before { content: ""; position: absolute; top: 11px; left: 50%; width: 46px; height: 8px; margin-left: -23px; border-radius: 999px; background: var(--ink); opacity: 0.75; }
+.intro-badge-portrait { display: block; width: clamp(84px, 17vh, 150px); height: clamp(84px, 17vh, 150px); margin: 0 auto; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
+.intro-badge h3 { margin: 1.6vh 0 0; font: 800 clamp(19px, 3vh, 26px)/1.1 var(--intro-titre); }
+.intro-badge p { margin: 0.5em 0 0; font-size: clamp(14px, 2vh, 17px); line-height: 1.35; font-weight: 500; text-wrap: balance; }
+.intro-badge .intro-badge-nom { margin-top: 0.2em; font-weight: 800; color: var(--accent-text); }
+.intro-agents { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 3vh 0 0; font-size: clamp(15px, 2.2vh, 19px); font-weight: 600; }
+.intro-agents img { width: 40px; height: 40px; }
+.intro-agents span { margin-left: 6px; }
+.intro-equipe .intro-pied { margin-top: 2.8vh; }
+
+.intro-mission-feuille { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 54px); align-items: center; width: min(900px, 100%); box-sizing: border-box; margin-top: 4vh; padding: clamp(20px, 4vh, 40px); rotate: -0.8deg; text-align: left; }
+.intro-mission-feuille figure { margin: 0; text-align: center; }
+.intro-mission-feuille img { display: block; width: auto; height: clamp(190px, 38vh, 380px); border-radius: 8px; background: var(--ink); }
+.intro-mission-feuille figcaption { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--accent-text); }
+.intro-mission-feuille h3 { margin: 0; font: 800 clamp(24px, 4.2vh, 40px)/1.12 var(--intro-titre); text-wrap: balance; }
+.intro-mission-feuille p { margin: 0.8em 0 0; font-size: clamp(16px, 2.5vh, 21px); line-height: 1.45; font-weight: 500; }
+.intro-mission-feuille .intro-duree { font-weight: 800; }
+
+@media (max-width: 800px) {
+  .intro-page.intro-titre { width: auto; padding: 24px; }
+  .intro-deux, .intro-mission-feuille { grid-template-columns: 1fr; }
+  .intro-mission-feuille img { margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .intro-page, .intro-suite { animation: none; } }

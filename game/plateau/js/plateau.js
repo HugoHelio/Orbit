@@ -251,7 +251,7 @@
 
   // La légende de l'effort : relie les tickets aux heures et aux tokens du tableau de bord.
   function dessinerLegende() {
-    const g = el("g", { class: "legende", transform: "translate(790,940)", "data-partie": "pioche-test" }, calques.liens);
+    const g = el("g", { class: "legende", transform: "translate(782,940)", "data-partie": "pioche-test" }, calques.liens);
     const fond = el("rect", { x: -16, y: -30, width: 500, height: 100, rx: 14, class: "legende-fond" }, g);
     el("text", { x: 0, y: -6, class: "legende-titre", texte: t("legende.titre") }, g);
     [["humain", "legende.humain"], ["agent", "legende.agent"], ["", "legende.afaire"]].forEach(([qui, cle], i) => {
@@ -260,7 +260,7 @@
       el("text", { x: 38, y: y, class: "legende-texte", texte: t(cle) }, g);
     });
     // Les petites cartes Qualité sous les efforts de PIX : ce qu'elles veulent dire.
-    const x2 = 268;
+    const x2 = 244;
     el("text", { x: x2, y: -6, class: "legende-titre", texte: t("legende.test.titre") }, g);
     ["cachee", "ok", "bug"].forEach((etat, i) => {
       const y = 18 + i * 21;
@@ -269,7 +269,7 @@
       el("text", { x: x2 + 24, y: y, class: "legende-texte", texte: t("legende.test." + etat) }, g);
     });
     // La carte Fun, sous chaque fonctionnalité finie (GDD 0.35).
-    const x3 = x2 + 190;
+    const x3 = x2 + 172;
     el("text", { x: x3, y: -6, class: "legende-titre", texte: t("legende.fun.titre") }, g);
     ["cachee", "fun", "pasfun"].forEach((etat, i) => {
       const y = 18 + i * 21;
