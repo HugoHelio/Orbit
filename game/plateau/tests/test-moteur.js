@@ -1036,6 +1036,33 @@ console.log("6 ter. La soirée du festival : le verdict et les prix, 300 parties
   console.log("  " + JSON.stringify(compte));
 }
 
+console.log("6 quater. Le débrief : les chiffres et le film, 300 parties");
+{
+  let deuxFaits = 0;
+  for (let g = 0; g < 300; g++) {
+    const e = equipeRaisonnable(Moteur.nouvellePartie(S, { graine: 90000 + g })), avant = JSON.stringify(e);
+    const d = Moteur.debrief(e), J = (a) => e.journal.filter((l) => l.a === a);
+    vrai(JSON.stringify(e) === avant, "le débrief ne change rien à la partie");
+    egal(d.film.length, e.historique.length, "une ligne par cycle");
+    d.film.forEach((l, i) => {
+      vrai(l.faits.length >= 1 && l.faits.length <= S.regles.debrief.faitsParCycle, "un ou deux faits par cycle");
+      if (l.faits.length > 1) deuxFaits++;
+      for (const f of l.faits) {
+        const h = e.historique[i];
+        if (f.cle !== "festival") for (const lg of ["fr", "en"]) vrai(S.textes[lg]["jeu.debrief.fait." + f.cle], `le fait ${f.cle} a son texte (${lg})`);
+        if (f.cle === "mvp") vrai(h.mvp && !e.historique.slice(0, i).some((x) => x.mvp) && f.gamers === h.gamers, "le MVP : le premier cycle où il est en ligne");
+        if (f.cle === "crash") vrai(J("publier").some((p) => p.c === l.cycle && p.bloquant && p.f === f.f), "un crash vraiment publié ce cycle-là");
+        if (f.cle === "progression") egal(f.n, Math.max(...e.historique.slice(1).map((x, k) => (e.historique[k].mvp || e.historique.slice(0, k).some((y) => y.mvp) ? x.gamers - e.historique[k].gamers : 0))), "la plus forte progression");
+      }
+    });
+    const c = d.chiffres;
+    vrai(Object.values(c).every((n) => Number.isFinite(n) && n >= 0), "des chiffres partout");
+    // Ce que les gamers ont trouvé, l'équipe ne l'avait pas vu : jamais plus que ce qui a été publié avec un problème.
+    vrai(c.problemesGamers <= J("publier").reduce((n, l) => n + l.bugs + (l.pasfun ? 1 : 0), 0), "les gamers ne trouvent que des problèmes publiés");
+  }
+  vrai(deuxFaits > 0, "certains cycles rappellent deux faits");
+}
+
 // 7. Chaque carte Feedback a son dessin : sans lui, la carte montrait un écran noir (retour du 12 déc. 2026).
 require(path.join(__dirname, "../js/schemas-feedback.js"));
 S.cartes.feedback.forEach((c) => vrai(window.SchemasFeedback.ids.includes(c.id), `la carte ${c.id} a son dessin`));

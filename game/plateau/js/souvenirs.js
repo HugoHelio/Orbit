@@ -257,6 +257,37 @@
     return e;
   }
 
+  // --- La page du débrief (GDD 0.78, A4 en largeur) : les chiffres, les deux moments et les réponses de l'équipe ---
+
+  async function pageDebrief(chiffres, reponses, noms) {
+    const L = 2339, H = 1654, M = 130, [e, c] = toile(L, H);
+    if (document.fonts) await document.fonts.ready;
+    c.fillStyle = CLAIR; c.fillRect(0, 0, L, H);
+    c.fillStyle = SARCELLE; c.fillRect(0, 0, L, 16);
+    logoOrbit(c, M + 62, 150, 1.85, NUIT);
+    ligne(c, t("jeu.debrief.page.titre"), M + 160, 170, { taille: 72, graisse: 800, titre: true, couleur: SARCELLE_TEXTE, max: 1300 });
+    c.font = `600 32px ${POLICE}`;
+    const jour = new Date().toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
+    ligne(c, jour, L - M - c.measureText(jour).width, 165, { taille: 32, couleur: GRIS });
+    const v = { live: chiffres.fonctionnalites };
+    for (const k in chiffres) v[k] = nombre(chiffres[k]);
+    ligne(c, t2("jeu.debrief.page.chiffres", v), M, 310, { taille: 48, graisse: 800, max: L - 2 * M });
+    ligne(c, t2("jeu.debrief.page.travail", v), M, 376, { taille: 34, couleur: GRIS, max: L - 2 * M });
+    // Quatre cases. Une case laissée vide reste sur la page : l'équipe peut la remplir à la main.
+    const l = (L - 2 * M - 50) / 2, h = 490;
+    ["meilleur", "difficile", "appris", "demain"].forEach((cle, k) => {
+      const x = M + (k % 2) * (l + 50), y = 440 + Math.floor(k / 2) * (h + 40);
+      c.fillStyle = BLANC; c.fillRect(x, y, l, h);
+      c.fillStyle = k < 2 ? AMBRE : SARCELLE; c.fillRect(x, y, l, 8);
+      ligne(c, t("jeu.debrief.question." + cle), x + 45, y + 78, { taille: 40, graisse: 800, max: l - 90 });
+      // Un mot sans fin est coupé, pour ne pas sortir de la case.
+      const texte = (reponses[cle] || "").replace(/\s+/g, " ").trim().replace(/\S{42}/g, "$& ");
+      if (texte) paragraphe(c, texte, x + 45, y + 150, { taille: 36, graisse: 500, max: l - 90 });
+    });
+    if (noms.length) ligne(c, t2("jeu.debrief.page.equipe", { noms: noms.join(", ") }), M, 1570, { taille: 34, graisse: 700, max: L - 2 * M });
+    return e;
+  }
+
   // --- Les fichiers --------------------------------------------------------------------------------
 
   // Un PDF d'une page A4 en largeur, avec l'image en plein cadre : la forme la plus simple du format.
@@ -297,9 +328,12 @@
   const pourFichier = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
   window.Souvenirs = {
-    init, dessins, affiche, diplome, pdf, poserVaisseau, poserAlien,
+    init, dessins, affiche, diplome, pageDebrief, pdf, poserVaisseau, poserAlien,
     async telechargerDiplome(etat, festival, role, nom) {
       telecharger(await pdf(await diplome(etat, festival, role, nom)), ["diplome-helioso-orbit", pourFichier(nom)].filter(Boolean).join("-") + ".pdf");
+    },
+    async telechargerDebrief(chiffres, reponses, noms) {
+      telecharger(await pdf(await pageDebrief(chiffres, reponses, noms)), "debrief-helioso-orbit.pdf");
     },
     async telechargerAffiche(etat, festival, noms) {
       const canvas = await affiche(etat, festival, noms);

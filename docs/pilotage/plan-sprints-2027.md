@@ -1,14 +1,14 @@
 # Plan de sprints, décembre 2026 – juin 2027
 
-*Document vivant : mis à jour à chaque fin de sprint. Version 12, 14 décembre 2026. Scénarios du jeu : voir `docs/offre/scenarios-business-game.md`. Design du jeu : `docs/jeu/gdd-orbit-studio.md`. Étape en cours : `docs/jeu/spec-jeu-n1.md` (le jeu numérique). Démo animée : `docs/jeu/spec-prototype-plateau.md`. Builds de SpacePlan : `docs/jeu/builds-spaceplan.md`.*
+*Document vivant : mis à jour à chaque fin de sprint. Version 13, 14 décembre 2026. Scénarios du jeu : voir `docs/offre/scenarios-business-game.md`. Design du jeu : `docs/jeu/gdd-orbit-studio.md`. Étape en cours : `docs/jeu/spec-jeu-n1.md` (le jeu numérique). Démo animée : `docs/jeu/spec-prototype-plateau.md`. Builds de SpacePlan : `docs/jeu/builds-spaceplan.md`.*
 
 ## Où on en est (pour reprendre une session, y compris avec Claude Code)
 
 - **Fait :** GDD jusqu'à la 0.71, cartes, règles sur une page, simulateur (étude v27) ; **la démo animée** (`game/plateau/index.html`, 69 moments) et **la démo courte** (`index.html?demo=courte`, environ 3 min) ; **le moteur de règles** et ses tests (19 097 vérifications) ; **le jeu, cycles 1 à 5** (`game/plateau/jeu.html`), avec une licence simulée à la fin du cycle 2 ; **la build jouable** de Star Squadron, qui suit les choix de l'équipe à chaque version (19 fonctionnalités sur 20).
 - **En cours : la revue complète des cycles 1 à 5 par l'utilisateur.** Les retours sont numérotés dans `docs/jeu/spec-jeu-n1.md` (section 5).
 - **Fait le 14 déc. :** la soirée du Nebulous Festival, la fin de la partie (GDD 0.77), avec un diplôme par joueur et l'affiche du jeu ; à valider en jouant.
-- **Ensuite :** le débrief (score, indicateurs de flux).
-- **Puis :** la partie test avec 2 ou 3 proches (étape 4), le vrai code de licence (étape 5), la mise en ligne sur orbit.helioso.com et la page de présentation (étape 6).
+- **Fait aussi le 14 déc. :** le débrief en trois écrans (GDD 0.78) et la fiche de l'animateur ; à valider en jouant.
+- **Ensuite :** la partie test avec 2 ou 3 proches (étape 4), le vrai code de licence (étape 5), la mise en ligne sur orbit.helioso.com et la page de présentation (étape 6).
 - **En parallèle :** montrer la démo à 3 ou 4 personnes.
 - **En avance sur le plan :** les cycles 3 à 5, prévus en S2, sont codés ; la build Alpha, prévue en S2, n'est plus nécessaire (la build commune joue déjà ses fonctionnalités).
 - **À surveiller :** les idées s'épuisent dès le cycle 4 ; la note touche souvent 5 sur 5 en fin de partie.
@@ -83,7 +83,7 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Sprint | Dates | Objectif | Production (≈ 12 h) | Prospection (≈ 6 h) |
 |---|---|---|---|---|
 | **S1** | 4 – 17 janv. | Chapitre gratuit testé | *(le moteur de règles et les cycles 1 à 4 sont codés en décembre)* **Première partie test** (cycles 1 et 2) avec 2 ou 3 proches, puis les retouches (étape 4 de la spécification du jeu) | Premier message à l'ancienne école et à l'IUT proche |
-| **S2** | 18 – 31 janv. | Jeu complet | *(les cycles 3 à 5 et la build jouable sont codés en décembre)* Le **débrief** (score, indicateurs de flux), le cadenas (vrai code de licence, étape 5) | Guide d'entretien ; 2 messages vers le réseau indirect |
+| **S2** | 18 – 31 janv. | Jeu complet | *(les cycles 3 à 5 et la build jouable sont codés en décembre)* *(le débrief est codé en décembre)* Le cadenas (vrai code de licence, étape 5) | Guide d'entretien ; 2 messages vers le réseau indirect |
 | **S3** | 1er – 14 févr. | En ligne | Partie test complète (cycles 1 à 5) ; **mise en ligne** sur orbit.helioso.com et page de présentation (étape 6) ; feuille de score gamifiée | 2 ou 3 rendez-vous découverte, démo en main |
 | **S4** | 15 – 28 févr. | Montrer | Corrections ; plusieurs équipes et leaderboard (N1) ; vidéo de démo de 2 min | 2 ou 3 rendez-vous de plus |
 | **S5** | 1er – 14 mars | Porte d'entrée | Kit D v0 : 3 activités pour les profs | 2 rendez-vous de plus ; repérer l'école la plus chaude |
@@ -108,7 +108,7 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Corriger le script de la boucle 2 de la démo (il ne suit plus les règles 0.19 et 0.20) | Début de l'étape 3 | Fait (27 nov.) |
 | Remettre les sections 5 à 11 du GDD au vocabulaire de la section 0 (PA, blocs, carte défaut, brief…) | Avant le moteur de règles | À faire |
 | Moteur de règles numérique, qui pilote les animations de la démo | Décembre → S1, si la démo convainc | Fait (6 déc.) : `game/plateau/js/moteur.js`, 10 586 vérifications au 13 déc. |
-| **Jeu N1** (`docs/jeu/spec-jeu-n1.md`) : écran du jeu, cycles 1 et 2, puis 3 à 5 | Décembre → S2 | Cycles 1 à 5 codés (13 déc.), en cours de revue ; restent le débrief et le vrai code de licence |
+| **Jeu N1** (`docs/jeu/spec-jeu-n1.md`) : écran du jeu, cycles 1 et 2, puis 3 à 5 | Décembre → S2 | Cycles 1 à 5 codés (13 déc.), en cours de revue ; débrief codé (14 déc.) ; reste le vrai code de licence |
 | ~~Mini-test papier~~ | — | Abandonné (29 nov.) |
 | Builds Mise à jour et MVP + README + page de lancement | S2 | Builds MVP et Mise à jour faites (5 déc.), jouables dans la démo et dans le jeu ; reste la page de lancement |
 | ~~Build Alpha à interrupteurs~~ | — | Remplacée : la build commune (`star-squadron.js`) joue 19 fonctionnalités sur 20, avec un interrupteur On / Off pour chacune |

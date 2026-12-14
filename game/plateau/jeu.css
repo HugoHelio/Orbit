@@ -717,3 +717,59 @@
 @media (prefers-reduced-motion: reduce) {
   .festival-fond *, .festival-ouvert .anneau.festival .anneau-rond { animation: none !important; }
 }
+
+/* --- Le débrief (GDD 0.78, js/debrief.js) : trois écrans, dans le thème de l'équipe ------------------- */
+
+.debrief-fond { position: fixed; left: 0; right: 0; bottom: 0; top: 70px; z-index: 45; overflow: hidden auto; display: flex; background: var(--bg); color: var(--text); }
+.debrief-corps { margin: auto; padding: 18px 24px 22px; width: min(1000px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; animation: avis-entree 0.35s ease-out; }
+.debrief-titre { font-size: clamp(26px, 4.6vh, 40px); margin: 10px 0 18px; outline: none; }
+.debrief-aide { margin: 0 0 14px; font-size: 16px; font-weight: 600; color: var(--text-muted); }
+.debrief-pied { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: center; margin-top: 24px; }
+.debrief-pied .couche-bouton { margin: 0; }
+
+/* 1. Les chiffres. */
+.debrief-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; }
+.debrief-chiffre { display: flex; flex-direction: column; gap: 4px; padding: 22px 10px; border-radius: 18px; background: var(--surface); box-shadow: var(--ombre); }
+.debrief-chiffre strong { font-size: 40px; font-weight: 900; line-height: 1; color: var(--accent-text); }
+.debrief-chiffre span { font-size: 15px; font-weight: 700; color: var(--text-muted); }
+.debrief-blocs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; margin-top: 14px; }
+.debrief-bloc { padding: 18px 20px; border-radius: 18px; background: var(--surface); box-shadow: var(--ombre); text-align: left; }
+.debrief-bloc h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+.debrief-bloc p { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.debrief-bloc p strong { flex: none; min-width: 34px; font-size: 26px; font-weight: 900; line-height: 1.1; }
+
+/* 2. Le film de la partie, et les cases à remplir. */
+.debrief-film { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; width: 100%; text-align: left; }
+.debrief-film li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 14px; background: var(--surface); }
+.debrief-film li > strong { flex: none; width: 68px; font-weight: 800; }
+.debrief-fait { padding: 7px 14px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font: 600 15px "Inter", "Segoe UI", sans-serif; cursor: pointer; }
+.debrief-fait:hover { border-color: var(--accent); }
+.debrief-fait[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--sur-accent); }
+.debrief-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; margin-top: 18px; }
+.debrief-question { display: grid; gap: 8px; text-align: left; }
+.debrief-question-texte { font-size: 17px; font-weight: 800; }
+.debrief-question textarea { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: 600 16px/1.4 "Inter", "Segoe UI", sans-serif; resize: none; }
+.debrief-question textarea::placeholder { color: var(--text-muted); }
+.debrief-question textarea:focus-visible, .debrief-question.cible textarea { outline: none; border-color: var(--accent); }
+
+/* 3. Et demain ? */
+.debrief-demain { margin: 0 0 18px; }
+.debrief-demain .debrief-question-texte { font-size: 19px; }
+.debrief-demain textarea { height: 150px; font-size: 18px; }
+
+@media (max-height: 760px) {
+  .debrief-corps { padding-top: 10px; padding-bottom: 12px; }
+  .debrief-titre { margin: 6px 0 10px; }
+  .debrief-aide { margin-bottom: 10px; }
+  .debrief-film { gap: 5px; }
+  .debrief-film li { padding: 4px 12px; }
+  .debrief-fait { padding: 5px 12px; font-size: 14px; }
+  .debrief-cases { margin-top: 12px; }
+  .debrief-demain { margin: 0 0 14px; }
+  .debrief-pied { margin-top: 16px; }
+}
+@media (max-width: 800px) {
+  .debrief-chiffres { grid-template-columns: 1fr 1fr; }
+  .debrief-blocs, .debrief-cases { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .debrief-corps { animation: none; } }

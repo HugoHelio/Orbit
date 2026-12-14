@@ -1002,6 +1002,8 @@
     const crashsDuCycle = [];  // … et celles dont un bug est bloquant
     for (const id of ids) {
       const t = etat.tickets[id];
+      // Les problèmes que l'équipe n'avait pas vus : ce sont les gamers qui les trouvent (GDD 0.78, le débrief).
+      const surprises = t.efforts.concat(t.fun || []).filter((e) => e.carte && !e.connue && resultat(e.carte) !== "ok" && resultat(e.carte) !== "fun").length;
       // Les cartes encore cachées se retournent devant les gamers.
       t.efforts.forEach((e, i) => {
         if (e.carte && !e.connue) {
@@ -1062,7 +1064,7 @@
       publies.push(id);
       effets.push({ type: "publier", ticket: id, f: t.f, bloquant: bloquant, pasfun: pasfun, peaufine: !!t.peaufine, visuel: t.visuel || null, retouche: !!t.retouche });
       noter(etat, "publier", { ticket: id, f: t.f, bugs: bugs.length, bloquant: bloquant, pasfun: pasfun,
-                              delai: etat.cycle - t.entree, boucles: t.boucles, feedbacks: livres.length });
+                              delai: etat.cycle - t.entree, boucles: t.boucles, feedbacks: livres.length, surprises: surprises });
       // GDD 0.37 : un crash (bug bloquant), toute la communauté le voit : un ticket correctif part aussitôt.
       // Un bug mineur ou un Pas fun attend qu'une carte Feedback le signale (« tous » : l'ancienne règle 0.36).
       const aSignaler = fo.live.bloquant || (R.correctifAuto === "tous" && fo.live.pasfun);
@@ -1294,6 +1296,50 @@
     return { resultat: resultat, prix: prix.length ? prix : [P.prixDeRepli], mesures: mesures };
   }
 
+  // ------------------------------------------------------------------ le débrief (GDD 0.78)
+
+  // Ce que la partie a été, d'après son journal : des chiffres, puis un film d'une ligne par cycle.
+  // Le jeu ne choisit pas les « moments » de l'équipe : il rappelle des faits (deux au plus par cycle), elle choisit.
+  // Rien n'est gardé dans l'état.
+  function debrief(etat) {
+    const P = R.debrief, H = etat.historique;
+    const J = (nom) => etat.journal.filter((l) => l.a === nom);
+    const probleme = (r) => r !== "ok" && r !== "fun";
+    const publies = J("publier");
+    const chiffres = {
+      gamers: etat.gamers, note: etat.note, score: etat.score,
+      fonctionnalites: Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live").length,
+      codeEquipe: J("coder").length, codePix: J("pix").length,
+      problemesEquipe: J("scanner").concat(J("codeReview")).filter((l) => probleme(l.resultat)).length
+        + J("testVersion").reduce((n, l) => n + l.resultats.filter((r) => probleme(r.resultat)).length, 0),
+      // Une partie commencée avant la 0.78 n'a pas « surprises » : on compte ses problèmes publiés.
+      problemesGamers: publies.reduce((n, l) => n + (l.surprises !== undefined ? l.surprises : l.bugs + (l.pasfun ? 1 : 0)), 0),
+      demandes: publies.reduce((n, l) => n + (l.feedbacks || 0), 0)
+    };
+    const ecart = (i) => (i ? H[i].gamers - H[i - 1].gamers : 0);      // au premier cycle, pas d'avant
+    const iMvp = H.findIndex((h) => h.mvp);
+    let mieux = -1;
+    H.forEach((h, i) => { if (iMvp >= 0 && i > iMvp && ecart(i) > 0 && (mieux < 0 || ecart(i) > ecart(mieux))) mieux = i; });
+    const film = H.map((h, i) => {
+      const duCycle = publies.filter((l) => l.c === h.cycle), crashs = duCycle.filter((l) => l.bloquant);
+      const demo = J("demoVera").find((l) => l.c === h.cycle);
+      const neuves = duCycle.filter((l) => l.ticket === l.f).length;
+      const faits = [
+        i === iMvp && { cle: "mvp", gamers: h.gamers },
+        crashs.length === 1 && { cle: "crash", f: crashs[0].f },
+        crashs.length > 1 && { cle: "crashs", n: crashs.length },
+        demo && { cle: "demo." + demo.resultat },
+        h.cycle === R.cycles && { cle: "festival", resultat: festival(etat).resultat },
+        ecart(i) < 0 && { cle: "perte", n: -ecart(i) },
+        i === mieux && { cle: "progression", n: ecart(i) }
+      ].filter(Boolean).slice(0, P.faitsParCycle);
+      // Rien de spécial : la ligne dit simplement ce que l'équipe a publié.
+      if (!faits.length) faits.push({ cle: !neuves ? "rien" : neuves > 1 ? "publie" : "publie.un", n: neuves, gamers: h.gamers });
+      return { cycle: h.cycle, faits: faits };
+    });
+    return { chiffres: chiffres, film: film };
+  }
+
   // ------------------------------------------------------------------ l'interface du moteur
 
   function raison(etat, nom, args) {
@@ -1326,6 +1372,7 @@
     mvp: (etat) => mvp(etat),
     contenuDemo: (etat) => contenuDemo(etat),
     festival: (etat) => festival(etat),
+    debrief: (etat) => debrief(etat),
     jouable: (etat, id) => jouable(etat, id),
     heuresDuCycle: (cycle) => heuresDuCycle(cycle),
     gamersSiPublie: (etat) => calculerGamers(etat),

@@ -4,12 +4,13 @@
 
 | | |
 |---|---|
-| **Version** | 0.77 — 14 décembre 2026 |
+| **Version** | 0.78 — 14 décembre 2026 |
 | **Statut** | Règles validées par simulation ; démo animée du plateau en cours d'itération (`game/plateau/`) ; **le jeu numérique (N1) est commencé** (`docs/jeu/spec-jeu-n1.md`). Le kit papier est abandonné (29 nov. 2026) |
 | **Plateau de travail** | Whiteboard « Helioso Orbit — plateau de l'orbite d'itération » : https://claude.ai/artifact/6uS1vcS3rbC3wgpG6S7YHn (sauvegarde : `docs/whiteboard/plateau-orbite.json`) |
 | **Documents liés** | `docs/jeu/regles-une-page.md` (les règles pour les joueurs), `docs/jeu/simulation-equilibrage.md` (la simulation), `docs/jeu/cartes-orbit-studio.md` (toutes les cartes), `docs/jeu/direction-artistique.md` (palette, thèmes, typographie), `docs/jeu/reprise-spaceplan.md` (ce qu'on reprend de SpacePlan), `docs/jeu/builds-spaceplan.md` (les builds jouables de SpacePlan, fonctionnalité par fonctionnalité), `docs/offre/scenarios-business-game.md` (les autres scénarios), `docs/pilotage/plan-sprints-2027.md` (le calendrier) |
 
 **Journal des versions**
+- **0.78** — **Le débrief : trois écrans simples, 15 minutes au lieu de 30.** Après la soirée, chaque équipe fait son débrief sur son écran, puis l'animateur réunit la classe : (1) **votre partie en chiffres** (il remplace le bilan de fin) ; (2) **vos deux moments**, le meilleur et le plus difficile : le jeu rappelle ce qui s'est passé, un ou deux faits par cycle, et **c'est l'équipe qui choisit** ; (3) **et demain ?**, ce qu'on a appris et le prochain projet avec l'IA. Une page (PDF) à emporter. Les trois leçons ne s'affichent pas : elles sont dans la fiche de l'animateur (`docs/jeu/fiche-animateur-debrief.md`). **Abandonnés, par simplicité** : les indicateurs de flux, l'XP et le niveau du studio, les 4 réponses au risque, le débat sur l'art et l'IA. Les 15 minutes gagnées sont une marge dans la séance.
 - **0.77** — **La soirée du Nebulous Festival : une fin à vivre, avant le bilan.** Après la Beta, la partie s'arrêtait sur un tableau de chiffres, et le rond du festival (★) restait éteint. Maintenant, l'étoile s'allume et l'équipe vit la soirée en quatre écrans (2 à 3 minutes) : (1) **le public joue à leur Beta** ; la streameuse commente en direct ce qu'elle y voit (leurs visuels, leurs finitions, un bug resté en ligne) ; (2) **la lettre de Vera**, que l'équipe ouvre elle-même, avec le verdict du jury ; (3) **un ou deux prix**, tirés de leur partie ; (4) **les souvenirs** : **un diplôme par joueur en PDF** (une attestation de participation) et **l'affiche de leur Star Squadron**. Règles et seuils : « Les fins possibles », section 4. En classe, l'animateur remet le **Grand Prix** au studio en tête du leaderboard.
 - **0.76** — **PIX garde un effort de secours, et la grille jusqu'aux bords devient un correctif.** (1) **Au Test, PIX peut corriger un seul bug par cycle**, en plus de ses 3 (ou 4) efforts, pour 1 token, et **seulement dans son propre code** : il en a déjà le prompt. Un bug codé par Sam ou Max se corrige par son responsable (1 heure) ; un Pas fun, toujours par le responsable. L'écran le dit trois fois, brièvement : une pastille au Test (« PIX : 1 correction possible », puis « PIX : correction utilisée »), la fiche du bug trouvé (« PIX peut corriger son code (1 token, une seule fois par cycle), ou Sam (1 heure) »), et le bouton PIX, absent sur le code d'un développeur, grisé quand sa correction est prise. Un ticket correctif confié à PIX au Planning reste un effort normal, avec son prompt. (2) **F11 « Grille jusqu'aux bords » n'est plus une fonctionnalité** : pour un joueur, c'est un défaut, pas une nouveauté. La carte FB05 devient un bug de F09 : triée, elle crée un ticket correctif d'1 effort, comme FB03 pour le tir continu ; publié, la grille de la build va jusqu'aux bords. Il reste **20 fonctionnalités**, dont 9 idées de gamers ; la place de F11 est libre pour une nouvelle idée. (3) **La démo de Vera demande 11 fonctionnalités** au lieu de 12 : il y en a une de moins à publier, et la moins chère. Étude v31 : la démo n'est pas plus dure qu'avant ; les scores baissent de 3 à 10 %, surtout à cause des 75 gamers de F11. (4) À côté de la carte E3, l'écran donne le point de départ de l'équipe (« Aujourd'hui, vous avez 9 fonctionnalités en ligne sans crash. Il vous reste ce cycle pour arriver à 11. ») et non plus une phrase qui se lisait comme un résultat. *La démo animée suit la règle : Nora écrit le prompt de F17, et Sam corrige lui-même le plantage de F18.*
 - **0.75** — **ARTY, version 2 : un prompt, un premier jet, et une vraie décision.** Dans la 0.73, toutes les équipes prenaient les visuels d'ARTY sans hésiter, et les séries « hors style » n'étaient que de la malchance. Maintenant : (1) un visuel demande un **prompt**, comme PIX (1 heure du chef de projet ou du designer : le style voulu). (2) Au Build, ARTY montre son **premier jet** ; l'équipe choisit une des 3 palettes, **gratuitement et sans effet sur le score**. (3) Puis elle décide : **garder le premier jet** (+50 gamers, rien de plus à payer) ou **le faire retoucher par Sam** (2 heures et 1 token de plus, +100 gamers). **La version jouée montre la différence** (reflets, ombres, cockpit brillant, réacteurs allumés). Supprimés : le « hors style », la série à refaire, l'heure de Sam pour choisir. La leçon : l'IA donne vite un résultat correct ; la direction et la retouche le rendent abouti. Le jeu n'oppose pas l'IA et le fait main. Étude v30 : retoucher un visuel rapporte à peu près autant que garder le premier jet (−5 à +3 %), donc c'est un vrai choix.
@@ -143,7 +144,7 @@ Ce sont les **3 leçons annoncées dans la démo**, qui s'adresse d'abord aux en
 6. **Le nécessaire avant le séduisant.** Tant que le jeu n'est pas jouable, il n'a pas de gamers : les fonctionnalités qui rapportent le plus ne servent à rien sans les essentielles.
 7. **Gérer un risque, c'est choisir sa réponse.** Face à un risque, on peut l'**éviter** (ne pas lancer une fonctionnalité risquée ce cycle-ci), le **réduire** (la faire produire par un humain, qui fait moins de bugs, ou écrire un brief détaillé), le **détecter** avant qu'il ne frappe (SCAN, code review, test de la version) ou l'**accepter** en connaissance de cause (publier sans vérifier, garder des tokens en réserve). La simulation le montre : la malchance coûte 37 % du score à une équipe qui ne vérifie rien, moins de 6 % à une équipe qui gère ses risques.
 
-**Comment la gestion des risques est rendue visible :** à chaque cycle, l'équipe écrit sur sa feuille de score **son risque du cycle et sa parade** (30 secondes), puis note s'il est arrivé. Au débrief, elle classe ses propres décisions dans les 4 réponses au risque (feuille de débrief du livret).
+*Le « risque du cycle » et le classement dans les 4 réponses au risque, prévus pour le kit papier, sont abandonnés (GDD 0.78) : la gestion des risques se joue dans les décisions, le jeu ne demande rien à remplir.*
 
 ### Les piliers de design
 
@@ -242,7 +243,7 @@ Les personnages ont un portrait en pixel art (fichiers dans `assets/personnages/
 | | 3 | « PIX a été mis à jour. Plus vite, ce n'est pas forcément mieux. » | PIX passe à 4 efforts : qui vérifie ? (ARTY n'arrive qu'au cycle 5, GDD 0.73) |
 | | 4 | « Votre jeu passe en Alpha : l'essentiel du contenu doit être là. Mes investisseurs veulent voir au moins 11 fonctionnalités. Un petit bug, ça passe ; un crash, non ! » | L'Alpha : 11 fonctionnalités sans crash ; réparer, ou ajouter du contenu |
 | **3. Le Nebulous Festival** | 5 | « C'est le Nebulous Festival ! Le public va jouer à votre Beta. » | La Beta : ajouter ou finir le jeu (GDD 0.74) |
-| **4. Le post-mortem** | — | Vera annonce le studio retenu | Le débrief |
+| **4. Le débrief** | — | — | Les chiffres, les deux moments de l'équipe, et demain (section 11) |
 
 ### Les fins possibles : la soirée du Nebulous Festival (GDD 0.77)
 
@@ -259,7 +260,7 @@ La bourse n'a jamais de montant. Plusieurs équipes peuvent être sélectionnée
 
 **Les prix :** un ou deux par équipe, les premiers mérités dans cet ordre : l'écoute (8 cartes Feedback livrées), la direction artistique (les deux visuels d'ARTY en ligne), le jeu généreux (13 fonctionnalités en ligne), zéro bug (aucun bug en ligne), le chef d'orchestre (8 efforts de PIX, 5 tests de SCAN, aucun crash publié), le premier jouable (MVP au cycle 1). Si aucun n'est mérité : la persévérance. Les seuils sont dans `regles.festival` du scénario.
 
-**Les souvenirs :** un diplôme par joueur (nom, rôle, résultat, prix, date), en PDF A4, qui se présente comme une **attestation de participation, pas une certification** ; et l'affiche du jeu, avec les vaisseaux et les aliens de l'équipe et les noms au générique. Tout est fabriqué sur l'ordinateur, sans Internet ; **les noms ne sont ni sauvegardés ni envoyés**. On y revient depuis le bilan (« Diplômes et affiche »), par exemple après le débrief.
+**Les souvenirs :** un diplôme par joueur (nom, rôle, résultat, prix, date), en PDF A4, qui se présente comme une **attestation de participation, pas une certification** ; et l'affiche du jeu, avec les vaisseaux et les aliens de l'équipe et les noms au générique. Tout est fabriqué sur l'ordinateur, sans Internet ; **les noms ne sont ni sauvegardés ni envoyés**. On y revient depuis le dernier écran du débrief (« Diplômes et affiche »).
 
 ### La langue des textes
 
@@ -405,26 +406,9 @@ Toutes les équipes jouent le même scénario en parallèle, **sans interaction 
 | **Pénalité : faille de sécurité publiée** | −150 |
 | **Pénalité : dette technique non traitée à la fin** | −20 par carte |
 
-### La feuille de score du jeu numérique (idée, à concevoir au N1)
+### La feuille de score et les indicateurs de flux *(abandonnés, GDD 0.78)*
 
-Sur papier, la feuille de score reste simple. **Dans le jeu numérique, elle doit devenir un vrai moment de jeu**, moderne et gamifié :
-- un **score global** bien visible, avec son évolution cycle par cycle ;
-- de l'**XP** gagnée par les bonnes pratiques (un brief détaillé, une relecture, un feedback trié, une release sans défaut), qui fait monter le **niveau du studio** ;
-- des **badges** liés aux leçons du jeu (par exemple « Premier jouable au cycle 1 », « Zéro bug au Nebulous Festival », « Inbox zéro » pour le feedback), en lien avec les badges et l'arbre de compétences de SpacePlan ;
-- au débrief, un récapitulatif par équipe qui sert de support à la discussion.
-
-### Les indicateurs de flux du débrief *(GDD 0.29)*
-
-Le score dit **combien** l'équipe a gagné ; les indicateurs de flux disent **comment le travail a circulé**. Ce sont les indicateurs qu'une entreprise suit pour savoir si l'IA l'aide vraiment à livrer (idée confirmée par un livre blanc sur l'IA dans le développement logiciel). Le jeu numérique les calcule à partir du **journal de partie**, sans rien demander aux joueurs, et les montre au débrief, cycle par cycle :
-
-| Indicateur | Ce qu'on compte dans le jeu | Ce qu'il fait voir |
-|---|---|---|
-| **Délai de l'idée à la publication** | Le nombre de cycles entre l'entrée d'un ticket au Backlog et sa publication (moyenne par équipe) | Le travail qui attend : dans les files, au Backlog, au Test |
-| **Allers-retours** | Les petites boucles (retour au Build) et les grandes boucles (tickets correctifs) | Le coût des specs floues et du travail non vérifié |
-| **Corrections après vérification** | Les défauts trouvés par SCAN, la code review ou le test de la version, et ceux trouvés trop tard, par les gamers | Où la vérification a été faite, et où elle a manqué |
-| **Taille des releases** | Le nombre de fonctionnalités publiées à chaque release | Livrer petit et souvent, ou gros et tard (leçon 4) |
-
-À concevoir avec le moteur de règles (N1). Le simulateur pourra les calculer aussi, pour vérifier qu'ils séparent bien les stratégies.
+Le score et son évolution se lisent dans le dashboard, les récompenses sont les prix du Nebulous Festival (GDD 0.77), et le débrief montre quelques chiffres simples (section 11). L'XP, le niveau du studio et les quatre indicateurs de flux de la 0.29 (délai, allers-retours, corrections, taille des releases) sont abandonnés : trop abstraits pour les joueurs, et le jeu est déjà long.
 
 **Point de vigilance (à surveiller pendant les tests) :** une équipe ne doit pas pouvoir gagner en déléguant tout aux agents sans rien relire, ni en ignorant le feedback. Le barème doit rendre ces stratégies perdantes. Le leaderboard reste à affiner après les premières parties.
 
@@ -458,16 +442,25 @@ Le score dit **combien** l'équipe a gagné ; les indicateurs de flux disent **c
 | **1:45 – 2:05** | **Cycle 4, l'Alpha devant les investisseurs** (20 min) | Vera essaie le jeu : chaque bug en ligne revient en ticket correctif. Ses investisseurs veulent 11 fonctionnalités sans crash. Dernier cycle prévu pour ajouter du contenu |
 | **2:05 – 2:25** | **Acte 3 : cycle 5, la Beta au Nebulous Festival** (20 min) | Ajouter, ou finir le jeu ? Une streameuse célèbre joue en direct : chaque bug publié coûte 1 de note |
 | **2:25 – 2:30** | **La soirée du Nebulous Festival** | Chaque équipe vit sa soirée à l'écran (verdict du jury, prix, diplômes, affiche), puis l'animateur annonce le Grand Prix : le studio en tête du leaderboard |
-| **2:30 – 3:00** | **Acte 4 : post-mortem** (30 min) | Le débrief |
+| **2:30 – 2:45** | **Acte 4 : le débrief** (15 min) | Trois écrans par équipe, puis un tour de classe |
+| **2:45 – 3:00** | **Marge** (15 min) | Le premier cycle déborde facilement |
 
 **Le rythme est voulu :** 25 minutes au cycle 1, où l'on apprend les règles, puis 20 minutes à chaque cycle, pendant que les événements se durcissent et que le feedback s'accumule.
 
-### Le débrief en 4 temps (30 min)
+### Le débrief : trois écrans, 15 minutes *(GDD 0.78)*
 
-1. **Ressenti (5 min) :** « En un mot, comment vous êtes-vous senti au cycle 4 ? »
-2. **Ce qui s'est passé (10 min) :** on regarde les plateaux, le leaderboard et les **indicateurs de flux** (section 9). Quelle file d'attente a le plus grossi ? En principe, Feedback → Backlog, puis Build → Test.
-3. **Les leçons (10 min) :** les équipes formulent les leçons à partir de leurs propres décisions, et classent leurs décisions dans les **4 réponses au risque** (éviter, réduire, détecter, accepter). On relit les « risques du cycle » : lesquels étaient vus venir ?
-4. **Transfert au réel (5 min) :** « Dans votre prochain projet, quelle règle allez-vous appliquer ? »
+Il s'ouvre après la soirée du festival. **Chaque équipe le fait sur son écran, à son rythme ; l'animateur réunit ensuite la classe.** Il marche aussi sans animateur.
+
+| Écran | Ce que l'équipe voit | Ce qu'elle fait |
+|---|---|---|
+| **1. Votre partie en chiffres** (3 min) | Gamers, note, score, fonctionnalités live ; les efforts codés par elle et par PIX ; les problèmes trouvés par elle et par les gamers ; les demandes des gamers satisfaites | Elle regarde, et peut jouer à sa version |
+| **2. Vos deux moments** (5 min) | Le film de la partie : un ou deux faits par cycle | Elle choisit son meilleur moment et le plus difficile, en cliquant sur un fait ou en écrivant autre chose |
+| **3. Et demain ?** (7 min) | Deux questions : « Ce qu'on a appris » et « Dans notre prochain projet avec l'IA, on va… » | Elle répond en une phrase, puis partage avec la classe |
+
+- **Le jeu ne désigne jamais « le » meilleur moment** : il pourrait se tromper (il ne connaît ni les disputes, ni les fous rires). Il rappelle seulement des faits vrais, tirés du journal de partie, dans cet ordre, deux au plus par cycle : le MVP en ligne, un crash publié, le résultat de la démo de Vera, celui du festival, une perte de gamers, la plus forte progression. S'il n'y a rien de spécial, la ligne dit ce que l'équipe a publié.
+- **« Trouvé par les gamers »** : un problème encore caché au moment de la Release. Un problème connu et publié quand même compte pour l'équipe.
+- **Rien n'est obligatoire** : une équipe qui préfère parler continue sans écrire. Les réponses restent sur l'ordinateur ; une page (PDF) à emporter réunit les chiffres, les deux moments, les deux réponses, et les noms des joueurs s'ils viennent de les écrire pour leurs diplômes.
+- **Les trois leçons (specs, code, review) ne sont pas affichées** : les joueurs les formulent, l'animateur les a dans sa fiche (`docs/jeu/fiche-animateur-debrief.md`).
 
 ---
 
@@ -479,7 +472,7 @@ Le score dit **combien** l'équipe a gagné ; les indicateurs de flux disent **c
 |---|---|
 | **Les équipes avancent au même rythme** | Tour par tour **piloté par l'animateur** : c'est lui qui fait passer tout le monde à la phase suivante. Pas d'action en temps réel. |
 | **Le leaderboard doit être juste** | Les tirages et le calcul du score sont faits **à un seul endroit** (serveur ou écran de l'animateur). |
-| **Le débrief a besoin de l'historique** | Chaque décision est enregistrée dans un **journal de partie**, qui sert aussi à calculer les **indicateurs de flux** (section 9) : entrée au Backlog et publication de chaque ticket, boucles, défauts trouvés et par qui. |
+| **Le débrief a besoin de l'historique** | Chaque décision est enregistrée dans un **journal de partie** : le débrief en tire les chiffres et le film de la partie (section 11). |
 | **Jouable hors ligne (obligatoire)** | Voir ci-dessous. |
 | **Pas de données personnelles** | Des noms de studios, pas de comptes étudiants. |
 | **L'animateur voit tout** | Un écran animateur projeté : phase, chrono, événements, leaderboard, état de chaque équipe. |
@@ -678,9 +671,10 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 | 13 déc. 2026 | **GDD 0.72 : de vrais visuels au polish, ARTY au cycle 5 avec 4 tokens de plus** (demande de l'utilisateur : jusqu'à l'Alpha, les dessins sont des placeholders). Simulé avant de décider, deux tickets visuels à +50 gamers : Sam dessine seul (−1 à +4 %, il ne peaufine presque plus rien), un 4e développeur artiste (+11 à +13 %, toujours réussi : pas un choix), un freelance (+3 à +10 %, mais une monnaie à inventer), ARTY sans token en plus (0 à +7 %, l'équipe experte est à sec), **ARTY avec 4 tokens (+5 à +8 %)**. Les noms **Impériaux** et **Golgoths** sont gardés : l'utilisateur a dessiné ces aliens, en clin d'œil à Star Wars et à Goldorak |
 | 13 déc. 2026 | **GDD 0.73 : F21 et ARTY codés** (demande de l'utilisateur). Précisions prises en codant, à valider : les 3 propositions sont les mêmes dessins en 3 jeux de couleurs (on ne montre que les modèles des builds de SpacePlan) ; un ticket visuel va directement au Build, sans specs ni prompt ; ARTY dessine avant PIX, pour que ses tokens comptés au Planning soient là ; une série hors style ne se choisit pas, et sans token le visuel est perdu ; sans F01 ou F21, ARTY habille quand même le vaisseau de départ et l'alien classique. Simulé (étude v28) : F21 seule 0 à +3 %, avec ARTY +6 à +9 % si l'équipe peaufine, +9 à +16 % si elle ne fait qu'ajouter ; classement inchangé. |
 | 13 déc. 2026 | **GDD 0.74 : deux finitions pour la streameuse à la place de « Peaufiner »** (idée de l'utilisateur : elle parle de sensations de tir et de puissance du vaisseau, et les améliorations sont des idées de l'équipe). Écarté : des cartes Finition sur des fonctionnalités que l'équipe n'a pas toujours, et une équipe rivale à copier. Précisions prises en codant, à valider : +50 gamers par finition, +0,5 de note pour les deux ; un correctif en route sur F06 ou F07 n'empêche pas la finition ; réparer un problème en ligne devient une action à part. |
-| 13 déc. 2026 | **GDD 0.75 : ARTY version 2** (décidé par l'utilisateur : un prompt obligatoire, les couleurs en simple personnalisation, deux niveaux de qualité, et ne pas laisser entendre que l'art fait main vaut toujours mieux que l'IA ; l'option « Sam dessine tout » est abandonnée). Précisions prises en codant, à valider : le prompt d'ARTY est toujours simple (1 heure) ; sans prompt, ARTY ne dessine pas et ne coûte rien ; le premier jet et la version retouchée se voient côte à côte avant de décider ; au Build, l'équipe regarde le premier jet avant de passer au Test. Simulé (étude v30) : retoucher les deux visuels coûte trop d'heures à Sam (−3 à −9 %), en retoucher un seul vaut le premier jet (−5 à +3 %) || 14 déc. 2026 | **GDD 0.76 : l'effort de secours de PIX, et F11 devient un correctif** (décidé par l'utilisateur en jouant : PIX plein au Build corrigeait encore au Test sans que rien ne l'explique ; la correction reste hors de ses efforts du cycle, mais une seule par cycle, seulement sur ses propres tickets, et l'écran doit le dire). Écarté : compter la correction dans les efforts de PIX (étude : −4 % au plus, mais PIX est plein 6 à 8 fois sur 10). Conséquence chiffrée avant de coder : avec 20 fonctionnalités, demander 12 à la démo de Vera la ferait rater 3 fois plus souvent aux équipes soigneuses ; elle passe à 11. Étude v31. |
-| 14 déc. 2026 | **GDD 0.76 : l'effort de secours de PIX, et la grille jusqu'aux bords en correctif** (retours 83 à 86 de l'utilisateur). Au Test, PIX corrige un seul bug par cycle, dans son propre code ; F11 devient un correctif de F09 demandé par FB05 ; la démo de Vera demande 11 fonctionnalités (étude v31) |
+| 13 déc. 2026 | **GDD 0.75 : ARTY version 2** (décidé par l'utilisateur : un prompt obligatoire, les couleurs en simple personnalisation, deux niveaux de qualité, et ne pas laisser entendre que l'art fait main vaut toujours mieux que l'IA ; l'option « Sam dessine tout » est abandonnée). Précisions prises en codant, à valider : le prompt d'ARTY est toujours simple (1 heure) ; sans prompt, ARTY ne dessine pas et ne coûte rien ; le premier jet et la version retouchée se voient côte à côte avant de décider ; au Build, l'équipe regarde le premier jet avant de passer au Test. Simulé (étude v30) : retoucher les deux visuels coûte trop d'heures à Sam (−3 à −9 %), en retoucher un seul vaut le premier jet (−5 à +3 %) |
+| 14 déc. 2026 | **GDD 0.76 : l'effort de secours de PIX, et F11 devient un correctif** (décidé par l'utilisateur en jouant : PIX plein au Build corrigeait encore au Test sans que rien ne l'explique ; la correction reste hors de ses efforts du cycle, mais une seule par cycle, seulement sur ses propres tickets, et l'écran doit le dire). Écarté : compter la correction dans les efforts de PIX (étude : −4 % au plus, mais PIX est plein 6 à 8 fois sur 10). Conséquence chiffrée avant de coder : avec 20 fonctionnalités, demander 12 à la démo de Vera la ferait rater 3 fois plus souvent aux équipes soigneuses ; elle passe à 11. Étude v31. |
 | 14 déc. 2026 | **GDD 0.77 : la soirée du Nebulous Festival** (demande de l'utilisateur : une fin gratifiante et mémorable, inspirée de la remise des prix et du certificat de SpacePlan). Validé avec lui : les trois résultats, une bourse sans montant, un diplôme par joueur présenté comme une attestation de participation, et l'affiche. Ajouté en codant : un quatrième résultat, digne, pour une équipe sans jeu jouable ; les noms des joueurs ne sont ni sauvegardés ni envoyés |
+| 14 déc. 2026 | **GDD 0.78 : le débrief en trois écrans** (demande de l'utilisateur : simple, les chiffres de l'équipe, un ou deux moments mémorables, puis l'ouverture ; inspiré du Beer Game, qui montre à chaque équipe ses propres courbes, et des récapitulatifs de jeux vidéo). Il préfère que les joueurs choisissent leurs deux moments : si le jeu les propose, il ne doit pas se tromper. Le jeu rappelle donc les faits, l'équipe choisit. Le débat sur l'art et l'IA, les indicateurs de flux, l'XP et les 4 réponses au risque sont abandonnés ; 15 minutes de marge dans la séance |
 
 ---
 

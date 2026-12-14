@@ -1,4 +1,4 @@
-// La soirée du Nebulous Festival (GDD 0.77), après la Beta du cycle 5 : une fin à vivre, avant le bilan.
+// La soirée du Nebulous Festival (GDD 0.77), après la Beta du cycle 5 : une fin à vivre, avant le débrief.
 // Quatre écrans : 1. le public et la streameuse jouent à la Beta de l'équipe ; 2. la lettre de Vera, que l'équipe ouvre
 // elle-même ; 3. les prix de la soirée ; 4. les souvenirs, un diplôme par joueur et l'affiche du jeu (js/souvenirs.js).
 // Le verdict et les prix viennent du moteur (Moteur.festival) ; les seuils sont dans le scénario (regles.festival).
@@ -37,7 +37,7 @@
     if (ouvert) ouvert.fond.style.top = Math.round(document.querySelector(".barre-haut").getBoundingClientRect().bottom + 8) + "px";
   }
 
-  // o : { etat, ecran (« scene » par défaut), finir (appelée quand l'équipe passe au bilan) }.
+  // o : { etat, ecran (« scene » par défaut), finir (appelée quand l'équipe passe au débrief) }.
   function ouvrir(o) {
     if (ouvert) fermer();
     const fond = h("div", "festival-fond", undefined, document.body);
@@ -375,5 +375,6 @@
     boutonSuite(pied, t("jeu.festival.bilan"), () => { const finir = ouvert.finir; fermer(); if (finir) finir(); });
   }
 
-  window.Festival = { init, ouvrir, fermer, rafraichir, estOuvert: () => !!ouvert };
+  // noms : ceux que les joueurs viennent d'écrire, pour la page du débrief (en mémoire seulement).
+  window.Festival = { init, ouvrir, fermer, rafraichir, noms: () => S.roles.map((r) => noms[r]).filter(Boolean), estOuvert: () => !!ouvert };
 })();
