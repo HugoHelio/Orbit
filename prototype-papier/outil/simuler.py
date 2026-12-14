@@ -82,6 +82,9 @@ REGLES = dict(
     # GDD 0.59 (étude v20). L'ancienne règle (0.58) : pix_corrige=False, rechute=0.0, un_bug_par_ticket=0.
     pix_corrige=True,     # au Test, PIX peut corriger un bug pour 1 token (au lieu de 1 heure du responsable)
     pix_corrige_fun=False,  # ... et aussi un Pas fun
+    # GDD 0.76 (étude v31) : PIX garde un effort de secours par cycle, en plus de sa capacité, et seulement pour un bug de
+    # son propre code (il a déjà le prompt). pix_secours=None et pix_son_code=False : la 0.75, sans limite.
+    pix_secours=1, pix_son_code=True,
     rechute=0.05,         # chance qu'une correction (PIX ou développeur) laisse un bug mineur
     rechute_des=3,        # à partir de ce cycle
     rechute_cachee=False, # le bug restant se voit tout de suite ; True = il est caché (à revérifier)
@@ -98,7 +101,7 @@ REGLES = dict(
     # GDD 0.71 (étude v27) : à la Release du cycle 4, les investisseurs veulent ce nombre de fonctionnalités en ligne,
     # sans crash. Raté (ou pas de MVP) : malus ; réussi sans aucun bug : bonus ; avec un bug mineur : rien.
     # None = la 0.63 : s'il reste un bug en ligne, −0,5.
-    demo=dict(fonctionnalites=12, bonus=0.5, malus=0.5),
+    demo=dict(fonctionnalites=11, bonus=0.5, malus=0.5),   # 12 avant la GDD 0.76 (étude v31)
     # Étude v23 (la Beta) : au dernier cycle, un ticket « Peaufiner » sur une fonctionnalité en ligne : 1 effort de son
     # responsable (jamais PIX), une seule fois par fonctionnalité ; ses problèmes sont réparés et elle gagne des gamers.
     # etoiles : le gain (1 = 25 gamers) ; toujours=False : pas de gain si un problème a été réparé. None = pas de règle.
@@ -169,6 +172,7 @@ class Partie:
         self.fbdeck = [x for x in FB if regles.get("fb_demandes", True) or not x["manque"]] + [dict(id=f"FS{i + 1}", type="Surprise", cible=None, requiert=[], versions_min=2)
                                for i in range(regles.get("surprises") or 0)]
         self.versions = 0
+        self.secours_pris = {}                  # GDD 0.76 : les efforts de secours de PIX, par cycle
         rng.shuffle(self.fbdeck)
         self.file, self.pix_file = [], []
         self.credits, self.note, self.pioches, self.maxj, self.bonus_e1 = regles["tokens"], regles["note_depart"], 0, 0, 0
@@ -369,18 +373,22 @@ class Partie:
             return False
         return True
 
-    def correcteur(self, pa, f, fun=False):
+    def correcteur(self, pa, f, fun=False, b=None):
         """Qui corrige ? PIX (1 token, étude v20) ou le responsable (1 heure). None : personne ne peut."""
+        secours = self.R.get("pix_secours")
         pix = (self.R.get("pix_corrige") and self.credits > 1 and self.c is not None
-               and (not fun or self.R.get("pix_corrige_fun")))
+               and (not fun or self.R.get("pix_corrige_fun"))
+               and (secours is None or self.secours_pris.get(self.c, 0) < secours)
+               and (not self.R.get("pix_son_code") or (b is not None and b["by"] == "PIX")))
         humain = pa[f["resp"]] > 0
         if pix and (not humain or self.r.random() < self.p["pix"]):
             return "PIX"
         return "H" if humain else None
 
-    def corrige(self, pa, f, fun=False):
-        qui = self.correcteur(pa, f, fun)
+    def corrige(self, pa, f, fun=False, b=None):
+        qui = self.correcteur(pa, f, fun, b)
         if qui == "PIX":
+            self.secours_pris[self.c] = self.secours_pris.get(self.c, 0) + 1
             self.credits -= 1; self.log["corrections_pix"] += 1
             return True
         return bool(qui) and self.agit(pa, f["resp"])
@@ -395,7 +403,7 @@ class Partie:
             return   # GDD 0.37 : une fonctionnalité publiée se répare par un ticket correctif
         for b in f["blocks"]:
             if b["c"] != "none" and b["k"]:
-                if self.corrige(pa, f):
+                if self.corrige(pa, f, b=b):
                     if not b.get("rechute"):
                         self.disc.append(b["c"])
                     b["c"] = "none"

@@ -650,7 +650,8 @@
       genre: probleme ? "probleme" : e.resultat === "fun" ? "fun" : "ok",
       titre: t2("jeu.ex.verif." + e.par, { f, n: e.effort === "fun" ? "" : e.effort + 1, nom: NOM(e.par === "version" ? "designer" : "programmeur") }),
       texte: t("jeu.ex.resultat." + e.resultat),
-      suite: probleme ? t2(e.resultat === "pasfun" ? "jeu.ex.quefaire.pasfun" : "jeu.ex.quefaire", { f, nom }) : null,
+      // GDD 0.76 : PIX n'est proposé que pour un bug de son propre code, s'il n'a pas encore corrigé ce cycle.
+      suite: probleme ? t2("jeu.ex.quefaire" + (e.resultat === "pasfun" ? ".pasfun" : peut("corriger", { ticket: e.ticket, par: "pix" }) ? "" : ".pix"), { f, nom }) : null,
       duree: probleme ? 0 : 3000
     });
   }
@@ -1431,10 +1432,11 @@
       // Un visuel d'ARTY n'a rien à vérifier : l'équipe l'a déjà regardé.
       if (tk.visuel) return ligneTicket(tk, detailVisuel(tk), []);
       const b = [];
-      // GDD 0.59 : un bug se corrige par PIX (1 token) ou par le responsable (1 heure) ; un Pas fun, par le responsable.
+      // Un bug ou un Pas fun se corrige par le responsable (1 heure) ; un bug du code de PIX, aussi par PIX (1 token, une fois
+      // par cycle, GDD 0.76).
       const quoi = deux && !fun2 ? "bug" : undefined;
       const problemes = Moteur.problemesConnus(tk).filter((p) => !quoi || p.type !== "pasfun");
-      if (problemes.some((p) => p.type !== "pasfun")) b.push({ texte: t2("jeu.b.corriger.pix", { n: Moteur.regle(etat, "coutAgent") }), genre: "pix", raison: peut("corriger", { ticket: tk.id, par: "pix" }), action: () => agir("corriger", { ticket: tk.id, par: "pix" }) });
+      if (Moteur.bugsDePix(tk).length) b.push({ texte: t2("jeu.b.corriger.pix", { n: Moteur.regle(etat, "coutAgent") }), genre: "pix", raison: peut("corriger", { ticket: tk.id, par: "pix" }), action: () => agir("corriger", { ticket: tk.id, par: "pix" }) });
       if (problemes.length) b.push({ texte: t2("jeu.b.corriger", { nom: NOM(respDe(tk.id)) }), genre: "corriger", raison: peut("corriger", { ticket: tk.id, quoi }), action: () => agir("corriger", { ticket: tk.id, quoi }) });
       if (!fun2) tk.efforts.forEach((e, i) => {
         if (!e.carte || e.connue) return;
@@ -1449,6 +1451,8 @@
     const infos = infosEquipe();
     if (!fun2 && plusDeTokens()) infos.push({ texte: t("jeu.info.scan.vide"), genre: "alerte" });
     else if (!fun2) infos.push({ texte: t2("jeu.info.scan", { n: Moteur.regle(etat, "scanCapacite") - etat.scanFaits }), genre: "pix" });
+    // L'effort de secours de PIX (GDD 0.76), s'il a du code au Test.
+    if (!fun2 && !plusDeTokens() && tous.some((tk) => tk.efforts.some((e) => e.qui === "pix"))) infos.push({ texte: t("jeu.info.pixSecours" + (Moteur.pixSecoursLibre(etat) ? "" : ".pris")), genre: "pix" });
     const noms = { designer: NOM("designer"), programmeur: NOM("programmeur"), h: Moteur.heuresTestVersion(etat) };
     if (fun2) {
       const pasfun = tous.some((tk) => Moteur.problemesConnus(tk).length);
@@ -1667,11 +1671,13 @@
     const duCycle = (a) => etat.journal.filter((j) => j.a === a && j.c === etat.cycle);
     const vera = duCycle("correctifVera");
     const regles = R.evenements[etat.cycle];
-    const cle = "jeu.ev." + ev + ((regles.feedback && !n) || (regles.essaiDeVera && !vera.length) ? ".sans" : "");
+    // E3 : à côté de la carte, le point de départ de l'équipe (ce qu'elle a déjà en ligne), et non un résultat.
+    const contenu = Moteur.contenuDemo(etat);
+    const cle = "jeu.ev." + ev + (regles.feedback && !n ? ".sans" : contenu && contenu.n >= contenu.vise ? ".atteint" : "");
     try {
       await Pioches.montrerCarte({
         id: ev, retourner: true, depuis: Plateau.elementPioche("evenement"), vers: Plateau.elementPlanete("nebulous"),
-        titre: t("jeu.ev.titre"), texte: [t2(cle, Moteur.contenuDemo(etat) || {}), dejaVu("evenement.regle") ? null : t("jeu.ev.regle")]
+        titre: t("jeu.ev.titre"), texte: [t2(cle, contenu || {}), dejaVu("evenement.regle") ? null : t("jeu.ev.regle")]
       });
       for (let i = 0; i < n; i++) await Pioches.volerDos("feedback", Plateau.elementPlanete("communaute"), Plateau.elementFile("feedback-backlog"));
       if (vera.length) {

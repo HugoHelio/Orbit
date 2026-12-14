@@ -98,7 +98,7 @@ console.log("1. La démo rejouée");
   faire(e, "assigner", { ticket: "F18", par: "resp" });
   faire(e, "assigner", { ticket: "F10", par: "resp" });
   egal(Moteur.raison(e, "prompt", { ticket: "F17", niveau: "detaille", role: "chef" }), null, "specs détaillées possibles pour F17 (3 efforts)");
-  faire(e, "prompt", { ticket: "F17", niveau: "simple", role: "designer" });
+  faire(e, "prompt", { ticket: "F17", niveau: "simple", role: "chef" });
   faire(e, "passer");                                   // Build : PIX fait les 3 efforts de F17
   egal(e.tickets.F17.efforts.map((x) => x.carte), ["T03", "T02", "T04"], "3 cartes Qualité sous F17");
   egal(e.tickets.F17.fun && e.tickets.F17.fun.carte, "FN17", "la carte Fun de F17");
@@ -113,7 +113,8 @@ console.log("1. La démo rejouée");
   faire(e, "codeReview", { ticket: "F17", effort: 2 });
   egal(Moteur.raison(e, "codeReview", { ticket: "F17", effort: 2 }), "raison.dejaVerifie", "un effort se vérifie une fois");
   egal(Moteur.problemesConnus(e.tickets.F18).map((p) => p.type), ["bloquant"], "F18 : un bug bloquant");
-  faire(e, "corriger", { ticket: "F18", par: "pix" });           // PIX corrige le plantage (1 token)
+  egal(Moteur.raison(e, "corriger", { ticket: "F18", par: "pix" }), "raison.pixPasSonCode", "GDD 0.76 : PIX ne corrige pas le code de Sam");
+  faire(e, "corriger", { ticket: "F18" });                        // Sam corrige le plantage (1 heure)
   faire(e, "testVersion");                                       // toute la version d'un coup (GDD 0.60), 1 heure
   egal([e.tickets.F17.fun.connue, e.tickets.F18.fun.connue, e.heures.designer], [true, true, 0], "les 2 cartes Fun retournées, Sam n'a plus d'heure");
   egal(Moteur.problemesConnus(e.tickets.F17).map((p) => p.type), ["pasfun"], "F17 : un Pas fun, et rien d'autre");
@@ -123,7 +124,7 @@ console.log("1. La démo rejouée");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F17", "F18"] });
   egal([e.gamers, e.note, e.score], [375, 2.5, 938], "cycle 2 : 375 gamers, note 2,5, score 938");
-  egal(e.tokens, 19, "tokens : 30 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN) − 1 (PIX corrige)");
+  egal(e.tokens, 20, "tokens : 30 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN)");
   egal(e.fileFeedback, ["FB12"], "une carte de plus (palier de 300 gamers)");
   egal(e.tickets["F17-c"], undefined, "GDD 0.37 : un Pas fun publié ne crée pas de correctif tout seul");
   egal(Moteur.etoilesLive(e, "F17"), 2, "F17 rapporte 2 étoiles au lieu de 3");
@@ -309,6 +310,29 @@ console.log("1 octies bis. Le tir continu (FB03) : un correctif des contrôles")
   egal(e.fonct.F07.live.reglees, ["FB03"], "le correctif publié, la build sait que le tir continu est réglé");
 }
 
+console.log("1 octies ter. Les aliens des côtés (FB05) : un correctif de la grille (GDD 0.76)");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 8 });
+  Object.assign(e.fonct.F09, { zone: "live", live: { defauts: [], publieAu: 1 } });
+  e.idees = e.idees.filter((f) => f !== "F09");
+  e.fileFeedback = ["FB05"];
+  const tri = faire(e, "trier").effets.find((x) => x.type === "tri");
+  egal([tri.issue, tri.correctif], ["correctif", "F09-c"], "FB05 triée : un ticket correctif de la grille");
+  // Une partie d'avant la 0.76 : F11 en ligne, en route, ou citée par une carte déjà triée.
+  const avant = (zone) => {
+    const v = Moteur.nouvellePartie(S, { graine: 8 });
+    Object.assign(v.fonct.F09, { zone: "live", live: { defauts: [], publieAu: 1 } });
+    v.pioches.feedback = v.pioches.feedback.filter((x) => x !== "FB05");
+    v.fonct.F11 = { zone, feedbacks: zone === "live" ? [] : ["FB05"], live: zone === "live" ? { defauts: [] } : null };
+    if (zone === "backlog") { v.tickets.F11 = { id: "F11", f: "F11", efforts: [], total: 1, station: "backlog" }; v.backlog.push("F11"); }
+    vrai(Moteur.completer(v), "la sauvegarde est mise à jour");
+    vrai(!v.fonct.F11 && !v.tickets.F11 && !v.backlog.includes("F11"), "F11 n'est plus dans la partie");
+    return v;
+  };
+  egal(avant("live").fonct.F09.live.reglees, ["FB05"], "F11 en ligne : la grille garde son effet");
+  vrai(avant("backlog").pioches.feedback.includes("FB05"), "F11 pas encore publiée : la carte FB05 reviendra");
+}
+
 // ------------------------------------------------------------------ 1 nonies. PIX corrige, et moins de bugs en série (GDD 0.59)
 console.log("1 nonies. PIX corrige au Test ; un seul problème par fonctionnalité ; 5 % de bugs après une correction");
 {
@@ -346,11 +370,13 @@ console.log("1 nonies. PIX corrige au Test ; un seul problème par fonctionnalit
   e = auTest(3, ["T16", "T01", "T18"], ["FN17"]);
   toutVoir(e);
   egal(types(e), ["bloquant", "mineur", "pasfun"], "cycle 3 : plusieurs problèmes possibles");
+  egal(Moteur.pixSecoursLibre(e), 1, "au nouveau cycle, PIX retrouve son effort de secours");
   let r = faire(e, "corriger", { ticket: "F17", par: "pix" });
+  egal([Moteur.pixSecoursLibre(e), Moteur.raison(e, "corriger", { ticket: "F17", par: "pix" })], [0, "raison.pixSecoursPris"], "un seul bug par cycle (GDD 0.76)");
   egal(types(e), ["mineur", "mineur", "pasfun"], "cycle 3 : s'il reste un bug, il est mineur et visible");
   vrai(r.effets.some((x) => x.type === "rechute"), "l'écran est prévenu");
   S.regles.rechute = 0;
-  faire(e, "corriger", { ticket: "F17", par: "pix" }); faire(e, "corriger", { ticket: "F17", par: "pix" });
+  for (let i = 0; i < 2; i++) { e.pixSecours = 0; faire(e, "corriger", { ticket: "F17", par: "pix" }); }
   egal(Moteur.raison(e, "corriger", { ticket: "F17", par: "pix" }), "raison.pixPasLeFun", "PIX ne corrige pas un Pas fun");
   faire(e, "corriger", { ticket: "F17" });
   egal(types(e), [], "le designer, lui, le corrige");
@@ -545,13 +571,13 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   const live = (o) => ({ zone: "live", feedbacks: [], live: Object.assign({ bloquant: false, mineur: false, pasfun: false, publieAu: 1, defauts: [] }, o) });
   const correctif = (f, carte) => ({ id: f + "-c", f, correctif: true, station: "test", par: "pix", prompt: "simple", total: 1,
     efforts: [{ qui: "pix", carte, connue: true, verifiee: true, corrigee: false }], fun: null, feedbacks: [], entree: 4, boucles: 0 });
-  // GDD 0.71 : les investisseurs veulent 12 fonctionnalités ; « autres » : celles qui s'ajoutent aux 5 Must.
+  // GDD 0.71 : les investisseurs veulent 11 fonctionnalités (12 avant la 0.76) ; « autres » : celles qui s'ajoutent aux 5 Must.
   const AUTRES = Object.keys(S.fonctionnalites).filter((f) => !S.regles.musts.includes(f));
   const partie = (cycle, bugs, autres) => {
     const e = Moteur.nouvellePartie(S, { graine: 4 });
     sansIncontournables(e);
     while (e.cycle < cycle - 1 || e.temps !== "review") faire(e, "passer");
-    for (const f of S.regles.musts.concat(AUTRES.slice(0, autres === undefined ? 7 : autres))) e.fonct[f] = live({});
+    for (const f of S.regles.musts.concat(AUTRES.slice(0, autres === undefined ? 6 : autres))) e.fonct[f] = live({});
     if (bugs) {
       e.fonct.F07 = live({ mineur: true, defauts: [{ carte: "T18", type: "mineur" }] });
       e.fonct.F09 = live({ bloquant: true, defauts: [{ carte: "T16", type: "bloquant" }] });
@@ -573,17 +599,17 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   bons.backlog = []; bons.tickets["F07-c"] = correctif("F07", "T01"); bons.temps = "release"; bons.fileFeedback = [];
   const rb = faire(bons, "publier", { tickets: ["F07-c", "F09-c"] });
   const demo = (r) => r.effets.filter((x) => x.type === "demoVera").map((x) => [x.resultat, x.cause, x.n, x.delta, x.liste]);
-  egal([bons.note, demo(rb)], [4.5, [["conquis", null, 12, 0.5, []]]], "12 fonctionnalités, aucun bug : +0,5 (le Pas fun de F13 ne compte pas)");
-  egal(Moteur.contenuDemo(e), { n: 11, vise: 12, crashs: ["F09"] }, "au Brief, F09 plante : elle ne compte pas");
+  egal([bons.note, demo(rb)], [4.5, [["conquis", null, 11, 0.5, []]]], "11 fonctionnalités, aucun bug : +0,5 (le Pas fun de F13 ne compte pas)");
+  egal(Moteur.contenuDemo(e), { n: 10, vise: 11, crashs: ["F09"] }, "au Brief, F09 plante : elle ne compte pas");
   // On ne répare que F09 : F07 reste en ligne avec son bug mineur, la note ne bouge pas.
   const un = JSON.parse(JSON.stringify(e));
   un.temps = "release"; un.fileFeedback = [];
-  egal(demo(faire(un, "publier", { tickets: ["F09-c"] })), [["convaincus", null, 12, 0, ["F07"]]], "un bug mineur passe, sans bonus");
+  egal(demo(faire(un, "publier", { tickets: ["F09-c"] })), [["convaincus", null, 11, 0, ["F07"]]], "un bug mineur passe, sans bonus");
   egal(un.note, 4, "un bug mineur ne coûte rien de plus à la démo");
-  // Rien de publié : le crash de F09 est encore là, et il n'y a que 11 fonctionnalités. Une seule baisse.
+  // Rien de publié : le crash de F09 est encore là, et il n'y a que 10 fonctionnalités. Une seule baisse.
   const rien = JSON.parse(JSON.stringify(e));
   rien.temps = "release"; rien.fileFeedback = [];
-  egal(demo(faire(rien, "publier", { tickets: [] })), [["decus", "crash", 11, -0.5, ["F09"]]], "un crash : les investisseurs sont déçus");
+  egal(demo(faire(rien, "publier", { tickets: [] })), [["decus", "crash", 10, -0.5, ["F09"]]], "un crash : les investisseurs sont déçus");
   egal(rien.note, 3.5, "un crash et pas assez de contenu : la démo ne coûte qu'une fois");
   // Un bug publié pendant le cycle compte aussi, en plus de son prix habituel.
   const raté = JSON.parse(JSON.stringify(e));
@@ -593,14 +619,14 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   // Un correctif qui plante pendant ce cycle est un crash, même si l'ancien bug était mineur.
   const plante = JSON.parse(JSON.stringify(e));
   plante.backlog = []; plante.tickets["F07-c"] = correctif("F07", "T16"); plante.temps = "release"; plante.fileFeedback = [];
-  egal(demo(faire(plante, "publier", { tickets: ["F07-c", "F09-c"] })), [["decus", "crash", 11, -0.5, ["F07"]]], "un correctif qui plante");
-  // Un jeu propre, mais 11 fonctionnalités ; puis 12, mais sans MVP.
-  const maigre = partie(4, false, 6).e;
+  egal(demo(faire(plante, "publier", { tickets: ["F07-c", "F09-c"] })), [["decus", "crash", 10, -0.5, ["F07"]]], "un correctif qui plante");
+  // Un jeu propre, mais 10 fonctionnalités ; puis 11, mais sans MVP.
+  const maigre = partie(4, false, 5).e;
   maigre.temps = "release"; maigre.fileFeedback = [];
-  egal([demo(faire(maigre, "publier", { tickets: [] })), maigre.note], [[["decus", "contenu", 11, -0.5, []]], 3.5], "11 fonctionnalités : pas assez de contenu");
-  const sansMvp = partie(4, false, 8).e;
+  egal([demo(faire(maigre, "publier", { tickets: [] })), maigre.note], [[["decus", "contenu", 10, -0.5, []]], 3.5], "10 fonctionnalités : pas assez de contenu");
+  const sansMvp = partie(4, false, 7).e;
   sansMvp.fonct.F07 = { zone: "idee", feedbacks: [], live: null }; sansMvp.temps = "release"; sansMvp.fileFeedback = [];
-  egal(demo(faire(sansMvp, "publier", { tickets: [] }))[0].slice(0, 3), ["decus", "mvp", 12], "12 fonctionnalités sans MVP : raté");
+  egal(demo(faire(sansMvp, "publier", { tickets: [] }))[0].slice(0, 3), ["decus", "mvp", 11], "11 fonctionnalités sans MVP : raté");
   const c3 = partie(3, true);
   egal(Moteur.contenuDemo(c3.e), null, "au cycle 3 : pas d'objectif");
   egal(c3.r.effets.filter((x) => x.type === "correctifVera" || x.type === "feedback").length, 0, "au cycle 3 : ni démo, ni carte de plus");
@@ -971,9 +997,8 @@ console.log("6 bis. Le tir continu (FB03) et les aliens des côtés (FB05) sont 
     if (!premier || premier.cycle > 1) continue;
     parties++;
     vrai(sortie("FB03") && sortie("FB03").c === 1, "FB03 sort à la première Review avec des gamers");
-    const f11 = e.journal.find((l) => l.a === "publier" && l.ticket === "F11");
-    if (sortie("FB05")) { fb5++; vrai(sortie("FB05").c <= 3, "FB05 sort au plus tard au début du cycle 3"); }
-    else vrai(f11 && f11.c <= 2, "sans FB05, F11 était déjà en ligne");
+    if (sortie("FB05")) fb5++;
+    vrai(sortie("FB05") && sortie("FB05").c <= 3, "FB05 sort au plus tard au début du cycle 3");
   }
   console.log(`  ${parties} parties avec un MVP au cycle 1 ; FB05 sortie dans ${fb5}`);
 }

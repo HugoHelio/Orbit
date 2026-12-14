@@ -404,7 +404,8 @@
     depart.l = Math.max(depart.l, 20);
     await voler(el, depart, centreCadre(), 550);
     await retourner(el, true);
-    if (carte.type === "bug") Plateau.afficherBulle("pix", true, "agent.pix.bug");
+    // PIX ne se défend que pour son propre code (une carte du paquet PIX).
+    if (carte.type === "bug" && (carte.paquet || "pix") === "pix") Plateau.afficherBulle("pix", true, "agent.pix.bug");
     await attendreClic();
     await voler(el, centreCadre(), Object.assign(centreDe(Plateau.elementCarteTest(id)), { l: 20 }), 550, 0.3);
     el.remove();

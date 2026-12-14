@@ -320,6 +320,23 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v31 : l'effort de secours de PIX, et F11 devient un correctif (14 décembre 2026, GDD 0.76)
+
+**Les questions** : PIX ne corrige plus qu'un bug par cycle, et seulement dans son propre code (`pix_secours=1`, `pix_son_code=True`) ; F11 (1 effort, +75 gamers) quitte le jeu et FB05 devient un bug de F09. Combien de fonctionnalités la démo de Vera doit-elle demander ? 4 000 parties par profil, même graine.
+
+| Profil | Score 0.75 | Score 0.76 | Écart | Démo ratée, 0.75 (12) | 0.76 si on gardait 12 | 0.76 avec 11 |
+|---|---|---|---|---|---|---|
+| Les fonceurs | 1 643 | 1 583 | −4 % | 54 % | 82 % | 13 % |
+| Les élèves sérieux | 4 056 | 3 637 | −10 % | 14 % | 45 % | 13 % |
+| Les perfectionnistes | 3 300 | 2 982 | −10 % | 69 % | 94 % | 64 % |
+| Le chef de projet débordé | 1 500 | 1 459 | −3 % | 63 % | 83 % | 8 % |
+| Les artistes | 2 532 | 2 310 | −9 % | 46 % | 80 % | 32 % |
+| L'équipe experte | 4 358 | 3 974 | −9 % | 10 % | 38 % | 10 % |
+
+**11 est le bon nombre** : les équipes soigneuses ratent la démo aussi souvent qu'avant. Elle devient plus facile pour les équipes pressées ; à surveiller en jouant. **La baisse des scores vient surtout de F11** (75 gamers pour 1 effort) : la règle de PIX seule, mesurée à part (avec 12 fonctionnalités), change les scores de −4 à +1 %. Le classement ne change pas. Une nouvelle fonctionnalité à la place de F11 rendrait ces points.
+
+**Essayé et écarté** : compter la correction de PIX dans ses efforts du cycle (6 000 parties par profil) : de 0 à −4 % ; au moment de corriger, PIX est déjà plein 6 à 8 fois sur 10.
+
 ## Étude v30 : ARTY version 2 (13 décembre 2026, GDD 0.75)
 
 Un visuel demande 1 heure de prompt (chef de projet, sinon designer) et 2 tokens ; on garde le premier jet (+50 gamers), ou le designer le retouche (2 heures et 1 token de plus, +100 au lieu de +50). Plus de série hors style (`arty` dans `simuler.py`, clé « arty » du profil). 2 000 parties par profil, même graine, l'équipe écoute les gamers au cycle 5.

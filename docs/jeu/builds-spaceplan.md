@@ -59,7 +59,7 @@ Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta
 | F08 | Difficulté | CL3 à CL9 (0.30 à 0.4) |
 | F09 | Grille d'aliens | Proto (C14) |
 | F10 | Grille qui descend | PR4 (0.11) |
-| F11 | Grille jusqu'aux bords | PoC (PP21) |
+| F11 *(un correctif de F09 depuis la GDD 0.76)* | Grille jusqu'aux bords | PoC (PP21) |
 | F12 | Nouvelles vagues | PR6 (0.13) |
 | F13 | Game over : on peut perdre (ex-« Défaite et redémarrage ») | Proto (C14), écran complet en PR5 (0.12) |
 | F14 | Score | PR5 (0.12) |
@@ -121,7 +121,7 @@ Une fonctionnalité publiée dont la dépendance manque **compte au score mais n
 4. Au moins une fonctionnalité de Production → **Alpha**, avec ses 12 interrupteurs (ceux de la Mise à jour compris : une équipe peut faire le score sans les explosions).
 5. Au moins une fonctionnalité de Closing → **Beta** si sa base à interrupteurs existe ; sinon on reste sur l'Alpha, et F08, F19, F20 ne se voient pas encore.
 
-**Aucune équipe n'est bloquée par l'ordre** : le seul cas sans build est le MVP incomplet. Les interrupteurs sont passés dans l'adresse de la build, par exemple `index.html?f=F11,F17`.
+**Aucune équipe n'est bloquée par l'ordre** : le seul cas sans build est le MVP incomplet. Les interrupteurs sont passés dans l'adresse de la build, par exemple `index.html?f=F15,F17`.
 
 ### Faisabilité et effort (à confirmer avec Claude Code)
 
@@ -158,7 +158,7 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 | F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | L'alien disparaît, rien d'autre |
 | F08 | Réglage de la difficulté | Dès la première grille, des aliens 15 % plus petits et un rang de plus (20 au lieu de 15, GDD 0.68) ; puis ils vont plus vite et tirent plus souvent, vague après vague et avec le temps | La grille du MVP, ils tirent moins, et ça ne monte jamais |
 | F10 | Grille qui descend | Un cran à chaque bord | Un cran minuscule : aucune menace |
-| F11 | Grille jusqu'aux bords | La grille va jusqu'aux bords quand un côté est vidé | Elle avance par à-coups |
+| FB05 | Le correctif de la grille (F09 ; l'ancienne F11, GDD 0.76), passé par `index.html?regle=FB05` | La grille va jusqu'aux bords quand un côté est vidé | — |
 | F12 | Nouvelles vagues | Une grille vidée, et la vague suivante arrive, plus grande (jusqu'à la 5e), sans fin | Chaque vague est identique |
 | F14 | Système de score | Score en haut à droite ; les aliens du haut rapportent plus, « +30 » s'envole | Tous les aliens rapportent pareil |
 | F15 | Types de missiles | Les missiles des aliens deviennent un trait vert | Presque la même couleur que les nôtres |

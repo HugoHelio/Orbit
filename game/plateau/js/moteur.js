@@ -99,6 +99,7 @@
       paliers: 0,              // les paliers de 100 gamers déjà atteints (une carte Feedback chacun)
       heuresPosees: {},        // les heures du cycle, posées sur les stations : { build: ["programmeur", ...] }
       pixFaits: 0,             // efforts de PIX ce cycle
+      pixSecours: 0,           // bugs que PIX a corrigés au Test ce cycle (son effort de secours, GDD 0.76)
       scanFaits: 0,            // tests de SCAN ce cycle
       evenement: null,         // la carte Événement du cycle
       // Chaque fonctionnalité : sa zone (cachee, idee, backlog, cycle, live), les cartes Feedback qui l'attendent,
@@ -146,6 +147,25 @@
     for (const f in S.fonctionnalites) {
       if (etat.fonct[f]) continue;
       etat.fonct[f] = { zone: "cachee", feedbacks: [], live: null };
+      change = true;
+    }
+    // GDD 0.76 : une fonctionnalité retirée du jeu (F11, la grille jusqu'aux bords, devenue le correctif de FB05).
+    // Si elle était en ligne, la build garde son effet : FB05 compte comme réglée sur F09.
+    for (const f of Object.keys(etat.fonct)) {
+      if (S.fonctionnalites[f]) continue;
+      const enLigne = etat.fonct[f].zone === "live", grille = etat.fonct.F09;
+      if (f === "F11" && enLigne && grille.live) grille.live.reglees = (grille.live.reglees || []).concat("FB05");
+      // Sinon, si la carte était triée, elle retourne dans la pioche : elle reviendra demander le correctif.
+      if (f === "F11" && enLigne) for (const p of [etat.pioches.feedback, etat.fileFeedback]) { const i = p.indexOf("FB05"); if (i >= 0) p.splice(i, 1); }
+      if (f === "F11" && !enLigne && etat.fonct[f].feedbacks.includes("FB05")) etat.pioches.feedback.push("FB05");
+      for (const id of Object.keys(etat.tickets)) {
+        if (etat.tickets[id].f !== f) continue;
+        delete etat.tickets[id];
+        etat.backlog = etat.backlog.filter((x) => x !== id);
+        etat.filePix = etat.filePix.filter((x) => x !== id);
+      }
+      etat.idees = etat.idees.filter((x) => x !== f);
+      delete etat.fonct[f];
       change = true;
     }
     if (!etat.fini && R.arty && etat.cycle >= R.arty.desLeCycle && !etat.arty) { accueillirArty(etat, []); change = true; }
@@ -904,10 +924,13 @@
   };
 
   // Corriger un problème trouvé : 1 heure du responsable, ou 1 token pour PIX (par: "pix", GDD 0.59). PIX ne corrige
-  // que les bugs : le fun reste l'affaire du responsable. Cela ne compte pas dans les efforts de PIX du cycle.
+  // que les bugs : le fun reste l'affaire du responsable. Cela ne compte pas dans les efforts de PIX du cycle : c'est son
+  // effort de secours (GDD 0.76), un seul par cycle, et seulement pour un bug de son propre code (il a déjà le prompt).
   // Le ticket recule au Build, ce qui est fautif est refait, la carte est défaussée, et il revient au Test.
   // Le plus grave d'abord. quoi: "bug" : seulement les bugs (la première étape du Test à l'écran, avant le fun).
   function aCorriger(t, a) { return problemesConnus(t).filter((p) => a.quoi !== "bug" || p.type !== "pasfun"); }
+  function bugsDePix(t) { return problemesConnus(t).filter((p) => p.type !== "pasfun" && t.efforts[p.effort].qui === "pix"); }
+  function pixSecoursLibre(etat) { return Math.max(0, regle(etat, "pixSecours") - (etat.pixSecours || 0)); }
   ACTIONS.corriger = {
     temps: ["test"],
     verif(etat, a) {
@@ -917,6 +940,8 @@
       if (!problemes.length) return "raison.rienACorriger";
       if (a.par === "pix") {
         if (problemes.every((p) => p.type === "pasfun")) return "raison.pixPasLeFun";
+        if (!bugsDePix(t).length) return "raison.pixPasSonCode";
+        if (!pixSecoursLibre(etat)) return "raison.pixSecoursPris";
         return etat.tokens < regle(etat, "coutAgent") ? "raison.plusDeTokens" : null;
       }
       if (etat.heures[responsable(t)] < 1) return "raison.plusDHeure." + responsable(t);
@@ -926,11 +951,12 @@
       const t = etat.tickets[a.ticket];
       const ordre = { bloquant: 0, pasfun: 1, mineur: 2 };
       const qui = a.par === "pix" ? "pix" : "humain";
-      const p = aCorriger(t, a).filter((x) => qui !== "pix" || x.type !== "pasfun")
+      const p = (qui === "pix" ? bugsDePix(t) : aCorriger(t, a))
         .sort((x, y) => ordre[x.type] - ordre[y.type])[0];
       if (qui === "pix") {
         const cout = regle(etat, "coutAgent");
         etat.tokens -= cout;
+        etat.pixSecours = (etat.pixSecours || 0) + 1;
         effets.push({ type: "tokens", n: cout, par: "pix" });
       } else depenser(etat, effets, responsable(t), 1, "build");
       let reste = null;
@@ -1205,6 +1231,7 @@
     for (const r of ROLES) etat.heures[r] = heuresDuCycle(etat.cycle);
     etat.heuresPosees = {};
     etat.pixFaits = 0;
+    etat.pixSecours = 0;
     etat.scanFaits = 0;
     etat.publiesDuCycle = [];
     const ev = R.evenements[etat.cycle];
@@ -1274,6 +1301,8 @@
     etoilesLive: (etat, f) => etoilesLive(etat, f),
     etoilesVisuel: (v) => etoilesVisuel(v),
     problemesConnus: problemesConnus,
+    bugsDePix: bugsDePix,
+    pixSecoursLibre: pixSecoursLibre,
     tailleVersion: tailleVersion,
     heuresTestVersion: heuresTestVersion,
     pixLibre: (etat) => pixLibre(etat),

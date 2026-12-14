@@ -22,7 +22,7 @@
 //   Et d'autres, que le joueur sentira :
 //   on tire sans arrêt en gardant Espace enfoncé (chaque répétition de la touche tire un missile) ;
 //   les missiles des aliens et les nôtres ont la même couleur (FB12, F15) ;
-//   la grille ne va pas jusqu'aux bords quand on tue les aliens d'un côté (F11) ;
+//   la grille ne va pas jusqu'aux bords quand on tue les aliens d'un côté (FB05, un correctif de F09) ;
 //   la boîte de collision du vaisseau est trop large (FB01) ;
 //   pas de score (F14), pas de victoire (F16), pas de nouvelle vague avant longtemps (F12).
 //
@@ -31,7 +31,7 @@
 //
 // --- Les fonctionnalités du cycle 2 (11 déc. 2026) ---
 // Ce qu'une équipe peut publier au cycle 2 : les idées de l'équipe qui restent après le MVP (F01, F03, F04, F05,
-// F10, F12, F19) et les idées de gamers que les cartes Feedback révèlent (F08, F11, F14, F15, F16, F17, F18).
+// F10, F12, F19) et les idées de gamers que les cartes Feedback révèlent (F08, F14, F15, F16, F17, F18).
 // Chacune a sa version « Pas fun », qui joue la phrase de sa carte (carte.phrase.pasfun.Fxx du scénario).
 // F20 (le combat de boss) n'est pas encore là : 3 efforts, une idée de gamer qui arrive tard.
 // Les bugs mineurs publiés ne changent pas encore la build ; le bug de F06 du MVP reste.
@@ -48,7 +48,7 @@
 
   // --- Les fonctionnalités publiées en plus du MVP (et les interrupteurs) ---
   // Celles que ce moteur sait jouer ; une autre, publiée, apparaît dans le panneau comme « pas encore dans la build ».
-  const SAIT = ["F01", "F03", "F04", "F05", "F08", "F10", "F11", "F12", "F14", "F15", "F16", "F17", "F18", "F19", "F21"];
+  const SAIT = ["F01", "F03", "F04", "F05", "F08", "F10", "F12", "F14", "F15", "F16", "F17", "F18", "F19", "F21"];
   const liste = (nom) => {
     const v = adresse.get(nom);
     return v !== null ? v.split(",").filter(Boolean) : ((window.BUILD || {})[nom] || []);
@@ -59,6 +59,8 @@
   // FB03 : le correctif du tir continu est publié (index.html?regle=FB03) : un missile par appui,
   // il faut relâcher Espace pour tirer à nouveau, comme dans les builds suivantes de SpacePlan.
   const tirRegle = liste("regle").includes("FB03");
+  // FB05 : le correctif de la grille est publié : elle va jusqu'aux bords quand un côté est vidé (GDD 0.76, F11 avant).
+  const bordsRegles = liste("regle").includes("FB05");
   // Les visuels finals dessinés par ARTY au cycle 5 (index.html?art=vaisseaux,aliens) : voir « Les dessins ».
   // « vaisseaux:1:r » : la palette choisie (0, 1 ou 2 : a, b ou c dans S.visuels), et « r » si le designer l'a retouchée.
   const visuels = new Map(liste("art").map((x) => x.split(":")).map(([quoi, choix]) => [quoi, S.visuels.propositions[+choix || 0] || "a"]));
@@ -355,13 +357,12 @@
   // F09 : la grille, 5 aliens sur 3 rangs (15 aliens), qui va et vient de gauche à droite.
   // F08 : 5 sur 4 rangs (20 aliens), plus petits.
   // F12 : chaque vague est plus grande (Pas fun : toutes identiques). F10 : elle descend à chaque bord.
-  // F11 : elle va jusqu'aux bords quand des aliens meurent sur un côté (Pas fun : par à-coups).
+  // Le correctif de FB05 : elle va jusqu'aux bords quand des aliens meurent sur un côté.
   class Grid {
     constructor(numero) {
       this.position = { x: 0, y: 0 };
       this.velocity = { x: fun("F08") ? Math.min(MONTEE.grilleMax, ALIEN_VITESSE + niveau() * MONTEE.grille) : ALIEN_VITESSE, y: 0 };
       this.pas = { x: 0, y: 0 };            // le déplacement de cette image (les aliens le suivent)
-      this.attente = 0;                     // F11 Pas fun : les images accumulées avant l'à-coup
       this.invaders = [];
       const taille = this.taille = lesAliens();
       const grandir = fun("F12") ? numero - 1 : 0;
@@ -380,9 +381,9 @@
         }
       }
     }
-    // Les bords de la grille : ceux de ses aliens vivants (F11), ou sa largeur de départ (le MVP).
+    // Les bords de la grille : ceux de ses aliens vivants (le correctif de FB05), ou sa largeur de départ (le MVP).
     bords() {
-      if (avec("F11") && this.invaders.length) {
+      if (bordsRegles && this.invaders.length) {
         const xs = this.invaders.map((i) => i.position.x);
         return { gauche: Math.min(...xs) - this.taille.rayon, droite: Math.max(...xs) + this.taille.rayon };
       }
@@ -390,12 +391,6 @@
     }
     update() {
       let dx = this.velocity.x, dy = 0;
-      // F11 Pas fun : la grille avance par à-coups (toutes les 10 images, d'un grand pas).
-      if (avec("F11") && !fun("F11")) {
-        this.attente++;
-        if (this.attente < 10) dx = 0;
-        else { dx *= 10; this.attente = 0; }
-      }
       const b = this.bords();
       if (b.droite + dx >= canvas.width || b.gauche + dx <= 0) {
         this.velocity.x = -this.velocity.x;
