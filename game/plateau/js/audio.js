@@ -98,12 +98,22 @@
     },
     // Le public applaudit : une pluie de petits souffles.
     foule(c) { for (let k = 0; k < 70; k++) souffle(c, Math.random() * 1.8, 0.05, 1200 + Math.random() * 900, 2400, 0.05 * (1 - k / 110)); },
+    // L'entrée dans le jeu (GDD 0.79). Une feuille glisse sur la table : un souffle doux et plus long.
+    papier(c) { souffle(c, 0, 0.34, 2600, 700, 0.1); },
+    // Les trois badges de l'équipe se posent l'un après l'autre (au même rythme que l'animation, jeu.css).
+    badges(c) { [N.C5, N.E5, N.G5].forEach((f, k) => { souffle(c, 0.15 + k * 0.22, 0.07, 900, 400, 0.12); note(c, f, 0.17 + k * 0.22, 0.35, "triangle", 0.05); }); },
+    // Le décollage : l'équipe entre dans le jeu.
+    decollage(c) {
+      souffle(c, 0, 0.9, 300, 3200, 0.16);
+      const o = note(c, 180, 0, 0.8, "triangle", 0.06);
+      o.frequency.exponentialRampToValueAtTime(900, c.currentTime + 0.75);
+    },
     // Une carte qu'on retourne : un souffle bref.
     carte(c) { souffle(c, 0, 0.16, 1800, 5000, 0.12); }
   };
 
   // La durée de chaque son (en secondes), pour que K6 attende la fin du son avant de parler.
-  const DUREES = { k6: 0.4, pix: 0.25, scan: 0.45, vera: 0.66, equipe: 0.42, nouveau: 0.57, temps: 0.22, cycle: 0.93, carte: 0.16, roulement: 1.7, fanfare: 2.3, foule: 1.9 };
+  const DUREES = { k6: 0.4, pix: 0.25, scan: 0.45, vera: 0.66, equipe: 0.42, nouveau: 0.57, temps: 0.22, cycle: 0.93, carte: 0.16, papier: 0.34, badges: 1, decollage: 0.9, roulement: 1.7, fanfare: 2.3, foule: 1.9 };
   // La règle : entre la fin d'un signal sonore et le début d'une phrase de K6, toujours un petit silence.
   const ECART = 450;
   let finDuSon = 0;   // l'instant (performance.now) où le dernier son se termine

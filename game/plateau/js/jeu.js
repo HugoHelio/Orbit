@@ -718,6 +718,7 @@
     TableauDeBord.afficherScore(r.tableau.score);
     TableauDeBord.afficherMvp(r.tableau.mvp, etat.versions);
     rafraichir();
+    await presenterResultats();
     // GDD 0.51, « les chiffres et la parole » : un crash arrive comme un rapport automatique (on voit sa carte et
     // sa phrase) ; un bug mineur ou un Pas fun ne se voit que dans les chiffres (une carte Feedback dira pourquoi).
     for (const d of problemesPublies(r).filter((x) => x.decouvert && x.carte && x.resultat === "bloquant")) {
@@ -1410,7 +1411,14 @@
       if (!etapeFun()) return s;
       const bugs = auTest().some((tk) => Moteur.problemesConnus(tk).some((p) => p.type !== "pasfun"));
       const cachees = auTest().some((tk) => tk.efforts.some((e) => e.carte && !e.connue));
-      return { texte: t("jeu.suivant.fun"), aide: t("jeu.suivant.aide.fun" + (bugs ? ".bugs" : cachees ? "" : ".pret")), action: () => allerAuFun(true) };
+      // Retour du 14 déc. : au cycle 1, « Tester le fun » reste grisé tant que l'équipe n'a vérifié aucun code
+      // (SCAN ou code review) alors qu'elle le peut. Même règle que verifierDAbord, pour l'étape 1 / 2.
+      const bloque = etat.cycle === 1 && codeAVerifier()
+        && !etat.journal.some((j) => ["scanner", "codeReview"].includes(j.a) && j.c === etat.cycle);
+      return {
+        texte: t("jeu.suivant.fun"), action: () => allerAuFun(true), raison: bloque ? t("raison.codeDAbord") : null,
+        aide: t(bloque ? "jeu.suivant.aide.test.bloque" : "jeu.suivant.aide.fun" + (bugs ? ".bugs" : cachees ? "" : ".pret"))
+      };
     }
     const retour = auTest().some(aUneCarte) ? { texte: t("jeu.suivant.retour.bugs"), action: () => allerAuFun(false) } : null;
     if (!funATester()) return Object.assign(s, { retour });
@@ -1592,6 +1600,10 @@
       c.suivant.raison = t("raison.verifierDAbord");
       c.suivant.aide = t("jeu.suivant.aide.test.bloque");
     }
+    if (c.suivant && c.suivant.action === suivant && promptDAbord()) {
+      c.suivant.raison = t("raison.promptDAbord");
+      c.suivant.aide = t("jeu.suivant.aide.prompts.bloque");
+    }
     if (c.suivant && c.suivant.action === suivant && coderDAbord()) {
       c.suivant.raison = t("raison.coderDAbord");
       c.suivant.aide = t("jeu.suivant.aide.build.bloque");
@@ -1620,12 +1632,25 @@
     return etat.backlog.length > 0;
   }
 
+  // Retour du 14 déc. : à l'étape des prompts, « Passer au Build » reste grisé tant qu'aucun prompt n'est écrit ce
+  // cycle alors que Nora ou Sam peuvent en écrire un (sans prompt, PIX ne code rien).
+  function promptDAbord() {
+    if (!auxPrompts() || etat.fini) return false;
+    if (etat.journal.some((j) => j.a === "prompt" && j.c === etat.cycle)) return false;
+    return ticketsAPrompt().some((tk) => !tk.prompt &&
+      ["chef", "designer"].some((role) => !Moteur.raison(etat, "prompt", { ticket: tk.id, niveau: "simple", role })));
+  }
+
   // Retour du 11 déc. : au Test du cycle 1, « Passer à la Release » reste grisé tant que l'équipe n'a rien vérifié
   // (SCAN, code review ou test de la version) alors qu'elle le peut : le cycle 1 apprend à vérifier avant de publier.
   function verifierDAbord() {
     if (etat.temps !== "test" || etat.cycle !== 1 || etat.fini) return false;
     if (etat.journal.some((j) => ["scanner", "codeReview", "testVersion"].includes(j.a) && j.c === etat.cycle)) return false;
-    if (!Moteur.raison(etat, "testVersion")) return true;
+    return !Moteur.raison(etat, "testVersion") || codeAVerifier();
+  }
+
+  // Reste-t-il un effort que SCAN ou le programmeur peut vérifier maintenant ?
+  function codeAVerifier() {
     return Object.values(etat.tickets).some((tk) => tk.station === "test" && (
       tk.efforts.some((e, i) => !Moteur.raison(etat, "scanner", { ticket: tk.id, effort: i }) || !Moteur.raison(etat, "codeReview", { ticket: tk.id, effort: i }))));
   }
@@ -1748,7 +1773,7 @@
 
   // --- Le cycle 1 : l'écran se remplit petit à petit (GDD 0.80) -------------------------------------
   // Chaque zone apparaît quand elle sert, avec son numéro et une bulle (js/visite.js) : le plateau, la zone d'action,
-  // puis K6 et le chrono avant de jouer ; les heures et les tokens au Planning ; les gamers, la note et le score à la Release.
+  // puis K6 et le chrono avant de jouer ; les heures et les tokens au Planning ; les gamers, la note et le score quand la version est publiée.
   // Dès le cycle 2, tout est là. Rien n'est sauvegardé : ce qui se voit dépend du temps du cycle.
 
   let etapeVisite = 0;        // avant le chrono : 1 le plateau, 2 la zone d'action, 3 K6 et le chrono
@@ -1764,7 +1789,8 @@
     if (avant("planning")) { zones.push("tableau"); parties.push("pix"); }
     if (avant("build")) parties.push("pioche-test", "pioche-fun");      // PIX pose leurs cartes dès le Build
     if (avant("test")) parties.push("scan");
-    if (avant("release")) { zones.push("resultats"); parties.push("vera", "communaute"); }
+    if (avant("release")) parties.push("vera", "communaute");
+    if (avant("review")) zones.push("resultats");                       // ils arrivent avec la version publiée
     return { zones, parties };
   }
 
@@ -1817,21 +1843,20 @@
     lancerChrono();
   }
 
-  // Pendant le cycle 1 : le dashboard arrive au Planning, puis se complète à la Release. Le chrono attend.
+  // Pendant le cycle 1 : le dashboard arrive au Planning (le chrono attend), puis se complète dès que la version est publiée.
+  function bulleDashboard(cle, lignes) {
+    Sons.jouer("nouveau");
+    return Visite.montrer({
+      cible: document.getElementById("tableau"), cote: "gauche", numero: "4", titre: t("jeu.visite." + cle + ".titre"), lignes, bouton: t("jeu.visite.compris")
+    });
+  }
   async function presenterZones() {
-    if (etat.cycle !== 1 || etat.fini) return;
-    const bulle = (cle, lignes) => {
-      Sons.jouer("nouveau");
-      return Visite.montrer({
-        cible: document.getElementById("tableau"), cote: "gauche", numero: "4", titre: t("jeu.visite." + cle + ".titre"), lignes, bouton: t("jeu.visite.compris")
-      });
-    };
-    if (etat.temps === "planning" && !dejaVu("zone.tableau")) {
-      await bulle("tableau", [t("jeu.visite.tableau.1"), t("jeu.visite.tableau.2"), t2("jeu.visite.tableau.3", { n: etat.tokens })]);
-    }
-    if (etat.temps === "release" && !dejaVu("zone.resultats")) {
-      await bulle("resultats", [t("jeu.visite.resultats.1"), t("jeu.visite.resultats.2")]);
-    }
+    if (etat.cycle !== 1 || etat.temps !== "planning" || dejaVu("zone.tableau")) return;
+    await bulleDashboard("tableau", [t("jeu.visite.tableau.1"), t("jeu.visite.tableau.2"), t2("jeu.visite.tableau.3", { n: etat.tokens })]);
+  }
+  async function presenterResultats() {
+    if (etat.cycle !== 1 || dejaVu("zone.resultats")) return;
+    await bulleDashboard("resultats", [t(Moteur.mvp(etat) ? "jeu.visite.resultats.mvp" : "jeu.visite.resultats.pasmvp"), t("jeu.visite.resultats.score")]);
   }
 
   // Au Brief du cycle 1, la zone d'action brille jusqu'à la première idée mise au Backlog : c'est là qu'on joue.

@@ -55,7 +55,14 @@
     setTimeout(() => { decor.arreter(); fond.remove(); }, 450);
   }
 
-  function entrer() { const { finir } = ouvert; fermer(); finir(); }
+  function entrer() { const { finir } = ouvert; Sons.jouer("decollage"); fermer(); finir(); }
+
+  // Passer d'un écran à l'autre, avec le son de l'écran qui arrive (un retour en arrière : une feuille qui glisse).
+  const SON = { vera: "vera", equipe: "badges", mission: "nouveau" };
+  function aller(ecran, retour) {
+    montrer(ecran);
+    Sons.jouer(retour ? "papier" : SON[ecran]);
+  }
 
   function montrer(ecran) {
     tour++;
@@ -92,8 +99,8 @@
   // Le bas des écrans 2 à 4 : retour, la suite, et le lien pour passer l'intro.
   function pied(parent, texteSuite, action) {
     const i = ECRANS.indexOf(ouvert.ecran), p = h("div", "intro-pied", undefined, parent);
-    h("button", "intro-lien", "← " + t("jeu.depart.retour"), p).addEventListener("click", () => montrer(ECRANS[i - 1]));
-    suite(p, texteSuite, action || (() => montrer(ECRANS[i + 1])));
+    h("button", "intro-lien", "← " + t("jeu.depart.retour"), p).addEventListener("click", () => aller(ECRANS[i - 1], true));
+    suite(p, texteSuite, action || (() => aller(ECRANS[i + 1])));
     const passer = h("button", "intro-lien", t("jeu.intro.passer"), p);
     passer.addEventListener("click", entrer);
     if (i === ECRANS.length - 1) passer.classList.add("invisible");   // le dernier écran entre déjà dans le jeu
@@ -113,10 +120,10 @@
     if (ouvert.reprendre) {
       suite(actions, t("jeu.intro.reprendre"), entrer);
       h("button", "intro-lien", t("bouton.nouvelle"), actions).addEventListener("click", () => {
-        if (ouvert.nouvelle()) { ouvert.reprendre = false; montrer("vera"); Sons.jouer("vera"); }
+        if (ouvert.nouvelle()) { ouvert.reprendre = false; aller("vera"); }
       });
     } else {
-      suite(actions, t("jeu.intro.commencer"), () => { montrer("vera"); Sons.jouer("vera"); });
+      suite(actions, t("jeu.intro.commencer"), () => aller("vera"));
     }
   }
 

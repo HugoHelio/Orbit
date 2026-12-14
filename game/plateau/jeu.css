@@ -805,6 +805,10 @@ h2.intro-titre { margin: 0; font: 800 clamp(28px, 5.4vh, 56px)/1.08 var(--intro-
 .intro-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 270px)); gap: clamp(16px, 2.6vw, 36px); justify-content: center; margin-top: 3.6vh; }
 .intro-badge { position: relative; padding: clamp(24px, 4vh, 34px) 18px clamp(14px, 2.4vh, 24px); border-radius: 16px; }
 .intro-badge:nth-child(1) { rotate: -2deg; } .intro-badge:nth-child(3) { rotate: 1.8deg; }
+/* Les badges se posent l'un après l'autre, au rythme du son « badges » (js/audio.js). */
+.intro-badge { animation: intro-pose 0.3s ease-out backwards; }
+.intro-badge:nth-child(1) { animation-delay: 0.05s; } .intro-badge:nth-child(2) { animation-delay: 0.27s; } .intro-badge:nth-child(3) { animation-delay: 0.49s; }
+@keyframes intro-pose { from { opacity: 0; transform: translateY(-26px) scale(1.08); } }
 /* La fente du badge, là où passe le cordon. */
 .intro-badge::before { content: ""; position: absolute; top: 11px; left: 50%; width: 46px; height: 8px; margin-left: -23px; border-radius: 999px; background: var(--ink); opacity: 0.75; }
 .intro-badge-portrait { display: block; width: clamp(84px, 17vh, 150px); height: clamp(84px, 17vh, 150px); margin: 0 auto; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
@@ -829,4 +833,4 @@ h2.intro-titre { margin: 0; font: 800 clamp(28px, 5.4vh, 56px)/1.08 var(--intro-
   .intro-deux, .intro-mission-feuille { grid-template-columns: 1fr; }
   .intro-mission-feuille img { margin: 0 auto; }
 }
-@media (prefers-reduced-motion: reduce) { .intro-page, .intro-suite { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .intro-page, .intro-suite, .intro-badge, .visite-halo, .visite-bulle { animation: none; } }
