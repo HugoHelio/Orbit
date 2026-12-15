@@ -318,7 +318,7 @@
 
   // Les animations déjà prêtes dans la démo. Elles ne changent rien à la partie : le redessin qui suit fait foi.
   async function animer(effets) {
-    const release = { decouvertes: [], correctifs: [], feedback: [], demoVera: null, demandes: 0, bugs: [], tableau: null, publies: [] };
+    const release = { decouvertes: [], correctifs: [], feedback: [], demoVera: null, demandes: 0, gains: [], bugs: [], tableau: null, publies: [] };
     const peaufinees = [];   // peaufinées sans rien trouver : un seul message, à la fin
     for (let k = 0; k < effets.length; k++) {
       const e = effets[k];
@@ -390,6 +390,7 @@
         release.demoVera = e;
       } else if (e.type === "note" && e.raison === "feedback") {
         release.demandes++;
+        release.gains.push(e);
       } else if (e.type === "note" && e.raison === "finitions") {
         release.finitions = e.delta;
       } else if (e.type === "note" && ["bloquant", "mineur"].includes(e.raison)) {
@@ -664,9 +665,18 @@
       titre: t2("jeu.ex.verif." + e.par, { f, n: e.effort === "fun" ? "" : e.effort + 1, nom: NOM(e.par === "version" ? "designer" : "programmeur") }),
       texte: t("jeu.ex.resultat." + e.resultat),
       // GDD 0.76 : PIX n'est proposé que pour un bug de son propre code, s'il n'a pas encore corrigé ce cycle.
-      suite: probleme ? t2("jeu.ex.quefaire" + (e.resultat === "pasfun" ? ".pasfun" : peut("corriger", { ticket: e.ticket, par: "pix" }) ? "" : ".pix"), { f, nom }) : null,
+      // Le responsable n'a plus d'heure : la pop-up ne le propose pas (le bouton serait grisé).
+      suite: probleme ? t2("jeu.ex.quefaire" + quiCorrige(e), { f, nom }) : null,
       duree: probleme ? 0 : 3000
     });
+  }
+
+  // Qui peut encore corriger ce problème : le responsable (1 heure), PIX (un bug de son code), les deux, ou personne.
+  function quiCorrige(e) {
+    const pix = e.resultat !== "pasfun" && !peut("corriger", { ticket: e.ticket, par: "pix" });
+    const resp = !peut("corriger", { ticket: e.ticket });
+    if (!resp) return pix ? ".pixseul" : ".personne";
+    return e.resultat === "pasfun" ? ".pasfun" : pix ? ".pix" : "";
   }
 
   // Le test de la version (GDD 0.60) : toutes les cartes Fun cachées volent au centre et se retournent une à une.
@@ -802,7 +812,7 @@
     } : {
       marque: "!", genre: "probleme",
       titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t(d.decouvert ? "jeu.ex.crash" : "jeu.resultat." + d.resultat).replace(/\s*!$/, "") }),
-      texte: [guillemets(Pioches.phrase(d.carte, d.f)), t((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat)].filter(Boolean).join(" ")
+      texte: [guillemets(Pioches.phrase(d.carte, d.f)), t2((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat, { n: formaterNote(Moteur.regle(etat, "malusBug")) })].filter(Boolean).join(" ")
     });
     const fBons = [...new Set(r.publies.filter((p) => !p.peaufine && !p.visuel).map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
     // « Ce que vous n'aviez pas vérifié était bon » : seulement si les gamers ont retourné des cartes.
@@ -826,8 +836,12 @@
     // bouge pas (sans problème publié : sinon, les problèmes listés au-dessus parlent déjà), ou quand elle monte.
     if (r.tableau.mvp && noteAvant !== null && noteVisible()) {
       // La note peut aussi monter grâce à la démo de Vera (son bloc le dit) : la ligne ne parle que des demandes livrées.
-      if (r.tableau.note > noteAvant && r.demandes) lignes.push({ marque: "★", genre: "ok", titre: t("jeu.ex.note.monte"), texte: t("jeu.ex.note.monte.texte") });
-      else if (r.tableau.note === noteAvant && r.tableau.note >= R.noteMax) lignes.push({ marque: "★", genre: "ok", titre: t2("jeu.ex.note.max", { n: R.noteMax }), texte: t("jeu.ex.note.max.texte") });
+      // Chaque demande livrée dit ce qu'elle rapporte : la note peut monter ici et baisser à cause d'un bug (retour 92).
+      if (r.demandes && noteAvant < R.noteMax) {
+        const parF = {};
+        r.gains.forEach((g) => { const f = Plateau.idBase(g.ticket); parF[f] = (parF[f] || 0) + g.delta; });
+        Object.keys(parF).forEach((f) => lignes.push({ marque: "★", genre: "ok", titre: t2("jeu.ex.note.gain", { f: nomF(f), n: formaterNote(parF[f]) }), texte: t("jeu.ex.note.monte.texte") }));
+      } else if (r.tableau.note === noteAvant && r.tableau.note >= R.noteMax) lignes.push({ marque: "★", genre: "ok", titre: t2("jeu.ex.note.max", { n: R.noteMax }), texte: t("jeu.ex.note.max.texte") });
       else if (r.tableau.note === noteAvant && !problemes.length && !(r.demoVera && r.demoVera.delta) && etat.historique.slice(0, -1).some((h) => h.mvp)) lignes.push({ marque: "★", titre: t("jeu.ex.note.stable"), texte: t("jeu.ex.note.stable.texte") });
     }
     const boucle = [
