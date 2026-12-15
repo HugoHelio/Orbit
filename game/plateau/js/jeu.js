@@ -574,7 +574,7 @@
     couche.insertBefore(fond, couche.firstChild);
     const panneau = h("div", "aiguillage jeu-fiche", undefined, fond);
     const entete = h("div", "aig-entete", undefined, panneau);
-    const icone = h("span", "aig-icone", o.icone || "?", entete);
+    const icone = h("span", "aig-icone" + (o.iconeGenre ? " " + o.iconeGenre : ""), o.icone || "?", entete);
     if (o.iconeHTML) icone.innerHTML = o.iconeHTML;
     h("span", "aig-titre", o.titre, entete);
     if (o.portrait) {
@@ -1533,6 +1533,24 @@
     return [];
   }
 
+  // E3 (cycle 4) : à la Release, où en sera la démo de Vera avec les interrupteurs actuels (retour 93).
+  // On publie sur une copie de la partie, sans les cartes encore cachées : la prévision ne dit que ce que l'équipe sait.
+  function previsionDemo() {
+    if (etat.temps !== "release" || !Moteur.contenuDemo(etat)) return null;
+    const copie = JSON.parse(JSON.stringify(etat));
+    let risque = false;
+    selection().forEach((id) => {
+      const tk = copie.tickets[id];
+      tk.efforts.forEach((e) => { if (e.carte && !e.connue) { e.carte = null; risque = true; } });
+      if (tk.fun && !tk.fun.connue) { tk.fun = null; risque = true; }
+    });
+    const r = Moteur.agir(copie, "publier", { tickets: selection() });
+    const d = r.ok && r.effets.find((e) => e.type === "demoVera");
+    if (!d) return null;
+    return t2("jeu.release.demo." + (d.cause || d.resultat), { n: d.n, vise: d.vise, liste: d.liste.join(", "), note: formaterNote(Math.abs(d.delta)) })
+      + (risque ? " " + t("jeu.release.demo.risque") : "");
+  }
+
   function selection() {
     const off = desactivees();
     return pretsAPublier().map((tk) => tk.id).filter((id) => !off.includes(id));
@@ -1621,6 +1639,8 @@
     if (c.suivant && etat.temps === "test") c.suivant = suivantDuTest(c.suivant);
     if (c.suivant && etat.temps === "build") c.suivant = suivantDuBuild(c.suivant);
     if (c.suivant && etat.temps === "brief") c.suivant = suivantDuBrief(c.suivant);
+    const demo = c.suivant && previsionDemo();
+    if (demo) c.suivant.aide = demo;
     const vide = rienEnCours();
     if (c.suivant && c.suivant.action === suivant && vide) {
       c.suivant.raison = t("raison.rienEnCours." + etat.temps);
@@ -1759,12 +1779,12 @@
       if (vera.length) {
         PanneauJeu.attendre(null);   // le voile « Lancez le chrono » couvrirait la fiche ; elle couvre déjà le panneau
         await fiche({
-          icone: "!", titre: t("jeu.ex.vera.titre"), question: t("jeu.ex.vera.question"),
+          icone: "!", iconeGenre: "probleme", titre: t("jeu.ex.vera.titre"), question: t("jeu.ex.vera.question"),
           blocs: [{ lignes: vera.map((j) => ({
             marque: "!", genre: "probleme", titre: j.f + " · " + Plateau.nomF(j.f),
             texte: [j.carte ? guillemets(Pioches.phrase(j.carte, j.f)) : null, t(j.nouveau ? "jeu.ex.vera.nouveau" : "jeu.ex.vera.enRoute")].filter(Boolean).join(" ")
           })) }],
-          pied: t("jeu.ex.vera.pied")
+          pied: t2("jeu.ex.vera.pied", { note: formaterNote(regles.demo.bonus) })
         });
       }
       // GDD 0.63 : la carte Feedback de plus des cycles 4 et 5 rejoint la file.

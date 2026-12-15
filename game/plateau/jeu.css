@@ -368,6 +368,7 @@
   font-weight: 900; font-size: 14px; background: var(--accent); color: var(--sur-accent);
 }
 .jeu-fiche-ligne.probleme .jeu-fiche-marque { background: var(--danger); color: var(--sur-danger); }
+.aig-icone.probleme { background: var(--danger); color: var(--sur-danger); }
 .jeu-fiche-texte { display: flex; flex-direction: column; gap: 1px; font-size: 13.5px; line-height: 1.35; }
 .jeu-fiche-texte strong { font-size: 15px; }
 .jeu-fiche-pied { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--text-muted); }
