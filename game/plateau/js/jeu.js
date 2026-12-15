@@ -663,7 +663,7 @@
       id: e.carte, f, depuis: mini, retourner: true,
       genre: probleme ? "probleme" : e.resultat === "fun" ? "fun" : "ok",
       titre: t2("jeu.ex.verif." + e.par, { f, n: e.effort === "fun" ? "" : e.effort + 1, nom: NOM(e.par === "version" ? "designer" : "programmeur") }),
-      texte: t("jeu.ex.resultat." + e.resultat),
+      texte: t2("jeu.ex.resultat." + e.resultat, { n: formaterNote(Moteur.regle(etat, "malusBug")) }),
       // GDD 0.76 : PIX n'est proposé que pour un bug de son propre code, s'il n'a pas encore corrigé ce cycle.
       // Le responsable n'a plus d'heure : la pop-up ne le propose pas (le bouton serait grisé).
       suite: probleme ? t2("jeu.ex.quefaire" + quiCorrige(e), { f, nom }) : null,
@@ -865,7 +865,8 @@
     if (!dernier) blocs.push({ sous: sousBoucle, lignes: [], boucle });
     await fiche({
       iconeHTML: Plateau.silhouetteHTML(), titre: t2(r.tableau.mvp ? "jeu.ex.gamers.titre" : "jeu.ex.gamers.titre.pasmvp", { gamers: formater(r.tableau.gamers) }),
-      question: t(r.tableau.mvp ? "jeu.ex.gamers.question" : "jeu.ex.gamers.question.pasmvp"),
+      // Rien de caché ne s'est retourné : la phrase sur ce qui n'était pas vérifié n'a pas lieu d'être (retour 94).
+      question: !r.tableau.mvp ? t("jeu.ex.gamers.question.pasmvp") : r.decouvertes.length ? t("jeu.ex.gamers.question") : null,
       blocs, pied: dernier ? null : t("jeu.ex.fb.pied")
     });
   }
@@ -1632,6 +1633,11 @@
       if (auxPrompts()) {
         c.suivant.aide = t("jeu.suivant.aide.prompts" + (ticketsAPrompt().some((tk) => tk.visuel) ? ".arty" : ""));
         c.suivant.retour = { texte: t("jeu.suivant.retour.planning"), action: () => allerAuxPrompts(false) };
+      } else if (etat.backlog.length && !etat.fini) {
+        // Retour 94 : des tickets que personne ne prend restent au Backlog (et au dernier cycle, ils ne seront jamais faits).
+        const n = etat.backlog.length;
+        c.suivant.aide = t2("jeu.suivant.aide.sansPersonne" + (etat.cycle >= R.cycles ? ".fin" : "") + (n === 1 ? ".un" : ""), { n });
+        if (promptsAEcrire()) c.suivant = { texte: t("jeu.suivant.prompts"), aide: c.suivant.aide, action: () => allerAuxPrompts(true) };
       } else if (promptsAEcrire()) {
         c.suivant = { texte: t("jeu.suivant.prompts"), aide: t("jeu.suivant.aide.planning"), action: () => allerAuxPrompts(true) };
       }
