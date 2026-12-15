@@ -274,7 +274,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 
 | Id | Type (recto) | Cycle | Événement (verso) | Effet |
 |---|---|---|---|---|
-| E1 | Communauté | 2 | **Les premiers gamers commencent à jouer.** Les forums s'animent. | Si votre jeu a des gamers, piochez 2 cartes Feedback de plus ce cycle |
+| E1 | Communauté | 2 | **Les forums s'animent !** | Si votre jeu a des gamers, piochez 2 cartes Feedback de plus ce cycle |
 | E2 | Technique | 3 | **Mise à jour du modèle IA de PIX.** Plus rapide, toujours aussi sûr de lui. | Ce cycle, PIX peut produire 4 efforts au lieu de 3 |
 | E3 | Éditeur | 4 | **Vera veut une démo pour ses investisseurs.** | À la Release : 11 fonctionnalités en ligne, sans crash. Réussi et sans aucun bug : +0,5 de note. Raté : −0,5 |
 | E4 | Communauté | 5 | **Une streameuse célèbre joue en direct au Nebulous Festival.** | Ce cycle, chaque bug publié coûte 1 de note au lieu de 0,5 |

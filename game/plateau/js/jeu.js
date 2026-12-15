@@ -32,7 +32,16 @@
   function t2(cle, valeurs) {
     let s = t(cle);
     for (const k in valeurs) s = s.split("{" + k + "}").join(valeurs[k]);
-    return s;
+    return accorder(s);
+  }
+  // « 1 effort(s) » devient « 1 effort », « 2 effort(s) » devient « 2 efforts » : chaque « (s) » suit le nombre qui le
+  // précède (en français, 0 et 1 sont au singulier ; en anglais, 1 seulement).
+  function accorder(texte) {
+    let n = 2;
+    return texte.replace(/\d+|\(s\)/g, (x) => {
+      if (x !== "(s)") { n = +x; return x; }
+      return (prefs.langue === "fr" ? n < 2 : n === 1) ? "" : "s";
+    });
   }
 
   function traduirePage() {
@@ -1015,9 +1024,16 @@
     const id = tk.id || tk;
     return {
       id: Plateau.idBase(id), nom: Plateau.nomF(id), correctif: !!def.correctif, peaufine: !!def.peaufine, visuel: !!def.visuel, gamer: !!def.ideeGamer,
-      detail: detail !== undefined ? detail : t2("jeu.detail.taille", { efforts: def.efforts, gamers: def.etoiles * R.gamersParEtoile, lettre: t("role." + def.resp + ".court") }),
+      detail: detail !== undefined ? detail : def.correctif ? detailCorrectif(id) : t2("jeu.detail.taille", { efforts: def.efforts, gamers: def.etoiles * R.gamersParEtoile, lettre: t("role." + def.resp + ".court") }),
       boutons
     };
+  }
+
+  // Un ticket correctif n'attire pas de nouveaux gamers : sa ligne dit ce qu'il apporte. Né d'une carte Feedback, il fait
+  // monter la note ; sinon (un crash, un bug vu par Vera), il répare la version en ligne.
+  function detailCorrectif(id) {
+    const def = Plateau.def(id), noteMonte = ((etat.tickets[id] || {}).feedbacks || []).length > 0 && etat.note < R.noteMax;
+    return t2(noteMonte ? "jeu.detail.correctif.note" : "jeu.detail.correctif.repare", { efforts: def.efforts, lettre: t("role." + def.resp + ".court") });
   }
 
   function ligneCompacte(id) {
@@ -1596,6 +1612,11 @@
       c.suivant.raison = t("raison.rienEnCours." + etat.temps);
       c.suivant.aide = t("jeu.suivant.aide." + etat.temps + ".bloque");
     }
+    if (c.suivant && c.suivant.action === suivant && choisirDAbord()) {
+      c.suivant.raison = t("raison.choisirDAbord");
+      c.suivant.aide = t("jeu.suivant.aide.brief.choisir");
+      c.suivant.autre = { texte: t("jeu.suivant.sansIdee"), action: suivant };
+    }
     if (c.suivant && c.suivant.action === suivant && verifierDAbord()) {
       c.suivant.raison = t("raison.verifierDAbord");
       c.suivant.aide = t("jeu.suivant.aide.test.bloque");
@@ -1630,6 +1651,16 @@
     if (Object.values(etat.tickets).some((tk) => ["prompt", "build", "test"].includes(tk.station))) return false;
     if (etat.temps === "brief") return !etat.backlog.length && (etat.idees.length > 0 || etat.fileFeedback.length > 0 || peaufinables().length > 0 || reparables().length > 0 || visuelsPossibles().length > 0);
     return etat.backlog.length > 0;
+  }
+
+  // Retour du 14 déc. : au Brief, des tickets correctifs arrivent tout seuls au Backlog. Tant qu'il n'y a qu'eux et que
+  // l'équipe n'a rien choisi ce cycle alors qu'il reste des idées et de la place, « Passer au Planning » reste grisé ;
+  // un petit lien permet de ne faire que les correctifs.
+  function choisirDAbord() {
+    if (etat.temps !== "brief" || etat.fini || auTri()) return false;
+    if (!etat.backlog.length || etat.backlog.length >= R.backlogPlaces || !etat.idees.length) return false;
+    if (etat.journal.some((j) => ["versBacklog", "peaufiner", "reparer", "visuel"].includes(j.a) && j.c === etat.cycle)) return false;
+    return etat.backlog.every((id) => Plateau.def(id).correctif);
   }
 
   // Retour du 14 déc. : à l'étape des prompts, « Passer au Build » reste grisé tant qu'aucun prompt n'est écrit ce
