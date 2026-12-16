@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v32 : les vagues toujours demandées (15 décembre 2026, GDD 0.84)
+
+**La question** : FB04 (« Une seule grille, et c'est fini ? Envoyez-nous d'autres vagues d'aliens ! ») est la seule carte qui fait apparaître F12 (les vagues). Tirée au hasard, combien de fois sort-elle ? Et si elle devient incontournable dès la Review du cycle 2, comme FB05 ? 1 000 parties par profil pour la sortie de la carte, 600 pour les scores (`--rapide`), même graine.
+
+| Profil | FB04 jamais sortie, avant | Après | Score avant | Score après | Écart |
+|---|---|---|---|---|---|
+| Les fonceurs | 73 % | 0 % | 1 586 | 1 623 | +2 % |
+| Les élèves sérieux | 72 % | 0 % | 3 581 | 3 870 | +8 % |
+| Les perfectionnistes | 75 % | 0 % | 2 968 | 3 187 | +7 % |
+| Le chef de projet débordé | 70 % | 0 % | 1 477 | 1 487 | +1 % |
+| Les artistes | 70 % | 0 % | 2 332 | 2 524 | +8 % |
+| L'équipe experte | 67 % | 0 % | 3 969 | 4 203 | +6 % |
+
+**Avant, 7 parties sur 10 ne voyaient jamais les vagues**, alors que le jeu s'arrête dès la grille vidée. Après, la carte sort au cycle 2 dans 84 à 91 % des parties (au cycle 1 dans 3 à 14 %, au cycle 3 sinon). Les scores montent un peu (une idée de plus, à 2 efforts et +75 gamers), le classement ne change pas. Cela aide aussi les fins de partie, où les idées s'épuisaient.
+
 ## Étude v31 : l'effort de secours de PIX, et F11 devient un correctif (14 décembre 2026, GDD 0.76)
 
 **Les questions** : PIX ne corrige plus qu'un bug par cycle, et seulement dans son propre code (`pix_secours=1`, `pix_son_code=True`) ; F11 (1 effort, +75 gamers) quitte le jeu et FB05 devient un bug de F09. Combien de fonctionnalités la démo de Vera doit-elle demander ? 4 000 parties par profil, même graine.

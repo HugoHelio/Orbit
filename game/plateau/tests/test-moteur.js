@@ -987,7 +987,7 @@ console.log("6. La Beta : ajouter ou finir le jeu, 1 000 parties identiques jusq
 }
 
 // 6 bis. Les cartes incontournables (GDD 0.66).
-console.log("6 bis. Le tir continu (FB03) et les aliens des côtés (FB05) sont toujours signalés, 300 parties");
+console.log("6 bis. Le tir continu (FB03), les aliens des côtés (FB05) et les vagues (FB04) sont toujours signalés, 300 parties");
 {
   let parties = 0, fb5 = 0;
   for (let g = 0; g < 300; g++) {
@@ -999,6 +999,8 @@ console.log("6 bis. Le tir continu (FB03) et les aliens des côtés (FB05) sont 
     vrai(sortie("FB03") && sortie("FB03").c === 1, "FB03 sort à la première Review avec des gamers");
     if (sortie("FB05")) fb5++;
     vrai(sortie("FB05") && sortie("FB05").c <= 3, "FB05 sort au plus tard au début du cycle 3");
+    // GDD 0.84 : une seule grille, puis « Gagné ! » : les gamers réclament des vagues, au plus tard au début du cycle 3.
+    vrai(sortie("FB04") && sortie("FB04").c <= 3, "FB04 sort au plus tard au début du cycle 3");
   }
   console.log(`  ${parties} parties avec un MVP au cycle 1 ; FB05 sortie dans ${fb5}`);
 }

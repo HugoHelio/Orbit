@@ -14,7 +14,7 @@
 //
 // --- 1-mvp : le MVP, fin du cycle 1 ---
 // Les 5 Must : F02 Affichage du vaisseau · F07 Contrôles du vaisseau · F09 Grille d'aliens
-//   F06 Collision missile / alien ou vaisseau · F13 Game over : on peut perdre
+//   F06 Collision missile / alien ou vaisseau · F13 Game over : on peut perdre, on peut gagner (la grille vidée)
 // Ses défauts sont voulus : ce sont ceux que les gamers signalent au Brief du cycle 2.
 //   FB02 (bug de F06) : la boîte de collision des aliens est plus petite que l'alien : un tir sur son bord le traverse.
 //   FB18 (idée F17)  : pas d'explosions. Quand on touche un alien ou qu'on est touché, il disparaît, c'est tout.
@@ -24,7 +24,7 @@
 //   les missiles des aliens et les nôtres ont la même couleur (FB12, F15) ;
 //   la grille ne va pas jusqu'aux bords quand on tue les aliens d'un côté (FB05, un correctif de F09) ;
 //   la boîte de collision du vaisseau est trop large (FB01) ;
-//   pas de score (F14), pas de victoire (F16), pas de nouvelle vague avant longtemps (F12).
+//   pas de score (F14), pas de récompense quand on gagne (F16), une seule grille : vidée, c'est fini (F12, FB04).
 //
 // --- 2-update : la première mise à jour de la démo, fin du cycle 2 ---
 // Le MVP + F17 Explosions, publiée avec son Pas fun FN17 (« trop discrètes »), et F18 Fond étoilé défilant.
@@ -636,6 +636,22 @@
     v.hidden = false;
   }
 
+  // F13 sans F12 ni F16 (GDD 0.84) : on a vidé la grille, on a gagné, la partie s'arrête. La même boîte que la défaite,
+  // sans récompense (c'est le rôle de F16) : « Gagné ! Game over. » et « Rejouer ».
+  function finGagnee() {
+    const partie = game;
+    partie.over = true;
+    setTimeout(() => {
+      if (game !== partie) return;         // « Rejouer » a déjà relancé une partie
+      game.active = false;
+      const boite = document.getElementById("build-perdu");
+      boite.querySelectorAll(".build-bilan, .build-terre").forEach((e) => e.remove());
+      boite.querySelector("p").textContent = t("build.gagne");
+      boite.hidden = false;
+      document.getElementById("build-rejouer").focus();
+    }, 500);
+  }
+
   // F16 sans F12 : pas d'autre vague à attendre, la partie se termine sur la victoire.
   // Fun : un écran de victoire, des étoiles, le score, des confettis. Pas fun : un simple message, aucune récompense.
   function gagner() {
@@ -827,6 +843,9 @@
         banniere = 90;
       }
       if (!grids.length) grids.push(new Grid(vague));
+    } else if (grids.length && grids.every((g) => !g.invaders.length)) {
+      // F13 (GDD 0.84) : sans vagues (F12) ni victoire (F16), la grille vidée termine la partie : « Gagné ! Game over. »
+      if (!game.over) finGagnee();
     } else if (frames % randomInterval === 0) {
       // Le MVP : une grille apparaît au début ; la suivante, seulement près de 3 minutes plus tard (pas de vagues : F12).
       grids.push(new Grid(1));
