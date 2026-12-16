@@ -92,7 +92,7 @@
   // o.obligatoire : on ne continue qu'après avoir joué (le bouton « Continuer » n'apparaît qu'au retour du jeu) ;
   // o.retour : la clé du bouton qui ferme le jeu.
   function laBuild(o) {
-    const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles, manquantes: o.manquantes } : Object.assign({}, BUILDS[o.build]);
+    const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles, manquantes: o.manquantes, plantees: o.plantees } : Object.assign({}, BUILDS[o.build]);
     const cle = o.textes || "build." + o.build;
     b.tx = (k) => Object.entries(o.valeurs || {}).reduce((x, [n, v]) => x.split("{" + n + "}").join(v), t(cle + "." + k));
     b.version = b.tx("version");
@@ -124,16 +124,28 @@
       h("span", "", t("f." + f), li);
       if ((b.nouvelles || []).includes(f)) { li.classList.add("nouvelle"); h("span", "build-nouveau", t("build.nouveau"), li); }
       if ((b.manquantes || []).includes(f)) { li.classList.add("manquante"); h("span", "build-afaire", t("build.afaire"), li); }
+      // Retour 100 : une fonctionnalité publiée avec un bug bloquant plante dans la build.
+      else if ((b.plantees || []).includes(f)) { li.classList.add("plantee"); h("span", "build-afaire build-plantee", t("build.plante"), li); }
     });
     // Les deux boutons côte à côte, dans la carte : « Jouer » d'abord, puis « Continuer ».
     const boutons = h("div", "build-boutons", undefined, carte);
     const jouer = h("button", "couche-bouton build-jouer", tx("jouer"), boutons);
-    const continuer = h("button", "couche-bouton aig-aide bouton-continuer build-continuer", t("pioche.continuer"), boutons);
+    // o.suite (le jeu) : au retour du jeu, « Continuer » devient le passage au cycle suivant (« Passer au cycle 3 → ») ;
+    // un lien plus discret, o.plateau, ferme la pop-up sans passer (retour 99). montrer() dit alors lequel a servi.
+    const continuer = h("button", "couche-bouton aig-aide bouton-continuer build-continuer", o.suite || t("pioche.continuer"), boutons);
+    let choix = "suite";
+    const plateau = o.plateau ? h("button", "bouton bouton-texte build-plateau", o.plateau, carte) : null;
+    if (plateau) {
+      plateau.hidden = true;
+      plateau.addEventListener("click", () => { choix = "plateau"; continuer.click(); });
+    }
     if (o.obligatoire) {
       // Jouer d'abord : « Continuer » attend le retour du jeu ; ensuite, c'est lui le bouton principal.
       continuer.hidden = true;
       jouer.addEventListener("click", () => ouvrirJeu(b).then(() => {
         continuer.hidden = false;
+        if (plateau) plateau.hidden = false;
+        continuer.focus();
         jouer.textContent = tx("rejouer");
         jouer.classList.add("secondaire");
       }));
@@ -148,6 +160,7 @@
     fond.classList.remove("visible");
     await Anim.pause(250);
     fond.remove();
+    return choix;
   }
 
   window.BuildJouable = { init, montrer, jouer, estOuvert: () => !!jeu };

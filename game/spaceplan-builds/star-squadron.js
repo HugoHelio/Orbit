@@ -40,6 +40,20 @@
 // F22 Bouton pause (P ; Pas fun : l'image se fige sans un mot), F23 Effets sonores (sons synthétisés, muets si le son
 // d'Orbit est coupé ; Pas fun : le même bip strident pour tout), F24 Missiles contre missiles (Pas fun : il faut viser
 // au pixel près). Elles n'existent que si l'équipe les a gardées au tri au lieu de les mettre au panier.
+//
+// --- Les bugs bloquants publiés (retour 100, 17 déc. 2026 : index.html?crash=F17) ---
+// Une fonctionnalité publiée avec un bug bloquant plante dans la build, exactement comme le dit la phrase de sa carte
+// (carte.phrase.bloquant.Fxx du scénario) : l'image se fige, puis un écran « Le jeu a planté ! » redit la phrase.
+// Un Must aussi (le MVP est alors perdu). Chaque cas est codé là où la fonctionnalité agit (cherchez « planter(" ») :
+//   F01 au choix du 3e vaisseau · F02 écran vide (ni vaisseau ni aliens), 3 s · F03 au premier bouclier perdu ·
+//   F04 à l'alien doré touché · F05 quand un alien touche le vaisseau · F06 au premier alien touché ·
+//   F07 les commandes meurent après 5 s, l'écran du crash 4 s plus tard (ou quand le vaisseau est détruit) ·
+//   F08 quand la difficulté monte d'un cran (25 s, ou la vague 2) · F09 aucun alien, 5 s · F10 quand la grille arrive
+//   en bas · F12 au début de la vague 2 · F13 quand le vaisseau est détruit · F14 quand le score dépasse 200 ·
+//   F15 au 4e tir en moins d'une seconde · F16 à la victoire · F17 quand deux aliens explosent en même temps ·
+//   F18 ralentit après 30 s, se fige vers une minute · F19 à la fin de l'intro · F21 quand un nouveau type d'alien
+//   apparaît (sans vagues : dès la grille, qui en a trois) · F22 en reprenant après une pause · F23 au premier son
+//   (même son coupé) · F24 quand deux missiles se croisent. Une fonctionnalité éteinte (interrupteur Off) ne plante pas.
 
 (function () {
   // --- Les textes : ceux du fichier du scénario (clés « build. » et « f. »), dans la langue de l'adresse (?lang=en) ---
@@ -77,6 +91,10 @@
   const finitions = liste("fin").filter((f) => ["F07", "F06"].includes(f));
   const finies = new Set(finitions);
   const fun = (f) => avec(f) && !pasFun.has(f);      // la fonctionnalité est là, et elle est fun
+  // Les bugs bloquants publiés (voir plus haut). Les Must sont toujours là ; les autres, si leur interrupteur est sur On.
+  const MUSTS = ["F02", "F06", "F07", "F09", "F13"];
+  const crashs = new Set(liste("crash"));
+  const plante = (f) => crashs.has(f) && (MUSTS.includes(f) || avec(f));
 
   // --- F23 : les effets sonores (GDD 0.86), synthétisés : aucun fichier, ça marche hors ligne ---
   // Fun : un son par événement (le tir, l'alien détruit, le vaisseau touché, la fin, la pause).
@@ -91,6 +109,8 @@
     try { return JSON.parse(localStorage.getItem("helioso-orbit-plateau") || "{}").audio === false; } catch (e) { return false; }
   }
   function bruiter(quoi) {
+    // F23 en bug bloquant : le jeu plante au premier son (le code plante, que le son soit coupé ou non).
+    if (plante("F23")) { planter("F23"); return; }
     if (!avec("F23") || sonCoupe()) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -415,6 +435,10 @@
           this.invaders.push(new Invader({ position, points, dore, rayon: taille.rayon, ...typeAlien(numero, y) }));
         }
       }
+      // F21 en bug bloquant : le jeu plante quand un nouveau type d'alien apparaît. Avec les vagues (F12), à la 2e,
+      // qui change de type ; sans elles (ou toutes identiques), dès la première grille, qui en a un par rangée.
+      // (Le jeu plante quand la grille s'affiche : voir tick.)
+      this.nouveauType = avec("F21") && (!fun("F12") || numero >= 2);
     }
     // Les bords de la grille : ceux de ses aliens vivants (le correctif de FB05), ou sa largeur de départ (le MVP).
     bords() {
@@ -431,9 +455,11 @@
         this.velocity.x = -this.velocity.x;
         dx = -dx;
         // F10 : la grille descend d'un cran à chaque bord (Pas fun : de si peu qu'on ne la voit pas descendre).
-        if (avec("F10")) dy = fun("F10") ? 26 : 3;
+        if (avec("F10")) dy = fun("F10") || plante("F10") ? 26 : 3;
         // Elle s'arrête au-dessus du vaisseau (sans F05, les aliens ne peuvent pas le toucher).
         const bas = Math.max(...this.invaders.map((i) => i.position.y + i.radius), 0);
+        // F10 en bug bloquant : le jeu plante quand la grille arrive en bas, au niveau du vaisseau.
+        if (plante("F10") && dy && bas + dy > player.position.y - player.height / 2 - 10) planter("F10");
         if (!avec("F05") && bas + dy > player.position.y - player.height / 2 - 10) dy = 0;
       }
       this.pas = { x: dx, y: dy };
@@ -551,6 +577,8 @@
   let score = 0, gains = [];               // F14 : le score, et les « +30 » qui s'envolent
   let vague = 1, pause = 0, banniere = 0;  // F12 : la vague en cours, l'attente avant la suivante, son annonce
   let images = 0;                          // F08 : le temps de jeu (en images)
+  // Les bugs bloquants : la fonctionnalité qui a fait planter la partie, et ce qu'il faut pour savoir quand planter.
+  let plantee = null, derniereExplosion = -999, tirs = [], commandesMortes = false, lent = 0;
   const keys = { gauche: false, droite: false };
 
   // F08 : le niveau de difficulté monte avec les vagues (F12) et avec le temps (toutes les 25 secondes).
@@ -590,19 +618,22 @@
   function touche() {
     if (game.over || invulnerable > 0) return;
     if (boucliers > 0) {
+      if (plante("F03")) { planter("F03"); return; }
       boucliers--;
       invulnerable = 90;
       bruiter("touche");
       exploser(player, ART.bouclier);
       return;
     }
+    if (commandesMortes) { planter("F07"); return; }
+    if (plante("F13")) { planter("F13"); return; }
     bruiter("fin");
     exploser(player, player.couleur);
     player.opacity = 0;
     const partie = game;
     partie.over = true;
     setTimeout(() => {
-      if (game !== partie) return;         // « Rejouer » a déjà relancé une partie
+      if (game !== partie || plantee) return;         // « Rejouer » a déjà relancé une partie, ou le jeu a planté
       game.active = false;
       bilan();
       document.getElementById("build-perdu").hidden = false;
@@ -652,6 +683,7 @@
   // F16 avec F12 : la victoire d'étape, après la 7e vague. On fête la Terre sauvée quelques secondes, sans danger
   // ni bouton, puis la vague suivante arrive. Pas fun (« tombe à plat ») : « Gagné. », et on repart aussitôt.
   function victoireEtape() {
+    if (plante("F16")) { planter("F16"); return; }
     const belle = fun("F16");
     invaderProjectiles = [];
     if (belle) lancerConfettis();
@@ -680,7 +712,7 @@
     partie.over = true;
     bruiter("gagne");
     setTimeout(() => {
-      if (game !== partie) return;         // « Rejouer » a déjà relancé une partie
+      if (game !== partie || plantee) return;         // « Rejouer » a déjà relancé une partie, ou le jeu a planté
       game.active = false;
       const boite = document.getElementById("build-perdu");
       boite.querySelectorAll(".build-bilan, .build-terre").forEach((e) => e.remove());
@@ -693,13 +725,14 @@
   // F16 sans F12 : pas d'autre vague à attendre, la partie se termine sur la victoire.
   // Fun : un écran de victoire, des étoiles, le score, des confettis. Pas fun : un simple message, aucune récompense.
   function gagner() {
+    if (plante("F16")) { planter("F16"); return; }
     const partie = game;
     partie.over = true;
     bruiter("gagne");
     const belle = fun("F16");
     if (belle) lancerConfettis();
     setTimeout(() => {
-      if (game !== partie) return;
+      if (game !== partie || plantee) return;
       game.active = belle;      // les confettis continuent de tomber derrière l'écran de victoire
       afficherVictoire(belle, avec("F14") ? t2("build.victoire.score", { score }) : t("build.victoire.texte"));
       ecranVictoire.querySelector("button").focus();
@@ -708,6 +741,12 @@
 
   // Le vaisseau tire : un missile, ou deux pendant le bonus (F04).
   function tirer() {
+    // F15 en bug bloquant : le jeu se fige quand on tire trop vite (4 tirs en moins d'une seconde).
+    if (plante("F15")) {
+      const maintenant = performance.now();
+      tirs = tirs.filter((x) => maintenant - x < 1000).concat(maintenant);
+      if (tirs.length >= 4) { planter("F15"); return; }
+    }
     player.bouches().forEach((b) => projectiles.push(new Projectile({
       position: { x: b.x, y: b.y - 7 },
       velocity: { x: 0, y: -4 }
@@ -723,6 +762,7 @@
     [...projectiles].forEach((p) => {
       const q = invaderProjectiles.find((a) => Math.hypot(a.position.x - p.position.x, a.position.y - p.position.y) < portee);
       if (!q) return;
+      if (plante("F24")) { planter("F24"); return; }
       retirer(projectiles, p);
       retirer(invaderProjectiles, q);
       for (let i = 0; i < 8; i++) {
@@ -827,6 +867,23 @@
 
   // Un pas de jeu (1/60 de seconde).
   function tick() {
+    // F02 en bug bloquant : le vaisseau n'apparaît pas, l'écran reste vide (ni vaisseau ni aliens) ; 3 s après le 3, 2, 1.
+    if (plante("F02")) {
+      tickImmobile();
+      if (gameStarted && ++images >= 180) planter("F02");
+      return;
+    }
+    if (gameStarted && !game.over) {
+      // F09 : aucun alien, rien à abattre (5 s). F08 : la difficulté monte d'un cran (le niveau 1).
+      if (plante("F09") && images >= 300) planter("F09");
+      if (plante("F08") && niveau() >= 1) planter("F08");
+      // F07 : après 5 s, le vaisseau ne répond plus ; 4 s plus tard, le jeu est planté.
+      if (plante("F07") && images >= 300) { commandesMortes = true; keys.gauche = keys.droite = false; }
+      if (plante("F07") && images >= 540) planter("F07");
+      // F18 : le jeu ralentit après 30 s (voir boucle()), et se fige vers une minute.
+      if (plante("F18") && images >= 2400) planter("F18");
+      if (!game.active) return;
+    }
     c.fillStyle = ART.fond;
     c.fillRect(0, 0, canvas.width, canvas.height);
     c.save();
@@ -871,7 +928,9 @@
     // Les aliens tirent : un au hasard, toutes les 100 images (F08 : plus souvent à chaque niveau ;
     // Pas fun : on gagne trop facilement, ils tirent moins et la difficulté ne monte pas).
     const cadence = !avec("F08") ? 100 : fun("F08") ? Math.max(MONTEE.cadenceMin, 100 - niveau() * MONTEE.cadence) : 160;
-    grids.forEach((grid) => {
+    // F09 en bug bloquant : aucune grille.
+    if (plante("F09")) grids = [];
+    else grids.forEach((grid) => {
       grid.update();
       if (frames % cadence === 0 && grid.invaders.length >= 1 && gameStarted && !game.over) {
         grid.invaders[Math.floor(Math.random() * grid.invaders.length)].shoot(invaderProjectiles);
@@ -880,6 +939,13 @@
         invader.update({ velocity: grid.pas });
         const p = projectiles.find((q) => toucheAlien(q, invader));
         if (p) {
+          if (plante("F06")) { planter("F06"); return; }
+          if (invader.dore && plante("F04")) { planter("F04"); return; }
+          // F17 : deux explosions d'aliens à l'écran en même temps (un éclat vit 40 images).
+          if (plante("F17")) {
+            if (images - derniereExplosion < 40) { planter("F17"); return; }
+            derniereExplosion = images;
+          }
           bruiter("alien");
           exploser(invader, invader.couleur);
           impacter(p.position.x, invader.position.y);
@@ -888,15 +954,19 @@
           retirer(projectiles, p);
           if (avec("F14")) {
             score += invader.points;
+            if (plante("F14") && score > 200) { planter("F14"); return; }
             if (fun("F14")) gains.push({ x: invader.position.x, y: invader.position.y - 10, points: invader.points, vie: 50 });
           }
         } else if (avec("F05") && !game.over && alienTouche(invader)) {
+          if (plante("F05")) { planter("F05"); return; }
           // F05 : un alien percute le vaisseau (Pas fun : l'alien disparaît, et rien d'autre ne se passe).
           exploser(invader, invader.couleur);
           retirer(grid.invaders, invader);
           if (fun("F05")) touche();
         }
       });
+      // F21 en bug bloquant : la grille d'un nouveau type vient de s'afficher, le jeu plante.
+      if (grid.nouveauType && plante("F21")) planter("F21");
     });
     dessinerImpacts();
     c.restore();
@@ -904,11 +974,13 @@
     gains = gains.filter((g) => g.vie > 0);
 
     // F07 : les flèches déplacent le vaisseau (F01 : à la vitesse du modèle choisi).
-    if (!game.over && keys.gauche && player.position.x >= 6) player.velocity.x = -player.vitesse;
-    else if (!game.over && keys.droite && player.position.x + 5 <= canvas.width) player.velocity.x = player.vitesse;
+    if (!game.over && !commandesMortes && keys.gauche && player.position.x >= 6) player.velocity.x = -player.vitesse;
+    else if (!game.over && !commandesMortes && keys.droite && player.position.x + 5 <= canvas.width) player.velocity.x = player.vitesse;
     else player.velocity.x = 0;
 
-    if (avec("F12") || avec("F16")) {
+    if (plante("F09")) {
+      // Rien à abattre : pas de grille, pas de vague, pas de victoire.
+    } else if (avec("F12") || avec("F16")) {
       // F12 : une grille vidée, et la vague suivante arrive, sans fin. F16 : la victoire d'étape après la 7e vague ;
       // sans F12, la victoire dès la grille vidée, et la partie s'arrête.
       const vide = grids.length && grids.every((g) => !g.invaders.length);
@@ -918,6 +990,8 @@
         else pause = 90;
       }
       if (pause > 0 && --pause === 0) {
+        // F12 en bug bloquant : le jeu plante au début de la deuxième vague.
+        if (plante("F12") && vague === 1) { planter("F12"); return; }
         vague++;
         ecranVictoire.hidden = true;
         grids = [new Grid(vague)];
@@ -938,6 +1012,14 @@
     hud();
   }
 
+  // F18 en bug bloquant : après 30 s de jeu, de plus en plus de pas sautés (jusqu'à 4 fois plus lent vers une minute).
+  function ralentir() {
+    if (!plante("F18") || images < 1800 || game.over) return false;
+    lent += 1 / (1 + (images - 1800) / 200);
+    if (lent >= 1) { lent -= 1; return false; }
+    return true;
+  }
+
   // Le jeu avance à 60 pas par seconde, quel que soit l'écran (certains affichent 120 images par seconde).
   const PAS = 1000 / 60;
   let avant = performance.now(), reste = 0;
@@ -945,7 +1027,7 @@
     reste = Math.min(reste + maintenant - avant, PAS * 4);
     avant = maintenant;
     while (reste >= PAS) {
-      if (game.active && !enPause) tick();
+      if (game.active && !enPause && !ralentir()) tick();
       reste -= PAS;
     }
     requestAnimationFrame(boucle);
@@ -979,6 +1061,31 @@
   const ecranIntro = voile("build-intro");
   const ecranChoix = voile("build-choix");
   const ecranVictoire = voile("build-victoire");
+  const ecranPlante = voile("build-plante");
+
+  // Un bug bloquant publié se déclenche (voir le haut du fichier) : l'image se fige tout de suite, puis l'écran du crash
+  // redit la phrase de la carte, et la fonctionnalité en cause. « Rejouer » relance une partie (qui plantera encore).
+  function planter(f) {
+    if (plantee || !game) return;
+    plantee = f;
+    const partie = game;
+    partie.over = true;
+    partie.active = false;
+    keys.gauche = keys.droite = false;
+    compte.forEach(clearTimeout);
+    document.getElementById("build-compte").classList.remove("visible");
+    setTimeout(() => {
+      if (game !== partie) return;         // « Rejouer » a déjà relancé une partie
+      ecranPlante.replaceChildren();
+      h("p", "build-plante-titre", t("build.plante.titre"), ecranPlante);
+      h("p", "build-plante-phrase", t("carte.phrase.bloquant." + f) || t("carte.phrase.bloquant"), ecranPlante);
+      h("p", "build-plante-note", t2("build.plante.note", { f, nom: t("f." + f) }), ecranPlante);
+      const b = h("button", undefined, t("build.rejouer"), ecranPlante);
+      b.addEventListener("click", () => { nouvellePartie(); canvas.focus(); });
+      ecranPlante.hidden = false;
+      b.focus();
+    }, 700);
+  }
   // La Terre en pixel art de SpacePlan (son écran de victoire).
   const laTerre = (parent) => { const i = h("img", "build-terre", undefined, parent); i.src = "../assets/img/games/PlanetSaved.png"; i.alt = ""; return i; };
   laTerre(ecranVictoire);
@@ -1006,7 +1113,14 @@
       .forEach((k) => h("p", "build-intro-texte", t(k), ecranIntro));
     ecranIntro.hidden = false;
     // Une intro interrompue (un interrupteur basculé, « Rejouer ») ne doit pas fermer la suivante : chacune a sa fin.
-    const fin = () => { if (finIntro !== fin) return; finIntro = null; ecranIntro.hidden = true; ensuite(); };
+    const fin = () => {
+      if (finIntro !== fin) return;
+      finIntro = null;
+      // F19 en bug bloquant : le jeu se fige à la fin de l'intro (elle reste à l'écran, figée).
+      if (plante("F19")) { planter("F19"); return; }
+      ecranIntro.hidden = true;
+      ensuite();
+    };
     finIntro = fin;
     if (longue) setTimeout(fin, 20000);
     else h("button", "build-intro-passer", t("build.intro.passer"), ecranIntro).addEventListener("click", fin);
@@ -1035,7 +1149,11 @@
       b.addEventListener("click", () => choisir(m));
     });
     ecranChoix.hidden = false;
-    choisir = (m) => { modele = m; ecranChoix.hidden = true; choisir = null; ensuite(); };
+    choisir = (m) => {
+      // F01 en bug bloquant : le jeu plante quand on choisit le troisième vaisseau (le Croiseur).
+      if (plante("F01") && m === "croiseur") { choisir = null; planter("F01"); return; }
+      modele = m; ecranChoix.hidden = true; choisir = null; ensuite();
+    };
   }
   let choisir = null;
 
@@ -1051,7 +1169,8 @@
     etape = null;
     finIntro = null;
     choisir = null;
-    [ecranIntro, ecranChoix, ecranVictoire].forEach((v) => (v.hidden = true));
+    [ecranIntro, ecranChoix, ecranVictoire, ecranPlante].forEach((v) => (v.hidden = true));
+    plantee = null; derniereExplosion = -999; tirs = []; commandesMortes = false; lent = 0;
     document.getElementById("build-perdu").hidden = true;
     projectiles = [];
     invaderProjectiles = [];
@@ -1114,11 +1233,13 @@
     if ((event.key === "p" || event.key === "P") && avec("F22") && gameStarted && !event.repeat) {
       enPause = !enPause;
       keys.gauche = keys.droite = false;
+      // F22 en bug bloquant : le jeu plante quand on reprend après une pause.
+      if (!enPause && plante("F22")) { planter("F22"); return; }
       bruiter("pause");
       if (enPause) dessinerPause();
       return;
     }
-    if (enPause) return;
+    if (enPause || commandesMortes) return;      // F07 en bug bloquant : le vaisseau ne répond plus
     if (event.key === "ArrowLeft") keys.gauche = true;
     else if (event.key === "ArrowRight") keys.droite = true;
     else if (event.key === " ") {
@@ -1164,8 +1285,9 @@
     const nommer = (f, txt) => {
       h("span", "build-interrupteur-id", f, txt);
       h("span", undefined, t("f." + f), txt);
-      if (!SAIT.includes(f)) h("em", "build-interrupteur-note", t("build.interrupteurs.absent"), txt);
-      else if (pasFun.has(f)) h("em", "build-interrupteur-pasfun", t("build.pasfun"), txt);
+      if (!SAIT.includes(f)) { h("em", "build-interrupteur-note", t("build.interrupteurs.absent"), txt); return; }
+      if (crashs.has(f)) h("em", "build-interrupteur-plante", t("build.bloquant"), txt);
+      if (pasFun.has(f)) h("em", "build-interrupteur-pasfun", t("build.pasfun"), txt);
     };
     // Une ligne avec son interrupteur : basculer relance une partie avec la nouvelle version.
     const interrupteur = (ul, sait, ecrire, quand) => {

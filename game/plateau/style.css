@@ -1452,11 +1452,14 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
   margin-left: auto; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
   border: 1px solid var(--text-muted); color: var(--text-muted);
 }
+.build-liste li.plantee::before { content: "✕"; color: var(--danger); }
+.build-plantee { border-color: var(--danger); color: var(--danger); }
 /* La démo courte : le bouton « Jouer à Orbit » de la carte de fin (un lien vers le site). */
 .couche-bouton.annonce-appel { display: inline-block; margin: 22px 0 0; padding: 14px 30px; font-size: 18px; text-decoration: none; }
 .couche-bouton.build-jouer { margin: 0; padding: 12px 26px; font-size: 16px; }
 .build-boutons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin-top: 18px; }
 .build-boutons .couche-bouton.build-continuer { margin: 0; }
+.build-carte .build-plateau { display: flex; margin: 12px auto 0; box-shadow: none; background: transparent; border-color: transparent; text-decoration: underline; color: var(--text-muted); }
 .build-fond {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
   background: rgba(13, 35, 41, 0.7); opacity: 0; transition: opacity 0.2s;

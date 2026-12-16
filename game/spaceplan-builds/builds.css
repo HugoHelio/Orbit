@@ -9,6 +9,8 @@
   --build-sur-accent: #0d2329;
   --build-voile: rgba(5, 8, 13, 0.78);
   --build-pasfun: #c79bff;
+  --build-plante: #ff5c5c;
+  --build-voile-plante: rgba(5, 8, 13, 0.86);
   --build-cadre: #e8edf2;
   --build-spacetron: #ff00c8;
   --build-terre: #1ec8f0;
@@ -126,6 +128,7 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 .build-interrupteur-id { font-weight: 800; color: var(--build-accent); }
 .build-interrupteur-pasfun, .build-interrupteur-note { flex-basis: 100%; font-size: 11.5px; color: var(--build-texte-doux); }
 .build-interrupteur-pasfun { color: var(--build-pasfun); }
+.build-interrupteur-plante { flex-basis: 100%; font-size: 11.5px; color: var(--build-plante); }
 .build-interrupteur.absent { cursor: default; opacity: 0.55; }
 /* Les fonctionnalités des cycles d'avant : une petite liste, sans interrupteur. */
 .build-interrupteurs ul:not(:empty) + .build-interrupteurs-titre.en-ligne { margin-top: 22px; }
@@ -136,3 +139,13 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 /* À côté du panneau, l'écran du jeu garde ses proportions : sa largeur suit la hauteur disponible. */
 .avec-interrupteurs .build-ecran { height: auto; width: min(100%, calc((100vh - 56px) * 680 / 600)); }
 .avec-interrupteurs .build-controles { text-align: center; }
+
+/* Un bug bloquant publié (retour 100) : l'image figée, puis l'écran du crash. */
+.build-plante { background: var(--build-voile-plante); }
+.build-plante-titre { font-size: 34px; font-weight: 900; color: var(--build-plante); letter-spacing: 0.02em; }
+.build-plante-phrase { max-width: 460px; font-size: 19px; font-weight: 700; line-height: 1.45; }
+.build-plante-note { max-width: 460px; font-size: 14px; color: var(--build-texte-doux); }
+.build-plante button {
+  margin-top: 8px; padding: 10px 22px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--build-accent); color: var(--build-sur-accent); font: 800 16px "Inter", system-ui, sans-serif;
+}

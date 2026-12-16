@@ -128,7 +128,7 @@
     });
   }
 
-  // total : le budget de la partie (GDD 0.73 : ARTY apporte des tokens au cycle 5) ; la grille gagne alors des cases.
+  // total : le budget de la partie (GDD 0.73 : au cycle 5, Vera offre des tokens pour le polish et ARTY) ; la grille gagne alors des cases.
   function afficherTokens(restants, total) {
     total = total || S.tokensIA;
     const grille = document.getElementById("tokens-grille");

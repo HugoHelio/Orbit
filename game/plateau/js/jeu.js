@@ -751,6 +751,9 @@
   const FEEDBACK_PAR_LOT = 3;   // les cartes des gamers montrées ensemble, au plus (retour 96)
 
   // Après la Release : ce que les gamers ont découvert, la boucle du feedback, puis la version jouable.
+  // Retour 100 : sous un crash, ce qui arrive au reste de la version (elle marche, ou plus de MVP).
+  function suiteCrash() { return t(Moteur.mvp(etat) ? "jeu.ex.gamers.crash.suite" : "jeu.ex.gamers.crash.suite.mvp"); }
+
   async function apresRelease(r) {
     // Ce que l'écran garde pour la Review (son panneau le rappelle).
     etat.ecran.decouvertes = problemesPublies(r);
@@ -770,12 +773,13 @@
     if (crashs.length === 1) {
       await Pioches.montrerCarte({
         id: crashs[0].carte, f: crashs[0].f, retourner: true, genre: "probleme", depuis: Plateau.elementPlanete("communaute"),
-        titre: t2("jeu.ex.gamers.crash.titre", { f: crashs[0].f }), texte: t2("jeu.ex.gamers.effet.bloquant", malus)
+        titre: t2("jeu.ex.gamers.crash.titre", { f: crashs[0].f }), texte: t2("jeu.ex.gamers.effet.bloquant", malus),
+        suite: suiteCrash()
       });
     } else if (crashs.length) {
       await Pioches.montrerCartes(crashs.map((d) => ({ id: d.carte, f: d.f, depuis: Plateau.elementPlanete("communaute") })), {
         genre: "probleme", titre: t2("jeu.ex.gamers.crash.titre", { f: crashs.map((d) => d.f).join(", ") }),
-        texte: t2("jeu.ex.gamers.effet.bloquant.plusieurs", malus)
+        texte: t2("jeu.ex.gamers.effet.bloquant.plusieurs", malus), suite: suiteCrash()
       });
     }
     if (r.publies.length || r.demoVera) await ficheGamers(r);
@@ -797,7 +801,8 @@
       }
     }
     // Au cycle 1, l'équipe essaie toujours le MVP : le sien, ou celui qu'elle visera au cycle 2.
-    if ((r.tableau.mvp && r.publies.length) || etat.cycle === 1) await proposerBuild();
+    // Retour 100 : une version dont un Must plante se joue aussi (elle plante).
+    if ((jouable() && r.publies.length) || etat.cycle === 1) await proposerBuild();
   }
 
   // Le tri du feedback (Brief) : les cartes triées ensemble (2 par heure) se retournent côte à côte ; sous chacune, ce
@@ -941,8 +946,14 @@
   // Les fonctionnalités ajoutées à ce cycle (un correctif ou une fonctionnalité peaufinée n'est pas une nouveauté).
   const publieesCeCycle = () => etat.journal.filter((l) => l.a === "publier" && l.c === etat.cycle && l.ticket === l.f).map((l) => l.f);
 
+  // Retour 100 : la build se joue dès que les 5 Must sont en ligne, même si l'un d'eux plante (le MVP est alors perdu,
+  // et la build plante comme le dit la carte). Sans les 5 Must en ligne, l'équipe essaie le MVP à viser.
+  function jouable() { return R.musts.every((f) => etat.fonct[f].zone === "live"); }
+  // Les fonctionnalités en ligne avec un bug bloquant : elles plantent dans la build (?crash=).
+  function plantees() { return live().filter((f) => etat.fonct[f].live && etat.fonct[f].live.bloquant); }
+
   function optionsBuild() {
-    if (!Moteur.mvp(etat)) {
+    if (!jouable()) {
       return {
         page: "../spaceplan-builds/1-mvp/index.html", f: R.musts,
         manquantes: R.musts.filter((f) => etat.fonct[f].zone !== "live" || etat.fonct[f].live.bloquant),
@@ -960,6 +971,8 @@
     return {
       page: "../spaceplan-builds/1-mvp/index.html?f=" + extra.join(",") + "&pasfun=" + pasfun.join(",")
         + "&neuf=" + extra.filter((f) => nouvelles.includes(f)).join(",")
+        // Les bugs bloquants publiés, Must compris (retour 100) : la build plante comme le dit leur carte.
+        + "&crash=" + plantees().join(",")
         // Les cartes Feedback réglées par un correctif (FB03 : le tir continu, GDD 0.66).
         + "&regle=" + enLigne.flatMap((f) => etat.fonct[f].live.reglees || []).join(",")
         // Les finitions en ligne (GDD 0.74).
@@ -967,17 +980,23 @@
         // Les visuels d'ARTY en ligne, avec la palette choisie ; « :r » s'ils sont retouchés (GDD 0.75) : « vaisseaux:1:r ».
         + "&art=" + Object.entries(R.arty.visuels).filter(([, f]) => (etat.fonct[f].live || {}).visuel)
           .map(([quoi, f]) => quoi + ":" + etat.fonct[f].live.visuel.choix + (etat.fonct[f].live.visuel.retouche ? ":r" : "")).join(","),
-      f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [],
-      textes: etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
+      f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [], plantees: plantees(),
+      textes: !Moteur.mvp(etat) ? "jeu.build.plante" : etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
       valeurs: { n: etat.cycle }, retour: "jeu.build.retour",
       // Retour du 11 déc. : à chaque version, « Continuer » n'apparaît qu'après avoir joué (un clic trop rapide
       // sur « Continuer » faisait passer la version du cycle 2).
       obligatoire: true
     };
   }
+  // Retour 99 : après avoir joué à sa version, l'équipe revenait au plateau complet sans savoir quoi faire (le bouton
+  // « Cycle suivant » est dans le panneau, où l'on a déjà tant cliqué). Au retour du jeu, la pop-up propose donc
+  // elle-même le cycle suivant, en gros ; « Voir le plateau d'abord » la ferme sans passer (le panneau garde son bouton).
+  let enchainer = false;
   async function proposerBuild() {
     if (Moteur.mvp(etat) && !dejaVu("mvp")) Sons.jouer("nouveau");
-    await BuildJouable.montrer(optionsBuild());
+    const suite = etat.cycle >= etat.dernierCycle ? texteSuivant() : t2("jeu.build.suite", { n: etat.cycle + 1 });
+    const choix = await BuildJouable.montrer(Object.assign(optionsBuild(), { suite, plateau: t("jeu.build.plateau") }));
+    enchainer = choix === "suite";
   }
 
   // Après une action : K6 parle quand il le faut, le chrono change de cycle.
@@ -1019,6 +1038,11 @@
     parlerDuTemps();
     majChrono();
     majDepart();
+    // Retour 99 : l'équipe a choisi, dans la pop-up de sa version, de passer au cycle suivant.
+    if (enchainer) {
+      enchainer = false;
+      if (etat.temps === "review" && !etat.fini) suivant();
+    }
   }
 
   // --- K6 : tuteur au cycle 1, discret ensuite ---------------------------------------------
@@ -1721,8 +1745,9 @@
       };
     }
     // Rejouer à la version en ligne, tant que la Review est ouverte.
-    const cleRejouer = !Moteur.mvp(etat) ? "jeu.build.viser.rejouer" : etat.cycle === 1 ? "jeu.build.mvp.rejouer" : "jeu.build.version.rejouer";
-    const pied = Moteur.mvp(etat) || etat.cycle === 1
+    const cleRejouer = !jouable() ? "jeu.build.viser.rejouer" : !Moteur.mvp(etat) ? "jeu.build.plante.rejouer"
+      : etat.cycle === 1 ? "jeu.build.mvp.rejouer" : "jeu.build.version.rejouer";
+    const pied = jouable() || etat.cycle === 1
       ? [{ texte: t(cleRejouer), action: () => BuildJouable.jouer(optionsBuild()) }]
       : [];
     return { titre: t2("jeu.panneau.titre.review", { n: etat.cycle }), aide: t("jeu.panneau.aide.review"), infos, sections, pied };
@@ -2099,7 +2124,7 @@
     Voix.couper();
     Debrief.ouvrir({
       etat, sauver,
-      jouer: Moteur.mvp(etat) ? () => BuildJouable.jouer(optionsBuild()) : null,
+      jouer: jouable() ? () => BuildJouable.jouer(optionsBuild()) : null,
       souvenirs: () => ouvrirFestival("souvenirs"),
       finir: () => { etat.ecran.finVue = true; sauver(); majDepart(); }
     });
@@ -2146,7 +2171,7 @@
     const pied = element("div", "depart-pied", undefined, boite);
     const voir = element("button", "couche-bouton depart-retour", t("jeu.fin.voir"), pied);
     // Retour du 11 déc. : après le bilan, on peut encore jouer à la version publiée.
-    if (Moteur.mvp(etat)) {
+    if (jouable()) {
       const jouer = element("button", "couche-bouton depart-retour", t("jeu.fin.jouer"), pied);
       jouer.addEventListener("click", () => BuildJouable.jouer(optionsBuild()));
     }
