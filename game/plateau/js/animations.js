@@ -9,9 +9,10 @@
   const reduit = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   // vitesse : 1 ou 2 (la barre de lecture de l'étape 3 la changera).
-  const Anim = { vitesse: 1 };
+  // tempo : le jeu (jeu.js) va un peu plus vite que la démo (retour 96) ; la voix de K6, elle, ne change pas.
+  const Anim = { vitesse: 1, tempo: 1 };
 
-  function duree(ms) { return reduit.matches ? 0 : ms / Anim.vitesse; }
+  function duree(ms) { return reduit.matches ? 0 : ms / (Anim.vitesse * Anim.tempo); }
 
   // --- Petits outils -----------------------------------------------------------
 

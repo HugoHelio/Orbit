@@ -111,6 +111,8 @@
       filePix: [],             // les tickets confiés à PIX, dans l'ordre de leurs prompts
       fileFeedback: [],        // les cartes Feedback non triées (la file Feedback → Backlog)
       ecartes: [],             // les cartes Feedback écartées (hors liste, compliments)
+      aDecider: [],            // GDD 0.86 : les cartes d'une idée pas prévue, triées, qui attendent le choix de l'équipe
+      panier: [],              // GDD 0.86 : les cartes mises au panier, pour Star Squadron 2
       pioches: { pix: [], humain: [], fun: [], feedback: [] },
       defausses: { pix: [], humain: [], fun: [] },
       nCorrectifs: {},         // pour numéroter les correctifs d'une même fonctionnalité
@@ -121,7 +123,8 @@
     for (const f of Object.keys(scenario.fonctionnalites)) {
       const d = scenario.fonctionnalites[f];
       // GDD 0.54 : une idée de l'équipe qui arrive plus tard (arriveAuCycle) attend de côté, hors des idées de gamers.
-      const zone = d.ideeGamer ? "cachee" : (d.arriveAuCycle || 1) > 1 ? "plustard" : "idee";
+      // GDD 0.86 : une idée pas prévue dans le jeu (horsJeu) reste dehors, tant que l'équipe ne la fait pas entrer.
+      const zone = d.horsJeu ? "horsjeu" : d.ideeGamer ? "cachee" : (d.arriveAuCycle || 1) > 1 ? "plustard" : "idee";
       etat.fonct[f] = { zone: zone, feedbacks: [], live: null };
       if (zone === "idee") etat.idees.push(f);
     }
@@ -146,9 +149,11 @@
     let change = false;
     for (const f in S.fonctionnalites) {
       if (etat.fonct[f]) continue;
-      etat.fonct[f] = { zone: "cachee", feedbacks: [], live: null };
+      etat.fonct[f] = { zone: S.fonctionnalites[f].horsJeu ? "horsjeu" : "cachee", feedbacks: [], live: null };
       change = true;
     }
+    if (!etat.aDecider) { etat.aDecider = []; change = true; }
+    if (!etat.panier) { etat.panier = []; change = true; }
     // GDD 0.76 : une fonctionnalité retirée du jeu (F11, la grille jusqu'aux bords, devenue le correctif de FB05).
     // Si elle était en ligne, la build garde son effet : FB05 compte comme réglée sur F09.
     for (const f of Object.keys(etat.fonct)) {
@@ -373,6 +378,16 @@
           etat.ecartes.push(id);
           res.issue = "ecartee";
           res.dejaLivree = true;
+        } else if (f === "panier" && carte.vera) {
+          // GDD 0.86 : Vera refuse l'idée (FB23 : la version 1 sera hors ligne) : la carte va droit au panier.
+          etat.panier.push(id);
+          res.issue = "panier";
+          res.vera = true;
+        } else if (f === "panier") {
+          // GDD 0.86 : une idée pas prévue dans le jeu : l'équipe choisit (ACTIONS.decider), aux Idées ou au panier.
+          etat.aDecider.push(id);
+          res.issue = "aDecider";
+          res.idee = carte.idee;
         } else if (!S.fonctionnalites[f]) {
           // Hors liste, compliment, idée pour plus tard : savoir dire non.
           etat.ecartes.push(id);
@@ -404,6 +419,30 @@
         effets.push(res);
         noter(etat, "tri", res);
       }
+    }
+  };
+
+  // GDD 0.86 : le panier. Une idée que le jeu ne prévoit pas, demandée par les gamers : l'équipe la garde (elle entre
+  // dans les Idées ; publiée, sa carte fait monter la note) ou la met au panier, pour Star Squadron 2. Ne coûte rien.
+  ACTIONS.decider = {
+    temps: ["brief"],
+    verif(etat, a) {
+      if (!(etat.aDecider || []).includes(a.carte)) return "raison.rienADecider";
+      return a.choix === "idees" || a.choix === "panier" ? null : "raison.choixInconnu";
+    },
+    faire(etat, a, effets) {
+      etat.aDecider.splice(etat.aDecider.indexOf(a.carte), 1);
+      const f = CARTES[a.carte].idee;
+      if (a.choix === "idees") {
+        const fo = etat.fonct[f];
+        fo.zone = "idee";
+        fo.feedbacks.push(a.carte);
+        etat.idees.push(f);
+      } else {
+        etat.panier.push(a.carte);
+      }
+      effets.push({ type: "decider", carte: a.carte, f: f, choix: a.choix });
+      noter(etat, "decider", { carte: a.carte, f: f, choix: a.choix });
     }
   };
 
@@ -1129,7 +1168,8 @@
     const c = CARTES[id];
     return (c.requiert || []).every((f) => etat.fonct[f] && etat.fonct[f].zone === "live")
       && (c.manque || []).every((f) => etat.fonct[f] && etat.fonct[f].zone !== "live" && etat.fonct[f].zone !== "plustard")
-      && (etat.versions || 0) >= (c.versionsMin || 0);
+      && (etat.versions || 0) >= (c.versionsMin || 0)
+      && etat.cycle >= (c.desLeCycle || 1);
   }
 
   // GDD 0.66 : une carte incontournable (champ « incontournable » : un numéro de cycle) signale un défaut que les gamers
@@ -1154,7 +1194,11 @@
 
   ACTIONS.passer = {
     temps: TEMPS,
-    verif(etat) { return etat.fini ? "raison.partieFinie" : null; },
+    verif(etat) {
+      if (etat.fini) return "raison.partieFinie";
+      if (etat.temps === "brief" && (etat.aDecider || []).length) return "raison.aDecider";
+      return null;
+    },
     faire(etat, a, effets) {
       if (etat.temps === "release") {
         // Passer la Release sans rien choisir : on ne publie rien.
@@ -1314,7 +1358,8 @@
         + J("testVersion").reduce((n, l) => n + l.resultats.filter((r) => probleme(r.resultat)).length, 0),
       // Une partie commencée avant la 0.78 n'a pas « surprises » : on compte ses problèmes publiés.
       problemesGamers: publies.reduce((n, l) => n + (l.surprises !== undefined ? l.surprises : l.bugs + (l.pasfun ? 1 : 0)), 0),
-      demandes: publies.reduce((n, l) => n + (l.feedbacks || 0), 0)
+      demandes: publies.reduce((n, l) => n + (l.feedbacks || 0), 0),
+      panier: (etat.panier || []).length
     };
     const ecart = (i) => (i ? H[i].gamers - H[i - 1].gamers : 0);      // au premier cycle, pas d'avant
     const iMvp = H.findIndex((h) => h.mvp);
@@ -1385,6 +1430,8 @@
     heuresTestVersion: heuresTestVersion,
     pixLibre: (etat) => pixLibre(etat),
     pixCharge: (etat) => pixCharge(etat),
+    // Le nombre de fonctionnalités du jeu : une idée pas prévue (GDD 0.86) ne compte que si l'équipe l'a fait entrer.
+    nbFonctionnalites: (etat) => Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone !== "horsjeu").length,
     fini: fini
   };
 

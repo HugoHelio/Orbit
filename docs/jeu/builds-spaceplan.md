@@ -69,6 +69,9 @@ Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta
 | F18 | Fond étoilé défilant | PR5 (0.12) |
 | F19 | Intro : SpaceTron, le boss alien | CL6 (0.33) |
 | F20 | Combat de boss contre SpaceTron | **Aucune** : à coder dans `game/spaceplan-builds/star-squadron.js` (priorité basse) |
+| F22 *(pas prévue, GDD 0.86)* | Bouton pause | **Aucune** dans SpacePlan : version simple codée dans `star-squadron.js` (P ; en Pas fun, l'image se fige sans un mot) |
+| F23 *(pas prévue, GDD 0.86)* | Effets sonores | **Aucune** dans SpacePlan : sons synthétisés dans `star-squadron.js` (en Pas fun, le même bip strident pour tout ; muets si le son d'Orbit est coupé) |
+| F24 *(pas prévue, GDD 0.86)* | Missiles contre missiles | **Aucune** dans SpacePlan : codée dans `star-squadron.js` (en Pas fun, il faut viser au pixel près) |
 
 **19 des 20 fonctionnalités d'Orbit ont une build où elles apparaissent.** *Correction du 7 déc. 2026 (GDD 0.39), après vérification dans les sources de SpacePlan : l'ancienne F20 « Visuels, univers et ton » n'a **pas** été livrée en CL6. La tâche « 21. Context & tone in UI » y a été **annulée** (« We will not do more for 'Tone and Context' »). Elle est supprimée d'Orbit. Le numéro F20 passe au combat de boss contre SpaceTron, réclamé par les playtesteurs après l'Alpha mais coupé dans SpacePlan (« We already cut this feature ») : il n'existe dans aucune build. En attendant qu'on le code, une équipe qui le publie gagne ses étoiles sans le voir dans la build.*
 

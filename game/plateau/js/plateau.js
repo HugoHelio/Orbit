@@ -142,7 +142,7 @@
       return Promise.resolve(zonesOuvertes);
     }
     const de = svg.getAttribute("viewBox").split(/\s+/).map(Number), vers = cadreVoulu();
-    const duree = ms / ((window.Anim && Anim.vitesse) || 1), debut = performance.now(), moi = ++zoomEnCours;
+    const duree = ms / (((window.Anim && Anim.vitesse) || 1) * ((window.Anim && Anim.tempo) || 1)), debut = performance.now(), moi = ++zoomEnCours;
     svg.classList.toggle("zones-fermees", !zonesOuvertes);
     svg.classList.toggle("zones-backlog-seul", zonesOuvertes === "seul");
     return new Promise((ok) => {
@@ -761,6 +761,13 @@
     el("path", { d: "M-11,-10 H11 Q15,-10 15,-6 V4 Q15,8 11,8 H-2 L-8,14 V8 H-11 Q-15,8 -15,4 V-6 Q-15,-10 -11,-10 Z", class: "dos-idee-icone" }, p);
     el("text", { x: 38, y: -8, class: "zone-titre petit", texte: t("zone.cachees") }, p);
     el("text", { x: 38, y: 12, class: "zone-aide compte-cachees", texte: "" }, p);
+    // GDD 0.86 : le panier, les idées que l'équipe a mises de côté pour Star Squadron 2. Il apparaît au cycle 3.
+    const pa = el("g", { class: "pile-panier", transform: `translate(${zi.x + 40},${ZONES.cachees.y - 58})`, style: "display:none" }, g);
+    el("path", { d: "M-12,-16 Q0,-34 12,-16", class: "panier-anse" }, pa);
+    el("path", { d: "M-24,-16 H24 L18,22 H-18 Z", class: "panier-corps" }, pa);
+    [-10, 0, 10].forEach((x) => el("path", { d: `M${x},-12 L${x * 0.75},18`, class: "panier-tresse" }, pa));
+    el("text", { x: 38, y: -8, class: "zone-titre petit", texte: t("zone.panier") }, pa);
+    el("text", { x: 38, y: 12, class: "zone-aide compte-panier", texte: "" }, pa);
 
     const hb = 46 + zb.places * TUILE.pas;
     const gb = calques.zones;
@@ -834,6 +841,15 @@
     });
     const c = svg.querySelector(".compte-cachees");
     if (c) c.textContent = t("zone.cachees.compte").replace("{n}", cachees);
+  }
+
+  // GDD 0.86 : n cartes au panier ; visible : le panier existe (dès le cycle 3, ou s'il n'est pas vide).
+  function poserPanier(n, visible) {
+    const p = svg.querySelector(".pile-panier");
+    if (!p) return;
+    p.style.display = visible || n ? "" : "none";
+    p.classList.toggle("vide", !n);
+    p.querySelector(".compte-panier").textContent = t("zone.panier.compte").replace("{n}", n);
   }
 
   function poserBacklog(liste) {
@@ -1266,6 +1282,7 @@
   }
   function elementTuile(f) { return svg.querySelector(`.tuile[data-f="${f}"]`); }
   function elementPileCachees() { return svg.querySelector(".pile-cachees rect:last-of-type"); }
+  function elementPanier() { return svg.querySelector(".pile-panier .panier-corps"); }
   function placeBacklogLibre(n) {
     const zb = ZONES.backlog;
     return n < zb.places;
@@ -1277,7 +1294,7 @@
     majPioche, poserEvenement, reduireEvenement, dessinerMotifDos, poserIdees, poserBacklog, retirerTicket, montrerLoupe, cacherLoupe,
     placeBacklogLibre, basculerZones, zoneSous, pointPlateau, creerFantome, viderFantome, montrerCibles,
     indexEffortCarte, elementPioche, elementCarteTest, elementTicket, elementFile, elementEvenement, elementPlanete, elementSvg,
-    elementTuile, elementPileCachees,
+    elementTuile, elementPileCachees, elementPanier, poserPanier,
     // Pour les animations (js/animations.js) : l'état visible et la géométrie.
     serrerCouloir, placerTicket, rangerTicket, rangTicket, reserverTicket, animerCase, elementHeurePosee, cibleTuile, bulleVera,
     silhouetteHTML: () => SILHOUETTE_HTML,

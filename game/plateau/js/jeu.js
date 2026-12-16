@@ -172,6 +172,7 @@
     }
 
     Plateau.poserIdees(etat.idees, cachees().length);
+    Plateau.poserPanier((etat.panier || []).length, etat.cycle >= 3);
     Plateau.poserBacklog(etat.backlog);
     Plateau.illuminerStation(etat.fini ? null : STATION[etat.temps]);
     // L'événement du cycle se retourne au lancement du chrono : avant, ni sa carte ni son effet ne se voient.
@@ -241,7 +242,7 @@
     majAppelZoneAction();
     const signalees = {};
     live().forEach((f) => { if (etat.fonct[f].signale) signalees[f] = "bug"; });
-    TableauDeBord.afficherPubliees(live(), signalees, nonPubliees());
+    TableauDeBord.afficherPubliees(live(), signalees, nonPubliees(), Moteur.nbFonctionnalites(etat));
     TableauDeBord.afficherObjectif(Moteur.contenuDemo(etat));
     TableauDeBord.afficherBoucles(etat.historique.length, etat.fini ? null : etat.cycle);
 
@@ -320,6 +321,7 @@
   async function animer(effets) {
     const release = { decouvertes: [], correctifs: [], feedback: [], demoVera: null, demandes: 0, gains: [], bugs: [], tableau: null, publies: [] };
     const peaufinees = [];   // peaufinées sans rien trouver : un seul message, à la fin
+    const vols = [];         // les cartes qui volent sous les tickets : l'effort suivant n'attend pas qu'elles arrivent
     for (let k = 0; k < effets.length; k++) {
       const e = effets[k];
       if (e.type === "heures") {
@@ -334,31 +336,35 @@
         if (!Plateau.ticket(e.ticket)) continue;
         if (e.qui === "pix") {
           const arreter = Anim.travailler("pix", e.ticket);
-          await Anim.pause(700);
+          await Anim.pause(550);
           Anim.remplirEffort(e.ticket, "pix");
           arreter();
         } else {
           Anim.remplirEffort(e.ticket, "humain");
-          await Anim.pause(400);
+          await Anim.pause(250);
         }
         // La carte Qualité vole de sa pioche et se glisse sous l'effort, face cachée.
         if (e.carte) {
           const paquet = e.qui === "pix" ? "test" : "humain";
-          await Pioches.volerDos(paquet, Plateau.elementPioche(paquet), Plateau.elementTicket(e.ticket));
+          vols.push(Pioches.volerDos(paquet, Plateau.elementPioche(paquet), Plateau.elementTicket(e.ticket)));
         }
       } else if (e.type === "carteFun") {
         if (!Plateau.ticket(e.ticket)) continue;
-        await Pioches.volerDos("fun", Plateau.elementPioche("fun"), Plateau.elementTicket(e.ticket));
+        vols.push(Pioches.volerDos("fun", Plateau.elementPioche("fun"), Plateau.elementTicket(e.ticket)));
       } else if (e.type === "tokens") {
         TableauDeBord.afficherTokens(etat.tokens, R.tokens + (etat.arty ? R.arty.tokens : 0));
       } else if (e.type === "temps") {
+        await Promise.all(vols.splice(0));   // les cartes en vol arrivent avant le nouveau temps
         // Le titre du temps change tout de suite (PIX se met au travail dès l'entrée du Build).
         TableauDeBord.afficherTemps(document.getElementById("temps"), e.cycle, e.temps);
         await Anim.allumerStation(STATION[e.temps]);
         if (e.temps === "test") await entrerAuTest();
       } else if (e.type === "publier") {
-        release.publies.push(e);
-        if (Plateau.ticket(e.ticket)) await Anim.publierTicket(e.ticket);
+        // Toutes les fonctionnalités publiées partent ensemble vers la Communauté, l'une juste après l'autre (retour 96).
+        const lot = [e];
+        while (effets[k + 1] && effets[k + 1].type === "publier") lot.push(effets[++k]);
+        release.publies.push(...lot);
+        await Promise.all(lot.filter((x) => Plateau.ticket(x.ticket)).map((x, i) => Anim.pause(i * 220).then(() => Anim.publierTicket(x.ticket))));
       } else if (e.type === "auBacklog" || e.type === "auxIdees") {
         const zone = e.type === "auBacklog" ? "backlog" : "idees";
         const index = zone === "backlog" ? etat.backlog.length - 1 : etat.idees.length - 1;
@@ -401,16 +407,24 @@
       } else if (e.type === "tableau") {
         release.tableau = e;
       } else if (e.type === "tri") {
-        await montrerTri(e);
+        // Les cartes triées d'un coup (2 par heure) se montrent ensemble (retour 96).
+        const lot = [e];
+        while (effets[k + 1] && effets[k + 1].type === "tri") lot.push(effets[++k]);
+        await montrerTri(lot);
+        // GDD 0.86 : une idée pas prévue dans le jeu : l'équipe choisit aussitôt, aux Idées ou au panier.
+        for (const x of lot) if (x.issue === "aDecider") await deciderIdee(x.carte);
         // GDD 0.51 : la parole des gamers. La carte Feedback qui signale un défaut dit enfin pourquoi.
-        for (const p of e.pourquoi || []) {
-          await Pioches.montrerCarte({
-            id: p.carte, f: e.cible, retourner: true, genre: "probleme", depuis: Plateau.elementPlanete("communaute"),
-            titre: t2("jeu.ex.pourquoi.titre", { f: e.cible, carte: e.carte }), texte: t("jeu.ex.pourquoi.texte")
-          });
+        for (const x of lot) {
+          for (const p of x.pourquoi || []) {
+            await Pioches.montrerCarte({
+              id: p.carte, f: x.cible, retourner: true, genre: "probleme", depuis: Plateau.elementPlanete("communaute"), fondContinue: true,
+              titre: t2("jeu.ex.pourquoi.titre", { f: x.cible, carte: x.carte }), texte: t("jeu.ex.pourquoi.texte")
+            });
+          }
         }
       }
     }
+    await Promise.all(vols);
     if (peaufinees.length) avis(t2("jeu.avis.peaufinee", { liste: peaufinees.join(", ") }));
     if (release.tableau) await apresRelease(release);
   }
@@ -605,6 +619,7 @@
     const place = fond.clientHeight - bouton.offsetHeight - 40;
     if (panneau.offsetHeight > place) panneau.style.zoom = Math.max(0.6, place / panneau.offsetHeight);
     requestAnimationFrame(() => fond.classList.add("visible"));
+    bouton.focus({ preventScroll: true });   // Entrée ou Espace continuent (retour 96)
     await new Promise((ok) => bouton.addEventListener("click", ok, { once: true }));
     fond.classList.remove("visible");
     await Anim.pause(250);
@@ -649,25 +664,32 @@
   }
 
   // Une vérification : la carte vole au centre, se retourne, et la légende dit ce qu'elle veut dire et quoi faire.
+  // Retour 96 : un problème demande une décision, il s'ouvre toujours en grand. Une carte OK ou Fun ne s'ouvre en grand
+  // que la première fois ; ensuite, elle se retourne sur place, sous son ticket, et un avis le dit, sans arrêter le jeu.
   async function montrerVerification(e) {
     const f = Plateau.idBase(e.ticket);
     const mini = Plateau.elementCarteTest(e.carte);
     if (Plateau.ticket(e.ticket)) {
       const arreter = e.par === "scan" ? Anim.travailler("scan", e.ticket) : Anim.examiner(e.ticket, e.par === "review" ? "review" : "version");
-      await Anim.pause(900);
+      await Anim.pause(700);
       arreter();
     }
     const probleme = e.resultat !== "ok" && e.resultat !== "fun";
     const nom = NOM(respDe(e.ticket));
+    const titre = t2("jeu.ex.verif." + e.par, { f, n: e.effort === "fun" ? "" : e.effort + 1, nom: NOM(e.par === "version" ? "designer" : "programmeur") });
+    if (!probleme && mini && dejaVu("verif." + e.resultat)) {
+      avis(t2("jeu.avis.verif." + e.resultat, { titre }));
+      await Pioches.retournerPres({ id: e.carte, f, depuis: mini });
+      return;
+    }
     await Pioches.montrerCarte({
-      id: e.carte, f, depuis: mini, retourner: true,
+      id: e.carte, f, depuis: mini, retourner: true, fondContinue: !probleme,
       genre: probleme ? "probleme" : e.resultat === "fun" ? "fun" : "ok",
-      titre: t2("jeu.ex.verif." + e.par, { f, n: e.effort === "fun" ? "" : e.effort + 1, nom: NOM(e.par === "version" ? "designer" : "programmeur") }),
+      titre,
       texte: t2("jeu.ex.resultat." + e.resultat, { n: formaterNote(Moteur.regle(etat, "malusBug")) }),
       // GDD 0.76 : PIX n'est proposé que pour un bug de son propre code, s'il n'a pas encore corrigé ce cycle.
       // Le responsable n'a plus d'heure : la pop-up ne le propose pas (le bouton serait grisé).
-      suite: probleme ? t2("jeu.ex.quefaire" + quiCorrige(e), { f, nom }) : null,
-      duree: probleme ? 0 : 3000
+      suite: probleme ? t2("jeu.ex.quefaire" + quiCorrige(e), { f, nom }) : null
     });
   }
 
@@ -685,11 +707,11 @@
       return montrerVerification(Object.assign({ par: "version", effort: "fun" }, e.cartes[0]));
     }
     const arrets = e.cartes.map((c) => (Plateau.ticket(c.ticket) ? Anim.examiner(c.ticket, "version") : () => {}));
-    await Anim.pause(1100);
+    await Anim.pause(800);
     arrets.forEach((arreter) => arreter());
     const rates = e.cartes.filter((c) => c.resultat === "pasfun").map((c) => Plateau.idBase(c.ticket));
     await Pioches.montrerCartes(e.cartes.map((c) => ({ id: c.carte, f: Plateau.idBase(c.ticket), depuis: Plateau.elementCarteTest(c.carte) })), {
-      genre: rates.length ? "probleme" : "fun",
+      genre: rates.length ? "probleme" : "fun", fondContinue: !rates.length,
       titre: t2("jeu.ex.version.titre", { nom: NOM("designer"), n: e.taille }),
       texte: rates.length ? t2("jeu.ex.version.pasfun", { liste: rates.join(", ") }) : t("jeu.ex.version.bon")
     });
@@ -713,10 +735,10 @@
     if (Plateau.ticket(e.ticket)) {
       const fleche = await Anim.reculerTicket(e.ticket, "build");
       const arreter = e.qui === "pix" ? Anim.travailler("pix", e.ticket) : () => {};
-      await Anim.pause(1100);
+      await Anim.pause(700);
       arreter();
       await Anim.avancerTicket(e.ticket, "test");
-      await Anim.pause(500);
+      await Anim.pause(250);
       if (fleche) fleche.remove();
     }
     if (!e.reste) etat.ecran.k6 = { cle: "jeu.k6.boucle", valeurs: { f, nom }, temps: etat.temps + etat.cycle };
@@ -725,6 +747,8 @@
   // La note n'existe qu'à partir du MVP (GDD 0.49) : avant, le dashboard montre 0 / 5 et « pas encore de note ».
   // Une fois le MVP publié, elle reste visible, même si un bug bloquant le casse ensuite.
   function noteVisible() { return Moteur.mvp(etat) || etat.historique.some((h) => h.mvp); }
+
+  const FEEDBACK_PAR_LOT = 3;   // les cartes des gamers montrées ensemble, au plus (retour 96)
 
   // Après la Release : ce que les gamers ont découvert, la boucle du feedback, puis la version jouable.
   async function apresRelease(r) {
@@ -740,46 +764,84 @@
     await presenterResultats();
     // GDD 0.51, « les chiffres et la parole » : un crash arrive comme un rapport automatique (on voit sa carte et
     // sa phrase) ; un bug mineur ou un Pas fun ne se voit que dans les chiffres (une carte Feedback dira pourquoi).
-    for (const d of problemesPublies(r).filter((x) => x.decouvert && x.carte && x.resultat === "bloquant")) {
+    // Plusieurs crashs : leurs cartes arrivent ensemble (retour 96).
+    const crashs = problemesPublies(r).filter((x) => x.decouvert && x.carte && x.resultat === "bloquant");
+    const malus = { n: formaterNote(Moteur.regle(etat, "malusBug")) };
+    if (crashs.length === 1) {
       await Pioches.montrerCarte({
-        id: d.carte, f: d.f, retourner: true, genre: "probleme", depuis: Plateau.elementPlanete("communaute"),
-        titre: t2("jeu.ex.gamers.crash.titre", { f: d.f }), texte: t("jeu.ex.gamers.effet.bloquant")
+        id: crashs[0].carte, f: crashs[0].f, retourner: true, genre: "probleme", depuis: Plateau.elementPlanete("communaute"),
+        titre: t2("jeu.ex.gamers.crash.titre", { f: crashs[0].f }), texte: t2("jeu.ex.gamers.effet.bloquant", malus)
+      });
+    } else if (crashs.length) {
+      await Pioches.montrerCartes(crashs.map((d) => ({ id: d.carte, f: d.f, depuis: Plateau.elementPlanete("communaute") })), {
+        genre: "probleme", titre: t2("jeu.ex.gamers.crash.titre", { f: crashs.map((d) => d.f).join(", ") }),
+        texte: t2("jeu.ex.gamers.effet.bloquant.plusieurs", malus)
       });
     }
     if (r.publies.length || r.demoVera) await ficheGamers(r);
-    // La récompense : les gamers écrivent. Chaque carte Feedback arrive de la Communauté, se lit en grand,
-    // puis rejoint la file Feedback ; on la triera au prochain Brief.
-    for (let i = 0; i < r.feedback.length; i++) {
+    // La récompense : les gamers écrivent. Les cartes Feedback arrivent ensemble de la Communauté, se lisent en grand,
+    // côte à côte, puis rejoignent la file Feedback ; on les triera au prochain Brief (retour 96 : plus une par une).
+    // Trois cartes au plus à la fois : au-delà, sur un écran de 13 pouces, la phrase des gamers ne se lit plus.
+    if (r.feedback.length) {
       const premiere = !dejaVu("feedback.lu");
-      await Pioches.montrerCarte({
-        id: r.feedback[i].carte, retourner: true, genre: "feedback",
-        depuis: Plateau.elementPlanete("communaute"), vers: Plateau.elementFile("feedback-backlog"),
-        titre: t2("jeu.ex.feedback.titre", { n: i + 1, total: r.feedback.length }),
-        texte: premiere ? t2("jeu.ex.feedback.texte", { gamers: formater(r.tableau.gamers) }) : null,
-        suite: i === r.feedback.length - 1 ? t("jeu.ex.feedback.suite") : null
-      });
+      const file = Plateau.elementFile("feedback-backlog"), communaute = Plateau.elementPlanete("communaute");
+      const n = r.feedback.length, lots = Math.ceil(n / FEEDBACK_PAR_LOT);
+      for (let i = 0; i < lots; i++) {
+        const lot = r.feedback.slice(i * FEEDBACK_PAR_LOT, (i + 1) * FEEDBACK_PAR_LOT);
+        await Pioches.montrerCartes(lot.map((x) => ({ id: x.carte, depuis: communaute, vers: file })), {
+          genre: "feedback", fondContinue: true,
+          titre: t2(n === 1 ? "jeu.ex.feedback.titre.un" : lots > 1 ? "jeu.ex.feedback.titres.lot" : "jeu.ex.feedback.titres", { n, i: i + 1, lots }),
+          texte: premiere && i === 0 ? t2("jeu.ex.feedback.texte", { gamers: formater(r.tableau.gamers) }) : null,
+          suite: premiere && i === lots - 1 ? t(n > 1 ? "jeu.ex.feedback.suite" : "jeu.ex.feedback.suite.un") : null
+        });
+      }
     }
     // Au cycle 1, l'équipe essaie toujours le MVP : le sien, ou celui qu'elle visera au cycle 2.
     if ((r.tableau.mvp && r.publies.length) || etat.cycle === 1) await proposerBuild();
   }
 
-  // Le tri du feedback (Brief) : chaque carte se retourne en grand, dit ce qu'elle devient, puis vole là où elle va :
-  // dans les Idées (une idée de gamer), au Backlog (un ticket correctif), sur sa fonctionnalité, ou hors du jeu.
-  async function montrerTri(e) {
-    const f = e.cible, nom = S.fonctionnalites[f] ? Plateau.nomF(f) : "";
-    const carte = S.cartes.feedback.find((c) => c.id === e.carte) || {};
-    const issue = e.revelee ? "idee" : e.issue === "ecartee"
-      ? (e.surprise ? "surprise" : e.dejaLivree ? "dejaLivree" : carte.type === "compliment" ? "compliment" : carte.cible === "plustard" ? "plustard" : "ecartee")
-      : e.issue === "correctif" && !e.nouveau ? "rejoint" : e.issue;
-    const vers = () => issue === "idee" ? Plateau.elementZone("idees")
-      : issue === "correctif" || issue === "rejoint" ? Plateau.elementZone("backlog")
-      : issue === "attachee" ? (Plateau.elementTuile(f) || Plateau.elementTicket(f)) : null;
-    await Pioches.montrerCarte({
-      id: e.carte, retourner: true, genre: e.issue === "ecartee" ? null : "feedback",
-      depuis: Plateau.elementFile("feedback-backlog"), vers: vers(),
-      titre: t2("jeu.tri." + issue + ".titre", { f, nom }),
-      texte: [t2("jeu.tri." + issue + ".texte", { f, nom }), dejaVu("tri.regle") ? null : t("jeu.tri.regle")]
+  // Le tri du feedback (Brief) : les cartes triées ensemble (2 par heure) se retournent côte à côte ; sous chacune, ce
+  // qu'elle devient ; puis chacune vole là où elle va : dans les Idées (une idée de gamer), au Backlog (un ticket
+  // correctif), sur sa fonctionnalité, ou hors du jeu. Retour 96 : un seul « Continuer » pour le lot.
+  // GDD 0.86 : le panier. La carte d'une idée pas prévue s'ouvre en grand, avec deux choix : la garder (elle entre dans
+  // les Idées) ou la mettre au panier, pour Star Squadron 2. Le moteur applique le choix (ACTIONS.decider).
+  async function deciderIdee(id) {
+    if (!(etat.aDecider || []).includes(id)) return;
+    const carte = S.cartes.feedback.find((c) => c.id === id), d = S.fonctionnalites[carte.idee], nom = t("f." + carte.idee);
+    const choix = await Pioches.montrerCarte({
+      id, depuis: Plateau.elementFile("feedback-backlog"), retourner: true, genre: "feedback",
+      titre: t2("jeu.panier.titre", { nom }),
+      texte: t2("jeu.panier.texte", { efforts: d.efforts, gamers: d.etoiles * R.gamersParEtoile, note: formaterNote(R.bonusFeedback) }),
+      suite: t("jeu.panier.suite"),
+      choix: [
+        { texte: t("jeu.panier.idees"), valeur: "idees", genre: "idees", vers: Plateau.elementZone("idees") },
+        { texte: t("jeu.panier.panier"), valeur: "panier", genre: "panier", vers: Plateau.elementPanier() }
+      ]
     });
+    const r = Moteur.agir(etat, "decider", { carte: id, choix });
+    if (!r.ok) return;
+    sauver();
+    Plateau.poserIdees(etat.idees, cachees().length, choix === "idees" ? carte.idee : null);
+    Plateau.poserPanier(etat.panier.length, true);
+    avis(t2(choix === "idees" ? "jeu.avis.auxIdees" : "jeu.avis.panier", { nom }));
+  }
+
+  async function montrerTri(lot) {
+    const liste = lot.map((e) => {
+      const f = e.cible, nom = e.idee ? t("f." + e.idee) : S.fonctionnalites[f] ? Plateau.nomF(f) : "";
+      const carte = S.cartes.feedback.find((c) => c.id === e.carte) || {};
+      const issue = e.revelee ? "idee" : e.issue === "ecartee"
+        ? (e.surprise ? "surprise" : e.dejaLivree ? "dejaLivree" : carte.type === "compliment" ? "compliment" : "ecartee")
+        : e.issue === "correctif" && !e.nouveau ? "rejoint" : e.issue;
+      const vers = issue === "idee" ? Plateau.elementZone("idees") : issue === "panier" ? Plateau.elementPanier()
+        : issue === "correctif" || issue === "rejoint" ? Plateau.elementZone("backlog")
+        : issue === "attachee" ? (Plateau.elementTuile(f) || Plateau.elementTicket(f)) : null;
+      return {
+        id: e.carte, depuis: Plateau.elementFile("feedback-backlog"), vers,
+        etiquette: { titre: t2("jeu.tri." + issue + ".titre", { f, nom }), texte: t2("jeu.tri." + issue + ".texte", { f, nom }), genre: e.issue === "ecartee" || e.issue === "panier" ? null : "feedback" }
+      };
+    });
+    await Pioches.montrerCartes(liste, { fondContinue: true, texte: dejaVu("tri.regle") ? null : t("jeu.tri.regle") });
   }
 
   // Les problèmes de la version publiée : ceux que les gamers ont découverts, et ceux que l'équipe connaissait.
@@ -1207,18 +1269,60 @@
     };
   }
 
+  // Retour 97 : un bloc par heure de tri (2 cartes), comme un bloc par ticket au Build ; on voit pourquoi il faut
+  // y revenir. Nora trie dans l'ordre d'arrivée : seul le bloc du dessus a son bouton actif.
+  function lotsATrier() {
+    const n = etat.fileFeedback.length, lot = R.triParHeure, lignes = [];
+    for (let i = 0; i * lot < n; i++) {
+      const k = Math.min(lot, n - i * lot), v = { nom: NOM("chef"), n: k };
+      const raison = i === 0 ? peut("trier") : i >= etat.heures.chef ? t("raison.pasAssezDHeures.chef") : t("raison.trier.ordre");
+      lignes.push({
+        nom: t2(k > 1 ? "jeu.feedback.lot" : "jeu.feedback.lot.un", v), detail: t2(k > 1 ? "jeu.feedback.lot.aide" : "jeu.feedback.lot.aide.un", v), feedback: true,
+        boutons: [{ texte: t2("jeu.b.trier.lot", v), genre: "feedback", raison, action: () => agir("trier") }]
+      });
+    }
+    return lignes;
+  }
+
+  // GDD 0.86 : les idées pas prévues qui attendent le choix de l'équipe (la question s'ouvre d'elle-même après le tri ;
+  // la section reste là si la page a été rechargée entre-temps).
+  function sectionADecider() {
+    const ids = etat.aDecider || [];
+    if (!ids.length) return [];
+    return [{
+      titre: t2("jeu.section.aDecider", { n: ids.length }),
+      lignes: ids.map((id) => {
+        const f = S.cartes.feedback.find((c) => c.id === id).idee, d = S.fonctionnalites[f];
+        return {
+          nom: t("f." + f), detail: t2("jeu.aDecider.detail", { efforts: d.efforts, gamers: d.etoiles * R.gamersParEtoile }), feedback: true,
+          boutons: [{ texte: t("jeu.b.decider"), genre: "feedback", action: () => decider(id) }]
+        };
+      })
+    }];
+  }
+  async function decider(id) {
+    if (occupe) return;
+    occupe = true;
+    PanneauJeu.verrouiller(true);
+    try { await deciderIdee(id); } catch (err) { console.warn("panier", err); }
+    dessiner();
+    PanneauJeu.verrouiller(false);
+    occupe = false;
+    apresAction("decider", []);
+  }
+
   function panneauBrief() {
     const n = etat.fileFeedback.length;
     if (auTri()) {
       return {
         titre: t("jeu.panneau.titre.brief.tri"), aide: t("jeu.panneau.aide.brief.tri"), infos: infosEquipe(),
-        sections: [{
+        sections: [...sectionADecider(), {
           titre: t2("jeu.section.feedback", { n }),
-          lignes: [{ nom: t2(n > 1 ? "jeu.feedback.attente" : "jeu.feedback.attente.un", { n }), detail: t2("jeu.feedback.aide", { nom: NOM("chef") }), feedback: true, boutons: [] }]
+          lignes: lotsATrier()
         }]
       };
     }
-    const sections = [];
+    const sections = [...sectionADecider()];
     // Le chef de projet n'a plus d'heure : les cartes qui restent attendent le prochain Brief.
     if (n && !aTrier()) sections.push({ titre: t2("jeu.section.feedback", { n }), vide: peut("trier"), lignes: [] });
     // Une ligne par ticket : on voit toutes les idées d'un coup. Un clic sur une idée l'envoie au Backlog.
@@ -1763,6 +1867,12 @@
 
   // K6 retourne la carte Événement du cycle (dès le cycle 2), en grand, après le message de Vera ; elle se pose ensuite
   // à côté d'elle. Le chrono ne tourne pas encore : on a le temps de la lire.
+  // n cartes Feedback, face cachée, volent de la Communauté vers la file Feedback, l'une juste après l'autre.
+  function arriverFeedback(n) {
+    const de = Plateau.elementPlanete("communaute"), vers = Plateau.elementFile("feedback-backlog");
+    return Promise.all(Array.from({ length: n }, (_, i) => Anim.pause(i * 200).then(() => Pioches.volerDos("feedback", de, vers))));
+  }
+
   async function retournerEvenement() {
     const ev = etat.evenement;
     occupe = true;
@@ -1781,7 +1891,7 @@
         id: ev, retourner: true, depuis: Plateau.elementPioche("evenement"), vers: Plateau.elementPlanete("nebulous"),
         titre: t("jeu.ev.titre"), texte: [t2(cle, contenu || {}), dejaVu("evenement.regle") ? null : t("jeu.ev.regle")]
       });
-      for (let i = 0; i < n; i++) await Pioches.volerDos("feedback", Plateau.elementPlanete("communaute"), Plateau.elementFile("feedback-backlog"));
+      await arriverFeedback(n);
       if (vera.length) {
         PanneauJeu.attendre(null);   // le voile « Lancez le chrono » couvrirait la fiche ; elle couvre déjà le panneau
         await fiche({
@@ -1794,7 +1904,7 @@
         });
       }
       // GDD 0.63 : la carte Feedback de plus des cycles 4 et 5 rejoint la file.
-      for (let i = 0; i < feedbackEnPlus(); i++) await Pioches.volerDos("feedback", Plateau.elementPlanete("communaute"), Plateau.elementFile("feedback-backlog"));
+      await arriverFeedback(feedbackEnPlus());
     } catch (err) { console.warn("evenement", err); }
     occupe = false;
   }
@@ -2015,7 +2125,7 @@
     element("p", "depart-intro", t2(versions ? "jeu.fin.carte.intro" : "jeu.fin.carte.intro.rien", { n: versions, cycles: etat.cycle, jeu: t("studio.projet") }), boite);
     const chiffres = element("div", "fin-chiffres", undefined, boite);
     [["gamers", formater(etat.gamers)], ["note", formaterNote(etat.note) + " / 5"], ["score", formater(etat.score)],
-     ["live", live().length + " / " + Object.keys(S.fonctionnalites).length]].forEach(([cle, valeur]) => {
+     ["live", live().length + " / " + Moteur.nbFonctionnalites(etat)]].forEach(([cle, valeur]) => {
       const c = element("div", "fin-chiffre", undefined, chiffres);
       element("strong", undefined, valeur, c);
       element("span", undefined, t("jeu.fin.chiffre." + cle), c);
@@ -2159,6 +2269,8 @@
   // --- Le départ ---------------------------------------------------------------------------
 
   Moteur.charger(S);
+  // Le tempo du jeu (retour 96) : les mouvements du plateau vont 25 % plus vite que dans la démo.
+  Anim.tempo = 1.25;
   etat = url.get("nouvelle") === "1" ? null : charger();
   if (!etat) nouvellePartie();
   // Une partie avec licence, arrêtée au dernier cycle prêt à l'époque, continue quand un nouveau cycle est prêt.

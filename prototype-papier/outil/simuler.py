@@ -17,7 +17,7 @@ import generer_kit as K  # noqa: E402
 FEATS = [dict(id=f["id"], blocs=f["blocs"], etoiles=f["etoiles"], must=f["prio"] == "Must",
               resp="P" if f["resp"] == "Prog" else "D") for f in K.feats]
 FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None, requiert=f["requiert"],
-           manque=f["manque"], incontournable=f["incontournable"])
+           manque=f["manque"], incontournable=f["incontournable"], des_le_cycle=f["des_le_cycle"])
       for f in K.feedbacks if f["type"] != "Surprise"]   # les surprises : REGLES["surprises"], pour pouvoir en changer le nombre
 # Ancienne règle (GDD 0.34 et avant) : le paquet PIX, 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun. Depuis la 0.35 : REGLES["paquet_pix"] et REGLES["carte_fun"].
 DECK0 = ["none"] * 12 + ["bugB"] * 2 + ["bugM"] * 3 + ["pasfun"] * 3
@@ -229,7 +229,8 @@ class Partie:
             if not self.R.get("fb_requiert", True) or (all(self.f[x]["rel"] for x in carte["requiert"])
                                                         and all(not self.f[x]["rel"] and (self.f[x]["visible"] or x in IDEES_GAMERS)
                                                                 for x in carte.get("manque", []))
-                                                        and self.versions >= carte.get("versions_min", 0)):
+                                                        and self.versions >= carte.get("versions_min", 0)
+                                                        and self.c >= carte.get("des_le_cycle", 1)):   # GDD 0.86
                 return self.fbdeck.pop(i)
         return None
 

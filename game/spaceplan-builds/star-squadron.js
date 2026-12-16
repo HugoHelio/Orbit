@@ -35,6 +35,11 @@
 // Chacune a sa version « Pas fun », qui joue la phrase de sa carte (carte.phrase.pasfun.Fxx du scénario).
 // F20 (le combat de boss) n'est pas encore là : 3 efforts, une idée de gamer qui arrive tard.
 // Les bugs mineurs publiés ne changent pas encore la build ; le bug de F06 du MVP reste.
+//
+// --- Les idées pas prévues (GDD 0.86, le panier) ---
+// F22 Bouton pause (P ; Pas fun : l'image se fige sans un mot), F23 Effets sonores (sons synthétisés, muets si le son
+// d'Orbit est coupé ; Pas fun : le même bip strident pour tout), F24 Missiles contre missiles (Pas fun : il faut viser
+// au pixel près). Elles n'existent que si l'équipe les a gardées au tri au lieu de les mettre au panier.
 
 (function () {
   // --- Les textes : ceux du fichier du scénario (clés « build. » et « f. »), dans la langue de l'adresse (?lang=en) ---
@@ -48,7 +53,7 @@
 
   // --- Les fonctionnalités publiées en plus du MVP (et les interrupteurs) ---
   // Celles que ce moteur sait jouer ; une autre, publiée, apparaît dans le panneau comme « pas encore dans la build ».
-  const SAIT = ["F01", "F03", "F04", "F05", "F08", "F10", "F12", "F14", "F15", "F16", "F17", "F18", "F19", "F21"];
+  const SAIT = ["F01", "F03", "F04", "F05", "F08", "F10", "F12", "F14", "F15", "F16", "F17", "F18", "F19", "F21", "F22", "F23", "F24"];
   const liste = (nom) => {
     const v = adresse.get(nom);
     return v !== null ? v.split(",").filter(Boolean) : ((window.BUILD || {})[nom] || []);
@@ -72,6 +77,36 @@
   const finitions = liste("fin").filter((f) => ["F07", "F06"].includes(f));
   const finies = new Set(finitions);
   const fun = (f) => avec(f) && !pasFun.has(f);      // la fonctionnalité est là, et elle est fun
+
+  // --- F23 : les effets sonores (GDD 0.86), synthétisés : aucun fichier, ça marche hors ligne ---
+  // Fun : un son par événement (le tir, l'alien détruit, le vaisseau touché, la fin, la pause).
+  // Pas fun : le même bip aigu pour tout, et trop fort. Le son coupé dans Orbit (le bouton de l'en-tête) la coupe aussi.
+  const SONS = {
+    tir: [880, 440, 0.08, "square", 0.04], alien: [320, 50, 0.28, "sawtooth", 0.07], missiles: [1400, 700, 0.07, "square", 0.04],
+    touche: [200, 40, 0.45, "triangle", 0.14], fin: [440, 90, 0.9, "triangle", 0.12], gagne: [440, 990, 0.5, "triangle", 0.1],
+    pause: [660, 660, 0.1, "sine", 0.07]
+  };
+  let audio = null;
+  function sonCoupe() {
+    try { return JSON.parse(localStorage.getItem("helioso-orbit-plateau") || "{}").audio === false; } catch (e) { return false; }
+  }
+  function bruiter(quoi) {
+    if (!avec("F23") || sonCoupe()) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      const [f1, f2, d, forme, vol] = fun("F23") ? SONS[quoi] : [1800, 1800, 0.12, "square", 0.22];
+      const t0 = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+      o.type = forme;
+      o.frequency.setValueAtTime(f1, t0);
+      o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+      o.connect(g).connect(audio.destination);
+      o.start(t0);
+      o.stop(t0 + d + 0.02);
+    } catch (e) { /* pas de son : le jeu continue */ }
+  }
 
   // --- Les couleurs du jeu (son dessin, pas l'interface d'Orbit) ---
   const ART = {
@@ -557,9 +592,11 @@
     if (boucliers > 0) {
       boucliers--;
       invulnerable = 90;
+      bruiter("touche");
       exploser(player, ART.bouclier);
       return;
     }
+    bruiter("fin");
     exploser(player, player.couleur);
     player.opacity = 0;
     const partie = game;
@@ -641,6 +678,7 @@
   function finGagnee() {
     const partie = game;
     partie.over = true;
+    bruiter("gagne");
     setTimeout(() => {
       if (game !== partie) return;         // « Rejouer » a déjà relancé une partie
       game.active = false;
@@ -657,6 +695,7 @@
   function gagner() {
     const partie = game;
     partie.over = true;
+    bruiter("gagne");
     const belle = fun("F16");
     if (belle) lancerConfettis();
     setTimeout(() => {
@@ -673,6 +712,46 @@
       position: { x: b.x, y: b.y - 7 },
       velocity: { x: 0, y: -4 }
     })));
+    bruiter("tir");
+  }
+
+  // F24 : nos missiles détruisent ceux des aliens (GDD 0.86) : les deux disparaissent dans une petite gerbe.
+  // Pas fun : il faut les toucher presque au pixel près ; la plupart du temps, ils se traversent.
+  function missilesContreMissiles() {
+    if (!avec("F24")) return;
+    const portee = fun("F24") ? 12 : 3;
+    [...projectiles].forEach((p) => {
+      const q = invaderProjectiles.find((a) => Math.hypot(a.position.x - p.position.x, a.position.y - p.position.y) < portee);
+      if (!q) return;
+      retirer(projectiles, p);
+      retirer(invaderProjectiles, q);
+      for (let i = 0; i < 8; i++) {
+        const angle = Math.random() * Math.PI * 2, v = 1 + Math.random() * 2.5;
+        eclats.push(new Particle({
+          position: { x: q.position.x, y: q.position.y }, velocity: { x: Math.cos(angle) * v, y: Math.sin(angle) * v },
+          radius: 1 + Math.random() * 1.5, color: i % 2 ? ART.coeur : ART.missile, fades: true, fondu: 0.05
+        }));
+      }
+      bruiter("missiles");
+    });
+  }
+
+  // F22 : la pause (GDD 0.86). P met le jeu en pause et le reprend. Fun : un grand « PAUSE » sur l'écran.
+  // Pas fun : l'image se fige, sans rien dire : on croit que le jeu a planté.
+  let enPause = false;
+  function dessinerPause() {
+    if (!fun("F22")) return;
+    c.save();
+    c.fillStyle = "rgba(0, 0, 0, 0.55)";
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.textAlign = "center";
+    c.fillStyle = ART.hud;
+    c.font = "bold 54px sans-serif";
+    c.fillText(t("build.pause"), canvas.width / 2, canvas.height / 2);
+    c.fillStyle = ART.hudDoux;
+    c.font = "18px sans-serif";
+    c.fillText(t("build.pause.reprendre"), canvas.width / 2, canvas.height / 2 + 40);
+    c.restore();
   }
 
   // F03 : un bouclier du tableau de bord, un écu bleu marqué d'un S. C'est l'icône dont parle la carte Feedback FB14
@@ -787,6 +866,7 @@
       if (p.position.y + p.radius <= 0 || p.position.x < 0 || p.position.x > canvas.width) retirer(projectiles, p);
       else p.update();
     });
+    missilesContreMissiles();
 
     // Les aliens tirent : un au hasard, toutes les 100 images (F08 : plus souvent à chaque niveau ;
     // Pas fun : on gagne trop facilement, ils tirent moins et la difficulté ne monte pas).
@@ -800,6 +880,7 @@
         invader.update({ velocity: grid.pas });
         const p = projectiles.find((q) => toucheAlien(q, invader));
         if (p) {
+          bruiter("alien");
           exploser(invader, invader.couleur);
           impacter(p.position.x, invader.position.y);
           if (invader.dore) bonus = dureeBonus();
@@ -864,7 +945,7 @@
     reste = Math.min(reste + maintenant - avant, PAS * 4);
     avant = maintenant;
     while (reste >= PAS) {
-      if (game.active) tick();
+      if (game.active && !enPause) tick();
       reste -= PAS;
     }
     requestAnimationFrame(boucle);
@@ -988,6 +1069,7 @@
     etoiles = avec("F18") ? creerEtoiles() : [];
     randomInterval = Math.floor(Math.random() * 600 + 1000);
     keys.gauche = keys.droite = false;
+    enPause = false;
     player = new Player();
     game = { over: false, active: false };
     gameStarted = false;
@@ -1028,6 +1110,15 @@
       return;
     }
     if (!game || game.over || !game.active) return;
+    // F22 : P met en pause et reprend (pas pendant le compte à rebours).
+    if ((event.key === "p" || event.key === "P") && avec("F22") && gameStarted && !event.repeat) {
+      enPause = !enPause;
+      keys.gauche = keys.droite = false;
+      bruiter("pause");
+      if (enPause) dessinerPause();
+      return;
+    }
+    if (enPause) return;
     if (event.key === "ArrowLeft") keys.gauche = true;
     else if (event.key === "ArrowRight") keys.droite = true;
     else if (event.key === " ") {
@@ -1054,7 +1145,8 @@
   function majControles() {
     const p = document.querySelector(".build-controles");
     if (!p) return;
-    p.textContent = t("build.controles") + (tirRegle ? " · " + t("build.controles.missiles") : "") + (avec("F04") ? " · " + t("build.controles.bonus") : "");
+    p.textContent = t("build.controles") + (tirRegle ? " · " + t("build.controles.missiles") : "") + (avec("F04") ? " · " + t("build.controles.bonus") : "")
+      + (avec("F22") ? " · " + t("build.controles.pause") : "");
   }
 
   function panneau() {

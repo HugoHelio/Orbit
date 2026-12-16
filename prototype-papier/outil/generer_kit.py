@@ -63,6 +63,7 @@ def lire_cible(brut):
     requiert = re.findall(r"F\d\d", avant.split("suppose en ligne", 1)[1]) if "suppose en ligne" in avant else []
     cible = re.sub(r"\s*\((suppose|pas encore) en ligne[^)]*\)", "", brut)
     cible = re.sub(r"\s*; suppose en ligne[^)]*", "", cible)
+    cible = re.sub(r"\s*\(incontournable[^)]*\)", "", cible)   # GDD 0.85 : « F14 (incontournable dès la Review du cycle 2) »
     return cible, requiert
 
 
@@ -72,6 +73,12 @@ def lire_manque(brut):
     return re.findall(r"F\d\d", brut.split("pas encore en ligne", 1)[1]) if "pas encore en ligne" in brut else []
 
 
+def lire_des_le_cycle(brut):
+    """GDD 0.86 : « dès le cycle 3 » → 3 (la carte ne sort pas avant ; 1 : dès le début)."""
+    m = re.search(r"dès le cycle (\d)", brut)
+    return int(m.group(1)) if m else 1
+
+
 def lire_incontournable(brut):
     """GDD 0.66 : « incontournable dès la Review du cycle 2 » → 2 (0 : une carte tirée au hasard, comme les autres)."""
     m = re.search(r"incontournable dès la Review du cycle (\d)", brut)
@@ -79,7 +86,7 @@ def lire_incontournable(brut):
 
 
 feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=lire_cible(l[3])[0], requiert=lire_cible(l[3])[1],
-                  manque=lire_manque(l[3]), incontournable=lire_incontournable(l[3]))
+                  manque=lire_manque(l[3]), incontournable=lire_incontournable(l[3]), des_le_cycle=lire_des_le_cycle(l[3]))
              for l in tables_sous("cartes Feedback")]   # « ## 5. Les NN cartes Feedback » (le nombre change)
 events = [dict(id=l[0], type=l[1], cycle=l[2], texte=l[3], effet=l[4]) for l in tables_sous("cartes Événement")]
 veras = [dict(id=l[0], moment=l[1], msg=l[2]) for l in tables_sous("messages de Vera")]
@@ -260,7 +267,7 @@ def c_feedback(fb):
     if cible.startswith("F"):
         cible = f"<b>{cible}</b> · {NOMS_F[cible]}"
     else:
-        cible = "<b>Hors liste</b>" + (" · une idée pour plus tard" if "plus tard" in cible else "")
+        cible = "<b>Hors liste</b>" + (" · pas prévue : aux Idées ou au panier" if "panier" in cible else "")
     if fb["cible"].startswith("F"):
         effet_tri = f"<b>Trié :</b> sur {fb['cible']}. Publié : <b>note +0,5</b> (1 effort de plus si {fb['cible']} est déjà publiée)."
     else:

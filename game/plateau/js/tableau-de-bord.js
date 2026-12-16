@@ -167,7 +167,7 @@
   // Les fonctionnalités publiées de Star Squadron (leurs numéros).
   // signalees : { F06: "bug" } : une fonctionnalité live qui a un ticket correctif en route (la grande boucle).
   // gardees (le jeu) : les fonctionnalités finies que l'équipe n'a pas publiées (feature flag), en pointillés.
-  function afficherPubliees(liste, signalees, gardees) {
+  function afficherPubliees(liste, signalees, gardees, total) {
     const l = document.getElementById("liste-publiees");
     l.innerHTML = "";
     liste.forEach((f) => {
@@ -182,7 +182,7 @@
       p.title = t("tableau.gardee").replace("{f}", f + " · " + t("f." + f));
     });
     document.getElementById("aide-publiees").textContent =
-      t("tableau.live.aide").replace("{n}", liste.length).replace("{total}", Object.keys(S.fonctionnalites).length);
+      t("tableau.live.aide").replace("{n}", liste.length).replace("{total}", total || Object.keys(S.fonctionnalites).length);
   }
 
   // L'objectif des investisseurs au cycle 4 (GDD 0.71) : « Démo de Vera : 9 / 12 ». c : Moteur.contenuDemo(), ou null.

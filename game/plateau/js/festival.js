@@ -275,6 +275,9 @@
       const seuil = S.regles.festival.resultats[0];
       h("p", "festival-conseil", t("jeu.festival.conseil." + (verdict.resultat === "essai" ? "mvp" : etat.gamers < seuil.gamers ? "gamers" : "note")), papier);
     }
+    // GDD 0.86 : Vera cite les idées que l'équipe a mises au panier : de bonnes idées pour Star Squadron 2.
+    const panier = (etat.panier || []).map((id) => { const c = S.cartes.feedback.find((x) => x.id === id); return c && c.idee ? t("f." + c.idee) : t("panier." + id); });
+    if (panier.length) h("p", "festival-conseil", t("jeu.festival.panier").replace("{liste}", panier.join(", ")), papier);
     h("p", "festival-signature", t("jeu.festival.lettre.signature"), papier);
     boutonSuite(h("div", "festival-pied", undefined, corps), t("jeu.festival.lettre.suite"), () => montrer("prix"));
   }

@@ -435,6 +435,11 @@ html, body {
 .plateau .place-rang { font-size: 12px; font-weight: 800; fill: var(--text-muted); }
 .dos-idee { fill: var(--sun); stroke: var(--ink); stroke-width: 1.8; }
 .dos-idee-icone { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+/* GDD 0.86 : le panier, pour Star Squadron 2 */
+.panier-corps { fill: var(--surface); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.panier-anse { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.panier-tresse { stroke: var(--ink); stroke-width: 1.2; opacity: .45; }
+.pile-panier.vide .panier-corps { stroke-dasharray: 4 3; }
 .couloir { fill: none; stroke: var(--accent); stroke-width: 58; opacity: 0.07; }
 [data-theme="sombre"] .couloir { opacity: 0.1; }
 

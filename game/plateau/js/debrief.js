@@ -101,7 +101,8 @@
     const blocs = h("div", "debrief-blocs", undefined, corps);
     [["code", [["equipe", c.codeEquipe], ["pix", c.codePix]]],
      ["problemes", [["equipe", c.problemesEquipe], ["gamers", c.problemesGamers]]],
-     ["demandes", [["livrees", c.demandes]]]].forEach(([bloc, lignes]) => {
+     // GDD 0.86 : les idées mises au panier, pour Star Squadron 2 (savoir dire non).
+     ["demandes", [["livrees", c.demandes]].concat(c.panier ? [["panier", c.panier]] : [])]].forEach(([bloc, lignes]) => {
       const b = h("section", "debrief-bloc", undefined, blocs);
       h("h3", "", t("jeu.debrief." + bloc), b);
       lignes.forEach(([cle, n]) => {

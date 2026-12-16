@@ -320,6 +320,38 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v34 : le panier (16 décembre 2026, GDD 0.86)
+
+**La question** : FB06, FB13, FB20 et FB23 ne sortent plus avant le cycle 3 ; au tri, l'équipe garde l'idée (4 efforts, +25 gamers) ou la met au panier. Le simulateur ne joue que le panier (ses équipes ne prennent jamais une idée aussi peu rentable) : il mesure l'effet des cartes plus tardives. 600 parties par profil, même graine.
+
+| Profil | Score, cartes dès le cycle 1 | Dès le cycle 3 | Écart |
+|---|---|---|---|
+| Les fonceurs | 1 591 | 1 654 | +4 % |
+| Les élèves sérieux | 3 908 | 3 980 | +2 % |
+| Les perfectionnistes | 3 213 | 3 208 | 0 % |
+| Le chef de projet débordé | 1 523 | 1 456 | −4 % |
+| Les artistes | 2 486 | 2 489 | 0 % |
+| L'équipe experte | 4 287 | 4 285 | 0 % |
+
+**Du bruit** : les cartes du panier ne rapportaient rien, qu'elles sortent tôt ou tard ; le classement ne change pas, ni la part des parties où le score, les explosions, les vagues ou les types d'aliens sont en ligne. Une conséquence, mesurée au passage : FB06 visait F15 (les types de missiles) ; F15 n'apparaît plus que par FB12, et n'est en ligne que dans 2 à 19 % des parties (5 à 35 % avant). À surveiller ; si F15 manque, FB12 pourrait devenir incontournable. Garder une idée du panier coûte 4 efforts pour +25 gamers et +0,5 de note : l'animateur verra en salle si des équipes le font, et pourquoi.
+
+## Étude v33 : le score et les explosions toujours demandés (16 décembre 2026, GDD 0.85)
+
+**La question** : une partie tire une dizaine de cartes Feedback sur 44. FB07 (le score, F14) et FB18 (les explosions, F17) sont les seules cartes qui font apparaître ces deux idées de gamers. Tirées au hasard, elles sortent dans 24 à 33 % des parties. Et si elles devenaient incontournables, FB07 dès la Review du cycle 2 et FB18 dès celle du cycle 3 ? 600 parties par profil, même graine.
+
+| Profil | Score avant | Après | Écart | Score (F14) en ligne, avant → après | Explosions (F17) en ligne, avant → après |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 623 | 1 621 | 0 % | 5 % → 44 % | 2 % → 13 % |
+| Les élèves sérieux | 3 870 | 3 942 | +2 % | 13 % → 89 % | 11 % → 41 % |
+| Les perfectionnistes | 3 187 | 3 298 | +3 % | 11 % → 76 % | 4 % → 17 % |
+| Le chef de projet débordé | 1 487 | 1 493 | 0 % | 2 % → 28 % | 2 % → 6 % |
+| Les artistes | 2 524 | 2 628 | +4 % | 7 % → 63 % | 6 % → 27 % |
+| L'équipe experte | 4 203 | 4 317 | +3 % | 18 % → 96 % | 14 % → 54 % |
+
+**Les deux fonctionnalités entrent enfin dans les parties**, sans changer le classement. Les équipes révèlent une idée de gamer de plus (de 1,0 à 1,4 de plus par partie), ce qui aide aussi les fins de partie, où le Backlog se vidait. En contrepartie, l'intro (F19) est moins souvent faite par les équipes soigneuses (élèves sérieux : 76 % → 58 % ; équipe experte : 58 % → 23 %) : elles préfèrent ce que les gamers demandent. Les explosions (3 efforts) restent un vrai choix en fin de partie.
+
+**Correction du simulateur** : `generer_kit.py` lisait mal la cible d'une carte dont la parenthèse ne contient que « incontournable dès… » (FB07, FB18) ; c'est réglé.
+
 ## Étude v32 : les vagues toujours demandées (15 décembre 2026, GDD 0.84)
 
 **La question** : FB04 (« Une seule grille, et c'est fini ? Envoyez-nous d'autres vagues d'aliens ! ») est la seule carte qui fait apparaître F12 (les vagues). Tirée au hasard, combien de fois sort-elle ? Et si elle devient incontournable dès la Review du cycle 2, comme FB05 ? 1 000 parties par profil pour la sortie de la carte, 600 pour les scores (`--rapide`), même graine.

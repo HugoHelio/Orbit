@@ -33,8 +33,9 @@ function dessus(etat, paquet, ids) {
 }
 
 // Retire les cartes incontournables (GDD 0.66) : la démo et les anciens tests se jouent sans elles.
-function sansIncontournables(etat) {
-  const sont = S.cartes.feedback.filter((c) => c.incontournable).map((c) => c.id);
+// garder : celles que le test a lui-même posées sur la pioche (la démo commence par FB18, incontournable depuis la 0.85).
+function sansIncontournables(etat, garder) {
+  const sont = S.cartes.feedback.filter((c) => c.incontournable && !(garder || []).includes(c.id)).map((c) => c.id);
   etat.pioches.feedback = etat.pioches.feedback.filter((id) => !sont.includes(id));
 }
 
@@ -47,7 +48,7 @@ console.log("1. La démo rejouée");
   dessus(e, "humain", ["H19", "H02"]);
   dessus(e, "fun", ["FN02", "FN03", "FN04", "FN05", "FN06", "FN17", "FN01"]);
   dessus(e, "feedback", ["FB18", "FB19", "FB02", "FB16", "FB12"]);
-  sansIncontournables(e);
+  sansIncontournables(e, ["FB18"]);
 
   // Cycle 1 : les 5 Must.
   for (const f of ["F02", "F07", "F09", "F06", "F13"]) faire(e, "versBacklog", { f });
@@ -835,6 +836,7 @@ function joueurAuHasard(graine) {
       }
     }
     c.push(["trier", {}]);
+    for (const id of e.aDecider) c.push(["decider", { carte: id, choix: r() < 0.5 ? "idees" : "panier" }]);
     c.push(["testVersion", {}]);
     if (e.temps === "release") c.push(["publier", { tickets: ids.filter((id) => e.tickets[id].station === "test" && r() < 0.8) }]);
     return c;
@@ -896,6 +898,8 @@ function equipeRaisonnable(e, beta) {
     const tickets = () => Object.values(e.tickets);
     if (e.temps === "brief") {
       while (e.fileFeedback.length && e.heures.chef > 1 && agir("trier"));
+      // GDD 0.86 : une idée pas prévue dans le jeu va au panier (4 efforts pour +25 gamers : savoir dire non).
+      for (const id of e.aDecider.slice()) agir("decider", { carte: id, choix: "panier" });
       const idees = e.idees.slice().sort((a, b) => (R.musts.includes(b) - R.musts.includes(a)) || valeur(b) - valeur(a));
       const gel = e.cycle === 5 && Moteur.mvp(e) && beta && beta !== "ajouter";
       if (gel) {
@@ -987,7 +991,7 @@ console.log("6. La Beta : ajouter ou finir le jeu, 1 000 parties identiques jusq
 }
 
 // 6 bis. Les cartes incontournables (GDD 0.66).
-console.log("6 bis. Le tir continu (FB03), les aliens des côtés (FB05) et les vagues (FB04) sont toujours signalés, 300 parties");
+console.log("6 bis. Le tir continu (FB03), les aliens des côtés (FB05), les vagues (FB04), le score (FB07) et les explosions (FB18) sont toujours signalés, 300 parties");
 {
   let parties = 0, fb5 = 0;
   for (let g = 0; g < 300; g++) {
@@ -1001,6 +1005,9 @@ console.log("6 bis. Le tir continu (FB03), les aliens des côtés (FB05) et les 
     vrai(sortie("FB05") && sortie("FB05").c <= 3, "FB05 sort au plus tard au début du cycle 3");
     // GDD 0.84 : une seule grille, puis « Gagné ! » : les gamers réclament des vagues, au plus tard au début du cycle 3.
     vrai(sortie("FB04") && sortie("FB04").c <= 3, "FB04 sort au plus tard au début du cycle 3");
+    // GDD 0.85 : le score (FB07) et les explosions (FB18), que les équipes ne voyaient presque jamais.
+    vrai(sortie("FB07") && sortie("FB07").c <= 3, "FB07 (le score) sort au plus tard au début du cycle 3");
+    vrai(sortie("FB18") && sortie("FB18").c <= 4, "FB18 (les explosions) sort au plus tard au début du cycle 4");
   }
   console.log(`  ${parties} parties avec un MVP au cycle 1 ; FB05 sortie dans ${fb5}`);
 }
@@ -1063,6 +1070,41 @@ console.log("6 quater. Le débrief : les chiffres et le film, 300 parties");
     vrai(c.problemesGamers <= J("publier").reduce((n, l) => n + l.bugs + (l.pasfun ? 1 : 0), 0), "les gamers ne trouvent que des problèmes publiés");
   }
   vrai(deuxFaits > 0, "certains cycles rappellent deux faits");
+}
+
+console.log("6 quinquies. Le panier : une idée pas prévue, aux Idées ou au panier (GDD 0.86)");
+{
+  const PANIER = S.cartes.feedback.filter((c) => c.cible === "panier");
+  egal(PANIER.map((c) => c.id).sort(), ["FB06", "FB13", "FB20", "FB23"], "4 cartes vont au panier ou aux Idées");
+  // Aucune n'est tirée avant le cycle 3, et les idées pas prévues ne comptent pas tant qu'elles restent dehors.
+  for (let g = 0; g < 300; g++) {
+    const e = equipeRaisonnable(Moteur.nouvellePartie(S, { graine: 9000 + g }));
+    for (const j of e.journal) if (j.a === "feedback" && PANIER.some((c) => c.id === j.carte)) vrai(j.c >= 3, `partie ${g} : ${j.carte} pas avant le cycle 3`);
+    egal(Moteur.nbFonctionnalites(e), Object.keys(S.fonctionnalites).length - 3, `partie ${g} : 3 idées pas prévues restées dehors`);
+    vrai(["F22", "F23", "F24"].every((f) => e.fonct[f].zone === "horsjeu"), `partie ${g} : jamais révélées`);
+  }
+  // Une partie au Brief du cycle 3, avec FB13 et FB23 à trier.
+  const e = Moteur.nouvellePartie(S, { graine: 3 });
+  e.cycle = 3; e.temps = "brief"; e.heures.chef = 4;
+  e.fileFeedback = ["FB13", "FB23", "FB20"];
+  const tri = faire(e, "trier").effets.filter((x) => x.type === "tri");
+  egal(tri.map((x) => x.issue), ["aDecider", "panier"], "FB13 attend le choix de l'équipe, FB23 va au panier (Vera)");
+  vrai(tri[1].vera, "c'est Vera qui refuse le classement en ligne");
+  egal(e.panier, ["FB23"], "FB23 au panier");
+  egal(Moteur.raison(e, "passer"), "raison.aDecider", "on ne quitte pas le Brief sans décider");
+  faire(e, "decider", { carte: "FB13", choix: "idees" });
+  vrai(e.idees.includes("F22") && e.fonct.F22.zone === "idee", "F22 entre dans les Idées");
+  egal(e.fonct.F22.feedbacks, ["FB13"], "sa carte attend : publiée, la note montera");
+  egal(Moteur.nbFonctionnalites(e), Object.keys(S.fonctionnalites).length - 2, "F22 compte désormais dans le jeu");
+  egal(Moteur.raison(e, "passer"), null, "le Brief peut finir");
+  faire(e, "trier");
+  faire(e, "decider", { carte: "FB20", choix: "panier" });
+  egal(e.panier, ["FB23", "FB20"], "FB20 au panier");
+  vrai(e.fonct.F23.zone === "horsjeu", "F23 reste dehors");
+  egal(Moteur.raison(e, "decider", { carte: "FB20", choix: "idees" }), "raison.rienADecider", "un choix, une seule fois");
+  egal(Moteur.debrief(e).chiffres.panier, 2, "le débrief compte le panier");
+  for (const f of ["F22", "F23", "F24"]) for (const k of ["f.", "carte.phrase.bloquant.", "carte.phrase.mineur.", "carte.phrase.pasfun."])
+    for (const lg of ["fr", "en"]) vrai(S.textes[lg][k + f], `${k}${f} (${lg})`);
 }
 
 // 7. Chaque carte Feedback a son dessin : sans lui, la carte montrait un écran noir (retour du 12 déc. 2026).

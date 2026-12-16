@@ -7,9 +7,10 @@
 
 (function () {
   const L = 240, H = 336; // taille de la grande carte, en pixels (format 63 × 88 mm)
+  const RETOURNER_JEU = 480; // un retournement de carte dans le jeu, en ms (650 dans la démo)
   let S, t, etat, couche, cadre, occupe = false, auto = false, pixExplique = false;
-  // La vitesse de la démo (×1, ×2) : la même que celle des briques animées.
-  function d(ms) { return ms / (window.Anim ? Anim.vitesse : 1); }
+  // La vitesse de la démo (×1, ×2) et le tempo du jeu : les mêmes que ceux des briques animées.
+  function d(ms) { return window.Anim ? ms / (Anim.vitesse * (Anim.tempo || 1)) : ms; }
   const piles = {};
 
   // --- Les paquets ------------------------------------------------------------
@@ -82,13 +83,14 @@
     return a.finished;
   }
 
-  function retourner(carteEl, versLeRecto) {
+  // ms : la durée du retournement (le jeu va plus vite que la démo, retour 96).
+  function retourner(carteEl, versLeRecto, ms) {
     Sons.jouer("carte");
     const interieur = carteEl.querySelector(".carte-interieur");
     const a = interieur.animate([
       { transform: `rotateY(${versLeRecto ? 0 : 180}deg)` },
       { transform: `rotateY(${versLeRecto ? 180 : 0}deg)` }
-    ], { duration: d(650), easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    ], { duration: d(ms || 650), easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
     return a.finished;
   }
 
@@ -632,7 +634,9 @@
   // o : { id, f (le ticket écrit sur sa face), depuis (l'élément d'où elle part), retourner (true : on la retourne),
   //       titre, texte, suite (la légende), genre ("ok", "probleme" : la couleur de la légende),
   //       fermer (true : une carte qu'on relit ; « Fermer », un clic n'importe où sur le plateau ou Échap la ferme),
-  //       duree (ms : elle se ferme seule ; sinon on attend « Continuer »), vers (l'élément où elle repart ; sinon d'où elle vient) }
+  //       duree (ms : elle se ferme seule ; sinon on attend « Continuer »), vers (l'élément où elle repart ; sinon d'où elle vient),
+  //       fondContinue (true : une carte qui ne demande aucune décision ; un clic sur le plateau assombri continue aussi) }
+  // « Continuer » a le focus : Entrée ou Espace continuent (rythme, retour 96).
   async function montrerCarte(o) {
     const carte = S.cartes.test.find((c) => c.id === o.id) || S.cartes.feedback.find((c) => c.id === o.id)
       || S.cartes.evenement.find((c) => c.id === o.id);
@@ -646,8 +650,8 @@
     const centre = centrePlateau(o.titre ? 170 : 0);
     const depart = o.depuis ? centreDe(o.depuis) : Object.assign({}, centre, { y: centre.y + 40, l: 30 });
     depart.l = Math.max(depart.l || 0, 20);
-    await voler(el, depart, centre, 550);
-    if (o.retourner) await retourner(el, true);
+    await voler(el, depart, centre, 450);
+    if (o.retourner) await retourner(el, true, RETOURNER_JEU);
     let legende = null;
     if (o.titre) {
       legende = h("div", "carte-legende" + (o.genre ? " legende-" + o.genre : ""), undefined, fond);
@@ -657,10 +661,22 @@
       (Array.isArray(o.texte) ? o.texte : [o.texte]).filter(Boolean).forEach((x) => h("p", "carte-legende-texte", x, legende));
       if (o.suite) h("p", "carte-legende-suite", o.suite, legende);
     }
+    // GDD 0.86 : un choix (choix : [{ texte, valeur, genre, vers }]) à la place de « Continuer » ; montrerCarte renvoie
+    // alors la valeur choisie, et la carte part là où le choix l'envoie.
+    let choisi = null;
+    if (o.choix) {
+      const boutons = h("div", "carte-choix", undefined, legende || fond);
+      await new Promise((ok) => o.choix.forEach((c) => {
+        const b = h("button", "couche-bouton choix-" + (c.genre || "neutre"), c.texte, boutons);
+        b.addEventListener("click", () => { choisi = c; ok(); }, { once: true });
+      }));
+    } else {
     const bouton = h("button", "couche-bouton bouton-continuer", t(o.fermer ? "pioche.fermer" : "pioche.continuer"), legende || fond);
+    bouton.focus({ preventScroll: true });
     await new Promise((ok) => {
       bouton.addEventListener("click", ok, { once: true });
       if (o.duree) setTimeout(ok, o.duree);
+      if (o.fondContinue) { fond.style.cursor = "pointer"; fond.addEventListener("click", (e) => { if (e.target === fond) ok(); }); }
       if (!o.fermer) return;
       const echap = (e) => { if (e.key === "Escape") { e.stopPropagation(); fin(); } };
       const fin = () => { document.removeEventListener("keydown", echap, true); ok(); };
@@ -669,19 +685,27 @@
       fond.style.cursor = "pointer";
       bouton.focus({ preventScroll: true });
     });
+    }
     fond.classList.remove("visible");
-    const cible = o.vers || o.depuis;
+    const cible = (choisi && choisi.vers) || o.vers || o.depuis;
     const retour = cible && cible.isConnected ? Object.assign(centreDe(cible), { l: 20 }) : Object.assign({}, centre, { l: 30 });
-    await voler(el, centre, retour, 450, 0.2);
+    await voler(el, centre, retour, 380, 0.2);
     el.remove();
     fond.remove();
+    return choisi ? choisi.valeur : null;
   }
 
-  // Plusieurs cartes à la fois (le test de la version, GDD 0.60) : elles volent côte à côte au centre du plateau, se
-  // retournent une à une, et une seule légende, dessous, dit le résultat.
-  // liste : [{ id, f, depuis }] ; o : { titre, texte, genre }
+  // Plusieurs cartes à la fois (le test de la version, GDD 0.60 ; le tri du feedback et les cartes des gamers, retour 96) :
+  // elles volent ensemble au centre du plateau, se retournent en cascade, chacune avec sa petite légende dessous si
+  // elle en a une ; une seule légende commune, en bas, et un seul « Continuer ». Puis chacune repart là où elle va.
+  // liste : [{ id, f, depuis, vers (où elle repart ; sinon d'où elle vient), etiquette: { titre, texte, genre } }]
+  // o : { titre, texte, suite, genre, fondContinue (un clic sur le plateau assombri continue aussi) }
   async function montrerCartes(liste, o) {
-    const cartes = liste.map((x) => Object.assign({ carte: S.cartes.test.find((c) => c.id === x.id) }, x)).filter((x) => x.carte);
+    const trouver = (id) => S.cartes.test.find((c) => c.id === id) || S.cartes.feedback.find((c) => c.id === id)
+      || S.cartes.evenement.find((c) => c.id === id);
+    const cartes = liste.map((x) => Object.assign({ carte: trouver(x.id) }, x)).filter((x) => x.carte);
+    if (!cartes.length) return;
+    const typeDe = (c) => (S.cartes.feedback.includes(c) ? "feedback" : S.cartes.evenement.includes(c) ? "evenement" : piocheQualite(c));
     const fond = h("div", "couche-fond carte-jeu-fond");
     fond.style.cursor = "default";
     couche.insertBefore(fond, couche.firstChild);
@@ -689,30 +713,86 @@
     const svg = Plateau.elementSvg().getBoundingClientRect(), c = cadre.getBoundingClientRect();
     const panneau = document.getElementById("jeu-panneau");
     const droite = panneau && !panneau.classList.contains("reduit") ? Math.min(svg.right, panneau.getBoundingClientRect().left) : svg.right;
-    const largeur = droite - svg.left - 32, hauteur = svg.height - 170;   // 170 px pour la légende
-    const rangs = cartes.length > 4 ? 2 : 1, parRang = Math.ceil(cartes.length / rangs), ecart = 12;
-    const l = Math.min(L, largeur / parRang - ecart, (hauteur / rangs - ecart) * L / H), ht = l * H / L;
-    const milieu = (svg.left + droite) / 2 - c.left, haut = svg.top - c.top + 10;
+    const commune = !!(o.titre || o.texte || o.suite);
+    const etiquettes = cartes.some((x) => x.etiquette);
+    const ecart = etiquettes ? 22 : 12, sousCarte = etiquettes ? 92 : 0;   // la place d'une petite légende sous chaque carte
+    const largeur = droite - svg.left - 32, hauteur = svg.height - (commune ? 150 : 90) - 20;
+    // Le nombre de rangs qui donne les plus grandes cartes (une phrase de gamer doit rester lisible).
+    let rangs = 1, l = 0;
+    for (let r = 1; r <= Math.min(3, cartes.length); r++) {
+      const parR = Math.ceil(cartes.length / r);
+      const lr = Math.min(L, largeur / parR - ecart, ((hauteur - r * sousCarte) / r - ecart) * L / H);
+      if (lr > l + 1) { l = lr; rangs = r; }
+    }
+    const parRang = Math.ceil(cartes.length / rangs), ht = l * H / L;
+    const milieu = (svg.left + droite) / 2 - c.left;
+    const bloc = rangs * (ht + sousCarte + ecart);
+    const haut = svg.top - c.top + Math.max(10, (svg.height - bloc - (commune ? 150 : 90)) / 2);
     cartes.forEach((x, i) => {
       const rang = Math.floor(i / parRang), dansRang = Math.min(parRang, cartes.length - rang * parRang);
-      x.place = { x: milieu + (i % parRang - (dansRang - 1) / 2) * (l + ecart), y: haut + ht / 2 + rang * (ht + ecart), l };
-      x.el = creerCarte(piocheQualite(x.carte), x.carte, x.f);
+      x.place = { x: milieu + (i % parRang - (dansRang - 1) / 2) * (l + ecart), y: haut + ht / 2 + rang * (ht + sousCarte + ecart), l };
+      x.el = creerCarte(typeDe(x.carte), x.carte, x.f);
     });
     const depart = (x) => (x.depuis && x.depuis.isConnected ? Object.assign(centreDe(x.depuis), { l: 20 }) : Object.assign({}, x.place, { l: 30 }));
-    await Promise.all(cartes.map((x) => voler(x.el, depart(x), x.place, 600)));
-    for (const x of cartes) await retourner(x.el, true);
-    const legende = h("div", "carte-legende legende-dessous" + (o.genre ? " legende-" + o.genre : ""), undefined, fond);
-    legende.style.left = milieu + "px";
-    legende.style.top = haut + rangs * (ht + ecart) + 4 + "px";
-    const textes = h("div", "", undefined, legende);
-    h("div", "carte-legende-titre", o.titre, textes);
-    h("p", "carte-legende-texte", o.texte, textes);
-    const bouton = h("button", "couche-bouton bouton-continuer", t("pioche.continuer"), legende);
-    await new Promise((ok) => bouton.addEventListener("click", ok, { once: true }));
+    await Promise.all(cartes.map((x, i) => pause(d(i * 90)).then(() => voler(x.el, depart(x), x.place, 480))));
+    // En cascade : chaque carte commence à se retourner un peu après la précédente ; sa légende arrive avec elle.
+    await Promise.all(cartes.map((x, i) => pause(d(i * 260)).then(async () => {
+      await retourner(x.el, true, RETOURNER_JEU);
+      if (!x.etiquette) return;
+      const e = h("div", "carte-etiquette-jeu" + (x.etiquette.genre ? " legende-" + x.etiquette.genre : ""), undefined, fond);
+      e.style.left = x.place.x + "px";
+      e.style.top = x.place.y + ht / 2 + 8 + "px";
+      e.style.width = Math.max(150, l + ecart - 6) + "px";
+      h("div", "carte-etiquette-titre", x.etiquette.titre, e);
+      if (x.etiquette.texte) h("div", "carte-etiquette-texte", x.etiquette.texte, e);
+    })));
+    const sous = haut + bloc + 2;
+    let bouton;
+    if (commune) {
+      const legende = h("div", "carte-legende legende-dessous" + (o.genre ? " legende-" + o.genre : ""), undefined, fond);
+      legende.style.left = milieu + "px";
+      legende.style.top = sous + "px";
+      const textes = h("div", "", undefined, legende);
+      if (o.titre) h("div", "carte-legende-titre", o.titre, textes);
+      (Array.isArray(o.texte) ? o.texte : [o.texte]).filter(Boolean).forEach((x) => h("p", "carte-legende-texte", x, textes));
+      if (o.suite) h("p", "carte-legende-suite", o.suite, textes);
+      bouton = h("button", "couche-bouton bouton-continuer", t("pioche.continuer"), legende);
+    } else {
+      const place = h("div", "cartes-continuer", undefined, fond);   // le bouton bat (scale) : sa place le centre
+      place.style.left = milieu + "px";
+      place.style.top = sous + 8 + "px";
+      bouton = h("button", "couche-bouton bouton-continuer", t("pioche.continuer"), place);
+    }
+    bouton.focus({ preventScroll: true });
+    await new Promise((ok) => {
+      bouton.addEventListener("click", ok, { once: true });
+      if (o.fondContinue) { fond.style.cursor = "pointer"; fond.addEventListener("click", (e) => { if (e.target === fond) ok(); }); }
+    });
     fond.classList.remove("visible");
-    await Promise.all(cartes.map((x) => voler(x.el, x.place, depart(x), 450, 0.2)));
+    fond.querySelectorAll(".carte-etiquette-jeu, .carte-legende, .cartes-continuer").forEach((e) => e.remove());
+    const arrivee = (x) => (x.vers && x.vers.isConnected ? Object.assign(centreDe(x.vers), { l: 20 }) : depart(x));
+    await Promise.all(cartes.map((x, i) => pause(d(i * 70)).then(() => voler(x.el, x.place, arrivee(x), 420, 0.2))));
     cartes.forEach((x) => x.el.remove());
     fond.remove();
+  }
+
+  // Une carte qui se retourne sur place, sans arrêter le jeu (une vérification OK au Test, retour 96) : elle sort de sa
+  // petite place sous le ticket, grandit juste assez pour qu'on lise son verdict, se retourne, puis y retourne.
+  // o : { id, f, depuis (l'élément du plateau), tenir (ms : le temps de la voir) }
+  async function retournerPres(o) {
+    const carte = S.cartes.test.find((c) => c.id === o.id);
+    if (!carte || !o.depuis || !o.depuis.isConnected) return;
+    const el = creerCarte(piocheQualite(carte), carte, o.f);
+    el.classList.add("carte-pres");
+    const a = Object.assign(centreDe(o.depuis), { l: 16 });
+    const cl = cadre.getBoundingClientRect(), l = 118, ht = l * H / L;
+    // Au-dessus du ticket, sans sortir du plateau.
+    const b = { x: Math.min(Math.max(a.x, l / 2 + 8), cl.width - l / 2 - 8), y: Math.max(a.y - ht / 2 - 24, ht / 2 + 8), l };
+    await voler(el, a, b, 300);
+    await retourner(el, true, RETOURNER_JEU);
+    await pause(d(o.tenir || 900));
+    await voler(el, b, a, 300, 0.3);
+    el.remove();
   }
 
   // Une carte face cachée qui vole d'un élément du plateau à un autre (une carte Qualité vers son ticket,
@@ -723,10 +803,10 @@
     const a = centreDe(de), b = Object.assign(centreDe(vers), { l: 22 });
     const haut = Object.assign({}, a, { y: a.y - 90, l: Math.max(a.l, 20) * 1.8 });
     Sons.jouer("carte");
-    await voler(el, a, haut, 320);
-    await voler(el, haut, b, 520, 0.4);
+    await voler(el, a, haut, 240);
+    await voler(el, haut, b, 400, 0.4);
     el.remove();
   }
 
-  window.Pioches = { phrase: (id, f) => { const c = S.cartes.test.find((x) => x.id === id); return c ? phraseCarte(c, f) : ""; }, avis, init, initVue, montrerCarte, montrerCartes, volerDos, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, poserCarteFun, reveler, deplacer, trier };
+  window.Pioches = { phrase: (id, f) => { const c = S.cartes.test.find((x) => x.id === id); return c ? phraseCarte(c, f) : ""; }, avis, init, initVue, montrerCarte, montrerCartes, retournerPres, volerDos, modeAuto, estAuto: () => auto, attendre, interrompre, tirerSilencieux, piocher, poserCarteTest, poserCarteFun, reveler, deplacer, trier };
 })();

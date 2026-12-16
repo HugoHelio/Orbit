@@ -17,6 +17,7 @@
       if (e.fini) { if (!agir("debloquer", { par: "ecole" })) break; continue; }
       if (e.temps === "brief") {
         while (e.fileFeedback.length && e.heures.chef > 1 && agir("trier"));
+        for (const id of e.aDecider.slice()) agir("decider", { carte: id, choix: "panier" });
         e.idees.slice().sort((a, b) => (R.musts.includes(b) - R.musts.includes(a)) || valeur(b) - valeur(a))
           .forEach((f) => { if (e.backlog.length < R.backlogPlaces) agir("versBacklog", { f }); });
       } else if (e.temps === "planning") {
