@@ -78,7 +78,7 @@ window.SCENARIO = {
     nora: "nora-portrait.png"
   },
 
-  tokensIA: 30,
+  tokensIA: 32,
 
   // Les règles chiffrées du jeu (GDD 0.36, section 0), lues par le moteur de règles (js/moteur.js).
   // Aucun chiffre de règle n'est écrit dans le moteur : on règle le jeu ici.
@@ -89,7 +89,7 @@ window.SCENARIO = {
     heures: 4,                 // heures par joueur et par cycle (GDD 0.23)
     heuresParCycle: { 1: 5 },  // GDD 0.40 : 5 au cycle 1 (25 minutes), pour avoir le temps de vérifier et corriger
     effortHumain: 2,           // coder un effort soi-même prend 2 heures ; toute autre action, 1 heure
-    tokens: 30,                // tokens IA pour toute la partie, qui ne se rechargent pas (GDD 0.58 ; 23 avant)
+    tokens: 32,                // tokens IA pour toute la partie, qui ne se rechargent pas (GDD 0.88 ; 30 depuis la 0.58, 23 avant)
     coutAgent: 1,              // un effort de PIX ou un test de SCAN coûte 1 token
     pixCapacite: 3,            // efforts de PIX par cycle (les efforts en trop attendent)
     pixSecours: 1,             // GDD 0.76 : au Test, les bugs de son propre code que PIX peut corriger par cycle, en plus
@@ -169,7 +169,8 @@ window.SCENARIO = {
     // La carte Événement retournée au Brief de chaque cycle, et ce qu'elle change, le temps du cycle.
     evenements: {
       2: { carte: "E1", feedback: 2, siGamers: true },
-      3: { carte: "E2", pixCapacite: 4 },
+      // GDD 0.88 : une mise à jour, c'est pour de bon : PIX garde ses 4 efforts aux cycles 4 et 5 (permanent).
+      3: { carte: "E2", pixCapacite: 4, permanent: true },
       // GDD 0.63 : Vera essaie le jeu au Brief (un ticket correctif par bug en ligne). GDD 0.71, la démo de l'Alpha : à la
       // Release, il faut ce nombre de fonctionnalités en ligne, sans crash. Raté : malus ; réussi sans aucun bug : bonus ;
       // réussi avec un bug mineur : rien. (Le nombre est aussi écrit dans vera.V4 et carte.E3.effet.)
@@ -1255,11 +1256,11 @@ window.SCENARIO = {
       "glo.heure.mot": "Heure",
       "glo.heure.def": "Le temps d'un joueur : 4 heures par cycle. Coder un effort à la main prend 2 heures ; presque toute autre action, 1 heure.",
       "glo.token.mot": "Token IA",
-      "glo.token.def": "Le budget IA du studio : 30 tokens pour toute la partie, qui ne se rechargent pas. Chaque effort de PIX et chaque test de SCAN coûte 1 token, dès le cycle 1. Au cycle 5, pour le polish, Vera en offre 4 de plus.",
+      "glo.token.def": "Le budget IA du studio : 32 tokens pour toute la partie, qui ne se rechargent pas. Chaque effort de PIX et chaque test de SCAN coûte 1 token, dès le cycle 1. Au cycle 5, pour le polish, Vera en offre 4 de plus.",
       "glo.agent.mot": "Agent IA",
       "glo.agent.def": "Un programme d'IA qui travaille pour l'équipe : PIX code, SCAN teste.",
       "glo.pix.mot": "PIX",
-      "glo.pix.def": "L'agent IA codeur : jusqu'à 3 efforts par cycle, très vite, mais il ne vérifie pas tout et peut manquer de contexte.",
+      "glo.pix.def": "L'agent IA codeur : jusqu'à 3 efforts par cycle (4 après sa mise à jour, au cycle 3), très vite, mais il ne vérifie pas tout et peut manquer de contexte.",
       "glo.scan.mot": "SCAN",
       "glo.scan.def": "L'agent IA testeur : il trouve les bugs, mais ne sait pas si c'est fun.",
       "glo.specs.mot": "Specs",
@@ -1686,7 +1687,7 @@ window.SCENARIO = {
       "guide.c2.evenement": "Je retourne l'événement du cycle 2.",
       "guide.intro.pix": "Voici PIX, votre agent IA codeur. Il code vite et ne se fatigue jamais, mais il ne vérifie pas tout et peut manquer de contexte.",
       "guide.intro.tableau": "À droite, le tableau de bord du studio : votre jeu, ses fonctionnalités live, le nombre de gamers, la note et le score. En bas, les heures de l'équipe et les tokens IA.",
-      "guide.c1.tokens": "Les tokens IA : 30 pour toute la partie, et ils ne se rechargent pas. PIX en a déjà dépensé 3 au cycle 1, un par effort : il en reste 27 pour les quatre cycles suivants.",
+      "guide.c1.tokens": "Les tokens IA : 32 pour toute la partie, et ils ne se rechargent pas. PIX en a déjà dépensé 3 au cycle 1, un par effort : il en reste 29 pour les quatre cycles suivants.",
       "guide.c1.jetons": "Au pilotage, chacun a 4 heures par cycle, tous les jetons sont égaux. Coder un effort soi-même prend 2 heures ; tout le reste prend une heure.",
       // --- La démo courte (index.html?demo=courte) : la même clé suivie de « .courte » remplace la phrase. ---
       "accueil.demo.courte": "Appuyez sur ▶ pour commencer.",
@@ -1874,7 +1875,7 @@ window.SCENARIO = {
       "carte.E1.titre": "Les forums s'animent !",
       "carte.E1.effet": "Si votre jeu a des gamers, piochez 2 cartes Feedback de plus ce cycle.",
       "carte.E2.titre": "Mise à jour du modèle IA de PIX. Plus rapide, toujours aussi sûr de lui.",
-      "carte.E2.effet": "Ce cycle, PIX peut produire 4 efforts au lieu de 3.",
+      "carte.E2.effet": "Désormais, PIX peut produire 4 efforts par cycle au lieu de 3.",
       "carte.E3.titre": "Vera veut une démo pour ses investisseurs.",
       "carte.E3.effet": "À la Release : 11 fonctionnalités en ligne, sans crash. Réussi et sans aucun bug : +0,5 de note. Raté : −0,5.",
       "carte.E4.titre": "Une streameuse célèbre joue en direct au Nebulous Festival.",
@@ -2846,11 +2847,11 @@ window.SCENARIO = {
       "glo.heure.mot": "Hour",
       "glo.heure.def": "A player's time: 4 hours per cycle. Coding an effort by hand takes 2 hours; almost any other action, 1 hour.",
       "glo.token.mot": "AI token",
-      "glo.token.def": "The studio's AI budget: 30 tokens for the whole game, which never refill. Each PIX effort and each SCAN test costs 1 token. In cycle 5, for the polish, Vera gives 4 more.",
+      "glo.token.def": "The studio's AI budget: 32 tokens for the whole game, which never refill. Each PIX effort and each SCAN test costs 1 token. In cycle 5, for the polish, Vera gives 4 more.",
       "glo.agent.mot": "AI agent",
       "glo.agent.def": "An AI program working for the team: PIX codes, SCAN tests.",
       "glo.pix.mot": "PIX",
-      "glo.pix.def": "The AI coding agent: up to 3 efforts per cycle, very fast, but it doesn't check everything and can lack context.",
+      "glo.pix.def": "The AI coding agent: up to 3 efforts per cycle (4 after its update in cycle 3), very fast, but it doesn't check everything and can lack context.",
       "glo.scan.mot": "SCAN",
       "glo.scan.def": "The AI testing agent: it finds bugs, but can't tell if it's fun.",
       "glo.specs.mot": "Specs",
@@ -3277,7 +3278,7 @@ window.SCENARIO = {
       "guide.c2.evenement": "I turn over the event of cycle 2.",
       "guide.intro.pix": "Meet PIX, your AI coding agent. Fast and tireless, but it doesn't check everything and can lack context.",
       "guide.intro.tableau": "On the right, the studio dashboard: your game, its live features, the number of gamers, the rating and the score. At the bottom, the team's hours and the AI tokens.",
-      "guide.c1.tokens": "The AI tokens: 30 for the whole game, and they never refill. PIX has already spent 3 in cycle 1, one per effort: 27 are left for the next four cycles.",
+      "guide.c1.tokens": "The AI tokens: 32 for the whole game, and they never refill. PIX has already spent 3 in cycle 1, one per effort: 29 are left for the next four cycles.",
       "guide.c1.jetons": "At the helm, everyone has 4 hours per cycle, all tokens are equal. Coding an effort yourself takes 2 hours; everything else takes 1 hour.",
       // --- The short demo (index.html?demo=courte): the same key followed by ".courte" replaces the sentence. ---
       "accueil.demo.courte": "Press ▶ to start.",
@@ -3465,7 +3466,7 @@ window.SCENARIO = {
       "carte.E1.titre": "The forums come alive!",
       "carte.E1.effet": "If your game has gamers, draw 2 more Feedback cards this cycle.",
       "carte.E2.titre": "PIX's AI model gets an update. Faster, and just as sure of itself.",
-      "carte.E2.effet": "This cycle, PIX can make 4 efforts instead of 3.",
+      "carte.E2.effet": "From now on, PIX can make 4 efforts per cycle instead of 3.",
       "carte.E3.titre": "Vera wants a demo for her investors.",
       "carte.E3.effet": "At the Release: 11 live features, with no crash. Done with no bugs at all: +0.5 rating. Missed: −0.5.",
       "carte.E4.titre": "A famous streamer plays live at the Nebulous Festival.",

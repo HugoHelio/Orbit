@@ -8,7 +8,7 @@
 
 ## 1. Les actions (reprises sur les fiches de rôle)
 
-Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cycles de la partie, GDD 0.40), tous égaux. **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** L'équipe a **30 tokens IA pour toute la partie** (GDD 0.58), dépensés dès le cycle 1.
+Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cycles de la partie, GDD 0.40), tous égaux. **Coder un effort soi-même prend 2 heures ; toute autre action prend 1 heure.** L'équipe a **32 tokens IA pour toute la partie** (GDD 0.88 ; 30 depuis la 0.58), dépensés dès le cycle 1.
 
 *Pourquoi 2 heures : coder soi-même demande une longue plage de concentration. Un humain code donc au plus 2 efforts par cycle, et 1 s'il veut aussi vérifier. PIX, lui, produit jusqu'à 3 efforts par cycle.*
 
@@ -59,7 +59,7 @@ Chaque humain a **4 jetons Heure par cycle, 5 au cycle 1** (soit 21 sur les 5 cy
 |---|---|---|
 | **Jeton Heure** | 12 (4 par joueur) | Au début du cycle, chaque joueur pose ses 4 jetons Heure sur son emplacement du poste de pilotage. Pour agir, il prend un jeton (2 pour coder un effort) et le pose sur la station où il agit (Prompt, Build, Test…). En fin de cycle, tous les jetons reviennent au poste de pilotage. Au débrief, on voit où l'équipe a passé son temps. |
 | **Pion Effort** | 15 | Un effort, c'est une part du travail d'une fonctionnalité. On pose un pion Effort sur une case grise de la carte Fonctionnalité dès que cet effort est fait (par un humain ou par PIX). Quand toutes les cases sont couvertes, la fonctionnalité est prête pour la release. Après sa release, ses pions reviennent dans la réserve. |
-| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 30), note (départ 2) et cycle (départ 1). |
+| **Marqueur** | 3 | Un pion pour chaque piste du plateau : tokens IA (départ 32), note (départ 2) et cycle (départ 1). |
 
 ---
 
@@ -287,7 +287,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | Id | Type (recto) | Cycle | Événement (verso) | Effet |
 |---|---|---|---|---|
 | E1 | Communauté | 2 | **Les forums s'animent !** | Si votre jeu a des gamers, piochez 2 cartes Feedback de plus ce cycle |
-| E2 | Technique | 3 | **Mise à jour du modèle IA de PIX.** Plus rapide, toujours aussi sûr de lui. | Ce cycle, PIX peut produire 4 efforts au lieu de 3 |
+| E2 | Technique | 3 | **Mise à jour du modèle IA de PIX.** Plus rapide, toujours aussi sûr de lui. | Désormais, PIX peut produire 4 efforts par cycle au lieu de 3 (GDD 0.88 : pour le reste de la partie) |
 | E3 | Éditeur | 4 | **Vera veut une démo pour ses investisseurs.** | À la Release : 11 fonctionnalités en ligne, sans crash. Réussi et sans aucun bug : +0,5 de note. Raté : −0,5 |
 | E4 | Communauté | 5 | **Une streameuse célèbre joue en direct au Nebulous Festival.** | Ce cycle, chaque bug publié coûte 1 de note au lieu de 0,5 |
 | E5 | Technique | Rechange | **SCAN est en maintenance.** | Ce cycle, SCAN ne peut faire aucun test |

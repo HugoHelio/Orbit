@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v35 : la mise à jour de PIX pour de bon, et le budget de tokens (17 décembre 2026, GDD 0.88)
+
+**La question** : la carte E2 annonce une mise à jour de PIX (4 efforts au lieu de 3) ; jusqu'ici, elle ne valait que pour le cycle 3. Si PIX garde ses 4 efforts aux cycles 4 et 5, les tokens suffisent-ils ? 1 500 parties par profil ; « à sec » : moins d'un token à la fin de la partie (les 4 tokens offerts par Vera au cycle 5 compris).
+
+| Profil | Avant (cycle 3 seulement, 30 tokens) | 4 pour de bon, 30 tokens | 4 pour de bon, 32 tokens | 34 tokens |
+|---|---|---|---|---|
+| Les fonceurs | 1 612, à sec 0 % | 1 605, 0 % | 1 612, 0 % | 1 613, 0 % |
+| Les élèves sérieux | 3 959, 7 % | 3 940, 8 % | 4 009, 2 % | 4 009, 0 % |
+| Les perfectionnistes | 3 242, 1 % | 3 266, 1 % | 3 265, 0 % | 3 259, 0 % |
+| Le chef de projet débordé | 1 495, 0 % | 1 512, 1 % | 1 503, 0 % | 1 502, 0 % |
+| Les artistes | 2 514, 0 % | 2 581, 0 % | 2 552, 0 % | 2 544, 0 % |
+| L'équipe experte | 4 261, 46 % | 4 271, 63 % | 4 363, 37 % | 4 439, 14 % |
+
+**Choix : 4 efforts pour de bon et 32 tokens.** Les scores bougent peu (de 0 à +2 %) et le classement ne change pas. Avec 30 tokens, une équipe qui utilise bien l'IA finit à sec presque deux fois sur trois ; avec 32, un peu moins souvent qu'aujourd'hui. Avec 34 ou plus, les tokens ne comptent presque plus. Dans le simulateur : `pix_e2_permanent=True`, `tokens=32`.
+
 ## Étude v34 : le panier (16 décembre 2026, GDD 0.86)
 
 **La question** : FB06, FB13, FB20 et FB23 ne sortent plus avant le cycle 3 ; au tri, l'équipe garde l'idée (4 efforts, +25 gamers) ou la met au panier. Le simulateur ne joue que le panier (ses équipes ne prennent jamais une idée aussi peu rentable) : il mesure l'effet des cartes plus tardives. 600 parties par profil, même graine.

@@ -66,7 +66,7 @@ console.log("1. La démo rejouée");
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
   faire(e, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
   faire(e, "passer");                                   // Build : PIX fait F09, F13 et F02
-  egal(e.tokens, 27, "PIX a dépensé 3 tokens au cycle 1");
+  egal(e.tokens, 29, "PIX a dépensé 3 tokens au cycle 1");
   faire(e, "coder", { ticket: "F07" });
   egal(Moteur.raison(e, "coder", { ticket: "F07" }), "raison.pasAuBuild", "F07 est finie, elle est au Test");
   faire(e, "coder", { ticket: "F06" });
@@ -76,7 +76,7 @@ console.log("1. La démo rejouée");
   egal(e.tickets.F07.efforts[0].carte, null, "au cycle 1, le code d'un développeur n'a pas de carte Qualité");
   egal(e.tickets.F13.efforts.map((x) => !!x.carte), [true], "au cycle 1, le code de PIX a sa carte Qualité");
   faire(e, "scanner", { ticket: "F09", effort: 0 });
-  egal(e.tokens, 26, "SCAN sert dès le cycle 1 (1 token)");
+  egal(e.tokens, 28, "SCAN sert dès le cycle 1 (1 token)");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F02", "F07", "F09", "F06", "F13"] });
   egal([e.gamers, e.note, e.score], [250, 1.5, 375], "cycle 1 : 250 gamers, note 1,5, score 375");
@@ -125,7 +125,7 @@ console.log("1. La démo rejouée");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F17", "F18"] });
   egal([e.gamers, e.note, e.score], [375, 2.5, 938], "cycle 2 : 375 gamers, note 2,5, score 938");
-  egal(e.tokens, 20, "tokens : 30 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN)");
+  egal(e.tokens, 22, "tokens : 32 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN)");
   egal(e.fileFeedback, ["FB12"], "une carte de plus (palier de 300 gamers)");
   egal(e.tickets["F17-c"], undefined, "GDD 0.37 : un Pas fun publié ne crée pas de correctif tout seul");
   egal(Moteur.etoilesLive(e, "F17"), 2, "F17 rapporte 2 étoiles au lieu de 3");
@@ -591,7 +591,8 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   };
   const { e, r } = partie(4, true);
   egal(e.evenement, "E3", "E3 tombe au cycle 4");
-  egal(Moteur.regle(e, "pixCapacite"), 3, "l'effet de E2 est fini : PIX revient à 3 efforts");
+  egal(Moteur.regle(e, "pixCapacite"), 4, "GDD 0.88 : la mise à jour de E2 reste, PIX garde 4 efforts au cycle 4");
+  egal(Moteur.regleAcquise(Object.assign({}, e, { cycle: 2 }), "pixCapacite"), 3, "avant le cycle 3, PIX a 3 efforts");
   egal(r.effets.filter((x) => x.type === "correctifVera").map((x) => [x.ticket, x.nouveau]).sort(), [["F07-c", true], ["F09-c", false]], "un ticket par bug en ligne, sauf s'il est déjà en route");
   egal([e.backlog, e.fonct.F07.signale, e.fonct.F13.signale || false], [["F07-c"], true, false], "F07 au Backlog ; le Pas fun de F13 n'intéresse pas Vera");
   egal(r.effets.filter((x) => x.type === "feedback").map((x) => x.pourquoi), ["communaute"], "cycle 4 : une carte Feedback de plus");

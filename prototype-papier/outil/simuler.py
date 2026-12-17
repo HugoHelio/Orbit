@@ -34,7 +34,8 @@ REGLES = dict(
     review_bugs=True,     # GDD 0.31 : la code review ne trouve que les bugs, comme SCAN ; le fun se juge au test de la version
     heures=4,             # GDD 0.23 : 4 heures par joueur et par cycle, toutes égales
     effort_humain=2,      # GDD 0.23 : coder un effort soi-même prend 2 heures (plus de jeton Prod)
-    tokens=30,            # GDD 0.58 : 30 tokens IA pour la partie (23 depuis la 0.28, 20 avant)
+    tokens=32,            # GDD 0.88 : 32 tokens IA pour la partie (30 depuis la 0.58, 23 depuis la 0.28, 20 avant)
+    pix_e2_permanent=True,  # GDD 0.88 : la mise à jour de PIX (E2, cycle 3) reste aux cycles 4 et 5 (étude v35)
     pix_c1_payant=True,   # GDD 0.28 : les efforts de PIX coûtent 1 token dès le cycle 1 (gratuits avant)
     note_depart=1.5,      # GDD 0.67 : la note des gamers commence à 1,5 (2 depuis la 0.32)
     note_min=1.0, note_max=5.0,
@@ -425,7 +426,8 @@ class Partie:
         self.temps = D["vera"] + D["planif"] + (D["decouverte_c1"] if c == 1 else 0) + D["retro"]
         h = R.get("heures_c1", R["heures"]) if c == 1 else R["heures"]
         pa = {"CP": h, "D": h, "P": h}
-        pixcap = 4 if c == 3 else R["pix_cap"]
+        # E2 (cycle 3) : PIX passe à 4 efforts. GDD 0.88 : c'est une mise à jour, elle reste pour les cycles 4 et 5.
+        pixcap = 4 if c == 3 or (c > 3 and R.get("pix_e2_permanent")) else R["pix_cap"]
         hmax = R["humain_c1"] if c == 1 else (R["humain_c5"] if c == 5 else R["humain_max"])
         faits = {"D": 0, "P": 0}
         verif = c > 1 or R.get("verif_c1")   # GDD 0.40 : le Test dès le cycle 1

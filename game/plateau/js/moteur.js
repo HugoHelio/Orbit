@@ -67,6 +67,15 @@
   function regle(etat, nom) {
     const ev = etat.evenement && effetEvenement(etat.evenement);
     if (ev && ev[nom] !== undefined) return ev[nom];
+    return regleAcquise(etat, nom);
+  }
+  // GDD 0.88 : la règle sans la carte du cycle en cours. Une carte « permanente » d'un cycle passé (E2, la mise à jour
+  // de PIX) garde son effet pour le reste de la partie.
+  function regleAcquise(etat, nom) {
+    for (let c = etat.cycle - 1; c >= 1; c--) {
+      const e = R.evenements[c];
+      if (e && e.permanent && e[nom] !== undefined) return e[nom];
+    }
     return R[nom];
   }
   function effetEvenement(id) {
@@ -1078,11 +1087,12 @@
         fo.live = { bloquant: bloquant, mineur: mineur, pasfun: pasfun, publieAu: etat.cycle, defauts };
         livres = fo.feedbacks.splice(0);
       } else if (!bloquant) {
-        // Le correctif est publié et marche : la fonctionnalité retrouve ses étoiles.
+        // Le correctif est publié et marche : la fonctionnalité retrouve ses étoiles. S'il part avec un bug mineur à lui
+        // (sa carte Qualité, ou une correction qui en a laissé un, GDD 0.59), ce bug-là est en ligne avec elle.
         fo.live.bloquant = false;
-        fo.live.mineur = false;
+        fo.live.mineur = mineur;
         fo.live.pasfun = false;
-        fo.live.defauts = [];
+        fo.live.defauts = bugs.map((e) => ({ carte: e.carte, type: resultat(e.carte) }));
         if (t.peaufine) fo.live.peaufinee = true;
         fo.live.publieAu = etat.cycle;
         fo.signale = false;
@@ -1413,6 +1423,7 @@
     // Lectures pratiques pour l'écran (elles ne changent rien).
     charger: charger,
     regle: (etat, nom) => regle(etat, nom),
+    regleAcquise: (etat, nom) => regleAcquise(etat, nom),
     resultat: (id) => resultat(id),
     mvp: (etat) => mvp(etat),
     contenuDemo: (etat) => contenuDemo(etat),

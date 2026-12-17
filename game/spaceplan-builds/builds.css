@@ -149,3 +149,8 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
   margin-top: 8px; padding: 10px 22px; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--build-accent); color: var(--build-sur-accent); font: 800 16px "Inter", system-ui, sans-serif;
 }
+
+/* Le direct du Nebulous Festival (?auto=1, GDD 0.88) : seulement l'écran du jeu, qui remplit le cadre de la soirée. */
+.build-auto .build-ecran { height: 100%; outline: none; }
+.build-auto .build-controles { display: none; }
+.build-auto button { pointer-events: none; }

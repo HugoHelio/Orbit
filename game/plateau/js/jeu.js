@@ -190,7 +190,7 @@
     Plateau.etiqueterFile("build-test", t("file.verif"), t("file.verif.aide"));
     Plateau.remplirFile("feedback-backlog", etat.fileFeedback.length);
     // La réserve de PIX pour ce cycle : ses efforts faits ou prévus.
-    const capPix = evenementVu ? Moteur.regle(etat, "pixCapacite") : R.pixCapacite;
+    const capPix = evenementVu ? Moteur.regle(etat, "pixCapacite") : Moteur.regleAcquise(etat, "pixCapacite");
     Plateau.reserveAgent("pix", Moteur.pixCharge(etat), capPix, t2("pix.reserve.aide", { cap: capPix }));
     // La réserve de SCAN : ses tests faits ce cycle.
     const capScan = Moteur.regle(etat, "scanCapacite");
@@ -2117,7 +2117,7 @@
   function soireeDuFestival() { return etat.fini && etat.cycle >= R.cycles; }
   function ouvrirFestival(ecran) {
     Voix.couper();
-    Festival.ouvrir({ etat, ecran, finir: () => { etat.ecran.festivalVu = true; sauver(); majDepart(); } });
+    Festival.ouvrir({ etat, ecran, build: jouable() ? optionsBuild().page : null, finir: () => { etat.ecran.festivalVu = true; sauver(); majDepart(); } });
   }
   // Le débrief (js/debrief.js) : trois écrans, puis le plateau. On y revient avec « Revoir le débrief ».
   function ouvrirDebrief() {

@@ -95,6 +95,10 @@
   const MUSTS = ["F02", "F06", "F07", "F09", "F13"];
   const crashs = new Set(liste("crash"));
   const plante = (f) => crashs.has(f) && (MUSTS.includes(f) || avec(f));
+  // Le direct du Nebulous Festival (GDD 0.88, index.html?auto=1) : la streameuse joue toute seule à la version de
+  // l'équipe, avec ses Pas fun et ses bugs bloquants (voir « Le pilote automatique », plus bas). Pas de panneau
+  // d'interrupteurs, pas de clavier, pas de son (la soirée a déjà les siens).
+  const auto = adresse.get("auto") === "1";
 
   // --- F23 : les effets sonores (GDD 0.86), synthétisés : aucun fichier, ça marche hors ligne ---
   // Fun : un son par événement (le tir, l'alien détruit, le vaisseau touché, la fin, la pause).
@@ -106,6 +110,7 @@
   };
   let audio = null;
   function sonCoupe() {
+    if (auto) return true;
     try { return JSON.parse(localStorage.getItem("helioso-orbit-plateau") || "{}").audio === false; } catch (e) { return false; }
   }
   function bruiter(quoi) {
@@ -739,6 +744,22 @@
     }, belle ? 400 : 200);
   }
 
+  // --- Le pilote automatique du direct (?auto=1) ---
+  // La streameuse vise l'alien le plus bas (à hauteur égale, le plus proche) et tire dès qu'il est en face, aussi vite
+  // qu'un joueur qui martèle la touche (4 tirs par seconde : un bug bloquant de F15 se déclenche comme pour un joueur).
+  function piloter() {
+    if (!auto || !game || game.over || commandesMortes || !player) return;
+    const cibles = grids.flatMap((g) => g.invaders);
+    if (!cibles.length) { keys.gauche = keys.droite = false; return; }
+    const x = player.position.x;
+    const cible = cibles.reduce((a, b) => (b.position.y > a.position.y + 4
+      || (Math.abs(b.position.y - a.position.y) <= 4 && Math.abs(b.position.x - x) < Math.abs(a.position.x - x)) ? b : a));
+    const dx = cible.position.x - x;
+    keys.gauche = dx < -6;
+    keys.droite = dx > 6;
+    if (gameStarted && frames % 15 === 0 && Math.abs(dx) < 30) tirer();
+  }
+
   // Le vaisseau tire : un missile, ou deux pendant le bonus (F04).
   function tirer() {
     // F15 en bug bloquant : le jeu se fige quand on tire trop vite (4 tirs en moins d'une seconde).
@@ -973,6 +994,7 @@
     gains.forEach((g) => { g.y -= 1; g.vie--; });
     gains = gains.filter((g) => g.vie > 0);
 
+    piloter();
     // F07 : les flèches déplacent le vaisseau (F01 : à la vitesse du modèle choisi).
     if (!game.over && !commandesMortes && keys.gauche && player.position.x >= 6) player.velocity.x = -player.vitesse;
     else if (!game.over && !commandesMortes && keys.droite && player.position.x + 5 <= canvas.width) player.velocity.x = player.vitesse;
@@ -1122,6 +1144,7 @@
       ensuite();
     };
     finIntro = fin;
+    if (auto && !longue) setTimeout(fin, 2500);        // le direct : la streameuse lit l'intro, puis la passe
     if (longue) setTimeout(fin, 20000);
     else h("button", "build-intro-passer", t("build.intro.passer"), ecranIntro).addEventListener("click", fin);
   }
@@ -1154,6 +1177,11 @@
       if (plante("F01") && m === "croiseur") { choisir = null; planter("F01"); return; }
       modele = m; ecranChoix.hidden = true; choisir = null; ensuite();
     };
+    // Le direct : la streameuse choisit un vaisseau (le Croiseur si F01 plante : c'est lui qui fait planter le jeu).
+    if (auto) {
+      const ceChoix = choisir, modeles = Object.keys(VAISSEAUX);
+      setTimeout(() => { if (choisir === ceChoix) choisir(plante("F01") ? "croiseur" : modeles[Math.floor(Math.random() * modeles.length)]); }, 1500);
+    }
   }
   let choisir = null;
 
@@ -1205,7 +1233,7 @@
     else choix();
     // On dessine l'écran une fois (le fond, les étoiles) derrière l'intro ou le choix.
     tickImmobile();
-    window.focus();
+    if (!auto) window.focus();
   }
 
   function tickImmobile() {
@@ -1216,6 +1244,7 @@
 
   // --- Le clavier ---
   addEventListener("keydown", (event) => {
+    if (auto) return;                    // le direct : personne d'autre ne joue
     // Échap : dans Orbit, on revient au plateau.
     if (event.key === "Escape" && window.parent !== window) {
       window.parent.postMessage({ orbitBuild: "fermer" }, "*");
@@ -1322,8 +1351,20 @@
     anciennes.forEach((f) => nommer(f, h("li", "build-interrupteur-texte", undefined, ul2)));
   }
 
-  panneau();
+  if (auto) document.body.classList.add("build-auto");
+  else panneau();
   majControles();
   nouvellePartie();
   requestAnimationFrame(boucle);
+
+  // Le direct : une partie finie (perdue, gagnée, ou plantée) repart 4 secondes plus tard, comme quand on clique « Rejouer ».
+  if (auto) {
+    let finie = 0;
+    setInterval(() => {
+      const fin = !ecranPlante.hidden || !document.getElementById("build-perdu").hidden
+        || (!ecranVictoire.hidden && !ecranVictoire.classList.contains("etape"));
+      finie = fin ? finie + 1 : 0;
+      if (finie >= 8) { finie = 0; nouvellePartie(); }
+    }, 500);
+  }
 })();

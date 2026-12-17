@@ -555,6 +555,8 @@
 .festival-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: festival-scintille 1.4s infinite; }
 .festival-compteur { font-variant-numeric: tabular-nums; color: var(--accent-text); }
 .festival-jeu { display: block; width: 100%; height: auto; max-height: 48vh; object-fit: contain; background: var(--ecran-fond); }
+/* GDD 0.88 : la vraie build de l'équipe, que la streameuse joue toute seule ; le public regarde, il ne joue pas. */
+.festival-build { aspect-ratio: 680 / 600; height: 48vh; border: 0; pointer-events: none; }
 .festival-streameuse { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--arty); margin: 4px 0 8px; }
 .festival-liste { display: grid; gap: 9px; justify-items: start; }
 .festival-bulle {

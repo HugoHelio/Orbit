@@ -37,7 +37,8 @@
     if (ouvert) ouvert.fond.style.top = Math.round(document.querySelector(".barre-haut").getBoundingClientRect().bottom + 8) + "px";
   }
 
-  // o : { etat, ecran (« scene » par défaut), finir (appelée quand l'équipe passe au débrief) }.
+  // o : { etat, ecran (« scene » par défaut), finir (appelée quand l'équipe passe au débrief),
+  //       build (la page de la version de l'équipe, celle de « Jouer à votre version » : la streameuse y joue en direct) }.
   function ouvrir(o) {
     if (ouvert) fermer();
     const fond = h("div", "festival-fond", undefined, document.body);
@@ -52,7 +53,7 @@
       e.style.animationDelay = -(k % 7) * 0.6 + "s";
     }
     const corps = h("div", "festival-corps", undefined, fond);
-    ouvert = { fond, corps, etat: o.etat, verdict: Moteur.festival(o.etat), finir: o.finir, lettreOuverte: false };
+    ouvert = { fond, corps, etat: o.etat, verdict: Moteur.festival(o.etat), finir: o.finir, build: o.build, lettreOuverte: false };
     document.body.classList.add("festival-ouvert");
     placer();
     montrer(o.ecran || "scene");
@@ -117,10 +118,20 @@
     const bandeau = h("div", "festival-bandeau", undefined, ecran);
     h("span", "festival-live", t("jeu.festival.direct"), bandeau);
     const compteur = h("span", "festival-compteur", "", bandeau);
-    const toile = h("canvas", "festival-jeu", undefined, ecran);
-    toile.width = 640; toile.height = 400;
-    toile.setAttribute("role", "img");
-    toile.setAttribute("aria-label", t("studio.projet"));
+    // GDD 0.88 : la streameuse joue à la vraie version de l'équipe (ses fonctionnalités, ses Pas fun, ses crashs),
+    // la build de « Jouer à votre version » en pilote automatique (?auto=1). Sans build (un raccourci d'essai),
+    // l'image animée d'avant.
+    const toile = vide || !ouvert.build ? h("canvas", "festival-jeu", undefined, ecran) : null;
+    if (toile) {
+      toile.width = 640; toile.height = 400;
+      toile.setAttribute("role", "img");
+      toile.setAttribute("aria-label", t("studio.projet"));
+    } else {
+      const cadre = h("iframe", "festival-jeu festival-build", undefined, ecran);
+      cadre.title = t("studio.projet");
+      cadre.tabIndex = -1;
+      cadre.src = ouvert.build + (ouvert.build.includes("?") ? "&" : "?") + "auto=1&lang=" + langue();
+    }
     const bulles = h("div", "festival-bulles", undefined, plateau);
     h("div", "festival-streameuse", t("jeu.festival.streameuse"), bulles);
     const liste = h("div", "festival-liste", undefined, bulles);
@@ -129,7 +140,7 @@
     foule(corps);
     const phrases = commentaires();
     if (vide) { compteur.textContent = t("jeu.festival.compteur.essai"); ecranVide(toile); }
-    else { jouerTout(toile, Souvenirs.dessins(etat), () => ceTour === tour); compter(compteur, etat.gamers, ceTour); }
+    else { if (toile) jouerTout(toile, Souvenirs.dessins(etat), () => ceTour === tour); compter(compteur, etat.gamers, ceTour); }
     const suite = () => boutonSuite(pied, t("jeu.festival.scene.suite"), () => montrer("lettre"));
     if (calme()) { phrases.forEach((p) => h("p", "festival-bulle", t("jeu.festival.dit." + p), liste)); suite(); return; }
     Sons.jouer("foule");
