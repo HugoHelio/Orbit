@@ -136,24 +136,51 @@
   // les heures se dépensent au Build ; la réserve montre ce qui reste libre au pilotage, pour choisir en connaissance.
   // Les heures libres vont aux tickets dans l'ordre de leur assignation ; celles qui manquent sont des cases vides.
   // sauf : un ticket à laisser de côté (celui dont les heures vont s'envoler vers lui).
-  function reservations(sauf) {
+  // apres : { role, n, ticket } pour calculer la réserve après une action (n heures dépensées, un effort codé sur ticket).
+  function ticketsAReserver(sauf) {
+    const ordre = etat.journal.filter((j) => j.a === "assigner" && j.c === etat.cycle).map((j) => j.ticket);
+    return Object.values(etat.tickets)
+      .filter((tk) => tk.par === "resp" && tk.station === "build" && tk.id !== sauf && !Moteur.fini(tk))
+      .sort((a, b) => ordre.lastIndexOf(a.id) - ordre.lastIndexOf(b.id));
+  }
+  function reservations(sauf, apres) {
     const res = { parTicket: {}, total: {} };
     S.roles.forEach((r) => (res.total[r] = 0));
     if (etat.fini || (etat.temps !== "planning" && etat.temps !== "build")) return res;
-    const ordre = etat.journal.filter((j) => j.a === "assigner" && j.c === etat.cycle).map((j) => j.ticket);
     const libres = Object.assign({}, etat.heures);
-    Object.values(etat.tickets)
-      .filter((tk) => tk.par === "resp" && tk.station === "build" && tk.id !== sauf && !Moteur.fini(tk))
-      .sort((a, b) => ordre.lastIndexOf(a.id) - ordre.lastIndexOf(b.id))
+    if (apres) libres[apres.role] -= apres.n;
+    ticketsAReserver(sauf)
       .forEach((tk) => {
         const role = respDe(tk.id);
-        const n = (tk.total - tk.efforts.length) * R.effortHumain;
+        const n = (tk.total - tk.efforts.length - (apres && apres.ticket === tk.id ? 1 : 0)) * R.effortHumain;
         const ok = Math.max(0, Math.min(n, libres[role]));
         libres[role] -= ok;
         res.total[role] += ok;
         res.parTicket[tk.id] = Array.from({ length: n }, (_, i) => ({ role, manque: i >= ok }));
       });
     return res;
+  }
+
+  // Retour 105 : les heures réservées ne sont qu'un affichage, la règle ne regarde que le total. Une action qui
+  // dépense n heures de role (et code un effort de ticket) peut donc prendre des heures dessinées sous d'autres
+  // tickets : lesquels, et combien. Le bouton le dit, pour que l'équipe choisisse en connaissance.
+  function heuresPrises(role, n, ticket) {
+    const avant = reservations(), apres = reservations(null, { role, n, ticket });
+    const ok = (r, id) => (r.parTicket[id] || []).filter((h) => !h.manque).length;
+    const ids = Object.keys(avant.parTicket).filter((id) => id !== ticket && ok(apres, id) < ok(avant, id));
+    return { f: ids.map((id) => Plateau.idBase(id)).join(", "), h: ids.reduce((s, id) => s + ok(avant, id) - ok(apres, id), 0) };
+  }
+  // Le bouton d'une action qui dépense des heures : s'il prend des heures prévues pour un autre ticket, il le dit
+  // (« Sam · 1 h (prend 1 h prévue pour F21) ») et son survol explique que ce ticket en manquera.
+  function avecHeuresPrises(b, role, n, ticket) {
+    if (b.raison) return b;
+    const p = heuresPrises(role, n, ticket);
+    if (!p.h) return b;
+    const v = { texte: b.texte, f: p.f, h: p.h, nom: NOM(role) };
+    return Object.assign(b, {
+      texte: t2(ticket ? "jeu.b.heuresPrises.coder" : p.h > 1 ? "jeu.b.heuresPrises.n" : "jeu.b.heuresPrises.un", v),
+      titre: t2("jeu.b.heuresPrises.titre", v)
+    });
   }
 
   function dessiner(sansReserve) {
@@ -329,7 +356,9 @@
         const suivant = effets[k + 1];
         const code = e.station === "build" && suivant && suivant.type === "effort" && suivant.qui !== "pix" ? suivant.ticket : null;
         for (let i = 0; i < e.n; i++) {
-          if (!(code && await heureReserveeVersBuild(e.role, code))) await Anim.envolerHeure(e.role, e.station);
+          // Retour 105 : sans heure libre au pilotage, l'heure part d'un ticket où elle était réservée.
+          if (code) { if (!(await heureReserveeVers(e.role, code, e.station))) await Anim.envolerHeure(e.role, e.station); }
+          else if (!(await Anim.envolerHeure(e.role, e.station))) await heureReserveeVers(e.role, null, e.station);
         }
         TableauDeBord.afficherHeures(Plateau.jetons());
       } else if (e.type === "effort") {
@@ -461,25 +490,26 @@
   }
 
   // Coder un effort : une heure réservée quitte le ticket (ou, à défaut, un autre ticket du même développeur)
-  // et se pose au Build. Renvoie false s'il n'y avait pas d'heure réservée à prendre.
-  async function heureReserveeVersBuild(role, f) {
+  // et se pose sur la station. Les autres tickets cèdent leurs heures du dernier confié au premier, comme le
+  // calcul des réservations (retour 105). Renvoie false s'il n'y avait pas d'heure réservée à prendre.
+  async function heureReserveeVers(role, f, station) {
     const sur = (id) => {
       const g = Plateau.elementTicket(id);
       const j = g ? [...g.querySelectorAll(`.heure-reservee[data-role="${role}"]:not(.manque)`)] : [];
       return j.length ? { id, index: +j[j.length - 1].dataset.index } : null;
     };
-    let pris = sur(f);
+    let pris = f && sur(f);
     if (!pris) {
-      for (const g of document.querySelectorAll(".ticket[data-f]")) if ((pris = sur(g.dataset.f))) break;
+      for (const tk of ticketsAReserver(f).reverse()) if ((pris = sur(tk.id))) break;
     }
     if (!pris) return false;
     const O = Plateau.outils;
     const depart = O.posHeureTicket(pris.id, pris.index);
     Plateau.majTicket(pris.id, (v) => { v.heures = v.heures.filter((_, i) => i !== pris.index); });
-    const posees = Plateau.heuresPosees("build");
-    await Anim.volerJeton(role, depart, O.posHeurePosee("build", posees.length), 14);
-    Plateau.poserHeures("build", posees.concat({ role, depuis: null }));
-    Anim.rejouer(Plateau.elementHeurePosee("build", posees.length), "atterrit");
+    const posees = Plateau.heuresPosees(station);
+    await Anim.volerJeton(role, depart, O.posHeurePosee(station, posees.length), 14);
+    Plateau.poserHeures(station, posees.concat({ role, depuis: null }));
+    Anim.rejouer(Plateau.elementHeurePosee(station, posees.length), "atterrit");
     return true;
   }
 
@@ -1243,11 +1273,13 @@
         })), [plusTard]);
       if (choix === null) { args = null; break; }
       const lettre = V.propositions[choix], r = A.retouche;
+      // Retour 105 : la retouche peut prendre des heures prévues pour un ticket que le designer doit coder.
+      const prises = heuresPrises("designer", r.heures, null);
       const suite = await ecran(t("jeu.arty.suite." + tk.visuel), t2("jeu.arty.suite.question", { nom }), [
         { titre: t("jeu.arty.jet"), etape: "jet", lettre, gain: t2("jeu.arty.gain", { n: gainVisuel({}) }),
           cout: t("jeu.arty.jet.cout"), bouton: t("jeu.arty.garder"), valeur: { choix, retouche: false } },
         { titre: t2("jeu.arty.retouche", { nom }), etape: "retouche", lettre, gain: t2("jeu.arty.gain", { n: gainVisuel({ retouche: true }) }),
-          cout: t2("jeu.arty.retouche.cout", { nom, h: r.heures, n: r.tokens }), bouton: t("jeu.arty.retoucher"),
+          cout: t2(prises.h ? "jeu.arty.retouche.cout.prises" : "jeu.arty.retouche.cout", { nom, h: r.heures, n: r.tokens, f: prises.f }), bouton: t("jeu.arty.retoucher"),
           raison: peut("choisirVisuel", { ticket: tk.id, choix, retouche: true }), valeur: { choix, retouche: true } }
       ], [{ texte: t("jeu.arty.retour"), valeur: undefined }, plusTard]);
       args = suite;
@@ -1405,11 +1437,11 @@
       const b = [];
       // Des specs détaillées ne sont proposées que pour une grosse fonctionnalité (GDD 0.38).
       const niveaux = tk.total >= R.specsDetailleesDes ? ["simple", "detaille"] : ["simple"];
-      niveaux.forEach((niveau) => ["chef", "designer"].forEach((role) => b.push({
+      niveaux.forEach((niveau) => ["chef", "designer"].forEach((role) => b.push(avecHeuresPrises({
         texte: t2("jeu.b.prompt." + niveau, { nom: NOM(role), h: R.prompt[niveau] }), genre: "prompt",
         titre: t(tk.visuel ? "jeu.b.prompt.arty.titre" : "jeu.b.prompt." + niveau + ".titre"),
         raison: peut("prompt", { ticket: tk.id, niveau, role }), action: () => agir("prompt", { ticket: tk.id, niveau, role })
-      })));
+      }, role, R.prompt[niveau]))));
       return ligneTicket(tk, t(tk.visuel ? "jeu.detail.attendPrompt.arty" : "jeu.detail.attendPrompt"), b);
     });
     // Les tickets confiés aux développeurs ce Planning : on peut encore annuler (GDD 0.49).
@@ -1509,7 +1541,8 @@
       const resp = respDe(tk.id);
       // Qui code quoi : le nom du développeur reste sur la ligne, même quand « Tout coder » remplace les boutons.
       return ligneTicket(tk, t2("jeu.detail.avancement.par", { nom: NOM(resp), lettre: t("role." + resp + ".court"), faits: tk.efforts.length, total: tk.total }), parTicket ? [
-        { texte: t2("jeu.b.coder", { nom: NOM(resp), h: R.effortHumain }), genre: "resp", raison: peut("coder", { ticket: tk.id }), action: () => agir("coder", { ticket: tk.id }) }
+        avecHeuresPrises({ texte: t2("jeu.b.coder", { nom: NOM(resp), h: R.effortHumain }), genre: "resp", raison: peut("coder", { ticket: tk.id }), action: () => agir("coder", { ticket: tk.id }) },
+          resp, R.effortHumain, tk.id)
       ] : []);
     });
     const sectionCoder = { titre: t("jeu.section.coder"), vide: t("jeu.vide.coder"), lignes: humains };
