@@ -69,15 +69,19 @@
     feedback: "M-12.5,-6 A14,14 0 1,1 -14,3 M-15,-15 L-12.5,-6 L-3,-8.5"
   };
 
-  // La valeur d'une fonctionnalité (GDD 0.47) : le nombre de gamers qu'elle attire, écrit en clair
-  // (« +50 ») à côté d'une silhouette de gamer. Plus d'unité à apprendre (les joysticks de la 0.45 ne se
-  // comprenaient pas). Les étoiles ne servent qu'à la note des gamers sur 5. s : l'échelle.
+  // L'intérêt d'une fonctionnalité pour les gamers (GDD 0.92) : de 1 à 4 silhouettes, sans chiffre. C'est une
+  // estimation de l'équipe : personne ne sait d'avance combien de gamers une fonctionnalité attirera. Le moteur,
+  // lui, compte 1 silhouette = gamersParEtoile gamers, mais ne l'affiche jamais. Les étoiles ne servent qu'à la
+  // note des gamers sur 5. n : le nombre de silhouettes ; s : l'échelle.
   const SILHOUETTE = { tete: { cx: 0, cy: -3.4, r: 2.7 }, corps: "M-4.8,5 Q-4.8,-0.2 0,-0.2 Q4.8,-0.2 4.8,5 Z" };
-  function valeurGamers(parent, x, y, gamers, s, classe) {
+  const ECART_SILHOUETTES = 8.5;
+  function valeurGamers(parent, x, y, n, s, classe) {
     const g = el("g", { class: "valeur-gamers " + (classe || ""), transform: `translate(${x},${y}) scale(${s})` }, parent);
-    el("circle", Object.assign({ class: "silhouette" }, SILHOUETTE.tete), g);
-    el("path", { d: SILHOUETTE.corps, class: "silhouette" }, g);
-    el("text", { x: 6.5, y: 4.2, class: "valeur-gamers-texte", texte: "+" + gamers }, g);
+    for (let i = 0; i < Math.min(n, 4); i++) {
+      const un = el("g", { transform: `translate(${i * ECART_SILHOUETTES},0)` }, g);
+      el("circle", Object.assign({ class: "silhouette" }, SILHOUETTE.tete), un);
+      el("path", { d: SILHOUETTE.corps, class: "silhouette" }, un);
+    }
     return g;
   }
   // La même silhouette, à glisser dans du HTML (le panneau, les pop-up).
@@ -823,7 +827,7 @@
     el("text", { x: 16, y: 17, class: "tuile-id", "text-anchor": "middle", texte: idBase(f) }, g);
     el("text", { x: 16, y: 32, class: "tuile-lettre", "text-anchor": "middle", texte: t("role." + d.resp + ".court") }, g);
     el("text", { x: 39, y: 17, class: "tuile-nom", texte: abreger(nomF(f), l > 150 ? 17 : 15) }, g);
-    if (d.etoiles) valeurGamers(g, 44, 29, d.etoiles * S.regles.gamersParEtoile, 0.9, "ticket-valeur");
+    if (d.etoiles) valeurGamers(g, 44, 29, d.etoiles, 0.9, "ticket-valeur");
     for (let i = 0; i < d.efforts; i++) {
       el("rect", { x: l - 12 - (d.efforts - i) * 15, y: 25, width: 12, height: 6, rx: 3, class: "case-effort" }, g);
     }
@@ -1019,7 +1023,7 @@
     el("text", { x: x0, y: -11, class: "ticket-nom", texte: abreger(nomF(v.f), 17) }, g);
     // Un visuel retouché par le designer vaut plus que le premier jet (GDD 0.75).
     const etoiles = v.retouche ? S.regles.arty.retouche.etoiles : def.etoiles;
-    if (etoiles) valeurGamers(g, x0 + 6, 5, etoiles * S.regles.gamersParEtoile, 1.05, "ticket-valeur");
+    if (etoiles) valeurGamers(g, x0 + 6, 5, etoiles, 1.05, "ticket-valeur");
     const faits = (v.efforts || []).filter(Boolean).length;
     el("text", {
       x: R - 9, y: 10, class: "ticket-effort", "text-anchor": "end",
@@ -1298,7 +1302,8 @@
     // Pour les animations (js/animations.js) : l'état visible et la géométrie.
     serrerCouloir, placerTicket, rangerTicket, rangTicket, reserverTicket, animerCase, elementHeurePosee, cibleTuile, bulleVera,
     silhouetteHTML: () => SILHOUETTE_HTML,
-    valeurHTML: (gamers) => `<span class="valeur-html">${SILHOUETTE_HTML}+${gamers}</span>`,
+    // n silhouettes (1 à 4), sans chiffre (GDD 0.92).
+    valeurHTML: (n) => `<span class="valeur-html">${SILHOUETTE_HTML.repeat(Math.max(0, Math.min(n, 4)))}</span>`,
     def, nomF, estCorrectif, idBase, prendreJeton, libererJetons, jetonsLibres, jetons: etatJetons,
     activerAiguillage, montrerVerifications, flecheRetour,
     stationActive: () => vu.station,

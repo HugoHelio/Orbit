@@ -55,7 +55,7 @@
     return e;
   }
 
-  // Une ligne compacte : [rang] [F09] Grille d'aliens 👤+50 ▭ P [pastilles] (les gamers qu'elle attire, GDD 0.47)
+  // Une ligne compacte : [rang] [F09] Grille d'aliens 👤👤 ▭ P [pastilles] (l'intérêt pour les gamers, GDD 0.92)
   function ligneCompacte(parent, l) {
     const ligne = h("div", "jeu-compacte" + (l.gamer ? " gamer" : "") + (l.peaufine ? " peaufine" : "") + (l.visuel ? " visuel" : "") + (l.action && !l.raison ? " cliquable" : ""), undefined, parent);
     if (l.rang) h("span", "jeu-compacte-rang", l.rang, ligne);

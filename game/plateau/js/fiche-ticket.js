@@ -51,7 +51,7 @@
     const reperes = [
       { n: 1, x: 66, y: -8 },             // le numéro et le nom
       { n: 2, x: -6, y: 33 },             // la lettre du responsable
-      { n: 3, x: 54, y: 44 },             // la valeur : les gamers qu'elle attire
+      { n: 3, x: 54, y: 44 },             // l'intérêt pour les gamers (silhouettes)
       { n: 4, x: xEfforts, y: 44 }        // les cases d'effort
     ];
     reperes.forEach((r) => {
@@ -66,7 +66,7 @@
     [
       t("fiche.l1").replace("{id}", Plateau.idBase(o.f)).replace("{nom}", Plateau.nomF(o.f)),
       t("fiche.l2").replace("{lettre}", lettre).replace("{role}", nomResp),
-      t("fiche.l3").replace("{n}", def.etoiles).replace("{gamers}", def.etoiles * 25),
+      t("fiche.l3").replace("{interet}", t("jeu.interet." + Math.min(4, def.etoiles))),
       t("fiche.l4").replace("{n}", def.efforts)
     ].forEach((txt, i) => {
       const li = h("li", "", undefined, liste);

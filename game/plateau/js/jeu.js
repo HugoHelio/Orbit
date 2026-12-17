@@ -846,7 +846,7 @@
     const choix = await Pioches.montrerCarte({
       id, depuis: Plateau.elementFile("feedback-backlog"), retourner: true, genre: "feedback",
       titre: t2("jeu.panier.titre", { nom }),
-      texte: t2("jeu.panier.texte", { efforts: d.efforts, gamers: d.etoiles * R.gamersParEtoile, note: formaterNote(R.bonusFeedback) }),
+      texte: t2("jeu.panier.texte", { efforts: d.efforts, interet: interet(d.etoiles), note: formaterNote(R.bonusFeedback) }),
       suite: t("jeu.panier.suite"),
       choix: [
         { texte: t("jeu.panier.idees"), valeur: "idees", genre: "idees", vers: Plateau.elementZone("idees") },
@@ -923,11 +923,11 @@
         : { marque: "✓", genre: "ok", titre: t("jeu.ex.direct.ok"), texte: t("jeu.ex.direct.ok.texte") });
     }
     const peaufinees = r.publies.filter((p) => p.peaufine).map((p) => Plateau.nomF(p.ticket));
-    if (peaufinees.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.peaufinees", { liste: peaufinees.join(", ") }), texte: t2("jeu.ex.peaufinees.texte", { gamers: gainPeaufiner() }) });
+    if (peaufinees.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.peaufinees", { liste: peaufinees.join(", ") }), texte: t("jeu.ex.peaufinees.texte") });
     if (r.finitions && r.tableau.mvp) lignes.push({ marque: "★", genre: "ok", titre: t("jeu.ex.finitions.toutes"), texte: t2("jeu.ex.finitions.toutes.texte", { n: formaterNote(r.finitions) }) });
     // Les visuels d'ARTY, premier jet ou retouchés par le designer (GDD 0.75).
     const visuels = r.publies.filter((p) => p.visuel);
-    if (visuels.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.visuels", { liste: visuels.map((p) => Plateau.nomF(p.ticket)).join(", ") }), texte: t2("jeu.ex.visuels.texte", { gamers: visuels.reduce((n, p) => n + gainVisuel(p), 0) }) });
+    if (visuels.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.visuels", { liste: visuels.map((p) => Plateau.nomF(p.ticket)).join(", ") }), texte: t("jeu.ex.visuels.texte") });
     // Retour du 11 déc. : la note ne monte que quand on livre ce que les gamers ont demandé (une carte Feedback
     // livrée) ; de nouvelles fonctionnalités apportent des gamers, pas de note. La fiche le dit quand la note ne
     // bouge pas (sans problème publié : sinon, les problèmes listés au-dessus parlent déjà), ou quand elle monte.
@@ -1155,7 +1155,7 @@
     const id = tk.id || tk;
     return {
       id: Plateau.idBase(id), nom: Plateau.nomF(id), correctif: !!def.correctif, peaufine: !!def.peaufine, visuel: !!def.visuel, gamer: !!def.ideeGamer,
-      detail: detail !== undefined ? detail : def.correctif ? detailCorrectif(id) : t2("jeu.detail.taille", { efforts: def.efforts, gamers: def.etoiles * R.gamersParEtoile, lettre: t("role." + def.resp + ".court") }),
+      detail: detail !== undefined ? detail : def.correctif ? detailCorrectif(id) : t2("jeu.detail.taille", { efforts: def.efforts, interet: interet(def.etoiles), lettre: t("role." + def.resp + ".court") }),
       boutons
     };
   }
@@ -1170,15 +1170,14 @@
   function ligneCompacte(id) {
     const d = Plateau.def(id);
     return {
-      id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, peaufine: !!d.peaufine, visuel: !!d.visuel, gamers: d.etoiles * R.gamersParEtoile, efforts: d.efforts,
-      titreValeur: d.etoiles ? t2("jeu.detail.valeur", { gamers: d.etoiles * R.gamersParEtoile }) : "",
+      id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, peaufine: !!d.peaufine, visuel: !!d.visuel, gamers: d.etoiles, efforts: d.efforts,
+      titreValeur: d.etoiles ? t2("jeu.detail.valeur", { interet: interet(d.etoiles) }) : "",
       titreEfforts: t2("jeu.detail.efforts", { n: d.efforts }), lettre: t("role." + d.resp + ".court")
     };
   }
 
   // La Beta (GDD 0.74) : les finitions, les idées de l'équipe pour la streameuse ; et les problèmes en ligne que
   // l'équipe peut réparer d'elle-même (sans ticket correctif en route).
-  function gainPeaufiner() { return R.peaufiner.etoiles * R.gamersParEtoile; }
   const proposables = (action, liste) => liste.filter((f) => [null, "raison.backlogPlein"].includes(Moteur.raison(etat, action, { f })));
   function peaufinables() { return proposables("peaufiner", R.peaufiner.finitions); }
   function reparables() { return proposables("reparer", live()); }
@@ -1191,7 +1190,7 @@
     const finitions = peaufinables(), problemes = reparables(), sections = [];
     if (finitions.length) sections.push({
       titre: t2("jeu.section.peaufiner", { n: finitions.length }), compacte: true,
-      note: t2("jeu.note.peaufiner", { gamers: gainPeaufiner(), note: formaterNote(R.peaufiner.toutes) }),
+      note: t2("jeu.note.peaufiner", { note: formaterNote(R.peaufiner.toutes) }),
       lignes: finitions.map((f) => ligne("peaufiner", f, "-p", { titreValeur: t("jeu.finition." + f) }))
     });
     if (problemes.length) sections.push({
@@ -1202,7 +1201,8 @@
   }
 
   // --- ARTY, l'agent artiste (GDD 0.73) : les visuels définitifs, au cycle 5 ---
-  function gainVisuel(v) { return Moteur.etoilesVisuel(v) * R.gamersParEtoile; }
+  // Le nombre de silhouettes d'un visuel (GDD 0.92 : jamais de chiffre de gamers à l'écran).
+  function gainVisuel(v) { return Moteur.etoilesVisuel(v); }
   function visuelsPossibles() {
     return Object.keys(R.arty.visuels).filter((quoi) => [null, "raison.backlogPlein"].includes(Moteur.raison(etat, "visuel", { quoi })));
   }
@@ -1211,7 +1211,7 @@
     if (!liste.length) return [];
     return [{
       titre: t2("jeu.section.visuels", { n: liste.length }), compacte: true,
-      note: t2("jeu.note.visuels", { gamers: gainVisuel({}), plus: gainVisuel({ retouche: true }), nom: NOM("designer") }),
+      note: t2("jeu.note.visuels", { nom: NOM("designer") }),
       lignes: liste.map((quoi) => {
         const r = peut("visuel", { quoi }), action = () => agir("visuel", { quoi });
         return Object.assign(ligneCompacte(R.arty.visuels[quoi] + "-v"), { action, raison: r,
@@ -1255,7 +1255,7 @@
         b.disabled = !!carte.raison;
         h("strong", "", carte.titre, b);
         dessins(b, carte.etape, carte.lettre);
-        if (carte.gain) h("span", "arty-gain", carte.gain, b);
+        if (carte.gain) h("span", "arty-gain", undefined, b).innerHTML = carte.gain;
         if (carte.cout) h("span", "arty-cout", carte.cout, b);
         h("span", "arty-choisir", carte.raison || carte.bouton, b);
         b.addEventListener("click", () => ok(carte.valeur));
@@ -1276,9 +1276,9 @@
       // Retour 105 : la retouche peut prendre des heures prévues pour un ticket que le designer doit coder.
       const prises = heuresPrises("designer", r.heures, null);
       const suite = await ecran(t("jeu.arty.suite." + tk.visuel), t2("jeu.arty.suite.question", { nom }), [
-        { titre: t("jeu.arty.jet"), etape: "jet", lettre, gain: t2("jeu.arty.gain", { n: gainVisuel({}) }),
+        { titre: t("jeu.arty.jet"), etape: "jet", lettre, gain: Plateau.valeurHTML(gainVisuel({})),
           cout: t("jeu.arty.jet.cout"), bouton: t("jeu.arty.garder"), valeur: { choix, retouche: false } },
-        { titre: t2("jeu.arty.retouche", { nom }), etape: "retouche", lettre, gain: t2("jeu.arty.gain", { n: gainVisuel({ retouche: true }) }),
+        { titre: t2("jeu.arty.retouche", { nom }), etape: "retouche", lettre, gain: Plateau.valeurHTML(gainVisuel({ retouche: true })),
           cout: t2(prises.h ? "jeu.arty.retouche.cout.prises" : "jeu.arty.retouche.cout", { nom, h: r.heures, n: r.tokens, f: prises.f }), bouton: t("jeu.arty.retoucher"),
           raison: peut("choisirVisuel", { ticket: tk.id, choix, retouche: true }), valeur: { choix, retouche: true } }
       ], [{ texte: t("jeu.arty.retour"), valeur: undefined }, plusTard]);
@@ -1350,7 +1350,7 @@
       lignes: ids.map((id) => {
         const f = S.cartes.feedback.find((c) => c.id === id).idee, d = S.fonctionnalites[f];
         return {
-          nom: t("f." + f), detail: t2("jeu.aDecider.detail", { efforts: d.efforts, gamers: d.etoiles * R.gamersParEtoile }), feedback: true,
+          nom: t("f." + f), detail: t2("jeu.aDecider.detail", { efforts: d.efforts, interet: interet(d.etoiles) }), feedback: true,
           boutons: [{ texte: t("jeu.b.decider"), genre: "feedback", action: () => decider(id) }]
         };
       })
@@ -1749,7 +1749,7 @@
     const h = etat.historique[etat.historique.length - 1] || {};
     const lignes = (h.publies || []).map((id) => {
       const f = Plateau.idBase(id);
-      return ligneTicket(id, t2(Moteur.mvp(etat) ? "jeu.detail.gamersLive" : "jeu.detail.gamersLive.pasmvp", { n: Moteur.etoilesLive(etat, f) * R.gamersParEtoile }), []);
+      return ligneTicket(id, t2(Moteur.mvp(etat) ? "jeu.detail.gamersLive" : "jeu.detail.gamersLive.pasmvp", { interet: interet(Moteur.etoilesLive(etat, f)) }), []);
     });
     const infos = [];
     const nouvelles = etat.fileFeedback.length;
@@ -2061,7 +2061,7 @@
         lignes: [t2("jeu.visite.plateau.1", { n: etat.idees.length }), t("jeu.visite.plateau.2")], bouton: t("jeu.visite.suivant") + " →" },
       { cible: "#jeu-panneau", cote: "gauche", titre: t("jeu.visite.action.titre"),
         lignes: [t("jeu.visite.action.1"), t("jeu.visite.action.2"),
-          { signe: Plateau.valeurHTML(50), texte: t("jeu.visite.action.gamers") }, { signe: cases + cases, texte: t("jeu.visite.action.efforts") }],
+          { signe: Plateau.valeurHTML(2), texte: t("jeu.visite.action.gamers") }, { signe: cases + cases, texte: t("jeu.visite.action.efforts") }],
         bouton: t("jeu.visite.suivant") + " →" },
       { cible: ".barre-jeu", cote: "dessus", titre: t("jeu.visite.barre.titre"),
         lignes: [t("jeu.visite.barre.1"), t("jeu.visite.barre.2")], bouton: t2("jeu.depart.lancer", { min }) }
@@ -2173,6 +2173,8 @@
   }
 
   // La carte de fin du chapitre gratuit : le bilan, cycle par cycle, et la suite de l'aventure.
+  // L'intérêt pour les gamers, en mot (faible, moyen, fort…) : jamais un nombre de gamers (GDD 0.92).
+  function interet(n) { return t("jeu.interet." + Math.max(0, Math.min(4, n || 0))); }
   function formaterNote(n) { return n.toLocaleString(prefs.langue === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 }); }
 
   function carteDeFin() {
