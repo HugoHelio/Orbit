@@ -320,6 +320,12 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v37 : FB22 attend les vagues (17 décembre 2026, GDD 0.91)
+
+**La question** : FB22 (« Ça devrait se corser ! », qui demande F08) ne sortait que si les boucliers (F03) étaient en ligne : dans 1 % des parties de l'équipe automatique des tests du moteur. Elle attend maintenant les vagues (F12). Moteur, 500 parties : FB22 dans 4 % des parties (1 % avant), F08 demandée dans 21 % (18 %), en ligne dans 19 % (16 %).
+
+Au simulateur (`--rapide`), les scores bougent de −1 % (le chef de projet débordé) à +3 % (les fonceurs, les perfectionnistes) ; le classement ne change pas.
+
 ## Étude v36 : la récompense de la victoire toujours demandée (17 décembre 2026, GDD 0.89)
 
 **La question** : FB11 (« Que je gagne ou que je perde, la fin est décevante ») est la seule carte qui fait apparaître F16, Victoire et récompense. Dans le moteur du jeu (300 parties d'une équipe raisonnable), elle ne sortait que dans 62 parties, et F16 n'était en ligne que dans 41. Incontournable dès la Review du cycle 3 : elle sort dans les 300 parties, et F16 est en ligne dans 241.

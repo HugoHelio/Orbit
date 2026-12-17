@@ -285,7 +285,7 @@ window.SCENARIO = {
       { id: "FB20", type: "idee", cible: "panier", idee: "F23", desLeCycle: 3 },
       { id: "FB21", type: "compliment", cible: "hors" },
       // GDD 0.69 : avec les boucliers, le jeu devient trop facile ; la carte réclame le réglage de la difficulté.
-      { id: "FB22", type: "idee", cible: "F08", requiert: ["F03"], manque: ["F08"] },
+      { id: "FB22", type: "idee", cible: "F08", requiert: ["F12"], manque: ["F08"] },   // GDD 0.91 : les vagues, et non plus les boucliers
       // GDD 0.86 : le classement en ligne, Vera le refuse (la version 1 sera hors ligne) : la carte va droit au panier.
       { id: "FB23", type: "idee", cible: "panier", vera: true, requiert: ["F14"], desLeCycle: 3 },
       { id: "FB24", type: "idee", cible: "F20" },     // GDD 0.39 : la demande des gamers fait apparaître le combat de boss
@@ -1859,7 +1859,7 @@ window.SCENARIO = {
       "carte.FB19": "L'espace paraît un peu statique.",
       "carte.FB20": "Dommage qu'il n'y ait pas de son…",
       "carte.FB21": "La sensation de puissance du vaisseau est géniale !",
-      "carte.FB22": "Avec mes boucliers, je gagne à tous les coups. Ça devrait se corser !",
+      "carte.FB22": "Les vagues se suivent, et je gagne à tous les coups. Ça devrait se corser !",
       "carte.FB23": "Un classement en ligne, et je fais un live tous les soirs !",
       "carte.FB24": "Un combat de boss pour finir en beauté ?",
       "carte.FB28": "Sur mon téléphone, j'ai perdu mon vaisseau de vue 3 fois en une partie.",
@@ -3458,7 +3458,7 @@ window.SCENARIO = {
       "carte.FB19": "Space feels a bit static.",
       "carte.FB20": "Too bad there's no sound…",
       "carte.FB21": "The ship feels so powerful, it's awesome!",
-      "carte.FB22": "With my shields, I win every time. It should get tougher!",
+      "carte.FB22": "Wave after wave, I win every time. It should get tougher!",
       "carte.FB23": "An online leaderboard, and I'll stream every night!",
       "carte.FB24": "A boss fight for a grand finale?",
       "carte.FB28": "On my phone, I lost sight of my ship 3 times in one game.",
