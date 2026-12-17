@@ -1369,7 +1369,13 @@
       // Une partie commencée avant la 0.78 n'a pas « surprises » : on compte ses problèmes publiés.
       problemesGamers: publies.reduce((n, l) => n + (l.surprises !== undefined ? l.surprises : l.bugs + (l.pasfun ? 1 : 0)), 0),
       demandes: publies.reduce((n, l) => n + (l.feedbacks || 0), 0),
-      panier: (etat.panier || []).length
+      panier: (etat.panier || []).length,
+      // GDD 0.89, la grande leçon : où sont passées les heures de l'équipe. Avant le code (specs et prompts), le code
+      // à la main, et après le code (code review, test de la version, corrections faites par une personne).
+      heuresSpecs: J("prompt").reduce((n, l) => n + (R.prompt[l.niveau] || 1), 0),
+      heuresCode: J("coder").length * R.effortHumain,
+      heuresVerif: J("codeReview").length + J("testVersion").reduce((n, l) => n + (l.heures || 0), 0)
+        + J("corriger").filter((l) => l.qui !== "pix").length
     };
     const ecart = (i) => (i ? H[i].gamers - H[i - 1].gamers : 0);      // au premier cycle, pas d'avant
     const iMvp = H.findIndex((h) => h.mvp);

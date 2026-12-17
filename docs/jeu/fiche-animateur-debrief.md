@@ -4,7 +4,7 @@ Chaque équipe fait son débrief sur son écran, juste après la soirée du Nebu
 
 | Temps | Les équipes | Vous |
 |---|---|---|
-| **3 min** | **Écran 1 : leur partie en chiffres** (gamers, note, score, code, problèmes trouvés, demandes des gamers) | Laissez-les réagir entre eux |
+| **3 min** | **Écran 1 : leur partie en chiffres** (gamers, note, score, où sont passées leurs heures, code, problèmes trouvés, demandes des gamers) | Laissez-les réagir entre eux ; montrez les trois cases des heures : specs et prompts › code › vérifier et corriger |
 | **5 min** | **Écran 2 : leurs deux moments**, le meilleur et le plus difficile | Passez dans les équipes : « Que s'est-il passé ? Que feriez-vous autrement ? » |
 | **7 min** | **Écran 3 : et demain ?** Ce qu'elles ont appris, et leur prochain projet avec l'IA | Laissez 2 minutes pour écrire, puis faites un tour de classe : chaque équipe lit ses deux phrases |
 
@@ -12,7 +12,7 @@ Chaque équipe fait son débrief sur son écran, juste après la soirée du Nebu
 
 ## Les trois leçons du jeu
 
-Le jeu ne les affiche pas. **Laissez d'abord les équipes parler**, puis reliez ce qu'elles disent à ces trois idées.
+Le jeu ne les écrit pas comme une morale ; il montre seulement, à l'écran 1, où sont passées les heures de l'équipe (avant le code, le code, après le code). **Laissez d'abord les équipes parler**, puis reliez ce qu'elles disent à ces trois idées.
 
 1. **En amont, définir les specs.** L'agent ne fait jamais mieux que ses specs et son prompt. Clarifier ce qu'on veut prend du temps à l'équipe.
 2. **Au milieu, le code va vite.** L'agent code en une fraction du temps d'un développeur.

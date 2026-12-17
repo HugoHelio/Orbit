@@ -245,7 +245,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | FB08 | Idée | « Le Croiseur est gros, lent… et pas plus solide. À quoi il sert ? » | F03 (suppose en ligne : F01 ; pas encore en ligne : F03) |
 | FB09 | Compliment | « Le jeu est stable. Bravo, rien n'a planté. » | Hors liste |
 | FB10 | Pas fun | « Trop facile ! Il nous faut des aliens plus petits et plus nombreux. » | F08 |
-| FB11 | Pas fun | « Que je gagne ou que je perde, la fin est décevante. » | F16 |
+| FB11 | Pas fun | « Que je gagne ou que je perde, la fin est décevante. » | F16 (suppose en ligne : F13 ; incontournable dès la Review du cycle 3) |
 | FB12 | Bug | « Je confonds les missiles des aliens et les miens. » | F15 |
 | FB13 | Idée | « On pourrait avoir un bouton pause ? » | Hors liste (pas prévue : F22 aux Idées ou au panier ; dès le cycle 3, GDD 0.86) |
 | FB14 | Pas fun | « L'icône "Shield S", j'ai cru que c'était un 5. » | F03 (suppose en ligne : F03) |

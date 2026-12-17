@@ -98,6 +98,7 @@
       h("strong", "", valeur, d);
       h("span", "", t("jeu.fin.chiffre." + cle), d);
     });
+    heures(corps, c);
     const blocs = h("div", "debrief-blocs", undefined, corps);
     [["code", [["equipe", c.codeEquipe], ["pix", c.codePix]]],
      ["problemes", [["equipe", c.problemesEquipe], ["gamers", c.problemesGamers]]],
@@ -112,6 +113,22 @@
       });
     });
     if (ouvert.o.jouer) bouton(pied, "jeu.fin.jouer", ouvert.o.jouer);
+  }
+
+  // GDD 0.89 : la grande leçon, sans la dire en grand. Les heures de l'équipe, en trois cases comme le schéma du goulot
+  // de la démo (js/lecons.js) : avant le code, le code, après le code. Une phrase dit ce que l'IA a changé.
+  function heures(corps, c) {
+    const s = h("section", "debrief-heures", undefined, corps);
+    h("h3", "", t("jeu.debrief.heures"), s);
+    const tuyau = h("div", "debrief-tuyau", undefined, s);
+    [["specs", c.heuresSpecs, "humain"], ["code", c.heuresCode, "agent"], ["verif", c.heuresVerif, "humain"]].forEach(([cle, n, qui], k) => {
+      if (k) h("span", "debrief-fleche", "›", tuyau);
+      const d = h("div", "debrief-etape " + qui, undefined, tuyau);
+      h("strong", "", t2("jeu.debrief.heures.n", { n: nombre(n) }), d);
+      h("span", "", t("jeu.debrief.heures." + cle), d);
+      if (cle === "code" && c.codePix) h("em", "", t2("jeu.debrief.heures.pix", { n: nombre(c.codePix) }), d);
+    });
+    h("p", "debrief-lecon", t(c.codePix >= c.codeEquipe ? "jeu.debrief.heures.ia" : "jeu.debrief.heures.main"), s);
   }
 
   // --- 2. Les deux moments -----------------------------------------------------------------------------

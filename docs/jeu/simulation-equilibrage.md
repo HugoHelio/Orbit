@@ -320,6 +320,12 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v36 : la récompense de la victoire toujours demandée (17 décembre 2026, GDD 0.89)
+
+**La question** : FB11 (« Que je gagne ou que je perde, la fin est décevante ») est la seule carte qui fait apparaître F16, Victoire et récompense. Dans le moteur du jeu (300 parties d'une équipe raisonnable), elle ne sortait que dans 62 parties, et F16 n'était en ligne que dans 41. Incontournable dès la Review du cycle 3 : elle sort dans les 300 parties, et F16 est en ligne dans 241.
+
+Au simulateur (600 parties par profil), les scores bougent de −7 % (les fonceurs, le chef de projet débordé : F16 coûte 3 efforts) à +1 % ; le classement ne change pas.
+
 ## Étude v35 : la mise à jour de PIX pour de bon, et le budget de tokens (17 décembre 2026, GDD 0.88)
 
 **La question** : la carte E2 annonce une mise à jour de PIX (4 efforts au lieu de 3) ; jusqu'ici, elle ne valait que pour le cycle 3. Si PIX garde ses 4 efforts aux cycles 4 et 5, les tokens suffisent-ils ? 1 500 parties par profil ; « à sec » : moins d'un token à la fin de la partie (les 4 tokens offerts par Vera au cycle 5 compris).

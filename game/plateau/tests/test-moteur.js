@@ -1009,6 +1009,11 @@ console.log("6 bis. Le tir continu (FB03), les aliens des côtés (FB05), les va
     // GDD 0.85 : le score (FB07) et les explosions (FB18), que les équipes ne voyaient presque jamais.
     vrai(sortie("FB07") && sortie("FB07").c <= 3, "FB07 (le score) sort au plus tard au début du cycle 3");
     vrai(sortie("FB18") && sortie("FB18").c <= 4, "FB18 (les explosions) sort au plus tard au début du cycle 4");
+    // GDD 0.89 : la victoire sans récompense (FB11, F16), qui ne sortait que dans 1 partie sur 5.
+    vrai(sortie("FB11") && sortie("FB11").c <= 4, "FB11 (la récompense) sort au plus tard au début du cycle 4");
+    // GDD 0.89 : les heures du débrief (avant le code, le code, après le code) sont des nombres positifs.
+    const ch = Moteur.debrief(e).chiffres;
+    vrai([ch.heuresSpecs, ch.heuresCode, ch.heuresVerif].every((n) => Number.isFinite(n) && n >= 0) && ch.heuresSpecs > 0, "le débrief compte les heures de specs, de code et de vérification");
   }
   console.log(`  ${parties} parties avec un MVP au cycle 1 ; FB05 sortie dans ${fb5}`);
 }

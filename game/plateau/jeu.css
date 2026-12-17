@@ -680,6 +680,19 @@
 .debrief-bloc p { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
 .debrief-bloc p strong { flex: none; min-width: 34px; font-size: 26px; font-weight: 900; line-height: 1.1; }
 
+/* GDD 0.89 : où sont passées les heures (avant le code, le code, après le code), comme le schéma du goulot de la démo. */
+.debrief-heures { width: 100%; margin-top: 14px; padding: 16px 20px; border-radius: 18px; background: var(--surface); box-shadow: var(--ombre); }
+.debrief-heures h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; text-align: left; }
+.debrief-tuyau { display: flex; align-items: stretch; gap: 10px; }
+.debrief-fleche { align-self: center; font-size: 26px; font-weight: 900; color: var(--text-muted); }
+.debrief-etape { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; border: 2px solid var(--border); }
+.debrief-etape.humain { background: var(--halo-soleil); border-color: var(--sun); }
+.debrief-etape.agent { background: var(--halo-agent); border-color: var(--agent); }
+.debrief-etape strong { font-size: 26px; font-weight: 900; line-height: 1.1; }
+.debrief-etape span { font-size: 14px; font-weight: 700; }
+.debrief-etape em { font-size: 13px; font-style: normal; font-weight: 600; color: var(--text-muted); }
+.debrief-lecon { margin: 10px 0 0; font-size: 15px; font-weight: 600; }
+
 /* 2. Le film de la partie, et les cases à remplir. */
 .debrief-film { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; width: 100%; text-align: left; }
 .debrief-film li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 14px; background: var(--surface); }
