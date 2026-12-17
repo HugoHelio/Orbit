@@ -99,6 +99,9 @@
   // l'équipe, avec ses Pas fun et ses bugs bloquants (voir « Le pilote automatique », plus bas). Pas de panneau
   // d'interrupteurs, pas de clavier, pas de son (la soirée a déjà les siens).
   const auto = adresse.get("auto") === "1";
+  // Le banc d'essai de la difficulté (?auto=1&banc=moyen ou bon, tests/banc-difficulte.html) : le jeu va 40 fois plus
+  // vite, et chaque partie finie envoie la vague atteinte à la page qui l'a ouverte. « bon » esquive aussi les tirs.
+  const banc = auto ? adresse.get("banc") : null;
 
   // --- F23 : les effets sonores (GDD 0.86), synthétisés : aucun fichier, ça marche hors ligne ---
   // Fun : un son par événement (le tir, l'alien détruit, le vaisseau touché, la fin, la pause).
@@ -227,6 +230,13 @@
   // grille est plafonnée : au-delà, elle tremble sur place au lieu de traverser l'écran, et devient facile à viser.
   // Réglé avec un robot joueur (13 déc. 2026).
   const MONTEE = { grille: 0.2, grilleMax: 6, tir: 0.15, tirMax: 9, cadence: 5, cadenceMin: 12 };
+  // F08 sans la grille qui descend (GDD 0.90) : sans F10 et F05 (ou l'une des deux en Pas fun), rien ne menace le
+  // vaisseau que les tirs des aliens, et le jeu restait trop facile. F08 règle la difficulté sur ce qui est en ligne :
+  // les tirs montent plus vite et, à partir du niveau « salve », deux aliens tirent à la fois. Réglé avec le banc
+  // d'essai (tests/banc-difficulte.html) : la même vague médiane qu'avec la descente.
+  const MONTEE_TIRS = { ...MONTEE, tir: 0.25, tirMax: 10, cadence: 8, cadenceMin: 10, salve: 3 };
+  const sansDescente = () => !(fun("F10") && fun("F05"));
+  const montee = () => (sansDescente() ? MONTEE_TIRS : MONTEE);
   // F16 : la victoire d'étape. Avec F12, elle arrive quand cette vague est vidée, puis les vagues continuent.
   const VAGUE_VICTOIRE = 7;
 
@@ -399,7 +409,7 @@
     shoot(invaderProjectiles) {
       invaderProjectiles.push(new Projectile({
         position: { x: this.position.x, y: this.position.y + this.radius },
-        velocity: { x: 0, y: fun("F08") ? Math.min(MONTEE.tirMax, 3 + niveau() * MONTEE.tir) : 3 },
+        velocity: { x: 0, y: fun("F08") ? Math.min(montee().tirMax, 3 + niveau() * montee().tir) : 3 },
         alien: true
       }));
     }
@@ -757,6 +767,26 @@
     const dx = cible.position.x - x;
     keys.gauche = dx < -6;
     keys.droite = dx > 6;
+    // Le banc d'essai, « bon » joueur : parmi les positions où aucun tir alien ne l'attend (ni en chemin), il va à
+    // celle qui est la plus proche de sa cible.
+    if (banc === "bon") {
+      const haut = player.position.y - player.height / 2, marge = player.width / 2 + 10, v = player.vitesse;
+      const tirsProches = invaderProjectiles.map((p) => ({ x: p.position.x, t: (haut - p.position.y - p.radius) / p.velocity.y,
+        fin: -(player.height + 2 * p.radius) / p.velocity.y })).filter((p) => p.t > p.fin && p.t < 110);
+      const sure = (xc) => tirsProches.every((p) => {
+        if (Math.abs(p.x - xc) < marge) return false;
+        const entre = p.x > Math.min(x, xc) - marge && p.x < Math.max(x, xc) + marge;
+        return !entre || p.t > (Math.abs(p.x - x) + marge) / v + 3;
+      });
+      let but = null;
+      for (let xc = marge; xc <= canvas.width - marge; xc += 6) {
+        if (sure(xc) && (but === null || Math.abs(xc - cible.position.x) < Math.abs(but - cible.position.x))) but = xc;
+      }
+      if (but !== null) {
+        keys.gauche = but - x < -4;
+        keys.droite = but - x > 4;
+      }
+    }
     if (gameStarted && frames % 15 === 0 && Math.abs(dx) < 30) tirer();
   }
 
@@ -948,13 +978,16 @@
 
     // Les aliens tirent : un au hasard, toutes les 100 images (F08 : plus souvent à chaque niveau ;
     // Pas fun : on gagne trop facilement, ils tirent moins et la difficulté ne monte pas).
-    const cadence = !avec("F08") ? 100 : fun("F08") ? Math.max(MONTEE.cadenceMin, 100 - niveau() * MONTEE.cadence) : 160;
+    // F08 sans la descente : plus souvent encore, et deux aliens à la fois à partir du niveau « salve ».
+    const cadence = !avec("F08") ? 100 : fun("F08") ? Math.max(montee().cadenceMin, 100 - niveau() * montee().cadence) : 160;
+    const salve = fun("F08") && sansDescente() && niveau() >= MONTEE_TIRS.salve ? 2 : 1;
     // F09 en bug bloquant : aucune grille.
     if (plante("F09")) grids = [];
     else grids.forEach((grid) => {
       grid.update();
       if (frames % cadence === 0 && grid.invaders.length >= 1 && gameStarted && !game.over) {
-        grid.invaders[Math.floor(Math.random() * grid.invaders.length)].shoot(invaderProjectiles);
+        const tireurs = [...grid.invaders].sort(() => Math.random() - 0.5).slice(0, salve);
+        tireurs.forEach((alien) => alien.shoot(invaderProjectiles));
       }
       [...grid.invaders].forEach((invader) => {
         invader.update({ velocity: grid.pas });
@@ -1046,7 +1079,8 @@
   const PAS = 1000 / 60;
   let avant = performance.now(), reste = 0;
   function boucle(maintenant) {
-    reste = Math.min(reste + maintenant - avant, PAS * 4);
+    // (Le banc ne va vite qu'après le 3, 2, 1 : la grille bouge déjà pendant le compte à rebours.)
+    reste = banc && gameStarted ? PAS * 40 : Math.min(reste + maintenant - avant, PAS * 4);
     avant = maintenant;
     while (reste >= PAS) {
       if (game.active && !enPause && !ralentir()) tick();
@@ -1364,7 +1398,13 @@
       const fin = !ecranPlante.hidden || !document.getElementById("build-perdu").hidden
         || (!ecranVictoire.hidden && !ecranVictoire.classList.contains("etape"));
       finie = fin ? finie + 1 : 0;
+      // Le banc d'essai : la vague atteinte et la durée, aussitôt (une partie de plus de 15 minutes s'arrête là).
+      const longue = banc && game.active && images >= 60 * 60 * 15;
+      if (banc && (fin || longue)) {
+        window.parent.postMessage({ orbitBanc: { vague, secondes: Math.round(images / 60), plafond: longue } }, "*");
+        finie = 0; nouvellePartie(); return;
+      }
       if (finie >= 8) { finie = 0; nouvellePartie(); }
-    }, 500);
+    }, banc ? 100 : 500);
   }
 })();

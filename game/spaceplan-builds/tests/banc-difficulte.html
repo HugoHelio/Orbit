@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Banc d'essai : la difficulté de Star Squadron</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 20px; }
+    table { border-collapse: collapse; margin-top: 12px; }
+    td, th { border: 1px solid #999; padding: 4px 10px; text-align: right; }
+    td:first-child, th:first-child { text-align: left; }
+    iframe { width: 340px; height: 300px; border: 1px solid #ccc; margin: 4px; }
+  </style>
+</head>
+<body>
+  <!-- Outil de réglage (pas une page du jeu, textes non traduits). Le pilote automatique de la streameuse joue chaque
+       combinaison de fonctionnalités, 40 fois plus vite, et on note la vague atteinte.
+       Adresse : banc-difficulte.html?n=16&robot=bon&f=F08|F08,F03|F08,F05,F10
+       n : parties par combinaison ; robot : moyen (vise et tire) ou bon (esquive aussi les tirs) ;
+       f : les combinaisons, séparées par « | » ; toutes ont en plus F12, F14 et F16, et le correctif FB03. -->
+  <h1>Banc d'essai : la difficulté</h1>
+  <p id="etat">En cours…</p>
+  <table id="table"><tr><th>Fonctionnalités (+ F12, F14, F16)</th><th>Parties</th><th>Vague médiane</th><th>Passent la 7e</th><th>Au-delà de la 15e</th><th>Vague max</th><th>Durée médiane</th></tr></table>
+  <pre id="resultats"></pre>
+  <div id="ecrans"></div>
+  <script>
+    const adresse = new URLSearchParams(location.search);
+    const n = Number(adresse.get("n")) || 12;
+    const robot = adresse.get("robot") || "bon";
+    const combinaisons = (adresse.get("f") || "F08|F08,F03|F08,F03,F04|F08,F05,F10|F08,F03,F05,F10|F08,F03,F04,F05,F10").split("|");
+    const mediane = (l) => { const s = [...l].sort((a, b) => a - b); return s[Math.floor((s.length - 1) / 2)]; };
+    const lignes = [];
+    let restantes = combinaisons.length;
+
+    combinaisons.forEach((combi) => {
+      const f = ["F12", "F14", "F16", ...combi.split(",").filter(Boolean)].join(",");
+      const cadre = document.createElement("iframe");
+      cadre.src = "../2-update/index.html?auto=1&banc=" + robot + "&regle=FB03&f=" + f;
+      document.getElementById("ecrans").appendChild(cadre);
+      const parties = [];
+      addEventListener("message", (e) => {
+        if (e.source !== cadre.contentWindow || !e.data || !e.data.orbitBanc) return;
+        parties.push(e.data.orbitBanc);
+        if (parties.length < n) return;
+        cadre.remove();
+        // La vague atteinte est celle où l'on perd : passer la 7e, c'est perdre à la 8e ou plus.
+        const vagues = parties.map((p) => p.vague);
+        const ligne = [combi, n, mediane(vagues),
+          Math.round(100 * vagues.filter((v) => v > 7).length / n) + " %",
+          Math.round(100 * vagues.filter((v) => v > 15).length / n) + " %",
+          Math.max(...vagues), mediane(parties.map((p) => p.secondes)) + " s"];
+        lignes.push(ligne.join(" ; "));
+        const tr = document.getElementById("table").insertRow();
+        ligne.forEach((x) => (tr.insertCell().textContent = x));
+        document.getElementById("resultats").textContent = lignes.join("\n");
+        if (--restantes === 0) document.getElementById("etat").textContent = "Fini (robot " + robot + ", " + n + " parties par combinaison).";
+      });
+    });
+  </script>
+</body>
+</html>

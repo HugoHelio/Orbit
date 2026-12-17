@@ -159,7 +159,7 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 | F03 | Boucliers (vies) | Des écus bleus marqués d'un S, en haut à gauche (l'icône dont parle la carte FB14) : 2, ou ceux du vaisseau choisi avec F01 (1, 2 ou 3). Chacun arrête un tir ; sans bouclier, le tir suivant est le dernier. Touché, le vaisseau clignote et l'écu perdu reste en filigrane | 9 boucliers : on ne craint plus rien |
 | F04 | Alien bonus : puissance de feu | Un alien doré au milieu de chaque grille ; touché, il donne 2 canons pendant 8 secondes à n'importe quel vaisseau, avec une jauge qui se vide | Le bonus dure une seconde |
 | F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | L'alien disparaît, rien d'autre |
-| F08 | Réglage de la difficulté | Dès la première grille, des aliens 15 % plus petits et un rang de plus (20 au lieu de 15, GDD 0.68) ; puis ils vont plus vite et tirent plus souvent, vague après vague et avec le temps | La grille du MVP, ils tirent moins, et ça ne monte jamais |
+| F08 | Réglage de la difficulté | Dès la première grille, des aliens 15 % plus petits et un rang de plus (20 au lieu de 15, GDD 0.68) ; puis ils vont plus vite et tirent plus souvent, vague après vague et avec le temps ; sans la grille qui descend (F10 et F05), leurs tirs montent plus vite, et deux aliens tirent à la fois dès le niveau 3 (GDD 0.90) | La grille du MVP, ils tirent moins, et ça ne monte jamais |
 | F10 | Grille qui descend | Un cran à chaque bord | Un cran minuscule : aucune menace |
 | FB05 | Le correctif de la grille (F09 ; l'ancienne F11, GDD 0.76), passé par `index.html?regle=FB05` | La grille va jusqu'aux bords quand un côté est vidé | — |
 | F12 | Nouvelles vagues | Une grille vidée, et la vague suivante arrive, plus grande (jusqu'à la 5e), sans fin | Chaque vague est identique |
@@ -186,7 +186,20 @@ F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau
 | F03, F08 | 4 % | 83 % | 12e, 2 min 45 |
 | F03, F05, F08, F10 | 0 % | 92 % | 10e, 2 min |
 
-Le robot moyen s'arrête vers la 5e vague avec les boucliers. Le record est gardé dans le navigateur (`orbit.build.records`) ; une nouvelle partie d'Orbit l'efface.
+Le robot moyen s'arrête vers la 5e vague avec les boucliers.
+
+**F08 sans la descente (GDD 0.90) :** sans F10 et F05 (ou l'une des deux en Pas fun), rien ne menace le vaisseau que les tirs. F08 règle alors la difficulté sur les tirs : vitesse +0,25 par niveau (10 au plus), 8 images plus tôt à chaque niveau (10 au plus court), et deux aliens tirent à la fois dès le niveau 3. Réglages : `MONTEE_TIRS`, dans `star-squadron.js`.
+
+**Le banc d'essai** (`tests/banc-difficulte.html?n=24&robot=bon&f=F08,F03|F08,F03,F05,F10`) : le pilote automatique de la streameuse joue chaque combinaison (avec F12, F14, F16 et le correctif FB03), 40 fois plus vite, et donne la vague atteinte. Robot « moyen » : il vise et tire ; « bon » : il esquive aussi les tirs (il ne prévoit pas la descente). Il s'ouvre dans Chrome ; 24 parties par combinaison prennent quelques minutes. Mesures du 17 déc. 2026, robot bon, vague médiane (où il perd) :
+
+| Avec F08 et | Avec la descente (F05, F10) | Sans, avant la 0.90 | Sans, depuis la 0.90 |
+|---|---|---|---|
+| Rien d'autre | 2e | 4e | 4e |
+| F03 (boucliers) | 4e | 7e | 5e |
+| F03, F04 (double canon) | 5e | 9e | 6e |
+| F03, F04, F24 | — | 9e | 6e |
+
+Sans F08, avec F03 et F04 : la 14e, et 1 partie sur 3 au-delà de la 15e (le jeu sans F08 ne change pas). Un bon joueur va plus loin que ce robot ; ce qui compte, c'est l'écart entre les combinaisons. Le record est gardé dans le navigateur (`orbit.build.records`) ; une nouvelle partie d'Orbit l'efface.
 
 **Les dessins, en trois étapes (13 déc. 2026, GDD 0.72 ; la 3e a deux niveaux depuis la 0.75) :** pour comparer, ouvrir `game/spaceplan-builds/essai-visuels.html`.
 
