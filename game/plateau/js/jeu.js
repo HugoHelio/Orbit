@@ -1088,9 +1088,12 @@
     // Au cycle 1, K6 présente chaque étape et son objectif (« Étape n sur 6 »), puis explique quoi faire.
     if (etat.temps === "review") {
       if (etat.cycle === 1) return Moteur.mvp(etat) ? "jeu.k6.c1.review.mvp" : "jeu.k6.c1.review.pasmvp";
+      if (etat.cycle === R.reparer.desLeCycle - 1 && problemesEnLigne()) return "jeu.k6.review.reparer";
       return Moteur.mvp(etat) ? "jeu.k6.review" : "jeu.k6.review.pasmvp";
     }
     if (etat.cycle === 1) return "jeu.k6.c1." + etat.temps;
+    // Retour 107 (GDD 0.94) : un problème en ligne se répare dès le cycle 4 ; K6 l'annonce la veille et le rappelle au Brief.
+    if (etat.temps === "brief" && !auTri() && reparables().length) return "jeu.k6.brief.reparer";
     if (etat.temps === "brief" && triDuCycle() && !auTri()) return "jeu.k6.brief.choix";
     // Les visuels d'ARTY (cycle 5) : K6 n'en parle que si l'équipe en a demandé un.
     if (etat.temps === "planning" && etat.backlog.some((id) => etat.tickets[id].visuel)) return "jeu.k6.arty.planning";
@@ -1178,11 +1181,12 @@
     };
   }
 
-  // La Beta (GDD 0.74) : les finitions, les idées de l'équipe pour la streameuse ; et les problèmes en ligne que
-  // l'équipe peut réparer d'elle-même (sans ticket correctif en route).
+  // La Beta (GDD 0.74) : les finitions, les idées de l'équipe pour la streameuse ; et, dès le cycle 4 (GDD 0.94), les
+  // problèmes en ligne que l'équipe peut réparer d'elle-même (sans ticket correctif en route).
   const proposables = (action, liste) => liste.filter((f) => [null, "raison.backlogPlein"].includes(Moteur.raison(etat, action, { f })));
   function peaufinables() { return proposables("peaufiner", R.peaufiner.finitions); }
   function reparables() { return proposables("reparer", live()); }
+  function problemesEnLigne() { return live().some((f) => { const l = etat.fonct[f].live; return l && (l.bloquant || l.mineur || l.pasfun); }); }
   function sectionPeaufiner() {
     const ligne = (nom, f, suffixe, reste) => {
       const r = peut(nom, { f }), action = () => agir(nom, { f });
@@ -1196,7 +1200,7 @@
       lignes: finitions.map((f) => ligne("peaufiner", f, "-p", { titreValeur: t("jeu.finition." + f) }))
     });
     if (problemes.length) sections.push({
-      titre: t2("jeu.section.reparer", { n: problemes.length }), compacte: true, note: t("jeu.note.reparer"),
+      titre: t2("jeu.section.reparer", { n: problemes.length }), compacte: true, reparer: true, note: t("jeu.note.reparer"),
       lignes: problemes.map((f) => ligne("reparer", f, "-c", { alerte: t("jeu.resultat." + (etat.fonct[f].live.pasfun ? "pasfun" : "mineur")) }))
     });
     return sections;
@@ -1380,7 +1384,9 @@
         }]
       };
     }
-    const sections = [...sectionADecider()];
+    // Retour 107 : réparer ce qui est en ligne passe avant d'ajouter du contenu, la section est tout en haut.
+    const reparer = sectionPeaufiner().filter((x) => x.reparer);
+    const sections = [...reparer, ...sectionADecider()];
     // Le chef de projet n'a plus d'heure : les cartes qui restent attendent le prochain Brief.
     if (n && !aTrier()) sections.push({ titre: t2("jeu.section.feedback", { n }), vide: peut("trier"), lignes: [] });
     // Une ligne par ticket : on voit toutes les idées d'un coup. Un clic sur une idée l'envoie au Backlog.
@@ -1404,7 +1410,7 @@
         ] });
       })
     });
-    sections.push(...sectionVisuels(), ...sectionPeaufiner());
+    sections.push(...sectionVisuels(), ...sectionPeaufiner().filter((x) => !x.reparer));
     return { titre: t(triDuCycle() ? "jeu.panneau.titre.brief.choix" : "jeu.panneau.titre.brief"), aide: t("jeu.panneau.aide.brief"), infos: infosEquipe(), sections };
   }
 
@@ -1605,9 +1611,9 @@
       if (!etapeFun()) return s;
       const bugs = auTest().some((tk) => Moteur.problemesConnus(tk).some((p) => p.type !== "pasfun"));
       const cachees = auTest().some((tk) => tk.efforts.some((e) => e.carte && !e.connue));
-      // Retour du 14 déc. : au cycle 1, « Tester le fun » reste grisé tant que l'équipe n'a vérifié aucun code
-      // (SCAN ou code review) alors qu'elle le peut. Même règle que verifierDAbord, pour l'étape 1 / 2.
-      const bloque = etat.cycle === 1 && codeAVerifier()
+      // Retour du 14 déc. (cycle 1), étendu à tous les cycles par le retour 107 : « Tester le fun » reste grisé tant que
+      // l'équipe n'a vérifié aucun code (SCAN ou code review) alors qu'elle le peut. Même règle que verifierDAbord.
+      const bloque = codeAVerifier()
         && !etat.journal.some((j) => ["scanner", "codeReview"].includes(j.a) && j.c === etat.cycle);
       return {
         texte: t("jeu.suivant.fun"), action: () => allerAuFun(true), raison: bloque ? t("raison.codeDAbord") : null,
@@ -1876,10 +1882,10 @@
       ["chef", "designer"].some((role) => !Moteur.raison(etat, "prompt", { ticket: tk.id, niveau: "simple", role })));
   }
 
-  // Retour du 11 déc. : au Test du cycle 1, « Passer à la Release » reste grisé tant que l'équipe n'a rien vérifié
-  // (SCAN, code review ou test de la version) alors qu'elle le peut : le cycle 1 apprend à vérifier avant de publier.
+  // Retour du 11 déc. (cycle 1), étendu à tous les cycles par le retour 107 : au Test, « Passer à la Release » reste
+  // grisé tant que l'équipe n'a rien vérifié (SCAN, code review ou test de la version) alors qu'elle le peut.
   function verifierDAbord() {
-    if (etat.temps !== "test" || etat.cycle !== 1 || etat.fini) return false;
+    if (etat.temps !== "test" || etat.fini) return false;
     if (etat.journal.some((j) => ["scanner", "codeReview", "testVersion"].includes(j.a) && j.c === etat.cycle)) return false;
     return !Moteur.raison(etat, "testVersion") || codeAVerifier();
   }

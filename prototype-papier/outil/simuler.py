@@ -105,6 +105,7 @@ REGLES = dict(
     # ticket correctif ; à la Release, s'il reste un bug en ligne, la note baisse de 0,5 (une seule fois).
     # False = la 0.62 : 0,5 de plus par bug publié au cycle 4 sur un Must.
     demo_vera=True,
+    reparer_des=4,        # GDD 0.94 : l'équipe répare d'elle-même un défaut en ligne dès ce cycle (5 avant)
     # GDD 0.71 (étude v27) : à la Release du cycle 4, les investisseurs veulent ce nombre de fonctionnalités en ligne,
     # sans crash. Raté (ou pas de MVP) : malus ; réussi sans aucun bug : bonus ; avec un bug mineur : rien.
     # None = la 0.63 : s'il reste un bug en ligne, −0,5.
@@ -447,6 +448,13 @@ class Partie:
                 if self.bug_en_ligne(f) and not f.get("signale"):
                     f["travail"] += 1; f["reparer"] = True; f["signale"] = True; self.log["correctifs_vera"] += 1
             self.log["bug_debut_c4"] += any(self.bug_en_ligne(f) for f in self.f.values())
+        # GDD 0.94 (étude v39) : dès le cycle 4, l'équipe répare d'elle-même un défaut en ligne pas encore signalé
+        # (un ticket correctif, 1 effort, sans bonus) ; une équipe soigneuse le fait plus souvent (garder_bug).
+        if R.get("reparer_des") and c >= R["reparer_des"] and self.jouable():
+            for f in self.f.values():
+                casse = any(b["c"] in BUGS for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun")
+                if f["rel"] and casse and not f.get("signale") and not f["travail"] and self.r.random() < p["garder_bug"]:
+                    f["travail"] += 1; f["reparer"] = True; f["signale"] = True; self.log["reparations_equipe"] += 1
         # 1. tri du feedback
         while self.file and pa["CP"] > (1 if len(self.file) <= 2 else 0) and self.r.random() < p["tri"]:
             ok = self.agit(pa, "CP")

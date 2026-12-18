@@ -320,6 +320,25 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v39 : réparer de soi-même dès le cycle 4 (18 décembre 2026, GDD 0.94)
+
+**La question** : l'équipe peut réparer d'elle-même un défaut en ligne (un ticket correctif, 1 effort, une place du Backlog, sans bonus) dès le cycle 4, et non plus seulement au cycle 5. Le simulateur apprend la réparation (règle `reparer_des`) : une équipe soigneuse (`garder_bug`) répare plus souvent un défaut en ligne pas encore signalé.
+
+**Une découverte d'abord** : jusqu'ici, le simulateur ne faisait jamais réparer l'équipe au cycle 5 (aucun profil n'avait de stratégie de Beta), alors que le jeu le permet depuis la GDD 0.74. **La note 5 de l'étude v38 (14 % pour l'équipe experte) était donc trop basse.**
+
+| Profil | Sans réparation (v38) | Réparer au cycle 5 (le jeu avant) | Réparer dès le cycle 4 (GDD 0.94) |
+|---|---|---|---|
+| Les fonceurs | 1 268 · 1,74 · 0 % | 1 350 · 1,84 · 0 % | 1 415 · 1,89 · 0 % |
+| Les élèves sérieux | 3 373 · 4,04 · 8 % | 3 512 · 4,19 · 23 % | 3 547 · 4,22 · 28 % |
+| Les perfectionnistes | 2 845 · 4,06 · 16 % | 2 899 · 4,12 · 26 % | 2 952 · 4,15 · 28 % |
+| Le chef de projet débordé | 1 153 · 1,63 · 0 % | 1 241 · 1,73 · 0 % | 1 285 · 1,77 · 0 % |
+| Les artistes | 2 160 · 2,84 · 1 % | 2 265 · 2,95 · 3 % | 2 314 · 2,99 · 3 % |
+| L'équipe experte | 3 795 · 4,33 · 14 % | 3 991 · 4,53 · 40 % | 4 035 · 4,56 · 44 % |
+
+*(Score moyen · note moyenne · part des parties à 5.)* Réparations décidées par l'équipe : 0,8 à 1,7 par partie. Démo de Vera ratée : presque inchangée (équipe experte 12 % → 10 %, élèves sérieux 12 % → 11 %, fonceurs 13 % → 15 %).
+
+**Lecture** : passer du cycle 5 au cycle 4 change peu (+1 à +5 % de score), et le classement ne bouge pas. **Mais avec les réparations, la note 5 revient à environ 40 % pour l'équipe experte.** À surveiller en jouant.
+
 ## Étude v38 : les efforts et l'intérêt revus, la note au quart (17 décembre 2026, GDD 0.93)
 
 **Les questions** : (1) la passe de l'utilisateur sur les efforts et les silhouettes (F05, F14, F15, F18 à 2 silhouettes ; F16 2 efforts ; F19 1 effort et 1 silhouette ; F21 1 effort et 2 silhouettes ; F22 et F24 3 efforts ; finition du vaisseau 1 silhouette ; retouche d'ARTY sans token, 3 silhouettes) garde-t-elle le MVP possible au cycle 1 ? (2) Comment rendre la note 5 plus rare et départager les équipes ? 1 000 parties par profil et par variante, puis l'étude complète (3 000 par profil).

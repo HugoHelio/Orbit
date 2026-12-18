@@ -120,8 +120,10 @@ window.SCENARIO = {
     // GDD 0.74, la Beta : à partir de ce cycle, des « finitions », les idées de l'équipe pour la streameuse (E4). Un ticket
     // « F07-p » par finition (1 effort du responsable, jamais PIX), sur des Must : toute équipe qui a son MVP les a en
     // ligne. Chacune fait gagner des gamers (1 étoile = gamersParEtoile) ; publiées toutes les deux, la note monte.
-    // Au même cycle, l'équipe peut aussi réparer d'elle-même un problème en ligne (un ticket correctif, sans bonus).
     // GDD 0.93 : chaque finition a sa valeur (etoiles, par Must) et fait monter la note de « chacune ».
+    // GDD 0.94 (retour 107) : dès le cycle 4, l'équipe répare d'elle-même un problème en ligne, sans attendre une carte
+    // Feedback (un ticket correctif, 1 effort du responsable, une place du Backlog, sans bonus). Au cycle 5 avant.
+    reparer: { desLeCycle: 4 },
     peaufiner: { desLeCycle: 5, etoiles: { F07: 1, F06: 2 }, finitions: ["F07", "F06"], chacune: 0.25 },
     // GDD 0.77, la soirée du Nebulous Festival, après la Beta. Le résultat : le premier dont les seuils sont atteints.
     // Les prix : les premiers mérités, deux au plus (du plus rare au plus courant) ; sinon, le prix de repli.
@@ -768,6 +770,8 @@ window.SCENARIO = {
       "jeu.ex.direct.bug.texte": "Ses spectateurs aussi : −{n} de note. Un jeu à 5 étoiles n'a aucun défaut en ligne.",
       "jeu.ex.direct.ok": "Le direct de la streameuse s'est bien passé",
       "jeu.ex.direct.ok.texte": "Elle a joué à tout le jeu : aucun défaut en ligne.",
+      "jeu.k6.brief.reparer": "Un problème est en ligne : réparez-le d'abord, en haut de la zone d'action.",
+      "jeu.k6.review.reparer": "Un problème reste en ligne : au prochain Brief, vous pourrez le réparer.",
       "jeu.k6.c5.brief": "Dernier Brief : ARTY est là pour les visuels. Choisissez bien, le Backlog n'a que 5 places.",
       "raison.peaufinerPlusTard": "Les finitions, c'est au dernier cycle, pour la Beta.",
       "raison.pasEnLigne": "Cette fonctionnalité n'est pas en ligne.",
@@ -781,7 +785,8 @@ window.SCENARIO = {
       "jeu.finition.F07": "Le vaisseau s'incline dans les virages.",
       "jeu.finition.F06": "Les tirs laissent une traînée lumineuse et font un impact.",
       "jeu.section.reparer": "Réparer un problème en ligne ({n})",
-      "jeu.note.reparer": "Les chiffres l'ont montré. Un ticket correctif, 1 effort.",
+      "jeu.note.reparer": "1 effort et une place du Backlog. Au Test, c'était 1 heure.",
+      "raison.reparerPlusTard": "Réparer de vous-mêmes, c'est à partir du cycle 4. D'ici là, attendez que les gamers le signalent.",
       "jeu.b.reparer.titre": "Mettre au Backlog un ticket correctif",
       "jeu.ex.finitions.toutes": "La streameuse aime vos finitions ({liste})",
       "jeu.ex.finitions.toutes.texte": "La note monte de {n}.",
@@ -2379,6 +2384,8 @@ window.SCENARIO = {
       "jeu.ex.direct.bug.texte": "So did her viewers: −{n} rating. A 5-star game has no flaw left live.",
       "jeu.ex.direct.ok": "The streamer's live show went well",
       "jeu.ex.direct.ok.texte": "She played the whole game: no flaw left live.",
+      "jeu.k6.brief.reparer": "A problem is live: fix it first, at the top of the action area.",
+      "jeu.k6.review.reparer": "A problem is still live: at the next Brief, you can fix it.",
       "jeu.k6.c5.brief": "Last Brief: ARTY is here for the visuals. Choose well, the Backlog only has 5 slots.",
       "raison.peaufinerPlusTard": "Finishing touches come in the last cycle, for the Beta.",
       "raison.pasEnLigne": "This feature isn't live.",
@@ -2392,7 +2399,8 @@ window.SCENARIO = {
       "jeu.finition.F07": "The ship banks when it turns.",
       "jeu.finition.F06": "Shots leave a glowing trail and hit with an impact.",
       "jeu.section.reparer": "Fix a live problem ({n})",
-      "jeu.note.reparer": "The numbers showed it. A fix ticket, 1 effort.",
+      "jeu.note.reparer": "1 effort and a Backlog slot. At Test, it was 1 hour.",
+      "raison.reparerPlusTard": "Fixing on your own starts at cycle 4. Until then, wait for the gamers to report it.",
       "jeu.b.reparer.titre": "Put a fix ticket in the Backlog",
       "jeu.ex.finitions.toutes": "The streamer loves your finishing touches ({liste})",
       "jeu.ex.finitions.toutes.texte": "The rating goes up by {n}.",

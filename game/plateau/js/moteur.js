@@ -537,13 +537,13 @@
     }
   };
 
-  // GDD 0.74 : au cycle de la Beta, l'équipe répare d'elle-même un problème en ligne (les chiffres le lui ont montré),
-  // sans attendre qu'une carte Feedback le signale : un ticket correctif ordinaire, sans bonus.
+  // GDD 0.74 et 0.94 : dès le cycle 4 (R.reparer), l'équipe répare d'elle-même un problème en ligne (les chiffres le lui
+  // ont montré), sans attendre qu'une carte Feedback le signale : un ticket correctif ordinaire, sans bonus.
   ACTIONS.reparer = {
     temps: ["brief"],
     verif(etat, a) {
       const fo = etat.fonct[a.f];
-      if (etat.cycle < R.peaufiner.desLeCycle) return "raison.peaufinerPlusTard";
+      if (etat.cycle < R.reparer.desLeCycle) return "raison.reparerPlusTard";
       if (!fo || fo.zone !== "live") return "raison.pasEnLigne";
       if (!(fo.live.bloquant || fo.live.mineur || fo.live.pasfun)) return "raison.rienAReparer";
       if (correctifEnRoute(etat, a.f)) return "raison.correctifEnRoute";

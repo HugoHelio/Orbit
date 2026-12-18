@@ -672,7 +672,9 @@ console.log("1 undecies. Le cycle 5 : la Beta, les finitions et les réparations
     return e;
   };
   egal(Moteur.raison(beta(4), "peaufiner", { f: "F07" }), "raison.peaufinerPlusTard", "au cycle 4, pas encore de finitions");
-  egal(Moteur.raison(beta(4), "reparer", { f: "F13" }), "raison.peaufinerPlusTard", "ni de réparation décidée par l'équipe");
+  egal(Moteur.raison(beta(3), "reparer", { f: "F13" }), "raison.reparerPlusTard", "au cycle 3, pas de réparation décidée par l'équipe");
+  // GDD 0.94 : dès le cycle 4, l'équipe répare d'elle-même un problème en ligne.
+  { const e4 = problemes(beta(4)); egal(Moteur.raison(e4, "reparer", { f: "F07" }), null, "au cycle 4, l'équipe peut réparer un Pas fun en ligne"); }
   const e = problemes(beta(5));
   egal([e.evenement, Moteur.regle(e, "malusBug")], ["E4", 1], "E4 tombe au cycle 5 : un bug publié coûte 1 de note");
   egal(Moteur.raison(e, "peaufiner", { f: "F09" }), "raison.pasFinition", "seulement les finitions pour la streameuse");
@@ -832,6 +834,7 @@ function joueurAuHasard(graine) {
     const ids = Object.keys(e.tickets);
     for (const f of e.idees) c.push(["versBacklog", { f }]);
     if (e.cycle === 5) for (const f of Object.keys(e.fonct)) if (e.fonct[f].zone === "live") c.push([r() < 0.5 ? "peaufiner" : "reparer", { f }]);
+    if (e.cycle === 4) for (const f of Object.keys(e.fonct)) if (e.fonct[f].zone === "live") c.push(["reparer", { f }]);
     for (const id of e.backlog) {
       c.push(["versIdees", { ticket: id }]);
       c.push(["assigner", { ticket: id, par: r() < 0.5 ? "pix" : "resp" }]);
