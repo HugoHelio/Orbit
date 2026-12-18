@@ -47,7 +47,7 @@ console.log("1. La démo rejouée");
   dessus(e, "pix", ["T01", "T06", "T05", "T03", "T02", "T04"]);
   dessus(e, "humain", ["H19", "H02"]);
   dessus(e, "fun", ["FN02", "FN03", "FN04", "FN05", "FN06", "FN17", "FN01"]);
-  dessus(e, "feedback", ["FB18", "FB19", "FB02", "FB16", "FB12"]);
+  dessus(e, "feedback", ["FB18", "FB19", "FB02", "FB09", "FB12"]);
   sansIncontournables(e, ["FB18", "FB19"]);
 
   // Cycle 1 : les 5 Must.
@@ -86,12 +86,12 @@ console.log("1. La démo rejouée");
   // Cycle 2.
   faire(e, "passer");
   egal([e.cycle, e.temps, e.evenement], [2, "brief", "E1"], "cycle 2, Brief, événement E1");
-  egal(e.fileFeedback, ["FB18", "FB19", "FB02", "FB16"], "E1 : 2 cartes de plus");
+  egal(e.fileFeedback, ["FB18", "FB19", "FB02", "FB09"], "E1 : 2 cartes de plus");
   faire(e, "trier");
   faire(e, "trier");
   egal([e.fonct.F17.zone, e.fonct.F18.zone], ["idee", "idee"], "F17 et F18 apparaissent");
   vrai(e.tickets["F06-c"] && e.tickets["F06-c"].correctif, "FB02 crée le correctif de F06");
-  egal(e.ecartes, ["FB16"], "le compliment est écarté");
+  egal(e.ecartes, ["FB09"], "le compliment est écarté");
   for (const f of ["F17", "F18", "F10", "F05"]) faire(e, "versBacklog", { f });
   egal(e.backlog, ["F06-c", "F17", "F18", "F10", "F05"], "le Backlog est plein");
   egal(Moteur.raison(e, "versBacklog", { f: "F01" }), "raison.backlogPlein", "pas de 6e place");

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revue des cartes Feedback — Orbit : Studio</title>
+<!-- Outil interne (pas une page du jeu) : regarder, valider et commenter toutes les cartes Feedback (avec leur dessin),
+     et les phrases des problèmes de chaque fonctionnalité (crash, bug mineur, Pas fun). Les cartes sont lues dans
+     js/scenario-studio.js et dessinées par js/schemas-feedback.js, comme dans le jeu. Les avis restent dans le
+     navigateur (localStorage) jusqu'à « Copier pour Claude » ou « Télécharger », qui les transmettent à Claude. -->
+<script src="../js/scenario-studio.js"></script>
+<script src="../js/schemas-feedback.js"></script>
+<style>
+  :root {
+    --bg: #E9F3F1; --surface: #FFFFFF; --surface-2: #F4F9F8; --text: #0D2329; --text-muted: #4B5F63;
+    --accent: #23C2AA; --accent-text: #0E7C6B; --sun: #FBAB00; --sun-text: #8A5A00; --danger: #E5484D;
+    --danger-text: #A11A1F; --fun: #8B5CF6; --fun-text: #6D28D9; --feedback: #0AE2EA; --feedback-text: #0B7C82;
+    --line: #D5E3E0; --change: #FFF4D6;
+    /* les couleurs de l'écran de jeu des schémas (les mêmes que style.css) */
+    --ecran-fond: #0A1114; --ecran-vaisseau: #E5484D; --ecran-alien: #6DBE4B; --ecran-tir: #FBAB00;
+    --ecran-tir-alien: #FF8A3D; --ecran-boite: #0AE2EA; --ecran-texte: #E6EDF3; --ecran-joueur2: #3D8DFC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 24px 80px; background: var(--bg); color: var(--text);
+         font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 30px 0 4px; }
+  p.aide { color: var(--text-muted); margin: 0 0 12px; max-width: 1050px; }
+  .barre { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; position: sticky; top: 0;
+           background: var(--bg); padding: 8px 0; z-index: 5; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+           border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button.principal { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.filtre.actif { background: var(--text); color: #fff; border-color: var(--text); }
+  button:hover { filter: brightness(0.96); }
+  .compte { color: var(--text-muted); font-size: 13px; margin-left: auto; }
+  #msg { color: var(--accent-text); font-weight: 600; }
+
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .fiche { background: var(--surface); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+           border: 2px solid transparent; }
+  .fiche.ok { border-color: var(--accent); }
+  .fiche.revoir { border-color: var(--sun); background: #FFFCF2; }
+  .fiche.cachee { display: none; }
+
+  /* La carte, comme dans le jeu : bande cyan, la communauté, le type, le dessin, la phrase, la fonctionnalité citée. */
+  .carte { border-radius: 10px; overflow: hidden; border: 2px solid var(--feedback); background: var(--surface); }
+  .carte-bande { display: flex; justify-content: space-between; background: var(--feedback); color: #06363A;
+                 font-weight: 800; font-size: 12px; padding: 4px 10px; letter-spacing: .03em; text-transform: uppercase; }
+  .carte-corps { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .carte-haut { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+  .pastille { font-weight: 800; font-size: 11px; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; }
+  .pastille.bug { background: #FDE2E3; color: var(--danger-text); }
+  .pastille.pasfun { background: #EEE7FD; color: var(--fun-text); }
+  .pastille.idee { background: #DDF5F1; color: var(--accent-text); }
+  .pastille.compliment { background: #FFF1CC; color: var(--sun-text); }
+  .pastille.surprise { background: #E6EDF3; color: var(--text); }
+  /* Les schémas : copie des règles .sch-… de style.css (à recopier si elles changent). */
+  .schema-feedback { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .sch-ecran { fill: var(--ecran-fond); }
+  .sch-separation { fill: var(--surface); }   /* entre deux écrans : la couleur de la carte */
+  .sch-vaisseau { fill: var(--ecran-vaisseau); }
+  .sch-vaisseau.sch-joueur2 { fill: var(--ecran-joueur2); }
+  .sch-alien { fill: var(--ecran-alien); }
+  .sch-alien.sch-boss { stroke: var(--ecran-texte); stroke-width: 2; }
+  .sch-tir { fill: var(--ecran-tir); }
+  .sch-tir-alien { fill: var(--ecran-tir-alien); }
+  .sch-boite { fill: none; stroke: var(--ecran-boite); stroke-width: 2.5; }
+  .sch-texte { fill: var(--ecran-texte); font-family: "Inter", sans-serif; font-weight: 800; }
+  .sch-trait { fill: none; stroke: var(--ecran-texte); stroke-width: 2; stroke-linecap: round; }
+  .sch-pointe { fill: var(--ecran-texte); }
+  .sch-trait.sch-alien-trait { stroke: var(--ecran-tir-alien); }
+  .sch-pointe.sch-alien-trait { fill: var(--ecran-tir-alien); }
+  /* Ce que le gamer souhaite : en pointillés cyan */
+  .sch-trait.sch-souhait { stroke: var(--ecran-boite); stroke-dasharray: 4 3; }
+  .sch-pointe.sch-souhait { fill: var(--ecran-boite); }
+  .sch-explosion { fill: var(--ecran-tir); }
+  .sch-explosion.sch-souhait { fill: none; stroke: var(--ecran-boite); stroke-width: 2; stroke-dasharray: 4 3; }
+  .sch-souhait-fond { fill: none; stroke: var(--ecran-boite); stroke-width: 2; stroke-dasharray: 4 3; }
+  .sch-pause { fill: var(--ecran-boite); }
+  .sch-alerte { fill: var(--ecran-vaisseau); }
+  .sch-texte.sch-sur-alerte { fill: var(--ecran-fond); }
+  .sch-alerte-trait { fill: none; stroke: var(--ecran-vaisseau); stroke-width: 3; stroke-linecap: round; }
+  .sch-ok { fill: var(--ecran-alien); }
+  .sch-sur-ok { fill: none; stroke: var(--ecran-fond); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sch-etoile { fill: var(--ecran-texte); opacity: 0.6; }
+  .sch-texte.sch-question { fill: var(--ecran-tir); }
+  .sch-bouclier { fill: none; stroke: var(--ecran-boite); stroke-width: 3; }
+  .sch-horloge { fill: none; stroke: var(--ecran-texte); stroke-width: 2.5; }
+  .sch-panneau { fill: none; stroke: var(--ecran-texte); stroke-width: 2; }
+  .sch-trait.sch-axe { stroke-width: 1.5; opacity: 0.6; }
+  .sch-trait.sch-courbe { stroke: var(--ecran-vaisseau); stroke-width: 3; }
+  .sch-trait.sch-defile { stroke: var(--ecran-texte); opacity: 0.5; stroke-dasharray: 3 3; }
+  .sch-hautparleur { fill: var(--ecran-texte); }
+  .sch-trait.sch-puissance { stroke: var(--ecran-tir); stroke-width: 2.5; }
+  .sch-trait.sch-couronne { stroke: var(--ecran-tir); fill: var(--ecran-tir); }
+  .sch-podium { fill: var(--ecran-alien); }
+  .sch-live { fill: var(--ecran-vaisseau); }
+  .citation { font-size: 15px; font-weight: 600; }
+  .en { font-size: 12px; color: var(--text-muted); font-style: italic; }
+  .cible { font-size: 12px; color: var(--text-muted); }
+  .cible b { color: var(--feedback-text); }
+
+  .regles { font-size: 12px; color: var(--text-muted); margin: 0; padding-left: 16px; }
+  .regles li { margin: 1px 0; }
+  .statut { display: flex; gap: 6px; }
+  .statut button { flex: 1; padding: 4px 6px; font-size: 13px; }
+  .statut button.choisi.ok { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .statut button.choisi.revoir { background: var(--sun); border-color: var(--sun); color: #3A2600; font-weight: 700; }
+  textarea, input[type=text] { width: 100%; font: inherit; font-size: 13px; border: 1px solid var(--line);
+             border-radius: 6px; padding: 5px 7px; resize: vertical; }
+  textarea { min-height: 44px; }
+  .rempli { background: var(--change); border-color: var(--sun); }
+  label.petit { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; }
+
+  /* Les phrases des problèmes, par fonctionnalité */
+  table { border-collapse: collapse; background: var(--surface); width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--text-muted); }
+  td.f { white-space: nowrap; font-weight: 600; }
+  td .phrase { margin-bottom: 4px; }
+  td .phrase.bloquant { color: var(--danger-text); }
+  td .phrase.pasfun { color: var(--fun-text); }
+  td .statut button { font-size: 12px; padding: 2px 4px; }
+  td textarea { min-height: 30px; }
+  tr.ok td { background: #F1FBF8; }
+  tr.revoir td { background: #FFFCF2; }
+  #sortie { width: 100%; height: 220px; font: 12px/1.4 Consolas, monospace; display: none; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h1>Revue des cartes Feedback</h1>
+<p class="aide">Toutes les cartes Feedback du jeu, avec leur dessin, telles que les joueurs les voient. Pour chacune :
+  <b>OK</b> ou <b>À revoir</b>, un commentaire, et si tu veux une nouvelle phrase. Plus bas, les phrases des problèmes de chaque
+  fonctionnalité (crash, bug mineur, Pas fun), celles des cartes Qualité et Fun retournées sous un ticket.
+  Tes avis restent dans ce navigateur : tu peux fermer la page et revenir. À la fin, <b>« Copier pour Claude »</b> et colle
+  le texte dans la conversation, ou <b>« Télécharger »</b> : le fichier va dans Téléchargements, où Claude peut le lire.</p>
+
+<div class="barre">
+  <button class="filtre actif" data-filtre="tout">Toutes</button>
+  <button class="filtre" data-filtre="bug">Bugs</button>
+  <button class="filtre" data-filtre="pasfun">Pas fun</button>
+  <button class="filtre" data-filtre="idee">Idées</button>
+  <button class="filtre" data-filtre="compliment">Compliments</button>
+  <button class="filtre" data-filtre="surprise">Surprises</button>
+  <button class="filtre" data-filtre="aRevoir">À revoir</button>
+  <button class="filtre" data-filtre="sansAvis">Sans avis</button>
+  <span class="compte" id="compte"></span>
+  <button class="principal" id="copier">Copier pour Claude</button>
+  <button id="telecharger">Télécharger</button>
+  <button id="reinit">Tout effacer</button>
+  <span id="msg"></span>
+</div>
+<textarea id="sortie" readonly></textarea>
+
+<h2>Les cartes Feedback</h2>
+<p class="aide">Rangées par type : les bugs, les Pas fun, les idées, puis les compliments et les surprises. Sous chaque carte, ce
+  que la règle en fait (quand elle peut sortir, ce qu'elle devient au tri).</p>
+<div class="grille" id="cartes"></div>
+
+<h2>Les phrases des problèmes, par fonctionnalité</h2>
+<p class="aide">Quand une carte Qualité ou Fun révèle un problème sous un ticket, sa phrase parle de la fonctionnalité. Un crash
+  se voit aussi dans la build. Un commentaire par fonctionnalité suffit (dis laquelle des trois phrases).</p>
+<table>
+  <thead><tr><th>Fonctionnalité</th><th>Les trois phrases (crash, bug mineur, Pas fun)</th><th style="width:150px">Avis</th><th style="width:28%">Commentaire</th></tr></thead>
+  <tbody id="phrases"></tbody>
+</table>
+
+<script>
+(function () {
+  const S = window.SCENARIO, R = S.regles, T = S.textes.fr, EN = S.textes.en || {};
+  const t = (k) => (k in T ? T[k] : k);
+  const CLE = "orbit-revue-cartes-feedback";
+  let etat;
+  try { etat = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { etat = {}; }
+  const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
+  const avis = (id) => etat[id] || (etat[id] = {});
+  const nettoyer = (id) => { const a = etat[id]; if (a && !a.statut && !a.commentaire && !a.phrase) delete etat[id]; };
+  const h = (tag, classe, texte, parent) => {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const nomF = (f) => f + " · " + t("f." + f);
+  const liste = (ids) => ids.map(nomF).join(", ");
+
+  // Ce que la règle fait de la carte, en clair (lu dans le scénario).
+  function regles(c) {
+    const r = [];
+    const fo = S.fonctionnalites[c.cible] || {};
+    // Le tri (moteur, ACTIONS.trier) : la même règle pour un bug, un Pas fun ou une idée qui cite une fonctionnalité.
+    if (S.fonctionnalites[c.cible]) {
+      if (fo.ideeGamer) r.push("Au tri : si " + c.cible + " est encore cachée, elle apparaît dans les Idées (idée de gamer).");
+      r.push("Au tri : si " + c.cible + " est en ligne, un ticket correctif part au Backlog ; sinon, la carte attend " + c.cible + " (la note montera quand elle sera publiée).");
+      if (c.manque) r.push("Si " + liste(c.manque) + " est déjà en ligne au moment du tri, la carte est écartée.");
+    }
+    if (c.cible === "panier") r.push(c.vera ? "Au tri : va droit au panier (Vera : la version 1 sera hors ligne)." : "Au tri : une idée pas prévue (" + nomF(c.idee) + ") : aux Idées, ou au panier.");
+    if (c.type === "compliment") r.push("Au tri : écartée (savoir dire non).");
+    if (c.type === "surprise") r.push("Au tri : vise le défaut publié pas encore signalé le plus récent ; sinon, compte comme un compliment.");
+    if (c.requiert) r.push("Sort seulement si en ligne : " + liste(c.requiert) + ".");
+    if (c.manque) r.push("Ne sort pas si déjà en ligne : " + liste(c.manque) + ".");
+    if (c.incontournable) r.push("Incontournable dès la Review du cycle " + c.incontournable + ".");
+    if (c.desLeCycle) r.push("Pas avant le cycle " + c.desLeCycle + ".");
+    if (c.versionsMin) r.push("Pas avant la " + c.versionsMin + "e version publiée.");
+    return r;
+  }
+
+  // --- Les cartes ---
+  const ORDRE = { bug: 1, pasfun: 2, idee: 3, compliment: 4, surprise: 5 };
+  const cartes = S.cartes.feedback.slice().sort((a, b) => ORDRE[a.type] - ORDRE[b.type] || a.id.localeCompare(b.id));
+  const fiches = {};
+
+  function boutonsStatut(id, parent, apres) {
+    const zone = h("div", "statut", undefined, parent);
+    [["ok", "✓ OK"], ["revoir", "✎ À revoir"]].forEach(([v, texte]) => {
+      const b = h("button", v + (avis(id).statut === v ? " choisi" : ""), texte, zone);
+      b.addEventListener("click", () => {
+        const a = avis(id);
+        a.statut = a.statut === v ? undefined : v;
+        if (!a.statut) delete a.statut;
+        nettoyer(id); sauver();
+        zone.querySelectorAll("button").forEach((x) => x.classList.toggle("choisi", x.classList.contains((etat[id] || {}).statut)));
+        apres();
+      });
+    });
+    nettoyer(id);
+  }
+  function champ(id, cle, parent, tag, placeholder, apres) {
+    const e = h(tag, "", undefined, parent);
+    if (tag === "input") e.type = "text";
+    e.placeholder = placeholder;
+    e.value = (etat[id] || {})[cle] || "";
+    e.classList.toggle("rempli", !!e.value.trim());
+    e.addEventListener("input", () => {
+      const a = avis(id);
+      if (e.value.trim()) a[cle] = e.value; else delete a[cle];
+      nettoyer(id); sauver();
+      e.classList.toggle("rempli", !!e.value.trim());
+      if (apres) apres();
+    });
+    return e;
+  }
+
+  const conteneur = document.getElementById("cartes");
+  for (const c of cartes) {
+    const fiche = h("div", "fiche", undefined, conteneur);
+    fiches[c.id] = fiche;
+    fiche.dataset.type = c.type;
+    const carte = h("div", "carte", undefined, fiche);
+    const bande = h("div", "carte-bande", undefined, carte);
+    h("span", "", t("carte.dos.feedback"), bande);
+    h("span", "", c.id, bande);
+    const corps = h("div", "carte-corps", undefined, carte);
+    const haut = h("div", "carte-haut", undefined, corps);
+    h("span", "", t("carte.fb.auteur"), haut);
+    h("span", "pastille " + c.type, t("carte.fb." + c.type), haut);
+    if (window.SchemasFeedback) corps.appendChild(SchemasFeedback.dessiner(c.id));
+    h("div", "citation", "« " + t("carte." + c.id) + " »", corps);
+    if (EN["carte." + c.id]) h("div", "en", "EN : " + EN["carte." + c.id], corps);
+    const cible = h("div", "cible", t("carte.fb.cible") + " : ", corps);
+    h("b", "", c.cible.startsWith("F") ? nomF(c.cible) : t("carte.fb." + c.cible) + (c.idee ? " (" + nomF(c.idee) + ")" : ""), cible);
+    const ul = h("ul", "regles", undefined, fiche);
+    regles(c).forEach((x) => h("li", "", x, ul));
+    const maj = () => majFiche(c.id);
+    boutonsStatut(c.id, fiche, maj);
+    champ(c.id, "commentaire", fiche, "textarea", "Ton commentaire (le dessin, la phrase, la règle…)", maj);
+    champ(c.id, "phrase", fiche, "input", "Nouvelle phrase proposée (facultatif)", maj);
+    majFiche(c.id);
+  }
+  function majFiche(id) {
+    const a = etat[id] || {};
+    fiches[id].classList.toggle("ok", a.statut === "ok");
+    fiches[id].classList.toggle("revoir", a.statut === "revoir");
+    compter();
+  }
+
+  // --- Les phrases des problèmes, par fonctionnalité ---
+  const corpsTable = document.getElementById("phrases");
+  const fonctionnalites = Object.keys(S.fonctionnalites).sort();
+  for (const f of fonctionnalites) {
+    const id = "phrases." + f;
+    const tr = h("tr", "", undefined, corpsTable);
+    h("td", "f", nomF(f), tr);
+    const td = h("td", "", undefined, tr);
+    [["bloquant", "Crash"], ["mineur", "Bug mineur"], ["pasfun", "Pas fun"]].forEach(([k, nom]) => {
+      const d = h("div", "phrase " + k, undefined, td);
+      h("b", "", nom + " : ", d);
+      d.appendChild(document.createTextNode("« " + t("carte.phrase." + k + "." + f) + " »"));
+    });
+    const tdA = h("td", "", undefined, tr);
+    const maj = () => { const a = etat[id] || {}; tr.className = a.statut || ""; compter(); };
+    boutonsStatut(id, tdA, maj);
+    champ(id, "commentaire", h("td", "", undefined, tr), "textarea", "Laquelle, et quoi changer ?", maj);
+    maj();
+  }
+
+  // --- Filtres et compteur ---
+  let filtre = "tout";
+  function appliquerFiltre() {
+    for (const c of cartes) {
+      const a = etat[c.id] || {};
+      const voir = filtre === "tout" || c.type === filtre || (filtre === "aRevoir" && a.statut === "revoir") || (filtre === "sansAvis" && !a.statut);
+      fiches[c.id].classList.toggle("cachee", !voir);
+    }
+  }
+  function compter() {
+    const ids = cartes.map((c) => c.id), n = (s) => ids.filter((id) => (etat[id] || {}).statut === s).length;
+    document.getElementById("compte").textContent = `${ids.length} cartes : ${n("ok")} OK, ${n("revoir")} à revoir, ${ids.length - n("ok") - n("revoir")} sans avis`;
+  }
+  document.querySelectorAll(".filtre").forEach((b) => b.addEventListener("click", () => {
+    filtre = b.dataset.filtre;
+    document.querySelectorAll(".filtre").forEach((x) => x.classList.toggle("actif", x === b));
+    appliquerFiltre();
+  }));
+
+  // --- Export ---
+  function texteExport() {
+    const out = ["Revue des cartes Feedback (" + new Date().toLocaleDateString("fr-FR") + ")", ""];
+    const ligne = (id, titre) => {
+      const a = etat[id];
+      if (!a) return;
+      const bouts = [];
+      if (a.statut) bouts.push(a.statut === "ok" ? "OK" : "À REVOIR");
+      if (a.commentaire) bouts.push("« " + a.commentaire.trim() + " »");
+      if (a.phrase) bouts.push("nouvelle phrase : « " + a.phrase.trim() + " »");
+      if (bouts.length) out.push(titre + " : " + bouts.join(" ; "));
+    };
+    for (const c of cartes) ligne(c.id, c.id + " (" + t("carte.fb." + c.type) + ", « " + t("carte." + c.id) + " »)");
+    const avant = out.length;
+    for (const f of fonctionnalites) ligne("phrases." + f, "Phrases des problèmes de " + nomF(f));
+    if (out.length === 2) out.push("(aucun avis)");
+    const sans = cartes.filter((c) => !(etat[c.id] || {}).statut).map((c) => c.id);
+    if (sans.length) out.push("", "Cartes sans avis : " + sans.join(", "));
+    return out.join("\n") + "\n\nJSON : " + JSON.stringify(etat);
+  }
+  document.getElementById("copier").addEventListener("click", () => {
+    const texte = texteExport(), zone = document.getElementById("sortie");
+    zone.value = texte; zone.style.display = "block";
+    const ok = () => (document.getElementById("msg").textContent = "Copié : colle-le dans la conversation.");
+    if (navigator.clipboard) navigator.clipboard.writeText(texte).then(ok, () => { zone.select(); document.execCommand("copy"); ok(); });
+    else { zone.select(); document.execCommand("copy"); ok(); }
+  });
+  document.getElementById("telecharger").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ date: new Date().toISOString(), texte: texteExport(), avis: etat }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "revue-cartes-feedback.json"; a.click();
+    document.getElementById("msg").textContent = "Téléchargé : dis à Claude « lis ma revue des cartes ».";
+  });
+  document.getElementById("reinit").addEventListener("click", () => {
+    if (!confirm("Effacer tous tes avis et commentaires ?")) return;
+    etat = {}; sauver(); location.reload();
+  });
+
+  compter();
+})();
+</script>
+</body>
+</html>

@@ -270,7 +270,7 @@ window.DEMO_SCRIPT = {
     { faire: "feedback", id: ["FB18", "FB19"] },
     { faire: "projecteur", cible: "partie:evenement" },
     { faire: "guide", texte: "guide.c2.tri", sansAttendre: true },
-    { faire: "feedback", id: ["FB02", "FB16"] },
+    { faire: "feedback", id: ["FB02", "FB09"] },
     { faire: "projecteur", cible: null },
     // L'événement a joué son rôle : sa carte reste près de Vera, sans son texte.
     { faire: "evenementReduit" },

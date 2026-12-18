@@ -91,6 +91,10 @@
   const finitions = liste("fin").filter((f) => ["F07", "F06"].includes(f));
   const finies = new Set(finitions);
   const fun = (f) => avec(f) && !pasFun.has(f);      // la fonctionnalité est là, et elle est fun
+  // GDD 0.97 (retour 113) : les Must aussi jouent leur Pas fun, s'il est parti avec eux (?pasfun=F07).
+  //   F02 : le vaisseau est minuscule · F06 : les tirs des aliens filent, impossibles à éviter · F07 : le vaisseau est
+  //   lent et lourd · F09 : la grille bouge à peine et tire rarement · F13 : le game over tombe d'un coup, sans explosion.
+  const mustPasFun = (f) => MUSTS.includes(f) && pasFun.has(f);
   // Les bugs bloquants publiés (voir plus haut). Les Must sont toujours là ; les autres, si leur interrupteur est sur On.
   const MUSTS = ["F02", "F06", "F07", "F09", "F13"];
   const crashs = new Set(liste("crash"));
@@ -271,11 +275,11 @@
   class Player {
     constructor() {
       const m = leModele();
-      this.width = m.largeur;
-      this.vitesse = m.vitesse;
+      this.width = m.largeur * (mustPasFun("F02") ? 0.45 : 1);       // F02 Pas fun : minuscule, on le perd de vue
+      this.vitesse = m.vitesse * (mustPasFun("F07") ? 0.4 : 1);      // F07 Pas fun : lent et lourd à piloter
       this.couleur = avec("F01") ? ART.vaisseaux[modele] : ART.vaisseau;
       this.image = dessinVaisseau(avec("F01") ? modele : "chasseur");
-      this.height = this.image ? m.largeur : VAISSEAU_HAUT;      // les dessins sont carrés
+      this.height = (this.image ? m.largeur : VAISSEAU_HAUT) * (mustPasFun("F02") ? 0.45 : 1);      // les dessins sont carrés
       this.position = { x: canvas.width / 2, y: canvas.height - 20 - this.height / 2 };
       this.velocity = { x: 0, y: 0 };
       this.opacity = 1;
@@ -418,7 +422,8 @@
     shoot(invaderProjectiles) {
       invaderProjectiles.push(new Projectile({
         position: { x: this.position.x, y: this.position.y + this.radius },
-        velocity: { x: 0, y: fun("F08") ? Math.min(montee().tirMax, 3 + niveau() * montee().tir) : 3 },
+        // F06 Pas fun : les tirs des aliens filent si vite qu'on ne peut pas les éviter.
+        velocity: { x: 0, y: (fun("F08") ? Math.min(montee().tirMax, 3 + niveau() * montee().tir) : 3) * (mustPasFun("F06") ? 2.6 : 1) },
         alien: true
       }));
     }
@@ -440,7 +445,8 @@
   class Grid {
     constructor(numero) {
       this.position = { x: 0, y: 0 };
-      this.velocity = { x: fun("F08") ? Math.min(MONTEE.grilleMax, ALIEN_VITESSE + niveau() * MONTEE.grille) : ALIEN_VITESSE, y: 0 };
+      // F09 Pas fun : la grille bouge à peine (et tire rarement, voir la cadence).
+      this.velocity = { x: (fun("F08") ? Math.min(MONTEE.grilleMax, ALIEN_VITESSE + niveau() * MONTEE.grille) : ALIEN_VITESSE) * (mustPasFun("F09") ? 0.3 : 1), y: 0 };
       this.pas = { x: 0, y: 0 };            // le déplacement de cette image (les aliens le suivent)
       this.invaders = [];
       const taille = this.taille = lesAliens();
@@ -651,11 +657,19 @@
     }
     if (commandesMortes) { planter("F07"); return; }
     if (plante("F13")) { planter("F13"); return; }
+    const partie = game;
+    partie.over = true;
+    // F13 Pas fun : le game over tombe d'un coup, sans explosion ni son : on ne voit pas ce qui nous a eus.
+    if (mustPasFun("F13")) {
+      game.active = false;
+      bilan();
+      document.getElementById("build-perdu").hidden = false;
+      document.getElementById("build-rejouer").focus();
+      return;
+    }
     bruiter("fin");
     exploser(player, player.couleur);
     player.opacity = 0;
-    const partie = game;
-    partie.over = true;
     setTimeout(() => {
       if (game !== partie || plantee) return;         // « Rejouer » a déjà relancé une partie, ou le jeu a planté
       game.active = false;
@@ -1000,7 +1014,7 @@
     // Les aliens tirent : un au hasard, toutes les 100 images (F08 : plus souvent à chaque niveau ;
     // Pas fun : on gagne trop facilement, ils tirent moins et la difficulté ne monte pas).
     // F08 sans la descente : plus souvent encore, et deux aliens à la fois à partir du niveau « salve ».
-    const cadence = !avec("F08") ? 100 : fun("F08") ? Math.max(montee().cadenceMin, 100 - niveau() * montee().cadence) : 160;
+    const cadence = (!avec("F08") ? 100 : fun("F08") ? Math.max(montee().cadenceMin, 100 - niveau() * montee().cadence) : 160) * (mustPasFun("F09") ? 3 : 1);
     const salve = fun("F08") && sansDescente() && niveau() >= MONTEE_TIRS.salve ? 2 : 1;
     // F09 en bug bloquant : aucune grille.
     if (plante("F09")) grids = [];

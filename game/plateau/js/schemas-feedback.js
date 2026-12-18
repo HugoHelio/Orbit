@@ -72,7 +72,7 @@
   // --- Les schémas (FB01 à FB43 ; chaque carte Feedback doit avoir le sien, les tests le vérifient) -------------------------------------------------------------
   const SCHEMAS = {
     // La boîte de collision du vaisseau est trop large : le tir passe à côté, mais touche la boîte.
-    FB01: (o) => { o.vaisseau(100, 70, 1.6); o.boite(64, 34, 72, 64); o.tirAlien(132, 40); o.fleche(150, 18, 136, 36, "sch-alien-trait"); o.alerte(150, 72); },
+    FB01: (o) => { o.vaisseau(100, 70, 1.6); o.boite(76, 42, 48, 50); o.tirAlien(118, 48); o.fleche(140, 22, 122, 44, "sch-alien-trait"); o.alerte(150, 72); },
     // Le tir touche l'alien, mais il ne disparaît pas : la boîte est plus petite que l'alien.
     FB02: (o) => { o.alien(100, 52, 32); o.boite(80, 32, 40, 40); o.tir(128, 76); o.fleche(146, 100, 131, 80); o.alerte(56, 22); },
     // Appuyer sans arrêt sur espace : un mur de tirs.
@@ -84,7 +84,7 @@
     // Mon missile pourrait détruire celui de l'alien.
     FB06: (o) => { o.alien(100, 18, 10); o.vaisseau(100, 96); o.fleche(100, 82, 100, 62); o.fleche(100, 30, 100, 48, "sch-alien-trait"); o.explosion(100, 56, 13, "sch-souhait"); },
     // Pas de score : deux parties séparées, sur deux écrans, et impossible de savoir qui est le meilleur (GDD 0.42).
-    FB07: (o) => { [0, 104].forEach((x) => { o.grille(x + 20, 18, 5, 2, 14, 4.5); o.vaisseau(x + 48, 92, 0.9); o.texte(x + 48, 64, "SCORE ?", 14, "sch-question"); }); el("rect", { x: 96, y: 0, width: 8, height: HAUTEUR, class: "sch-separation" }, o.g); },
+    FB07: (o) => { [0, 104].forEach((x) => { o.grille(x + 20, 18, 5, 2, 14, 4.5); o.vaisseau(x + 48, 92, 0.9, x ? "sch-joueur2" : ""); o.texte(x + 48, 64, "SCORE ?", 14, "sch-question"); }); el("rect", { x: 96, y: 0, width: 8, height: HAUTEUR, class: "sch-separation" }, o.g); },
     // FB08 (GDD 0.65) : un tir, et le gros vaisseau explose comme le petit. À quoi sert-il ?
     FB08: (o) => { o.tirAlien(44, 16); o.fleche(44, 22, 44, 36, "sch-alien-trait"); o.vaisseau(44, 74); o.explosion(44, 52, 10); o.texte(76, 72, "=", 18); o.tirAlien(116, 16); o.fleche(116, 22, 116, 36, "sch-alien-trait"); o.vaisseauLarge(116, 80); o.explosion(116, 52, 10); o.texte(172, 74, "?", 28, "sch-question"); },
     // Le jeu est stable, rien n'a planté.
@@ -122,9 +122,9 @@
     // Un vaisseau minuscule sur un petit écran : on le perd de vue (×3).
     FB28: (o) => { o.etoiles(16); o.grille(64, 22, 5, 2, 18, 6); o.vaisseau(70, 94, 0.35); el("circle", { cx: 70, cy: 93, r: 10, class: "sch-boite" }, o.g); o.texte(70, 72, "?", 16, "sch-question"); o.texte(164, 96, "×3", 16); },
     // Le vaisseau traverse l'écran en 4 secondes : trop lent.
-    FB29: (o) => { o.grille(64, 20, 5, 2, 18, 6); o.vaisseau(30, 92); o.fleche(48, 92, 160, 92); o.texte(104, 82, "4 s", 14); o.texte(178, 98, "…", 20); },
+    FB29: (o) => { o.grille(64, 20, 5, 2, 18, 6); o.vaisseau(30, 92); o.fleche(48, 92, 160, 92); o.texte(104, 82, "3 s", 14); o.texte(178, 98, "…", 20); },
     // 5 minutes de jeu, 2 tirs d'aliens : la grille ne fait rien.
-    FB30: (o) => { o.grille(64, 22, 5, 2, 18, 6); o.tirAlien(82, 64); o.tirAlien(136, 70); o.vaisseau(100, 94); o.texte(26, 24, "5 min", 12, "", "start"); o.texte(174, 24, "×2", 12); },
+    FB30: (o) => { o.grille(64, 22, 5, 2, 18, 6); o.tirAlien(82, 64); o.tirAlien(136, 70); o.vaisseau(100, 94); o.texte(26, 24, "2 min", 12, "", "start"); o.texte(174, 24, "×2", 12); },
     // Game over au bout de 40 secondes, sans comprendre pourquoi (relancé 3 fois).
     FB31: (o) => { o.etoiles(12); o.texte(100, 52, "GAME OVER", 20); o.texte(100, 80, "?", 26, "sch-question"); o.texte(28, 98, "0:40", 12, "", "start"); o.texte(172, 98, "×3", 12); },
     // GDD 0.56 : les gamers demandent les idées de l'équipe.

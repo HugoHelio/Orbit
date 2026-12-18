@@ -1004,7 +1004,8 @@
     // (le moteur des builds dit lui-même celles qu'il ne sait pas encore jouer). Une fonctionnalité éteinte
     // à la Release (interrupteur Off) n'est pas publiée : elle n'est pas dans la build.
     const extra = enLigne.filter((f) => !R.musts.includes(f));
-    const pasfun = extra.filter((f) => etat.fonct[f].live && etat.fonct[f].live.pasfun);
+    // GDD 0.97 (retour 113) : les Must aussi jouent leur Pas fun dans la build.
+    const pasfun = enLigne.filter((f) => etat.fonct[f].live && etat.fonct[f].live.pasfun);
     // Dans la build, seules les nouvelles ont un interrupteur On / Off ; les autres sont « Déjà en ligne » (retour 65).
     const nouvelles = publieesCeCycle();
     return {

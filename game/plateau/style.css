@@ -48,6 +48,7 @@
   --ecran-tir-alien: #FF8A3D;
   --ecran-boite: #0AE2EA;
   --ecran-texte: #E6EDF3;
+  --ecran-joueur2: #3D8DFC;      /* FB07 : le vaisseau d'un deuxième joueur */
 }
 
 [data-theme="sombre"] {
@@ -91,6 +92,7 @@
   --ecran-tir-alien: #FF8A3D;
   --ecran-boite: #0AE2EA;
   --ecran-texte: #E6EDF3;
+  --ecran-joueur2: #3D8DFC;      /* FB07 : le vaisseau d'un deuxième joueur */
 }
 
 /* --- La page -------------------------------------------------------------- */
@@ -616,6 +618,7 @@ html, body {
 .sch-ecran { fill: var(--ecran-fond); }
 .sch-separation { fill: var(--surface); }   /* entre deux écrans : la couleur de la carte */
 .sch-vaisseau { fill: var(--ecran-vaisseau); }
+.sch-vaisseau.sch-joueur2 { fill: var(--ecran-joueur2); }
 .sch-alien { fill: var(--ecran-alien); }
 .sch-alien.sch-boss { stroke: var(--ecran-texte); stroke-width: 2; }
 .sch-tir { fill: var(--ecran-tir); }
