@@ -486,14 +486,27 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
     egal(e.tokens, 1, "ARTY dessine les deux visuels : 4 tokens");
     egal(Moteur.raison(e, "choisirVisuel", { ticket: t.id, choix: 3 }), "raison.choixInconnu", "seulement trois palettes");
     // Garder le premier jet est gratuit ; le retoucher prend 2 heures du designer, sans token (GDD 0.93).
+    // GDD 0.95 : l'une des trois propositions est ratée ; l'ordre change, la ratée gardée sans retouche est un défaut en ligne.
+    egal(t.serie.ordre.slice().sort(), [0, 1, 2], "les trois propositions, dans un ordre tiré pour la partie");
+    {
+      const z = JSON.parse(JSON.stringify(e)), zr = JSON.parse(JSON.stringify(e));
+      faire(z, "choisirVisuel", { ticket: t.id, choix: A.rate, retouche: false });
+      faire(zr, "choisirVisuel", { ticket: t.id, choix: A.rate, retouche: true });
+      egal([z.tickets[t.id].rate, zr.tickets[t.id].rate], [true, false], "la ratée, gardée : l'erreur passe ; retouchée : corrigée");
+      faire(z, "passer"); faire(z, "passer");
+      faire(z, "publier", { tickets: ["F02-v"] });
+      egal(z.fonct.F02.live.visuel.rate, true, "le dessin raté est en ligne");
+      egal(z.gamers - gamers, (A.etoiles - 1) * R.gamersParEtoile, "un dessin raté : une silhouette de moins");
+      vrai(Moteur.defautsEnLigne(z).some((d) => d.f === "F02" && d.type === "visuel"), "la streameuse le compte comme un défaut");
+    }
     const x = JSON.parse(JSON.stringify(e));
-    faire(x, "choisirVisuel", { ticket: t.id, choix: 2, retouche: false });
+    faire(x, "choisirVisuel", { ticket: t.id, choix: 0, retouche: false });
     egal([x.heures.designer, x.tokens, x.tickets[t.id].station], [heures, 1, "test"], "garder le premier jet ne coûte rien");
     x.heures.designer = 1;
     if (g % 2) egal(Moteur.raison(x, "choisirVisuel", { ticket: t2.id, choix: 0, retouche: true }), "raison.pasAssezDHeures.designer", "pas de retouche sans 2 heures");
     faire(e, "choisirVisuel", { ticket: t.id, choix: 1, retouche: true });
     egal([e.heures.designer, e.tokens, t.station], [heures - 2, 1, "test"], "retoucher : 2 heures du designer, sans token (GDD 0.93)");
-    for (const [y, visuel, etoiles] of [[x, { choix: 2, retouche: false }, A.etoiles], [e, { choix: 1, retouche: true }, A.retouche.etoiles]]) {
+    for (const [y, visuel, etoiles] of [[x, { choix: 0, retouche: false, rate: false }, A.etoiles], [e, { choix: 1, retouche: true, rate: false }, A.retouche.etoiles]]) {
       faire(y, "passer");
       egal(Moteur.raison(y, "testVersion"), "raison.pasDeCarteFun", "un visuel n'a pas de carte Fun");
       faire(y, "passer");

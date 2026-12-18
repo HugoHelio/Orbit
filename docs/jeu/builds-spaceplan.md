@@ -208,7 +208,9 @@ Sans F08, avec F03 et F04 : la 14e, et 1 partie sur 3 au-delà de la 15e (le jeu
 | Éclaireur | Triangle rouge | Avec F01 : `spaceship002`, cyan | `arty/vaisseau-p-eclaireur` |
 | Chasseur | Triangle rouge | Avec F01 : `spaceship000`, rouge | `arty/vaisseau-p-chasseur` |
 | Croiseur | Triangle rouge | Avec F01 : `spaceship001`, blanc | `arty/vaisseau-p-croiseur` |
-| Aliens (classique, Impériaux, Golgoths) | Rond vert | Avec F21 : `invaderdesign-SP0x-shape0y` | `arty/alien-p-type-couleur` (p : la palette a, b ou c) |
+| Aliens (classique, Impériaux, Golgoths) | Rond vert | Avec F21 : `invaderdesign-SP0x-shape0y` | `arty/alien-p-type-couleur` (p : le style a, b ou c) |
+
+**Les trois styles d'ARTY (GDD 0.95)** : a « Sobre » (métal mat), b « Néon » (flashy, en dégradé), c « Arcade » (couleurs franches). **Le premier jet c est raté** (une aile en trop, deux nez, une coque qui glisse ; un alien de travers, une aile perdue, une patte en trop) ; retouché, il retrouve la bonne forme. Le jeu montre les trois dans un ordre tiré pour chaque partie. Les dessins sont écrits par `game/plateau/outils/arty-propositions.py` (à partir des dessins d'avant, recolorés ; le premier jet de l'Éclaireur a un cockpit).
 
 Les dessins d'ARTY sont dans `arty/jet/` (son premier jet, plus terne et sans détails) et `arty/retouche/` (reflets, ombres, yeux et cockpits allumés). L'image d'un vaisseau retouché est plus haute que large : le bas est la flamme de ses réacteurs, dessinée sous la coque, et elle vacille ; la boîte de collision ne change pas.
 

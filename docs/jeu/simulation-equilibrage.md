@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v40 : une proposition ratée chez ARTY (18 décembre 2026, GDD 0.95)
+
+**La question** : l'une des trois propositions d'ARTY est ratée ; gardée sans retouche, elle coûte une silhouette et 0,25 de note au festival. Le simulateur la fait choisir une fois sur trois au hasard, moins si l'équipe regarde bien (`playtest`), et seulement quand le designer ne retouche pas.
+
+| Profil | Avant | Avec la proposition ratée | Dessins ratés publiés (par partie) |
+|---|---|---|---|
+| Les fonceurs | 1 415 · 1,89 · 0 % | 1 347 · 1,82 · 0 % | 0,18 |
+| Les élèves sérieux | 3 547 · 4,22 · 28 % | 3 523 · 4,20 · 24 % | 0,11 |
+| Les perfectionnistes | 2 952 · 4,15 · 28 % | 2 943 · 4,13 · 27 % | 0,04 |
+| Le chef de projet débordé | 1 285 · 1,77 · 0 % | 1 265 · 1,74 · 0 % | 0,12 |
+| Les artistes | 2 314 · 2,99 · 3 % | 2 298 · 2,98 · 3 % | 0,00 |
+| L'équipe experte | 4 035 · 4,56 · 44 % | 3 938 · 4,47 · 33 % | 0,21 |
+
+*(Score moyen · note moyenne · part des parties à 5.)* **Lecture** : effet faible (−1 à −2 % de score) ; la note 5 de l'équipe experte passe de 44 % à 33 %. Le classement ne change pas.
+
 ## Étude v39 : réparer de soi-même dès le cycle 4 (18 décembre 2026, GDD 0.94)
 
 **La question** : l'équipe peut réparer d'elle-même un défaut en ligne (un ticket correctif, 1 effort, une place du Backlog, sans bonus) dès le cycle 4, et non plus seulement au cycle 5. Le simulateur apprend la réparation (règle `reparer_des`) : une équipe soigneuse (`garder_bug`) répare plus souvent un défaut en ligne pas encore signalé.

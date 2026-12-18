@@ -183,6 +183,11 @@
     });
   }
 
+  // Retour 108 : au Planning, les tokens confiés à PIX et ARTY se voient comme engagés avant d'être dépensés.
+  function majTokens() {
+    TableauDeBord.afficherTokens(etat.tokens, R.tokens + (etat.arty ? R.arty.tokens : 0), Moteur.tokensEngages(etat));
+  }
+
   function dessiner(sansReserve) {
     // Le plateau d'abord : les heures réservées se calculent avec ses fiches (au rechargement d'une partie aussi).
     Plateau.init(document.getElementById("plateau"), S, t);
@@ -264,7 +269,7 @@
     TableauDeBord.afficherNote(etat.note, noteVisible());
     TableauDeBord.afficherScore(etat.score);
     TableauDeBord.afficherHeures(Plateau.jetons());
-    TableauDeBord.afficherTokens(etat.tokens, R.tokens + (etat.arty ? R.arty.tokens : 0));
+    majTokens();
     TableauDeBord.afficherMvp(Moteur.mvp(etat), etat.versions);
     majAppelZoneAction();
     const signalees = {};
@@ -381,7 +386,7 @@
         if (!Plateau.ticket(e.ticket)) continue;
         vols.push(Pioches.volerDos("fun", Plateau.elementPioche("fun"), Plateau.elementTicket(e.ticket)));
       } else if (e.type === "tokens") {
-        TableauDeBord.afficherTokens(etat.tokens, R.tokens + (etat.arty ? R.arty.tokens : 0));
+        majTokens();
       } else if (e.type === "temps") {
         await Promise.all(vols.splice(0));   // les cartes en vol arrivent avant le nouveau temps
         // Le titre du temps change tout de suite (PIX se met au travail dès l'entrée du Build).
@@ -921,15 +926,17 @@
     if (r.streameuse && r.tableau.mvp) {
       const st = r.streameuse;
       lignes.push(st.liste.length
-        ? { marque: "!", genre: "probleme", titre: t2("jeu.ex.direct.bug", { liste: st.liste.map((d) => d.f).join(", ") }), texte: t2("jeu.ex.direct.bug.texte", { n: formaterNote(-st.delta) }) }
+        ? { marque: "!", genre: "probleme", titre: t2("jeu.ex.direct.bug", { liste: st.liste.map((d) => d.type === "visuel" ? t2("jeu.ex.direct.visuel", { f: d.f }) : d.f).join(", ") }), texte: t2("jeu.ex.direct.bug.texte", { n: formaterNote(-st.delta) }) }
         : { marque: "✓", genre: "ok", titre: t("jeu.ex.direct.ok"), texte: t("jeu.ex.direct.ok.texte") });
     }
     const peaufinees = r.publies.filter((p) => p.peaufine).map((p) => Plateau.nomF(p.ticket));
     if (peaufinees.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.peaufinees", { liste: peaufinees.join(", ") }), texte: t("jeu.ex.peaufinees.texte") });
     if (r.finitions && r.tableau.mvp) lignes.push({ marque: "★", genre: "ok", titre: t2("jeu.ex.finitions.toutes", { liste: (r.finitions.liste || []).join(", ") }), texte: t2("jeu.ex.finitions.toutes.texte", { n: formaterNote(r.finitions.delta) }) });
     // Les visuels d'ARTY, premier jet ou retouchés par le designer (GDD 0.75).
-    const visuels = r.publies.filter((p) => p.visuel);
+    const visuels = r.publies.filter((p) => p.visuel && !p.rate), rates = r.publies.filter((p) => p.visuel && p.rate);
     if (visuels.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.visuels", { liste: visuels.map((p) => Plateau.nomF(p.ticket)).join(", ") }), texte: t("jeu.ex.visuels.texte") });
+    // GDD 0.95 : un premier jet raté d'ARTY, gardé sans retouche.
+    if (rates.length && r.tableau.mvp) lignes.push({ marque: "!", genre: "probleme", titre: t2("jeu.ex.visuels.rate", { liste: rates.map((p) => Plateau.nomF(p.ticket)).join(", ") }), texte: t("jeu.ex.visuels.rate.texte") });
     // Retour du 11 déc. : la note ne monte que quand on livre ce que les gamers ont demandé (une carte Feedback
     // livrée) ; de nouvelles fonctionnalités apportent des gamers, pas de note. La fiche le dit quand la note ne
     // bouge pas (sans problème publié : sinon, les problèmes listés au-dessus parlent déjà), ou quand elle monte.
@@ -1273,9 +1280,10 @@
     const plusTard = { texte: t("jeu.arty.plusTard"), valeur: null };
     let args;
     while (args === undefined) {
-      const choix = await ecran(t("jeu.arty.titre." + tk.visuel), t("jeu.arty.question"),
-        V.propositions.map((lettre, i) => ({
-          titre: t2("jeu.arty.proposition", { lettre: "ABC"[i] }), etape: "jet", lettre, bouton: t("jeu.arty.choisir"), valeur: i
+      const choix = await ecran(t("jeu.arty.titre." + tk.visuel), t2("jeu.arty.question", { nom }),
+        // GDD 0.95 : les propositions dans l'ordre tiré pour cette partie (la ratée change de place).
+        ((tk.serie && tk.serie.ordre) || V.propositions.map((_, i) => i)).map((choix, i) => ({
+          titre: t2("jeu.arty.proposition", { lettre: "ABC"[i] }), etape: "jet", lettre: V.propositions[choix], bouton: t("jeu.arty.choisir"), valeur: choix
         })), [plusTard]);
       if (choix === null) { args = null; break; }
       const lettre = V.propositions[choix], r = A.retouche;

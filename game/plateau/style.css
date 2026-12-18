@@ -735,6 +735,13 @@ html, body {
 }
 .token.depense { background: var(--line-soft); opacity: 0.6; }
 .bloc-tokens.bientot .token:not(.depense) { background: var(--sun); }
+/* Retour 108 : les tokens engagés au Planning (pas encore dépensés) brillent, en couleur de l'agent plus sombre. */
+.token.engage, .bloc-tokens.bientot .token.engage {
+  background: color-mix(in srgb, var(--agent) 45%, var(--text));
+  animation: token-engage 0.9s ease-in-out infinite alternate;
+}
+@keyframes token-engage { from { filter: drop-shadow(0 0 0 var(--agent)); } to { filter: drop-shadow(0 0 5px var(--agent)); transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .token.engage { animation: none; } }
 .bloc-tokens.vide { outline: 2px solid var(--danger); outline-offset: -2px; }
 .bloc-tokens.vide .bloc-aide { color: var(--danger); font-weight: 800; }
 

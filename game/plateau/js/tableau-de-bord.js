@@ -129,16 +129,22 @@
   }
 
   // total : le budget de la partie (GDD 0.73 : au cycle 5, Vera offre des tokens pour le polish et ARTY) ; la grille gagne alors des cases.
-  function afficherTokens(restants, total) {
+  // engages (retour 108) : les tokens confiés à PIX et ARTY au Planning, pas encore dépensés ; ils brillent.
+  function afficherTokens(restants, total, engages) {
     total = total || S.tokensIA;
+    engages = Math.min(engages || 0, restants);
     const grille = document.getElementById("tokens-grille");
     while (grille.children.length < total) h("span", "token", undefined, grille);
-    document.querySelectorAll("#tokens-grille .token").forEach((e, i) => e.classList.toggle("depense", i >= restants));
+    document.querySelectorAll("#tokens-grille .token").forEach((e, i) => {
+      e.classList.toggle("depense", i >= restants);
+      e.classList.toggle("engage", i < restants && i >= restants - engages);
+    });
     // Retour du 13 déc. : un budget épuisé doit se voir (sinon, SCAN grisé passe pour un bug).
     const bloc = grille.closest(".bloc-tokens");
     bloc.classList.toggle("vide", restants <= 0);
     bloc.classList.toggle("bientot", restants > 0 && restants <= 3);
     document.getElementById("valeur-tokens").textContent = restants <= 0 ? t("tableau.tokens.vide") :
+      engages ? t("tableau.tokens.engages").replace("{e}", engages).replace("{r}", restants - engages) :
       t("tableau.tokens.aide").replace("{n}", restants).replace("{total}", total);
   }
 

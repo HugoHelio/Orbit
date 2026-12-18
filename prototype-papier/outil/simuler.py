@@ -127,7 +127,8 @@ REGLES = dict(
     # toucher à celle du test de la version), tout (il y laisse aussi cette heure), jet (jamais) ou rien (pas d'ARTY).
     # None = la 0.72 : pas d'ARTY.
     # GDD 0.93 : la retouche ne coûte que 2 heures du designer (plus de token) et rapporte 3 étoiles au lieu de 4.
-    arty=dict(cycle=5, tokens=4, cout=2, prompt=1, etoiles=2, retouche=dict(heures=2, tokens=0), etoiles_retouche=3),
+    arty=dict(cycle=5, tokens=4, cout=2, prompt=1, etoiles=2, retouche=dict(heures=2, tokens=0), etoiles_retouche=3,
+              rate=True),   # GDD 0.95 : une proposition sur trois est ratée ; gardée sans retouche, un défaut en ligne
     sans=(),              # étude v28 : les fonctionnalités à retirer du jeu (F21 : la carte FB17 redevient hors liste)
     # Étude v23 : au festival, la streameuse joue à tout le jeu : chaque fonctionnalité en ligne avec un bug coûte 1 de
     # note, même publiée avant. False = la carte E4 d'origine : seulement les bugs publiés au cycle 5.
@@ -346,7 +347,11 @@ class Partie:
                 self.credits -= r["tokens"]; self.log["retouches"] += 1
                 self.f[fid]["bonus"] += A["etoiles_retouche"]
             else:
-                self.f[fid]["bonus"] += A["etoiles"]
+                # GDD 0.95 (étude v40) : l'équipe choisit la ratée une fois sur trois au hasard, moins si elle regarde bien
+                # (playtest : le soin du designer) ; gardée telle quelle, une silhouette de moins, et la streameuse la compte.
+                rate = A.get("rate") and self.r.random() < (1 - self.p["playtest"]) / 3
+                self.f[fid]["bonus"] += A["etoiles"] - (1 if rate else 0)
+                self.f[fid]["visuel_rate"] = bool(rate); self.log["visuels_rates"] += bool(rate)
             self.log["visuels"] += 1
 
     def done(self, f):
@@ -685,6 +690,8 @@ class Partie:
                 if any(b["c"] == "bugB" for b in f["blocks"]):
                     self.note -= st_["bloquant"]; self.log["defauts_festival"] += 1
                 elif any(b["c"] == "bugM" for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun"):
+                    self.note -= st_["defaut"]; self.log["defauts_festival"] += 1
+                if f.get("visuel_rate"):   # GDD 0.95 : un dessin raté d'ARTY
                     self.note -= st_["defaut"]; self.log["defauts_festival"] += 1
             self.note = max(R["note_min"], self.note)
         j = self.gamers()

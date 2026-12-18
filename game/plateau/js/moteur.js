@@ -332,7 +332,8 @@
   // ------------------------------------------------------------------ les étoiles, les gamers, le score
 
   // GDD 0.75 : un visuel d'ARTY retouché par le designer attire plus de gamers que son premier jet.
-  function etoilesVisuel(v) { return !v ? 0 : v.retouche ? R.arty.retouche.etoiles : R.arty.etoiles; }
+  // GDD 0.95 : un premier jet raté, gardé tel quel, attire moins (une silhouette de moins).
+  function etoilesVisuel(v) { return !v ? 0 : v.retouche ? R.arty.retouche.etoiles : R.arty.etoiles - (v.rate ? 1 : 0); }
 
   function etoilesLive(etat, f) {
     const l = etat.fonct[f].live;
@@ -599,6 +600,14 @@
     return etat.pixFaits + etat.filePix.reduce((n, id) => n + etat.tickets[id].total - etat.tickets[id].efforts.length, 0);
   }
   function pixLibre(etat) { return Math.max(0, regle(etat, "pixCapacite") - pixCharge(etat)); }
+  // Retour 108 : les tokens engagés au Planning, que PIX et ARTY dépenseront en entrant au Build (pas encore dépensés).
+  function tokensEngages(etat) {
+    if (etat.fini || etat.temps !== "planning") return 0;
+    const reste = etat.filePix.reduce((n, id) => n + etat.tickets[id].total - etat.tickets[id].efforts.length, 0);
+    const pix = Math.min(Math.max(0, regle(etat, "pixCapacite") - etat.pixFaits), reste) * regle(etat, "coutAgent");
+    const arty = R.arty ? artyEnAttente(etat).length * R.arty.tokensParVisuel : 0;
+    return Math.min(etat.tokens, pix + arty);
+  }
 
   ACTIONS.assigner = {
     temps: ["planning"],
@@ -851,7 +860,8 @@
       if (!t.prompt || etat.tokens < R.arty.tokensParVisuel) continue;
       etat.tokens -= R.arty.tokensParVisuel;
       t.station = "build";
-      t.serie = {};
+      // GDD 0.95 : l'ordre des trois propositions change à chaque partie (la ratée n'est pas toujours à la même place).
+      t.serie = { ordre: melanger(etat, [...Array(R.arty.propositions).keys()]) };
       effets.push({ type: "tokens", n: R.arty.tokensParVisuel, par: "arty" });
       effets.push({ type: "serie", ticket: t.id, visuel: t.visuel });
       noter(etat, "serie", { visuel: t.visuel });
@@ -879,11 +889,13 @@
       }
       t.choix = a.choix;
       t.retouche = !!a.retouche;
+      // GDD 0.95 : garder le premier jet raté (sans retouche) laisse passer l'erreur d'ARTY.
+      t.rate = a.choix === R.arty.rate && !t.retouche;
       // L'équipe a regardé le dessin : c'est la vérification, il n'y a pas d'autre carte à retourner.
       t.efforts.push({ qui: "arty", carte: null, connue: true, verifiee: true, corrigee: false });
       t.station = "test";
       effets.push({ type: "visuelChoisi", ticket: t.id, visuel: t.visuel, choix: a.choix, retouche: t.retouche });
-      noter(etat, "choisirVisuel", { visuel: t.visuel, choix: a.choix, retouche: t.retouche });
+      noter(etat, "choisirVisuel", { visuel: t.visuel, choix: a.choix, retouche: t.retouche, rate: t.rate });
     }
   };
 
@@ -1089,7 +1101,7 @@
       let livres = [];
       if (t.visuel) {
         // Les visuels définitifs habillent une fonctionnalité déjà en ligne : elle attire des gamers de plus.
-        fo.live.visuel = { choix: t.choix, retouche: !!t.retouche };
+        fo.live.visuel = { choix: t.choix, retouche: !!t.retouche, rate: !!t.rate };
       } else if (!t.correctif) {
         fo.zone = "live";
         // GDD 0.51 : les cartes des défauts publiés restent avec la fonctionnalité ; la carte Feedback qui les signale
@@ -1123,7 +1135,7 @@
       const i = etat.filePix.indexOf(id);
       if (i >= 0) etat.filePix.splice(i, 1);
       publies.push(id);
-      effets.push({ type: "publier", ticket: id, f: t.f, bloquant: bloquant, pasfun: pasfun, peaufine: !!t.peaufine, visuel: t.visuel || null, retouche: !!t.retouche });
+      effets.push({ type: "publier", ticket: id, f: t.f, bloquant: bloquant, pasfun: pasfun, peaufine: !!t.peaufine, visuel: t.visuel || null, retouche: !!t.retouche, rate: !!t.rate });
       noter(etat, "publier", { ticket: id, f: t.f, bugs: bugs.length, bloquant: bloquant, pasfun: pasfun,
                               delai: etat.cycle - t.entree, boucles: t.boucles, feedbacks: livres.length, surprises: surprises });
       // GDD 0.37 : un crash (bug bloquant), toute la communauté le voit : un ticket correctif part aussitôt.
@@ -1180,9 +1192,11 @@
 
   // Les défauts en ligne, un par fonctionnalité, le plus grave : « bloquant », sinon « mineur », sinon « pasfun ».
   function defautsEnLigne(etat) {
-    return Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live").map((f) => {
+    return Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live").flatMap((f) => {
       const l = etat.fonct[f].live;
-      return { f: f, type: l.bloquant ? "bloquant" : l.mineur ? "mineur" : l.pasfun ? "pasfun" : null };
+      const d = [{ f: f, type: l.bloquant ? "bloquant" : l.mineur ? "mineur" : l.pasfun ? "pasfun" : null }];
+      if (l.visuel && l.visuel.rate) d.push({ f: f, type: "visuel" });   // GDD 0.95 : un dessin raté d'ARTY
+      return d;
     }).filter((d) => d.type);
   }
 
@@ -1487,6 +1501,7 @@
     heuresTestVersion: heuresTestVersion,
     pixLibre: (etat) => pixLibre(etat),
     pixCharge: (etat) => pixCharge(etat),
+    tokensEngages: tokensEngages,
     // Le nombre de fonctionnalités du jeu : une idée pas prévue (GDD 0.86) ne compte que si l'équipe l'a fait entrer.
     nbFonctionnalites: (etat) => Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone !== "horsjeu").length,
     fini: fini

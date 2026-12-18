@@ -33,7 +33,9 @@ window.SCENARIO = {
     propositions: ["a", "b", "c"],
     vaisseaux: ["arty/{etape}/vaisseau-{p}-eclaireur.png", "arty/{etape}/vaisseau-{p}-chasseur.png", "arty/{etape}/vaisseau-{p}-croiseur.png"],
     aliens: ["arty/{etape}/alien-{p}-0-0.png", "arty/{etape}/alien-{p}-1-1.png", "arty/{etape}/alien-{p}-2-2.png"],      // le type, puis la couleur
-    couleursAliens: { a: ["#7CFF00", "#FF5A00", "#FF1FD1"], b: ["#2EF2E2", "#FFE53B", "#FF5D6C"], c: ["#C3A6FF", "#58C7FF", "#FFB07A"] }
+    // GDD 0.95 : a « Sobre » (métal mat), b « Néon » (flashy, en dégradé), c « Arcade » (son premier jet est raté, voir
+    // regles.arty.rate). Les dessins sont écrits par outils/arty-propositions.py.
+    couleursAliens: { a: ["#97B271", "#B28771", "#7C71B2"], b: ["#B5F407", "#F51733", "#2695FB"], c: ["#EF0E0E", "#3D8DFC", "#EFCA0E"] }
   },
 
   // Le glossaire : des groupes de termes ; chaque terme a « glo.<id>.mot » et « glo.<id>.def » dans les textes.
@@ -153,7 +155,11 @@ window.SCENARIO = {
     // le retouche (heures et tokens en plus). etoiles : les gamers gagnés (1 étoile = gamersParEtoile).
     arty: { desLeCycle: 5, tokens: 4, tokensParVisuel: 2, propositions: 3, etoiles: 2,
             retouche: { heures: 2, tokens: 0, etoiles: 3 },   // GDD 0.93 : la retouche ne coûte que les heures du designer
-            visuels: { vaisseaux: "F02", aliens: "F09" } },
+            visuels: { vaisseaux: "F02", aliens: "F09" },
+            // GDD 0.95 (retour 109) : l'une des trois propositions est ratée (l'IA a « halluciné »), à une place qui change
+            // à chaque partie. Choisir un style, c'est vérifier. Gardée sans retouche, elle est un défaut en ligne : une
+            // silhouette de moins, et la streameuse la compte. Retouchée par le designer, elle retrouve sa bonne forme.
+            rate: 2 },
     palierFeedback: 100,       // une carte Feedback à chaque nouveau palier de 100 gamers
     // GDD 0.40 : un vrai Test dès le cycle 1, allégé : cartes Qualité sous les efforts de PIX et cartes Fun dès le
     // cycle 1 ; le paquet Contrôle Qualité développeurs, à partir du cycle 2.
@@ -827,10 +833,10 @@ window.SCENARIO = {
       "jeu.suivant.sansArty": "Plus tard",
       "jeu.arty.titre.vaisseaux": "Le premier jet d'ARTY : les vaisseaux",
       "jeu.arty.titre.aliens": "Le premier jet d'ARTY : les aliens",
-      "jeu.arty.question": "Quelles couleurs vous plaisent ? C'est gratuit, selon vos goûts.",
-      "jeu.arty.proposition": "Couleurs {lettre}",
+      "jeu.arty.question": "{nom} choisit un style. Regardez bien chaque dessin : ARTY se trompe parfois.",
+      "jeu.arty.proposition": "Style {lettre}",
       "jeu.arty.choisir": "Choisir",
-      "jeu.arty.retour": "← Autres couleurs",
+      "jeu.arty.retour": "← Autres styles",
       "jeu.arty.retoucher": "Retoucher",
       "jeu.arty.retouche.cout": "{h} h de {nom}",
       "jeu.arty.retouche.cout.prises": "{h} h de {nom}, prévues pour {f}",
@@ -838,12 +844,17 @@ window.SCENARIO = {
       "jeu.arty.garder": "Garder",
       "jeu.arty.jet.cout": "Rien de plus à payer",
       "jeu.arty.jet": "Le premier jet",
-      "jeu.arty.suite.question": "ARTY fait vite un dessin correct. {nom} peut le rendre plus vivant.",
+      "jeu.arty.suite.question": "ARTY fait vite un premier jet. {nom} peut le retoucher : plus vivant, et sans erreur.",
       "jeu.arty.suite.aliens": "Les aliens : on garde, ou on retouche ?",
       "jeu.arty.suite.vaisseaux": "Les vaisseaux : on garde, ou on retouche ?",
       "jeu.arty.plusTard": "Plus tard",
       "jeu.ex.visuels": "Nouveau look : {liste}",
       "jeu.ex.visuels.texte": "Plus d'intérêt pour les gamers.",
+      "jeu.ex.visuels.rate": "Un dessin raté est en ligne : {liste}",
+      "jeu.ex.visuels.rate.texte": "ARTY s'était trompé, et personne ne l'a vu : moins d'intérêt pour les gamers.",
+      "jeu.ex.direct.visuel": "{f}, dessin raté",
+      "jeu.festival.dit.rate.vaisseaux": "Euh… il a une drôle de forme, ce vaisseau, non ?",
+      "jeu.festival.dit.rate.aliens": "Ces aliens sont un peu… de travers, non ?",
       "jeu.k6.arty.planning": "Planning : confiez les visuels à ARTY. Il lui faut un prompt, comme PIX.",
       "jeu.k6.arty.build": "Build : gardez le premier jet d'ARTY, ou laissez Sam le retoucher.",
       "raison.artyPlusTard": "ARTY arrive au dernier cycle, pour la Beta.",
@@ -1547,6 +1558,7 @@ window.SCENARIO = {
       "tableau.heures.aide": "{n} / {total} restantes ce cycle · coder = 2 h",
       "tableau.tokens": "Tokens IA",
       "tableau.tokens.aide": "{n} / {total} pour toute la partie",
+      "tableau.tokens.engages": "{e} engagés ce cycle, il en restera {r}",
       "tableau.tokens.vide": "Plus de tokens : les agents s'arrêtent.",
       "ticket.effort": "Effort {n}/{total}",
       "legende.titre": "1 case d'effort = 1 unité de travail",
@@ -2441,10 +2453,10 @@ window.SCENARIO = {
       "jeu.suivant.sansArty": "Later",
       "jeu.arty.titre.vaisseaux": "ARTY's first draft: the ships",
       "jeu.arty.titre.aliens": "ARTY's first draft: the aliens",
-      "jeu.arty.question": "Which colours do you like? It's free, just follow your taste.",
-      "jeu.arty.proposition": "Colours {lettre}",
+      "jeu.arty.question": "{nom} picks a style. Look closely at each drawing: ARTY sometimes gets it wrong.",
+      "jeu.arty.proposition": "Style {lettre}",
       "jeu.arty.choisir": "Choose",
-      "jeu.arty.retour": "← Other colours",
+      "jeu.arty.retour": "← Other styles",
       "jeu.arty.retoucher": "Rework",
       "jeu.arty.retouche.cout": "{h} h of {nom}",
       "jeu.arty.retouche.cout.prises": "{h} h of {nom}, set aside for {f}",
@@ -2452,12 +2464,17 @@ window.SCENARIO = {
       "jeu.arty.garder": "Keep",
       "jeu.arty.jet.cout": "Nothing more to pay",
       "jeu.arty.jet": "The first draft",
-      "jeu.arty.suite.question": "ARTY quickly makes a decent drawing. {nom} can bring it to life.",
+      "jeu.arty.suite.question": "ARTY quickly makes a first draft. {nom} can rework it: more alive, and with no mistakes.",
       "jeu.arty.suite.aliens": "The aliens: keep or rework?",
       "jeu.arty.suite.vaisseaux": "The ships: keep or rework?",
       "jeu.arty.plusTard": "Later",
       "jeu.ex.visuels": "New look: {liste}",
       "jeu.ex.visuels.texte": "More interest for gamers.",
+      "jeu.ex.visuels.rate": "A botched drawing is live: {liste}",
+      "jeu.ex.visuels.rate.texte": "ARTY got it wrong, and nobody noticed: less interest from gamers.",
+      "jeu.ex.direct.visuel": "{f}, botched drawing",
+      "jeu.festival.dit.rate.vaisseaux": "Er… this ship has a funny shape, hasn't it?",
+      "jeu.festival.dit.rate.aliens": "These aliens look a bit… lopsided, don't they?",
       "jeu.k6.arty.planning": "Planning: give the visuals to ARTY. It needs a prompt, like PIX.",
       "jeu.k6.arty.build": "Build: keep ARTY's first draft, or let Sam rework it.",
       "raison.artyPlusTard": "ARTY arrives in the last cycle, for the Beta.",
@@ -3160,6 +3177,7 @@ window.SCENARIO = {
       "tableau.heures.aide": "{n} / {total} left this cycle · coding = 2 h",
       "tableau.tokens": "AI tokens",
       "tableau.tokens.aide": "{n} / {total} for the whole game",
+      "tableau.tokens.engages": "{e} committed this cycle, {r} will be left",
       "tableau.tokens.vide": "No tokens left: the agents stop.",
       "ticket.effort": "Effort {n}/{total}",
       "legende.titre": "1 effort box = 1 unit of work",

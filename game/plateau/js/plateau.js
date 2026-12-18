@@ -1027,7 +1027,7 @@
     const x0 = T + 9;
     el("text", { x: x0, y: -11, class: "ticket-nom", texte: abreger(nomF(v.f), 17) }, g);
     // Un visuel retouché par le designer vaut plus que le premier jet (GDD 0.75).
-    const etoiles = v.retouche ? S.regles.arty.retouche.etoiles : def.etoiles;
+    const etoiles = v.retouche ? S.regles.arty.retouche.etoiles : def.etoiles - (v.rate ? 1 : 0);
     if (etoiles) valeurGamers(g, x0 + 6, 5, etoiles, 1.05, "ticket-valeur");
     const faits = (v.efforts || []).filter(Boolean).length;
     el("text", {

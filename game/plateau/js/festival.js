@@ -103,6 +103,9 @@
       [finies.length > 1, "finitions"], [finies.length === 1, "finition." + finies[0]],
       [d.spacetron, "spacetron"], [d.vagues, "vagues"], [d.explosions, "explosions"], [d.etoiles, "etoiles"], [true, "simple"]
     ].filter(([oui]) => oui).slice(0, 2).map(([, cle]) => cle);
+    // GDD 0.95 : un dessin raté d'ARTY se voit au premier coup d'œil ; la streameuse en parle avant le reste.
+    const rates = Object.entries(S.regles.arty.visuels).filter(([, f]) => live.includes(f) && (etat.fonct[f].live.visuel || {}).rate).map(([quoi]) => "rate." + quoi);
+    if (rates.length) forts.splice(0, forts.length, ...forts.filter((c) => c !== "visuels").slice(0, 1), rates[0]);
     const defaut = un("bloquant") ? "crash" : un("mineur") ? "mineur" : un("pasfun") ? "pasfun" : "zero";
     // Les mêmes paliers de note que le jury.
     const paliers = S.regles.festival.resultats.filter((r) => r.note).map((r) => r.note);
