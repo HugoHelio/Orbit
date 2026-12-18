@@ -127,8 +127,10 @@ REGLES = dict(
     # toucher à celle du test de la version), tout (il y laisse aussi cette heure), jet (jamais) ou rien (pas d'ARTY).
     # None = la 0.72 : pas d'ARTY.
     # GDD 0.93 : la retouche ne coûte que 2 heures du designer (plus de token) et rapporte 3 étoiles au lieu de 4.
-    arty=dict(cycle=5, tokens=4, cout=2, prompt=1, etoiles=2, retouche=dict(heures=2, tokens=0), etoiles_retouche=3,
-              rate=True),   # GDD 0.95 : une proposition sur trois est ratée ; gardée sans retouche, un défaut en ligne
+    # GDD 0.96 (étude v41) : la direction artistique, un seul ticket hors du Backlog pour tout le jeu (vaisseaux, aliens,
+    # décor), payé par les tokens de Vera ; retouche en une passe de 2 heures. direction=False : les deux visuels de la 0.95.
+    arty=dict(cycle=5, tokens=6, cout=6, prompt=1, etoiles=4, retouche=dict(heures=2, tokens=0), etoiles_retouche=6,
+              rate=True, direction=True),   # GDD 0.95 : une proposition sur trois est ratée ; gardée sans retouche, un défaut en ligne
     sans=(),              # étude v28 : les fonctionnalités à retirer du jeu (F21 : la carte FB17 redevient hors liste)
     # Étude v23 : au festival, la streameuse joue à tout le jeu : chaque fonctionnalité en ligne avec un bug coûte 1 de
     # note, même publiée avant. False = la carte E4 d'origine : seulement les bugs publiés au cycle 5.
@@ -336,11 +338,12 @@ class Partie:
         A, choix = self.R["arty"], self.p.get("arty", "retouche")
         if choix == "rien":
             return
-        for fid in ("F02", "F09"):
+        for fid in (("F02",) if A.get("direction") else ("F02", "F09")):
             qui = "CP" if pa["CP"] >= A["prompt"] else "D"
             if self.credits < A["cout"] or not self.agit(pa, qui, A["prompt"]):
                 continue
-            self.credits -= A["cout"]; self.log["visuels_demandes"] += 1
+            self.credits -= A["cout"]
+            self.log["visuels_demandes"] += 0 if A.get("direction") else 1   # GDD 0.96 : hors du Backlog
             r, garde = A["retouche"], 0 if choix == "tout" else res["D"]
             if (choix != "jet" and self.credits >= r["tokens"] and pa["D"] - garde >= r["heures"]
                     and self.agit(pa, "D", r["heures"])):

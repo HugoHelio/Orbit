@@ -1308,7 +1308,8 @@
     serrerCouloir, placerTicket, rangerTicket, rangTicket, reserverTicket, animerCase, elementHeurePosee, cibleTuile, bulleVera,
     silhouetteHTML: () => SILHOUETTE_HTML,
     // n silhouettes (1 à 4), sans chiffre (GDD 0.92).
-    valeurHTML: (n) => `<span class="valeur-html">${SILHOUETTE_HTML.repeat(Math.max(0, Math.min(n, 4)))}</span>`,
+    // max : 4 silhouettes au plus (GDD 0.92) ; l'écran d'ARTY va jusqu'à 6 (la direction artistique retouchée, GDD 0.96).
+    valeurHTML: (n, max) => `<span class="valeur-html">${SILHOUETTE_HTML.repeat(Math.max(0, Math.min(n, max || 4)))}</span>`,
     def, nomF, estCorrectif, idBase, prendreJeton, libererJetons, jetonsLibres, jetons: etatJetons,
     activerAiguillage, montrerVerifications, flecheRetour,
     stationActive: () => vu.station,

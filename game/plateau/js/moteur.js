@@ -243,17 +243,19 @@
     return t;
   }
 
-  // GDD 0.73 : un ticket « Visuels » (« F02-v » : les vaisseaux ; « F09-v » : les aliens). ARTY le dessine.
+  // GDD 0.73 : un ticket « Visuels ». GDD 0.96 : un seul, la direction artistique (« F02-v »), pour tout le jeu. Il ne
+  // passe pas par le Backlog (il n'y prend pas de place) : il va droit chez ARTY, et attend son prompt.
   function creerVisuel(etat, quoi) {
     const f = R.arty.visuels[quoi];
     const t = {
-      id: f + "-v", f: f, visuel: quoi, correctif: false, origine: "equipe", station: "backlog", par: null, prompt: null,
+      id: f + "-v", f: f, visuel: quoi, correctif: false, origine: "equipe", station: "prompt", par: "arty", prompt: null,
       total: 1, efforts: [], fun: null, feedbacks: [], serie: null, entree: etat.cycle, boucles: 0
     };
     etat.tickets[t.id] = t;
-    etat.backlog.push(t.id);
     return t;
   }
+  // GDD 0.96 : la commande à ARTY s'annule tant que son prompt n'est pas écrit.
+  function annulable(t) { return !!t && !!t.visuel && t.par === "arty" && t.station === "prompt" && !t.prompt; }
 
   // La fonctionnalité publiée la plus récente dont un défaut (bug mineur ou Pas fun) n'est pas encore signalé.
   function defautNonSignale(etat) {
@@ -484,6 +486,7 @@
     temps: ["brief"],
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
+      if (annulable(t)) return null;            // GDD 0.96 : la commande à ARTY s'annule
       if (!t || t.station !== "backlog") return "raison.pasAuBacklog";
       // Une finition, ou un correctif décidé par l'équipe, se retire, sauf si une carte Feedback l'a rejoint entre-temps.
       if (t.correctif && !((t.peaufine || t.repare) && !t.feedbacks.length)) return "raison.correctifReste";
@@ -491,7 +494,7 @@
     },
     faire(etat, a, effets) {
       const t = etat.tickets[a.ticket];
-      etat.backlog.splice(etat.backlog.indexOf(t.id), 1);
+      if (etat.backlog.includes(t.id)) etat.backlog.splice(etat.backlog.indexOf(t.id), 1);
       delete etat.tickets[t.id];
       if (t.visuel) {
         effets.push({ type: "visuelRetire", f: t.f });
@@ -559,7 +562,7 @@
     }
   };
 
-  // GDD 0.73, ARTY : au cycle 5, mettre au Backlog les visuels définitifs des vaisseaux ou des aliens. Une fois par visuel.
+  // GDD 0.73, ARTY : au cycle 5, commander les visuels définitifs. GDD 0.96 : la direction artistique, hors Backlog, une fois.
   ACTIONS.visuel = {
     temps: ["brief"],
     verif(etat, a) {
@@ -568,7 +571,7 @@
       if (etat.cycle < R.arty.desLeCycle) return "raison.artyPlusTard";
       if (!mvp(etat)) return "raison.peaufinerSansMvp";
       if (etat.fonct[f].live.visuel || etat.tickets[f + "-v"]) return "raison.visuelDejaPris";
-      if (etat.backlog.length >= R.backlogPlaces) return "raison.backlogPlein";
+      if (etat.tokens < R.arty.tokensParVisuel) return "raison.pasAssezDeTokens";
       return null;
     },
     faire(etat, a, effets) {
@@ -650,11 +653,18 @@
       const t = etat.tickets[a.ticket];
       if (!t || !t.par || t.station === "backlog") return "raison.pasAssigne";
       if (t.prompt || t.efforts.length) return "raison.dejaCommence";
+      if (annulable(t)) return null;            // GDD 0.96 : la commande à ARTY s'annule (hors Backlog)
       if (etat.backlog.length >= R.backlogPlaces) return "raison.backlogPlein";
       return null;
     },
     faire(etat, a, effets) {
       const t = etat.tickets[a.ticket];
+      if (t.visuel) {
+        delete etat.tickets[t.id];
+        effets.push({ type: "visuelRetire", f: t.f });
+        noter(etat, "visuelRetire", { visuel: t.visuel });
+        return;
+      }
       const i = etat.filePix.indexOf(t.id);
       if (i >= 0) etat.filePix.splice(i, 1);
       t.par = null;

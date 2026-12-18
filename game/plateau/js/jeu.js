@@ -1016,9 +1016,8 @@
         + "&regle=" + enLigne.flatMap((f) => etat.fonct[f].live.reglees || []).join(",")
         // Les finitions en ligne (GDD 0.74).
         + "&fin=" + R.peaufiner.finitions.filter((f) => etat.fonct[f].live.peaufinee).join(",")
-        // Les visuels d'ARTY en ligne, avec la palette choisie ; « :r » s'ils sont retouchés (GDD 0.75) : « vaisseaux:1:r ».
-        + "&art=" + Object.entries(R.arty.visuels).filter(([, f]) => (etat.fonct[f].live || {}).visuel)
-          .map(([quoi, f]) => quoi + ":" + etat.fonct[f].live.visuel.choix + (etat.fonct[f].live.visuel.retouche ? ":r" : "")).join(","),
+        // Les visuels d'ARTY en ligne, avec le style choisi ; « :r » s'ils sont retouchés (GDD 0.75) : « vaisseaux:1:r ».
+        + "&art=" + artEnLigne(),
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [], plantees: plantees(),
       textes: !Moteur.mvp(etat) ? "jeu.build.plante" : etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
       valeurs: { n: etat.cycle }, retour: "jeu.build.retour",
@@ -1102,8 +1101,8 @@
     // Retour 107 (GDD 0.94) : un problème en ligne se répare dès le cycle 4 ; K6 l'annonce la veille et le rappelle au Brief.
     if (etat.temps === "brief" && !auTri() && reparables().length) return "jeu.k6.brief.reparer";
     if (etat.temps === "brief" && triDuCycle() && !auTri()) return "jeu.k6.brief.choix";
-    // Les visuels d'ARTY (cycle 5) : K6 n'en parle que si l'équipe en a demandé un.
-    if (etat.temps === "planning" && etat.backlog.some((id) => etat.tickets[id].visuel)) return "jeu.k6.arty.planning";
+    // Les visuels d'ARTY (cycle 5) : K6 n'en parle que si l'équipe les a commandés.
+    if (etat.temps === "planning" && ticketsEnRoute().some((tk) => tk.visuel && tk.station === "prompt" && !tk.prompt)) return "jeu.k6.arty.planning";
     if (etat.temps === "build" && visuelsAChoisir().length) return "jeu.k6.arty.build";
     // Au Test du cycle 2, K6 ne parle des cartes Qualité des développeurs que s'ils ont codé.
     const codeHumain = ticketsEnRoute().some((tk) => tk.efforts.some((x) => x.carte && x.qui !== "pix"));
@@ -1217,20 +1216,30 @@
   // Le nombre de silhouettes d'un visuel (GDD 0.92 : jamais de chiffre de gamers à l'écran).
   function gainVisuel(v) { return Moteur.etoilesVisuel(v); }
   function visuelsPossibles() {
-    return Object.keys(R.arty.visuels).filter((quoi) => [null, "raison.backlogPlein"].includes(Moteur.raison(etat, "visuel", { quoi })));
+    return Object.keys(R.arty.visuels).filter((quoi) => [null, "raison.pasAssezDeTokens"].includes(Moteur.raison(etat, "visuel", { quoi })));
   }
+  // GDD 0.96 : la direction artistique se commande à ARTY, hors du Backlog ; tant que son prompt n'est pas écrit, on annule.
   function sectionVisuels() {
     const liste = visuelsPossibles();
-    if (!liste.length) return [];
+    const commandes = Object.values(etat.tickets).filter((tk) => tk.visuel && tk.par === "arty" && tk.station === "prompt" && !tk.prompt);
+    if (!liste.length && !commandes.length) return [];
     return [{
-      titre: t2("jeu.section.visuels", { n: liste.length }), compacte: true,
+      titre: t("jeu.section.visuels"), compacte: true,
       note: t2("jeu.note.visuels", { nom: NOM("designer") }),
       lignes: liste.map((quoi) => {
         const r = peut("visuel", { quoi }), action = () => agir("visuel", { quoi });
         return Object.assign(ligneCompacte(R.arty.visuels[quoi] + "-v"), { action, raison: r,
-          boutons: [{ texte: t("jeu.b.auBacklog"), titre: t("jeu.b.auBacklog.titre"), genre: "backlog", raison: r, action }] });
-      })
+          boutons: [{ texte: t("jeu.b.commanderArty"), titre: t("jeu.b.commanderArty.titre"), genre: "arty", raison: r, action }] });
+      }).concat(commandes.map((tk) => Object.assign(ligneCompacte(tk.id), {
+        boutons: [{ texte: t("jeu.b.annulerArty"), titre: t("jeu.b.annulerArty.titre"), genre: "garder",
+          raison: peut("versIdees", { ticket: tk.id }), action: () => agir("versIdees", { ticket: tk.id }) }]
+      })))
     }];
+  }
+  // GDD 0.96 : la direction artistique en ligne habille tout le jeu : vaisseaux, aliens et décor, dans un même style.
+  function artEnLigne() {
+    return Object.values(R.arty.visuels).map((f) => (etat.fonct[f].live || {}).visuel).filter(Boolean)
+      .flatMap((v) => ["vaisseaux", "aliens", "decor"].map((quoi) => quoi + ":" + v.choix + (v.retouche ? ":r" : ""))).join(",");
   }
   function visuelsAChoisir() { return Object.values(etat.tickets).filter((tk) => tk.serie && !Moteur.fini(tk)); }
   function detailVisuel(tk) { return t2(tk.retouche ? "jeu.detail.visuel.retouche" : "jeu.detail.visuel.jet", { nom: NOM("designer") }); }
@@ -1245,7 +1254,9 @@
     fond.style.cursor = "default";
     couche.insertBefore(fond, couche.firstChild);
     const dessins = (parent, etape, lettre) => {
-      const images = h("div", "arty-images", undefined, parent);
+      const images = h("div", "arty-images" + (tk.visuel === "direction" ? " decor" : ""), undefined, parent);
+      // GDD 0.96 : la direction artistique, les aliens et les vaisseaux sur le décor.
+      if (tk.visuel === "direction") images.style.backgroundImage = "url(" + V.dossier + V.decor.replace("{etape}", etape).replace("{p}", lettre) + ")";
       V[tk.visuel].forEach((chemin) => {
         const img = h("img", "", undefined, images);
         img.src = V.dossier + chemin.replace("{etape}", etape).replace("{p}", lettre);
@@ -1290,9 +1301,9 @@
       // Retour 105 : la retouche peut prendre des heures prévues pour un ticket que le designer doit coder.
       const prises = heuresPrises("designer", r.heures, null);
       const suite = await ecran(t("jeu.arty.suite." + tk.visuel), t2("jeu.arty.suite.question", { nom }), [
-        { titre: t("jeu.arty.jet"), etape: "jet", lettre, gain: Plateau.valeurHTML(gainVisuel({})),
+        { titre: t("jeu.arty.jet"), etape: "jet", lettre, gain: Plateau.valeurHTML(gainVisuel({}), 6),
           cout: t("jeu.arty.jet.cout"), bouton: t("jeu.arty.garder"), valeur: { choix, retouche: false } },
-        { titre: t2("jeu.arty.retouche", { nom }), etape: "retouche", lettre, gain: Plateau.valeurHTML(gainVisuel({ retouche: true })),
+        { titre: t2("jeu.arty.retouche", { nom }), etape: "retouche", lettre, gain: Plateau.valeurHTML(gainVisuel({ retouche: true }), 6),
           cout: t2(prises.h ? "jeu.arty.retouche.cout.prises" : "jeu.arty.retouche.cout", { nom, h: r.heures, n: r.tokens, f: prises.f }), bouton: t("jeu.arty.retoucher"),
           raison: peut("choisirVisuel", { ticket: tk.id, choix, retouche: true }), valeur: { choix, retouche: true } }
       ], [{ texte: t("jeu.arty.retour"), valeur: undefined }, plusTard]);

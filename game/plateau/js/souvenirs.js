@@ -24,15 +24,16 @@
   function dessins(etat) {
     const live = (f) => (etat.fonct[f] && etat.fonct[f].zone === "live" ? etat.fonct[f].live : null);
     const A = S.regles.arty.visuels, V = S.visuels;
-    const arty = (quoi, k) => {
-      const v = (live(A[quoi]) || {}).visuel;
-      return v && V[quoi][k].replace("{etape}", v.retouche ? "retouche" : "jet").replace("{p}", V.propositions[v.choix || 0]);
-    };
+    // GDD 0.96 : la direction artistique habille tout le jeu (vaisseaux, aliens, décor) dans un même style.
+    const v = Object.values(A).map((f) => (live(f) || {}).visuel).find(Boolean);
+    const style = (chemin) => v && chemin.replace("{etape}", v.retouche ? "retouche" : "jet").replace("{p}", V.propositions[v.choix || 0]);
+    const arty = (quoi, k) => v && style(V[quoi][k]);
     const vaisseau = (k) => arty("vaisseaux", k) || (live("F01") ? "spaceships/spaceship00" + [2, 0, 1][k] + ".png" : null);
     const alien = (k) => arty("aliens", k) || (live("F21") ? `invaders/invaderdesign-SP0${k}-shape0${k}.png` : null);
     return {
       vaisseaux: live("F01") ? [vaisseau(0), vaisseau(1), vaisseau(2)] : [vaisseau(1)],      // le Chasseur, si F01 manque
       aliens: live("F21") ? [alien(0), alien(1), alien(2)] : [alien(0)],
+      decor: v ? style(V.decor) : null,
       spacetron: !!live("F19"), etoiles: !!live("F18"), explosions: !!live("F17"), vagues: !!live("F12"), score: !!live("F14")
     };
   }
@@ -52,6 +53,17 @@
     const src = nom && (await chargerImages())[nom];
     if (!src) return null;
     return new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  }
+
+  // GDD 0.96 : le décor d'ARTY, en pixels nets, répété pour couvrir la zone.
+  function poserDecor(c, img, x, y, l, h) {
+    if (!img) return;
+    c.save();
+    c.beginPath(); c.rect(x, y, l, h); c.clip();
+    c.imageSmoothingEnabled = false;
+    const k = l / img.width, hi = img.height * k;
+    for (let yy = y; yy < y + h; yy += hi) c.drawImage(img, x, yy, l, hi);
+    c.restore();
   }
 
   function poserVaisseau(c, img, x, y, l) {
@@ -158,11 +170,13 @@
     const L = 1200, H = 1700, [e, c] = toile(L, H), d = dessins(etat);
     if (document.fonts) await document.fonts.ready;
     const vaisseaux = await Promise.all(d.vaisseaux.map(image)), aliens = await Promise.all(d.aliens.map(image));
+    const decor = await image(d.decor);
     const boss = d.spacetron ? await image("brand/SpaceTron-v3-pink.png") : null;
 
     const fond = c.createLinearGradient(0, 0, 0, H);
     fond.addColorStop(0, "#071318"); fond.addColorStop(0.55, NUIT_2); fond.addColorStop(1, "#071318");
     c.fillStyle = fond; c.fillRect(0, 0, L, H);
+    poserDecor(c, decor, 0, 0, L, H);
     ciel(c, 0, 0, L, H, 190, 77);
     // La planète à défendre, en bas.
     const sol = c.createRadialGradient(L / 2, 2250, 700, L / 2, 2250, 1010);
@@ -218,12 +232,14 @@
     const L = 2339, H = 1654, [e, c] = toile(L, H), d = dessins(etat);
     if (document.fonts) await document.fonts.ready;
     const vaisseau = await image(d.vaisseaux[d.vaisseaux.length > 1 ? 1 : 0]), aliens = await Promise.all(d.aliens.map(image));
+    const decor = await image(d.decor);
     c.fillStyle = CLAIR; c.fillRect(0, 0, L, H);
     // À gauche, une bande de nuit avec le jeu de l'équipe.
     const B = 560;
     const nuit = c.createLinearGradient(0, 0, 0, H);
     nuit.addColorStop(0, "#071318"); nuit.addColorStop(1, NUIT_2);
     c.fillStyle = nuit; c.fillRect(0, 0, B, H);
+    poserDecor(c, decor, 0, 0, B, H);
     ciel(c, 0, 0, B, H, 70, 31);
     await logoJeu(c, 50, 90, 460);
     for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) poserAlien(c, aliens[r % aliens.length], 130 + k * 150, 400 + r * 130, 104);

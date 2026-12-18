@@ -156,7 +156,7 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 | Id | Fonctionnalité | Fun | Pas fun (la phrase de sa carte) |
 |---|---|---|---|
 | F01 | 3 types de vaisseaux | Choix avant la partie. Plus un vaisseau est facile à toucher, plus il est solide : Éclaireur (petit, rapide, 1 bouclier), Chasseur (2 boucliers), Croiseur (gros, lent, 3 boucliers). Tous ont 1 canon (GDD 0.65). Sans F03, pas de boucliers : le Croiseur n'a aucun atout, et la carte FB08 les réclame | Les trois se pilotent exactement pareil |
-| F03 | Boucliers (vies) | Des écus bleus marqués d'un S, en haut à gauche (l'icône dont parle la carte FB14) : 2, ou ceux du vaisseau choisi avec F01 (1, 2 ou 3). Chacun arrête un tir ; sans bouclier, le tir suivant est le dernier. Touché, le vaisseau clignote et l'écu perdu reste en filigrane | 9 boucliers : on ne craint plus rien |
+| F03 | Boucliers (vies) | Des écus bleus, en haut à gauche (en Pas fun, marqués d'un S qu'on lit 5 : l'icône dont parle la carte FB14 ; corrigé, sans lettre) : 2, ou ceux du vaisseau choisi avec F01 (1, 2 ou 3). Chacun arrête un tir ; sans bouclier, le tir suivant est le dernier. Touché, le vaisseau clignote et l'écu perdu reste en filigrane | 5 boucliers marqués d'un S qu'on lit 5 : on ne craint plus rien |
 | F04 | Alien bonus : puissance de feu | Un alien doré au milieu de chaque grille ; touché, il donne 2 canons pendant 8 secondes à n'importe quel vaisseau, avec une jauge qui se vide | Le bonus dure une seconde |
 | F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | L'alien disparaît, rien d'autre |
 | F08 | Réglage de la difficulté | Dès la première grille, des aliens 15 % plus petits et un rang de plus (20 au lieu de 15, GDD 0.68) ; puis ils vont plus vite et tirent plus souvent, vague après vague et avec le temps ; sans la grille qui descend (F10 et F05), leurs tirs montent plus vite, et deux aliens tirent à la fois dès le niveau 3 (GDD 0.90) | La grille du MVP, ils tirent moins, et ça ne monte jamais |
@@ -211,6 +211,10 @@ Sans F08, avec F03 et F04 : la 14e, et 1 partie sur 3 au-delà de la 15e (le jeu
 | Aliens (classique, Impériaux, Golgoths) | Rond vert | Avec F21 : `invaderdesign-SP0x-shape0y` | `arty/alien-p-type-couleur` (p : le style a, b ou c) |
 
 **Les trois styles d'ARTY (GDD 0.95)** : a « Sobre » (métal mat), b « Néon » (flashy, en dégradé), c « Arcade » (couleurs franches). **Le premier jet c est raté** (une aile en trop, deux nez, une coque qui glisse ; un alien de travers, une aile perdue, une patte en trop) ; retouché, il retrouve la bonne forme. Le jeu montre les trois dans un ordre tiré pour chaque partie. Les dessins sont écrits par `game/plateau/outils/arty-propositions.py` (à partir des dessins d'avant, recolorés ; le premier jet de l'Éclaireur a un cockpit).
+
+**La direction artistique (GDD 0.96)** : ARTY dessine tout le jeu dans un même style, et l'adresse le dit trois fois : `&art=vaisseaux:1:r,aliens:1:r,decor:1:r`. **Le décor** (`arty/jet|retouche/decor-p.png`, 680 × 600, en pixel art) : un fond d'étoiles et de nébuleuse, fixe ; retouché, il gagne des étoiles en croix et une petite planète ; le jet raté de c a sa planète coupée en deux. Il se raccorde en haut et en bas : **avec F18, il défile** (lentement ; en Pas fun, très vite), et les étoiles de F18 passent devant. Le même décor habille le direct du festival, l'affiche et le diplôme.
+
+**Le bouclier de F03 (GDD 0.96)** : en Pas fun, 5 boucliers marqués d'un S en pixels, anguleux, qu'on lit 5 (la carte FB14) ; corrigé, le bon nombre et un écu sans lettre, avec un reflet.
 
 Les dessins d'ARTY sont dans `arty/jet/` (son premier jet, plus terne et sans détails) et `arty/retouche/` (reflets, ombres, yeux et cockpits allumés). L'image d'un vaisseau retouché est plus haute que large : le bas est la flamme de ses réacteurs, dessinée sous la coque, et elle vacille ; la boîte de collision ne change pas.
 

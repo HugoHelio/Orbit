@@ -164,6 +164,15 @@
   //   3. le visuel final, par ARTY au cycle 5 (?art=vaisseaux et ?art=aliens) : son premier jet, ou le même retouché.
   // Tous viennent des builds de SpacePlan. Les aliens : le classique, les Impériaux, les Golgoths, en vert, orange, rose.
   const IMG = "../assets/img/";
+  // GDD 0.96 : le décor d'ARTY (?art=decor), un fond d'étoiles et de nébuleuse ; fixe, sauf si F18 le fait défiler.
+  const decorArty = visuels.has("decor") ? (() => { const i = new Image(); i.onload = () => { try { if (!game.active) tickImmobile(); } catch (e) { /* pas encore prêt */ } }; i.src = IMG + `arty/${jetOuRetouche.get("decor")}/decor-${visuels.get("decor")}.png`; return i; })() : null;
+  let decorY = 0;
+  function dessinerDecor(bouge) {
+    if (!decorArty || !(decorArty.naturalWidth > 0)) return;
+    if (bouge && avec("F18")) decorY = (decorY + (fun("F18") ? 0.25 : 4)) % canvas.height;
+    c.drawImage(decorArty, 0, decorY, canvas.width, canvas.height);
+    c.drawImage(decorArty, 0, decorY - canvas.height, canvas.width, canvas.height);
+  }
   const DESSINS_VAISSEAUX = {
     eclaireur: "spaceship002",        // le design de Sam ; les finals d'ARTY : assets/img/arty/
     chasseur: "spaceship000",
@@ -845,9 +854,10 @@
     c.restore();
   }
 
-  // F03 : un bouclier du tableau de bord, un écu bleu marqué d'un S. C'est l'icône dont parle la carte Feedback FB14
-  // (« L'icône "Shield S", j'ai cru que c'était un 5. ») : la même forme que son schéma (js/schemas-feedback.js).
-  // Un bouclier perdu reste en filigrane.
+  // F03 : un bouclier du tableau de bord. GDD 0.96 : en Pas fun, un écu marqué d'un S en pixels, anguleux, qu'on
+  // prend pour un 5 (la carte FB14 : « L'icône "Shield S", j'ai cru que c'était un 5. ») ; corrigé, un écu sans
+  // lettre, avec un reflet. Un bouclier perdu reste en filigrane.
+  const S_COMME_5 = ["#####", "#....", "####.", "....#", "....#", "#...#", "####."];   // un S qu'on lit 5
   function dessinerBouclier(x, y, perdu) {
     c.save();
     if (perdu) c.globalAlpha = 0.25;
@@ -861,11 +871,21 @@
     c.lineWidth = 4.5;
     c.lineJoin = "round";
     c.stroke();
-    c.fillStyle = ART.hud;
-    c.font = "900 44px Inter, system-ui, sans-serif";
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText("S", 0, 1);
+    if (!fun("F03")) {
+      c.fillStyle = ART.hud;
+      S_COMME_5.forEach((ligne, j) => [...ligne].forEach((p, i) => { if (p === "#") c.fillRect(-15 + i * 6, -21 + j * 6, 6, 6); }));
+    } else {
+      c.fillStyle = ART.bouclier;
+      c.globalAlpha *= 0.35;
+      c.fill();
+      c.globalAlpha /= 0.35;
+      c.strokeStyle = ART.hud;
+      c.lineWidth = 4;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(-12, -14); c.quadraticCurveTo(-12, -20, -4, -22);   // le reflet
+      c.stroke();
+    }
     c.restore();
   }
 
@@ -937,6 +957,7 @@
     }
     c.fillStyle = ART.fond;
     c.fillRect(0, 0, canvas.width, canvas.height);
+    dessinerDecor(true);
     c.save();
     // La finition F06 : un choc tout neuf secoue un peu l'image (le tableau de bord, lui, ne bouge pas).
     if (impacts.some((i) => i.vie > IMPACT - 5)) c.translate((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
@@ -1220,9 +1241,9 @@
   let choisir = null;
 
   // F03 : les boucliers du vaisseau choisi ; chacun arrête un tir, et le tir suivant est le dernier.
-  // Pas fun : 9 boucliers, tellement qu'on ne craint plus rien.
+  // Pas fun : 5 boucliers (GDD 0.96, 9 avant), tellement qu'on ne craint plus rien, et leur S ressemble à un 5.
   function poserBoucliers() {
-    boucliers = boucliersMax = avec("F03") ? (fun("F03") ? leModele().boucliers : 9) : 0;
+    boucliers = boucliersMax = avec("F03") ? (fun("F03") ? leModele().boucliers : 5) : 0;
   }
 
   // F13 : une nouvelle partie (au chargement, par « Rejouer », ou quand on bascule un interrupteur).
@@ -1273,6 +1294,7 @@
   function tickImmobile() {
     c.fillStyle = ART.fond;
     c.fillRect(0, 0, canvas.width, canvas.height);
+    dessinerDecor(false);
     etoiles.forEach((e) => e.draw());
   }
 

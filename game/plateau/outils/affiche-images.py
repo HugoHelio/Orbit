@@ -18,6 +18,7 @@ for etape in ("jet", "retouche"):
             fichiers[f"arty/{etape}/vaisseau-{p}-{m}.png"] = IMG
         for k in range(3):
             fichiers[f"arty/{etape}/alien-{p}-{k}-{k}.png"] = IMG
+        fichiers[f"arty/{etape}/decor-{p}.png"] = IMG       # GDD 0.96 : le décor d'ARTY
 fichiers["brand/SpaceTron-v3-pink.png"] = IMG
 fichiers["star-squadron-fusee.png"] = LOGOS
 

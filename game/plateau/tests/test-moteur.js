@@ -48,7 +48,7 @@ console.log("1. La démo rejouée");
   dessus(e, "humain", ["H19", "H02"]);
   dessus(e, "fun", ["FN02", "FN03", "FN04", "FN05", "FN06", "FN17", "FN01"]);
   dessus(e, "feedback", ["FB18", "FB19", "FB02", "FB16", "FB12"]);
-  sansIncontournables(e, ["FB18"]);
+  sansIncontournables(e, ["FB18", "FB19"]);
 
   // Cycle 1 : les 5 Must.
   for (const f of ["F02", "F07", "F09", "F06", "F13"]) faire(e, "versBacklog", { f });
@@ -443,49 +443,54 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
     return e;
   };
   const avant = Moteur.nouvellePartie(S, { graine: 1 });
-  egal(Moteur.raison(avant, "visuel", { quoi: "vaisseaux" }), "raison.artyPlusTard", "pas d'ARTY avant le cycle 5");
+  egal(Moteur.raison(avant, "visuel", { quoi: "direction" }), "raison.artyPlusTard", "pas d'ARTY avant le cycle 5");
 
+  // GDD 0.96 : la direction artistique, un seul ticket pour tout le jeu, hors du Backlog.
   for (let g = 0; g < 60; g++) {
     const e = auCycle5(g);
     egal([e.cycle, e.arty, e.tokens], [5, true, A.tokens], "ARTY arrive au cycle 5 avec ses tokens");
     const gamers = Moteur.gamersSiPublie(e), hist = e.backlog.length;
-    faire(e, "visuel", { quoi: "vaisseaux" });
-    faire(e, "visuel", { quoi: "aliens" });
-    egal(Moteur.raison(e, "visuel", { quoi: "aliens" }), "raison.visuelDejaPris", "une seule fois par visuel");
-    faire(e, "versIdees", { ticket: "F09-v" });
-    egal(e.backlog.length, hist + 1, "un visuel retiré quitte le Backlog");
-    vrai(!e.idees.includes("F09") && e.fonct.F09.zone === "live", "… et F09 reste en ligne");
-    faire(e, "visuel", { quoi: "aliens" });
+    faire(e, "visuel", { quoi: "direction" });
+    egal(e.backlog.length, hist, "la direction artistique ne prend pas de place au Backlog");
+    egal([e.tickets["F02-v"].par, e.tickets["F02-v"].station], ["arty", "prompt"], "… elle va droit chez ARTY, et attend son prompt");
+    egal(Moteur.raison(e, "visuel", { quoi: "direction" }), "raison.visuelDejaPris", "une seule fois");
+    faire(e, "versIdees", { ticket: "F02-v" });
+    vrai(!e.tickets["F02-v"] && e.backlog.length === hist && e.fonct.F02.zone === "live", "commande annulée au Brief : F02 reste en ligne");
+    e.tokens = A.tokensParVisuel - 1;
+    egal(Moteur.raison(e, "visuel", { quoi: "direction" }), "raison.pasAssezDeTokens", "il faut les tokens d'ARTY");
+    e.tokens = A.tokens;
+    faire(e, "visuel", { quoi: "direction" });
+    // Le Backlog plein n'empêche pas la commande.
+    if (g === 0) {
+      const p = JSON.parse(JSON.stringify(e));
+      delete p.tickets["F02-v"];
+      p.backlog = Array.from({ length: R.backlogPlaces }, (_, i) => "X" + i);
+      egal(Moteur.raison(p, "visuel", { quoi: "direction" }), null, "Backlog plein : ARTY reste possible");
+    }
     faire(e, "passer");
-    egal(Moteur.raison(e, "assigner", { ticket: "F02-v", par: "pix" }), "raison.visuelPourArty", "un visuel n'est pas pour PIX");
-    egal(Moteur.raison(e, "assigner", { ticket: "F02-v", par: "resp" }), "raison.visuelPourArty", "… ni pour un développeur");
-    faire(e, "assigner", { ticket: "F02-v", par: "arty" });
-    faire(e, "assigner", { ticket: "F09-v", par: "arty" });
-    faire(e, "desassigner", { ticket: "F09-v" });
-    egal(e.fonct.F09.zone, "live", "annuler : F09 reste en ligne");
-    e.tokens = 3;
-    egal(Moteur.raison(e, "assigner", { ticket: "F09-v", par: "arty" }), "raison.pasAssezDeTokens", "les tokens du premier visuel sont pris");
-    e.tokens = A.tokens + 1;
-    faire(e, "assigner", { ticket: "F09-v", par: "arty" });
+    egal(Moteur.raison(e, "assigner", { ticket: "F02-v", par: "pix" }), "raison.pasAuBacklog", "elle n'est pas à assigner");
+    egal(Moteur.tokensEngages(e), Math.min(e.tokens, A.tokensParVisuel), "ses tokens sont engagés au Planning");
+    if (g % 3 === 0) {
+      const p = JSON.parse(JSON.stringify(e));
+      faire(p, "desassigner", { ticket: "F02-v" });
+      vrai(!p.tickets["F02-v"] && p.backlog.length === hist, "annulée au Planning : rien ne revient au Backlog");
+    }
     egal(Moteur.tailleVersion(e, true), 5, "un visuel n'est pas une fonctionnalité de plus");
-    // GDD 0.75 : ARTY aussi a besoin d'un prompt.
-    const t = e.tickets["F02-v"], t2 = e.tickets["F09-v"], chef = e.heures.chef, heures = e.heures.designer;
-    egal(t.station, "prompt", "un visuel attend son prompt");
+    const t = e.tickets["F02-v"], chef = e.heures.chef, heures = e.heures.designer;
     egal(Moteur.raison(e, "prompt", { ticket: t.id, niveau: "simple", role: "programmeur" }), "raison.promptParChefOuDesigner", "le prompt : chef ou designer");
     egal(Moteur.raison(e, "prompt", { ticket: t.id, niveau: "detaille", role: "chef" }), "raison.specsDetailleesPetit", "… et toujours simple");
+    if (g % 2) {
+      faire(e, "passer");
+      egal([e.tokens, !!t.serie, t.station], [A.tokens, false, "prompt"], "sans prompt, ARTY ne dessine pas et ne coûte rien");
+      continue;
+    }
     faire(e, "prompt", { ticket: t.id, niveau: "simple", role: "chef" });
     egal(e.heures.chef, chef - 1, "un prompt pour ARTY : 1 heure");
     egal(Moteur.raison(e, "desassigner", { ticket: t.id }), "raison.dejaCommence", "avec un prompt, on n'annule plus");
-    if (g % 2) faire(e, "prompt", { ticket: t2.id, niveau: "simple", role: "chef" });
     faire(e, "passer");
-    if (!(g % 2)) {
-      egal([e.tokens, !!t.serie, !!t2.serie, t2.station], [3, true, false, "prompt"], "sans prompt, ARTY ne dessine pas et ne coûte rien");
-      egal(Moteur.raison(e, "choisirVisuel", { ticket: t2.id, choix: 0 }), "raison.pasDePropositions", "… et il n'y a rien à choisir");
-      e.tokens = 1;
-    }
-    egal(e.tokens, 1, "ARTY dessine les deux visuels : 4 tokens");
-    egal(Moteur.raison(e, "choisirVisuel", { ticket: t.id, choix: 3 }), "raison.choixInconnu", "seulement trois palettes");
-    // Garder le premier jet est gratuit ; le retoucher prend 2 heures du designer, sans token (GDD 0.93).
+    egal(e.tokens, A.tokens - A.tokensParVisuel, "ARTY dessine tout le jeu : ses tokens");
+    egal(Moteur.raison(e, "choisirVisuel", { ticket: t.id, choix: 3 }), "raison.choixInconnu", "seulement trois styles");
+    // Garder le premier jet est gratuit ; le retoucher prend 2 heures du designer, sans token (GDD 0.93), en une passe.
     // GDD 0.95 : l'une des trois propositions est ratée ; l'ordre change, la ratée gardée sans retouche est un défaut en ligne.
     egal(t.serie.ordre.slice().sort(), [0, 1, 2], "les trois propositions, dans un ordre tiré pour la partie");
     {
@@ -497,31 +502,31 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
       faire(z, "publier", { tickets: ["F02-v"] });
       egal(z.fonct.F02.live.visuel.rate, true, "le dessin raté est en ligne");
       egal(z.gamers - gamers, (A.etoiles - 1) * R.gamersParEtoile, "un dessin raté : une silhouette de moins");
-      vrai(Moteur.defautsEnLigne(z).some((d) => d.f === "F02" && d.type === "visuel"), "la streameuse le compte comme un défaut");
+      egal(Moteur.defautsEnLigne(z).filter((d) => d.type === "visuel").length, 1, "la streameuse le compte, une seule fois");
     }
     const x = JSON.parse(JSON.stringify(e));
     faire(x, "choisirVisuel", { ticket: t.id, choix: 0, retouche: false });
-    egal([x.heures.designer, x.tokens, x.tickets[t.id].station], [heures, 1, "test"], "garder le premier jet ne coûte rien");
-    x.heures.designer = 1;
-    if (g % 2) egal(Moteur.raison(x, "choisirVisuel", { ticket: t2.id, choix: 0, retouche: true }), "raison.pasAssezDHeures.designer", "pas de retouche sans 2 heures");
+    egal([x.heures.designer, x.tokens, x.tickets[t.id].station], [heures, A.tokens - A.tokensParVisuel, "test"], "garder le premier jet ne coûte rien");
+    const y1 = JSON.parse(JSON.stringify(e));
+    y1.heures.designer = 1;
+    egal(Moteur.raison(y1, "choisirVisuel", { ticket: t.id, choix: 0, retouche: true }), "raison.pasAssezDHeures.designer", "pas de retouche sans 2 heures");
     faire(e, "choisirVisuel", { ticket: t.id, choix: 1, retouche: true });
-    egal([e.heures.designer, e.tokens, t.station], [heures - 2, 1, "test"], "retoucher : 2 heures du designer, sans token (GDD 0.93)");
+    egal([e.heures.designer, e.tokens, t.station], [heures - 2, A.tokens - A.tokensParVisuel, "test"], "retoucher tout le jeu : 2 heures du designer, sans token");
     for (const [y, visuel, etoiles] of [[x, { choix: 0, retouche: false, rate: false }, A.etoiles], [e, { choix: 1, retouche: true, rate: false }, A.retouche.etoiles]]) {
       faire(y, "passer");
       egal(Moteur.raison(y, "testVersion"), "raison.pasDeCarteFun", "un visuel n'a pas de carte Fun");
       faire(y, "passer");
       const note = y.note, r = faire(y, "publier", { tickets: ["F02-v"] });
-      egal(y.fonct.F02.live.visuel, visuel, "le visuel choisi est en ligne");
-      egal(y.gamers - gamers, etoiles * R.gamersParEtoile, "un visuel publié : +50 gamers, ou +75 s'il est retouché (GDD 0.93)");
+      egal(y.fonct.F02.live.visuel, visuel, "le style choisi est en ligne");
+      egal(y.gamers - gamers, etoiles * R.gamersParEtoile, "la direction artistique publiée : plus de gamers, encore plus retouchée");
       egal(y.note, note, "la note ne bouge pas");
-      vrai(r.effets.some((z) => z.type === "publier" && z.visuel === "vaisseaux" && z.retouche === visuel.retouche), "l'effet dit quel visuel est publié");
+      vrai(r.effets.some((z) => z.type === "publier" && z.visuel === "direction" && z.retouche === visuel.retouche), "l'effet dit ce qui est publié");
     }
   }
   // Une partie sauvegardée avant la 0.75 : un visuel déjà chez ARTY attend maintenant son prompt.
   const ancienne = auCycle5(2);
-  faire(ancienne, "visuel", { quoi: "vaisseaux" });
+  faire(ancienne, "visuel", { quoi: "direction" });
   faire(ancienne, "passer");
-  faire(ancienne, "assigner", { ticket: "F02-v", par: "arty" });
   ancienne.tickets["F02-v"].station = "build";
   vrai(Moteur.completer(ancienne), "elle est complétée");
   egal(ancienne.tickets["F02-v"].station, "prompt", "le visuel attend son prompt");
@@ -530,7 +535,7 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
   const vieille = auCycle5(1);
   delete vieille.fonct.F21; delete vieille.arty; vieille.tokens = 6;
   vrai(Moteur.completer(vieille), "une vieille partie est complétée");
-  egal([vieille.fonct.F21.zone, vieille.tokens], ["cachee", 10], "F21 et les tokens d'ARTY");
+  egal([vieille.fonct.F21.zone, vieille.tokens], ["cachee", 6 + A.tokens], "F21 et les tokens d'ARTY");
   vrai(!Moteur.completer(vieille), "… une seule fois");
 }
 

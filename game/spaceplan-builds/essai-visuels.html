@@ -54,7 +54,7 @@
       document.getElementById("note").textContent = types
         ? "Un type d'alien par vague. Si vous éteignez F21 à gauche, l'alien redevient le même partout."
         : "Sans F21 « Plusieurs types d'aliens », l'alien est le même à toutes les vagues : c'est normal.";
-      document.getElementById("jeu").src = `1-mvp/index.html?f=${e.f}&neuf=F01,F21&regle=FB03&art=${e.art && ["vaisseaux", "aliens"].map((q) => q + ":" + palette + (e.art === "retouche" ? ":r" : "")).join(",")}&vague=${vague}`;
+      document.getElementById("jeu").src = `1-mvp/index.html?f=${e.f}&neuf=F01,F21&regle=FB03&art=${e.art && ["vaisseaux", "aliens", "decor"].map((q) => q + ":" + palette + (e.art === "retouche" ? ":r" : "")).join(",")}&vague=${vague}`;
     }
     montrer();
   </script>

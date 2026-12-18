@@ -401,6 +401,9 @@
 .arty-cout { margin-top: -6px; font-size: 14px; color: var(--text-muted); }
 .arty-images { flex: 1 0 auto; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 8px; border-radius: 10px; background: var(--ecran-fond); }
 .arty-images img { width: 28%; }
+/* GDD 0.96 : la direction artistique, les aliens puis les vaisseaux posés sur le décor d'ARTY. */
+.arty-images.decor { flex-wrap: wrap; row-gap: 16px; background-size: cover; background-position: center; image-rendering: pixelated; }
+.arty-images.decor img { width: 26%; }
 .arty-choisir { padding: 8px 14px; border-radius: 10px; background: var(--arty); color: var(--sur-arty); font-weight: 800; font-size: 14px; }
 .arty-pied { display: flex; gap: 12px; justify-content: center; align-items: center; }
 /* La boucle en petit schéma : trois étapes reliées par des flèches. */

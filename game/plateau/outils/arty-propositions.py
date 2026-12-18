@@ -5,10 +5,14 @@
 #   c : « Arcade », des couleurs franches ; son premier jet est RATÉ (l'IA a « halluciné » : une aile en trop, deux nez,
 #       une coque qui glisse, un alien de travers). Retouché par Sam, il retrouve la bonne forme.
 # Le premier jet de l'Éclaireur gagne un petit cockpit gris.
+# GDD 0.96 (la direction artistique) : ARTY peint aussi le décor, un fond d'étoiles et de nébuleuse (decor-<p>.png,
+# 680 × 600, la taille de la build), en pixel art, qui se raccorde en haut et en bas (F18 le fait défiler). Le premier
+# jet est plus simple ; retouché, il gagne des étoiles qui brillent et une petite planète. Le jet raté de c : sa planète
+# est coupée en deux, et la moitié a glissé.
 # À relancer après un changement : python game/plateau/outils/arty-propositions.py [dossier de sortie]
 # (sans dossier : écrit dans game/spaceplan-builds/assets/img/arty). Les sources sont lues dans le dépôt (git), pour
 # que le script donne toujours le même résultat.
-import colorsys, io, subprocess, sys
+import colorsys, io, math, random, subprocess, sys
 from pathlib import Path
 from PIL import Image
 
@@ -112,6 +116,68 @@ def rate(nom, img):
     return img
 
 
+# Le décor : couleur du fond, deux couleurs de nébuleuse, couleur des étoiles, la planète (retouche) et sa teinte.
+DECORS = {
+    "a": dict(fond=(14, 18, 28), neb=[(52, 58, 78), (70, 66, 84)], force=0.55, etoiles=(150, 158, 170), planete=(96, 104, 118)),
+    "b": dict(fond=(12, 4, 30), neb=[(150, 20, 160), (20, 150, 200)], force=0.6, etoiles=(235, 240, 255), planete=(255, 70, 190)),
+    "c": dict(fond=(4, 4, 10), neb=[(30, 40, 120), (110, 20, 40)], force=0.45, etoiles=(255, 255, 255), planete=(255, 170, 40)),
+}
+DECOR_TAILLE, PIXEL = (680, 600), 4   # dessiné en petit (170 × 150), puis agrandi : des pixels de 4
+
+
+def melange(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def decor(p, etape):
+    w, h = DECOR_TAILLE[0] // PIXEL, DECOR_TAILLE[1] // PIXEL
+    d, retouche = DECORS[p], etape == "retouche"
+    rng = random.Random("decor-" + p)          # la même nébuleuse au jet et à la retouche
+    nuages = [(rng.uniform(0, w), rng.uniform(0, h), rng.uniform(14, 34), rng.uniform(0.5, 1), k % 2) for k in range(9)]
+    img = Image.new("RGB", (w, h), d["fond"])
+    px = img.load()
+    for y in range(h):
+        for x in range(w):
+            dens = [0.0, 0.0]
+            for nx, ny, r, f, k in nuages:
+                dy = min(abs(y - ny), h - abs(y - ny))        # raccord en haut et en bas
+                dens[k] += f * math.exp(-((x - nx) ** 2 + dy ** 2) / (r * r))
+            c = d["fond"]
+            for k in (0, 1):
+                t = min(1, dens[k]) * d["force"]
+                if not retouche:
+                    t = round(t * 3) / 3 * 0.8                # le premier jet : trois aplats, plus pâles
+                c = melange(c, d["neb"][k], t)
+            px[x, y] = c
+    # Les étoiles : plus nombreuses retouchées, et quelques-unes en croix.
+    for i in range(140 if retouche else 70):
+        x, y = rng.randrange(w), rng.randrange(h)
+        px[x, y] = melange(d["fond"], d["etoiles"], rng.uniform(0.45, 1))
+        if retouche and i % 12 == 0:
+            for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                px[(x + ex) % w, (y + ey) % h] = melange(d["fond"], d["etoiles"], 0.5)
+    if retouche or p == "c":
+        planete(img, d, rate=(p == "c" and not retouche))
+    return img.resize(DECOR_TAILLE, Image.NEAREST)
+
+
+def planete(img, d, rate):
+    """Une petite planète éclairée d'un côté, en haut à droite. Ratée : coupée en deux, la moitié a glissé."""
+    w, h = img.size
+    cx, cy, r = int(w * 0.8), int(h * 0.22), 9
+    px = img.load()
+    for y in range(cy - r, cy + r + 1):
+        for x in range(cx - r, cx + r + 1):
+            dx, dy = x - cx, y - cy
+            if dx * dx + dy * dy <= r * r:
+                lum = 0.55 + 0.45 * max(0, (-dx - dy) / (r * 1.4))
+                px[x, y] = melange(d["fond"], d["planete"], lum)
+    if rate:
+        moitie = img.crop((cx, cy - r, cx + r + 1, cy + r + 1))
+        img.paste(d["fond"], (cx, cy - r, cx + r + 1, cy + r + 1))
+        img.paste(moitie, (cx + 3, cy - r + 6))
+
+
 def main():
     for etape in ("jet", "retouche"):
         (SORTIE / etape).mkdir(parents=True, exist_ok=True)
@@ -130,6 +196,7 @@ def main():
                     if etape == "jet" and p == "c":
                         img = rate(typ, img)
                     img.save(SORTIE / etape / f"alien-{p}-{typ}-{coul}.png")
+            decor(p, etape).save(SORTIE / etape / f"decor-{p}.png")
     print("Dessins écrits dans", SORTIE)
 
 

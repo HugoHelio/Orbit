@@ -197,7 +197,7 @@
     const c = toile.getContext("2d"), L = toile.width, H = toile.height;
     const charger = (nom) => { if (!nom) return null; const i = new Image(); i.src = S.visuels.dossier + nom; return i; };
     const pret = (i) => (i && i.complete && i.naturalWidth ? i : null);
-    const vaisseau = charger(d.vaisseaux[d.vaisseaux.length > 1 ? 1 : 0]), dessinsAliens = d.aliens.map(charger);
+    const vaisseau = charger(d.vaisseaux[d.vaisseaux.length > 1 ? 1 : 0]), dessinsAliens = d.aliens.map(charger), decor = charger(d.decor);
     const ciel = Array.from({ length: 60 }, (_, k) => ({ x: (k * 97) % L, y: (k * 53) % H, v: 0.4 + (k % 3) * 0.4 }));
     let aliens = [], eclats = [], tirs = [], gx = 0, sens = 1, x = L / 2, score = 0, images = 0, vague = 0, avant = 0;
     const grille = () => {
@@ -207,6 +207,7 @@
     grille();
     function dessiner() {
       c.fillStyle = "#000"; c.fillRect(0, 0, L, H);
+      if (pret(decor)) { c.imageSmoothingEnabled = false; c.drawImage(decor, 0, 0, L, H); }   // GDD 0.96 : le décor d'ARTY
       if (d.etoiles) { c.fillStyle = "#fff"; ciel.forEach((e) => c.fillRect(e.x, e.y, 2, 2)); }
       aliens.forEach((a) => Souvenirs.poserAlien(c, pret(dessinsAliens[a.type]), a.x + gx, a.y, 48));
       c.fillStyle = "orange";

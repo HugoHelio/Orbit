@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v41 : la direction artistique (18 décembre 2026, GDD 0.96)
+
+**La question** : l'utilisateur ne voyait presque jamais un beau jeu à la fin (visuels retouchés, fond étoilé). ARTY fait désormais une seule commande, hors du Backlog, pour tout le jeu (6 tokens offerts par Vera, 1 heure de prompt ; 4 silhouettes, 6 retouchée en une passe de 2 heures par le designer, 3 pour le jet raté) ; et FB19 (« L'espace paraît un peu statique », qui demande F18) devient incontournable dès la Review du cycle 3. Avant : deux visuels de 2 tokens chacun, chacun dans le Backlog et retouché 2 heures. 1 000 parties par profil et par variante (`arty.direction` dans le simulateur).
+
+| Profil | Score (0.95 → 0.96) | Note 5 | Direction commandée | Tout retouché | F18 en ligne |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 328 → 1 397 | 0 % → 0 % | 87 % | 32 % → 68 % | 1 % → 30 % |
+| Les élèves sérieux | 3 536 → 3 833 | 24 % → 31 % | 95 % | 34 % → 69 % | 9 % → 89 % |
+| Les perfectionnistes | 2 944 → 3 535 | 28 % → 45 % | 96 % | 0 % → 59 % | 11 % → 88 % |
+| Le chef de projet débordé | 1 263 → 1 315 | 0 % → 0 % | 89 % | 42 % → 75 % | 2 % → 17 % |
+| Les artistes | 2 333 → 2 471 | 3 % → 4 % | 91 % | 0 % → 46 % | 4 % → 56 % |
+| L'équipe experte | 3 934 → 4 158 | 33 % → 37 % | 100 % | 0 % → 45 % | 16 % → 96 % |
+
+**Lecture** : l'objectif de l'utilisateur (au moins la moitié des équipes finissent avec un beau jeu) est atteint : presque toutes ont le premier jet d'ARTY (vaisseaux, aliens et décor), et 45 à 75 % la retouche de Sam (« tout retouché », avant : les deux visuels retouchés). Le fond étoilé n'est plus une rareté, sauf pour les équipes qui trient mal le feedback. Scores de +4 à +20 % (les perfectionnistes gagnent le plus : ils retouchent enfin), classement inchangé. Le simulateur est optimiste sur les heures de Sam au cycle 5 (il retouche avant de coder) : en vrai, la retouche sera un peu plus rare. Les « direction commandée » sous 100 % sont des parties où le simulateur a déjà dépensé des tokens ; dans le jeu, ARTY dessine en premier, avec les tokens de Vera.
+
 ## Étude v40 : une proposition ratée chez ARTY (18 décembre 2026, GDD 0.95)
 
 **La question** : l'une des trois propositions d'ARTY est ratée ; gardée sans retouche, elle coûte une silhouette et 0,25 de note au festival. Le simulateur la fait choisir une fois sur trois au hasard, moins si l'équipe regarde bien (`playtest`), et seulement quand le designer ne retouche pas.
