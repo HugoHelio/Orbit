@@ -22,7 +22,7 @@
     for (const k in valeurs) s = s.split("{" + k + "}").join(valeurs[k]);
     return s;
   }
-  const nombre = (n) => n.toLocaleString(langue() === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 });
+  const nombre = (n) => n.toLocaleString(langue() === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 2 });
 
   function init(o) {
     S = o.scenario; t = o.traduire; langue = o.langue;

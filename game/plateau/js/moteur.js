@@ -314,7 +314,7 @@
     const cause = c.crashs.length ? "crash" : c.n < c.vise ? "contenu" : !mvp(etat) ? "mvp" : null;
     const resultat = cause ? "decus" : mineurs.length ? "convaincus" : "conquis";
     return { resultat: resultat, cause: cause, n: c.n, vise: c.vise, liste: cause === "crash" ? c.crashs : mineurs,
-             delta: cause ? -demo.malus : mineurs.length ? 0 : demo.bonus };
+             delta: cause ? -demo.malus : mineurs.length ? demo.mineur || 0 : demo.bonus };
   }
 
   function fini(t) { return t.efforts.length >= t.total; }
@@ -338,7 +338,13 @@
     const l = etat.fonct[f].live;
     if (!l || l.bloquant) return 0;
     // GDD 0.64 : une fonctionnalité peaufinée attire des gamers de plus.
-    return fonctionnalite(f).etoiles - (l.pasfun ? 1 : 0) + (l.peaufinee ? R.peaufiner.etoiles : 0) + etoilesVisuel(l.visuel);
+    return fonctionnalite(f).etoiles - (l.pasfun ? 1 : 0) + (l.peaufinee ? etoilesFinition(f) : 0) + etoilesVisuel(l.visuel);
+  }
+
+  // GDD 0.93 : chaque finition a sa valeur (un nombre seul : la même pour toutes, la règle 0.74).
+  function etoilesFinition(f) {
+    const e = R.peaufiner.etoiles;
+    return typeof e === "number" ? e : e[f] || 0;
   }
 
   // Le MVP : les 5 Must publiés, sans bug bloquant.
@@ -1043,8 +1049,13 @@
     }
   };
 
+  // GDD 0.93 : un crash coûte malusBug, un bug mineur malusMineur (moitié moins).
+  function malusDe(etat, type) {
+    const m = type === "mineur" ? regle(etat, "malusMineur") : undefined;
+    return m !== undefined ? m : regle(etat, "malusBug");
+  }
+
   function release(etat, ids, effets) {
-    const malusBug = regle(etat, "malusBug");
     const publies = [];
     const bugsDuCycle = [];    // les fonctionnalités publiées maintenant avec un bug
     const crashsDuCycle = [];  // … et celles dont un bug est bloquant
@@ -1068,8 +1079,9 @@
       const mineur = bugs.some((e) => resultat(e.carte) === "mineur");
       const pasfun = !!(t.fun && !t.fun.corrigee && resultat(t.fun.carte) === "pasfun");
       for (const e of bugs) {
-        etat.note -= malusBug;
-        effets.push({ type: "note", delta: -malusBug, raison: resultat(e.carte), ticket: id });
+        const malus = malusDe(etat, resultat(e.carte));
+        etat.note -= malus;
+        effets.push({ type: "note", delta: -malus, raison: resultat(e.carte), ticket: id });
         if (!bugsDuCycle.includes(t.f)) bugsDuCycle.push(t.f);
         if (resultat(e.carte) === "bloquant" && !crashsDuCycle.includes(t.f)) crashsDuCycle.push(t.f);
       }
@@ -1125,9 +1137,16 @@
         noter(etat, "correctifGamers", { ticket: c.id, f: t.f });
       }
     }
-    // GDD 0.74 : toutes les finitions sont en ligne, la streameuse est conquise : la note monte, une seule fois.
+    // GDD 0.93 : chaque finition publiée fait monter la note (0.74 : seulement les deux ensemble, « toutes »).
     const P = R.peaufiner;
-    if (!etat.finitionsPrimees && P.finitions.every((f) => etat.fonct[f].live && etat.fonct[f].live.peaufinee)) {
+    if (P.chacune) {
+      const finies = P.finitions.filter((f) => etat.fonct[f].live && etat.fonct[f].live.peaufinee && !(etat.finitionsPrimees || []).includes(f));
+      if (finies.length) {
+        etat.finitionsPrimees = (etat.finitionsPrimees || []).concat(finies);
+        etat.note += P.chacune * finies.length;
+        effets.push({ type: "note", delta: P.chacune * finies.length, raison: "finitions", liste: finies });
+      }
+    } else if (!etat.finitionsPrimees && P.finitions.every((f) => etat.fonct[f].live && etat.fonct[f].live.peaufinee)) {
       etat.finitionsPrimees = true;
       etat.note += P.toutes;
       effets.push({ type: "note", delta: P.toutes, raison: "finitions" });
@@ -1145,8 +1164,26 @@
       effets.push({ type: "note", delta: -R.malusFile, raison: "communauteIgnoree" });
     }
     etat.note = Math.max(R.noteMin, Math.min(R.noteMax, etat.note));
+    // GDD 0.93 : la streameuse (E4) joue en direct à tout le jeu en ligne. Chaque défaut encore en ligne lui coûte de la
+    // note, après le plafond : un jeu à 5 étoiles n'a aucun défaut en ligne le soir du festival.
+    const st = regle(etat, "streameuse");
+    if (st && mvp(etat)) {
+      const liste = defautsEnLigne(etat).map((d) => Object.assign(d, { delta: -(d.type === "bloquant" ? st.bloquant : st.defaut) }));
+      const delta = liste.reduce((n, d) => n + d.delta, 0);
+      etat.note = Math.max(R.noteMin, etat.note + delta);
+      effets.push({ type: "streameuse", liste: liste, delta: delta });
+      noter(etat, "streameuse", { liste: liste.map((d) => d.f + ":" + d.type), delta: delta });
+    }
     etat.publiesDuCycle = publies;
     if (publies.length) etat.versions = (etat.versions || 0) + 1;
+  }
+
+  // Les défauts en ligne, un par fonctionnalité, le plus grave : « bloquant », sinon « mineur », sinon « pasfun ».
+  function defautsEnLigne(etat) {
+    return Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live").map((f) => {
+      const l = etat.fonct[f].live;
+      return { f: f, type: l.bloquant ? "bloquant" : l.mineur ? "mineur" : l.pasfun ? "pasfun" : null };
+    }).filter((d) => d.type);
   }
 
   function review(etat, effets) {
@@ -1439,6 +1476,9 @@
     heuresDuCycle: (cycle) => heuresDuCycle(cycle),
     gamersSiPublie: (etat) => calculerGamers(etat),
     etoilesLive: (etat, f) => etoilesLive(etat, f),
+    etoilesFinition: (f) => etoilesFinition(f),
+    malus: (etat, type) => malusDe(etat, type),
+    defautsEnLigne: (etat) => defautsEnLigne(etat),
     etoilesVisuel: (v) => etoilesVisuel(v),
     problemesConnus: problemesConnus,
     bugsDePix: bugsDePix,

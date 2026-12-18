@@ -57,20 +57,21 @@ console.log("1. La démo rejouée");
   faire(e, "assigner", { ticket: "F09", par: "pix" });
   faire(e, "assigner", { ticket: "F13", par: "pix" });
   // GDD 0.38 : des specs détaillées seulement pour une fonctionnalité de 2 efforts ou plus.
-  egal(Moteur.raison(e, "prompt", { ticket: "F09", niveau: "detaille", role: "chef" }), "raison.specsDetailleesPetit", "pas de specs détaillées pour F09 (1 effort)");
-  // GDD 0.55 : F13 (Game over) ne fait plus qu'un effort ; aucun Must n'a de specs détaillées.
+  // GDD 0.93 : F09 (la grille) fait 2 efforts, le seul Must qui ne part pas du prototype de Max.
+  egal(Moteur.raison(e, "prompt", { ticket: "F09", niveau: "detaille", role: "chef" }), null, "specs détaillées possibles pour F09 (2 efforts, GDD 0.93)");
+  // GDD 0.55 : F13 (Game over) ne fait plus qu'un effort.
   egal(Moteur.raison(e, "prompt", { ticket: "F13", niveau: "detaille", role: "chef" }), "raison.specsDetailleesPetit", "pas de specs détaillées pour F13 (1 effort, GDD 0.55)");
-  faire(e, "assigner", { ticket: "F02", par: "pix" });
-  for (const f of ["F07", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  egal(Moteur.raison(e, "assigner", { ticket: "F02", par: "pix" }), "raison.pixPlein", "PIX a ses 3 efforts (F09 et F13)");
+  for (const f of ["F02", "F07", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
   faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
-  faire(e, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
-  faire(e, "passer");                                   // Build : PIX fait F09, F13 et F02
+  faire(e, "passer");                                   // Build : PIX fait F09 (2 efforts) et F13
   egal(e.tokens, 29, "PIX a dépensé 3 tokens au cycle 1");
   faire(e, "coder", { ticket: "F07" });
   egal(Moteur.raison(e, "coder", { ticket: "F07" }), "raison.pasAuBuild", "F07 est finie, elle est au Test");
+  faire(e, "coder", { ticket: "F02" });
   faire(e, "coder", { ticket: "F06" });
-  egal(e.heures, { chef: 2, designer: 3, programmeur: 3 }, "heures après le Build du cycle 1 : Sam et Max gardent 3 heures pour le Test (GDD 0.55)");
+  egal(e.heures, { chef: 3, designer: 3, programmeur: 1 }, "heures après le Build du cycle 1 : Max a codé deux Must, Sam garde 3 heures pour le Test (GDD 0.93)");
   faire(e, "passer");                                   // Test
   egal(Object.keys(e.tickets).filter((id) => e.tickets[id].fun).length, 5, "GDD 0.40 : une carte Fun sous chaque fonctionnalité finie dès le cycle 1");
   egal(e.tickets.F07.efforts[0].carte, null, "au cycle 1, le code d'un développeur n'a pas de carte Qualité");
@@ -124,7 +125,7 @@ console.log("1. La démo rejouée");
   egal(Moteur.raison(e, "corriger", { ticket: "F17", quoi: "bug" }), "raison.rienACorriger", "étape des bugs : un Pas fun ne s'y corrige pas");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F17", "F18"] });
-  egal([e.gamers, e.note, e.score], [375, 2.5, 938], "cycle 2 : 375 gamers, note 2,5, score 938");
+  egal([e.gamers, e.note, e.score], [350, 2.5, 875], "cycle 2 : 350 gamers (F18 : 2 silhouettes, GDD 0.93), note 2,5, score 875");
   egal(e.tokens, 22, "tokens : 32 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN)");
   egal(e.fileFeedback, ["FB12"], "une carte de plus (palier de 300 gamers)");
   egal(e.tickets["F17-c"], undefined, "GDD 0.37 : un Pas fun publié ne crée pas de correctif tout seul");
@@ -148,7 +149,7 @@ console.log("1. La démo rejouée");
   faire(e, "passer");
   faire(e, "publier", { tickets: ["F17-c"] });
   egal(Moteur.etoilesLive(e, "F17"), 3, "le correctif publié rend son étoile à F17");
-  egal([e.gamers, e.note], [400, 3], "400 gamers, et la carte livrée fait monter la note");
+  egal([e.gamers, e.note], [375, 3], "375 gamers, et la carte livrée fait monter la note");
 }
 
 // ------------------------------------------------------------------ 1 bis. une surprise sans défaut
@@ -168,13 +169,13 @@ console.log("1 quater. Un Pas fun publié sans test : la carte Feedback qui le s
   dessus(e, "fun", ["FN01", "FN20", "FN02", "FN03", "FN04"]);
   for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(e, "versBacklog", { f });
   faire(e, "passer");
-  faire(e, "assigner", { ticket: "F02", par: "pix" });
+  faire(e, "assigner", { ticket: "F09", par: "pix" });   // GDD 0.93 : la grille fait 2 efforts
   faire(e, "assigner", { ticket: "F13", par: "pix" });
-  for (const f of ["F07", "F09", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
-  faire(e, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
+  for (const f of ["F07", "F02", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
   faire(e, "passer");
-  for (const f of ["F07", "F09", "F06"]) faire(e, "coder", { ticket: f });
+  for (const f of ["F07", "F02", "F06"]) faire(e, "coder", { ticket: f });
   egal(e.tickets.F13.fun.carte, "FN20", "la carte Pas fun est sous F13");
   faire(e, "passer");
   faire(e, "passer");
@@ -195,13 +196,13 @@ console.log("1 quinquies. Au cycle 1, une seule carte Pas fun au plus");
   dessus(e, "fun", ["FN17", "FN18", "FN01", "FN02", "FN03", "FN04"]);
   for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(e, "versBacklog", { f });
   faire(e, "passer");
-  faire(e, "assigner", { ticket: "F02", par: "pix" });
+  faire(e, "assigner", { ticket: "F09", par: "pix" });
   faire(e, "assigner", { ticket: "F13", par: "pix" });
-  for (const f of ["F07", "F09", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
-  faire(e, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
+  for (const f of ["F07", "F02", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
   faire(e, "passer");
-  egal([e.tickets.F02.fun.carte, e.tickets.F13.fun.carte], ["FN17", "FN01"], "le 2e Pas fun est passé : F13 reçoit la carte suivante");
+  egal([e.tickets.F09.fun.carte, e.tickets.F13.fun.carte], ["FN17", "FN01"], "le 2e Pas fun est passé : F13 reçoit la carte suivante");
   egal(e.pioches.fun[e.pioches.fun.length - 1], "FN18", "le Pas fun de trop est retourné sous la pioche");
 }
 
@@ -233,13 +234,13 @@ console.log("1 septies. Les gamers demandent les idées de l'équipe");
   sansIncontournables(e);
   for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(e, "versBacklog", { f });
   faire(e, "passer");
-  faire(e, "assigner", { ticket: "F02", par: "pix" });
+  faire(e, "assigner", { ticket: "F09", par: "pix" });   // GDD 0.93 : la grille fait 2 efforts
   faire(e, "assigner", { ticket: "F13", par: "pix" });
-  for (const f of ["F07", "F09", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
-  faire(e, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
+  for (const f of ["F07", "F02", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
   faire(e, "passer");
-  for (const f of ["F07", "F09", "F06"]) faire(e, "coder", { ticket: f });
+  for (const f of ["F07", "F02", "F06"]) faire(e, "coder", { ticket: f });
   faire(e, "passer");
   faire(e, "passer");
   faire(e, "publier", { tickets: ["F02", "F13", "F07", "F09", "F06"] });
@@ -248,17 +249,18 @@ console.log("1 septies. Les gamers demandent les idées de l'équipe");
   // GDD 0.67 : le même MVP avec un bug mineur publié part à 1 (1,5 − 0,5).
   {
     const x = Moteur.nouvellePartie(S, { graine: 3 });
+    dessus(x, "pix", ["T01", "T02"]);
     for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(x, "versBacklog", { f });
     faire(x, "passer");
-    faire(x, "assigner", { ticket: "F02", par: "pix" });
-    for (const f of ["F13", "F07", "F09", "F06"]) faire(x, "assigner", { ticket: f, par: "resp" });
-    faire(x, "prompt", { ticket: "F02", niveau: "simple", role: "chef" });
+    faire(x, "assigner", { ticket: "F09", par: "pix" });
+    for (const f of ["F13", "F07", "F02", "F06"]) faire(x, "assigner", { ticket: f, par: "resp" });
+    faire(x, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
     faire(x, "passer");
-    for (const f of ["F13", "F07", "F09", "F06"]) faire(x, "coder", { ticket: f });
+    for (const f of ["F13", "F07", "F02", "F06"]) faire(x, "coder", { ticket: f });
     faire(x, "passer"); faire(x, "passer");
     x.tickets.F02.efforts[0].carte = S.cartes.test.find((c) => Moteur.resultat(c.id) === "mineur").id;
     faire(x, "publier", { tickets: ["F02", "F13", "F07", "F09", "F06"] });
-    egal([Moteur.mvp(x), x.note], [true, 1], "un bug mineur au MVP : le jeu est jouable, note 1");
+    egal([Moteur.mvp(x), x.note], [true, 1.25], "un bug mineur au MVP : le jeu est jouable, note 1,25 (GDD 0.93 : −0,25)");
   }
   faire(e, "passer");                                   // cycle 2 : E1 tire 2 cartes de plus
   egal(e.fileFeedback.slice(0, 3), ["FB32", "FB36", "FB37"], "F19 est arrivée : FB37 peut sortir");
@@ -483,22 +485,21 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
     }
     egal(e.tokens, 1, "ARTY dessine les deux visuels : 4 tokens");
     egal(Moteur.raison(e, "choisirVisuel", { ticket: t.id, choix: 3 }), "raison.choixInconnu", "seulement trois palettes");
-    // Garder le premier jet est gratuit ; le retoucher prend 2 heures du designer et 1 token.
+    // Garder le premier jet est gratuit ; le retoucher prend 2 heures du designer, sans token (GDD 0.93).
     const x = JSON.parse(JSON.stringify(e));
     faire(x, "choisirVisuel", { ticket: t.id, choix: 2, retouche: false });
     egal([x.heures.designer, x.tokens, x.tickets[t.id].station], [heures, 1, "test"], "garder le premier jet ne coûte rien");
     x.heures.designer = 1;
     if (g % 2) egal(Moteur.raison(x, "choisirVisuel", { ticket: t2.id, choix: 0, retouche: true }), "raison.pasAssezDHeures.designer", "pas de retouche sans 2 heures");
     faire(e, "choisirVisuel", { ticket: t.id, choix: 1, retouche: true });
-    egal([e.heures.designer, e.tokens, t.station], [heures - 2, 0, "test"], "retoucher : 2 heures du designer et 1 token");
-    if (g % 2) egal(Moteur.raison(e, "choisirVisuel", { ticket: t2.id, choix: 0, retouche: true }), "raison.plusDeTokens", "pas de retouche sans token");
+    egal([e.heures.designer, e.tokens, t.station], [heures - 2, 1, "test"], "retoucher : 2 heures du designer, sans token (GDD 0.93)");
     for (const [y, visuel, etoiles] of [[x, { choix: 2, retouche: false }, A.etoiles], [e, { choix: 1, retouche: true }, A.retouche.etoiles]]) {
       faire(y, "passer");
       egal(Moteur.raison(y, "testVersion"), "raison.pasDeCarteFun", "un visuel n'a pas de carte Fun");
       faire(y, "passer");
       const note = y.note, r = faire(y, "publier", { tickets: ["F02-v"] });
       egal(y.fonct.F02.live.visuel, visuel, "le visuel choisi est en ligne");
-      egal(y.gamers - gamers, etoiles * R.gamersParEtoile, "un visuel publié : +50 gamers, ou +100 s'il est retouché");
+      egal(y.gamers - gamers, etoiles * R.gamersParEtoile, "un visuel publié : +50 gamers, ou +75 s'il est retouché (GDD 0.93)");
       egal(y.note, note, "la note ne bouge pas");
       vrai(r.effets.some((z) => z.type === "publier" && z.visuel === "vaisseaux" && z.retouche === visuel.retouche), "l'effet dit quel visuel est publié");
     }
@@ -529,16 +530,17 @@ console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0
   faire(e, "assigner", { ticket: "F13", par: "pix" });                // 1 effort (GDD 0.55)
   egal(Moteur.raison(e, "assigner", { ticket: "F06", par: "pix" }), "raison.pasAuBacklog", "F06 n'est pas au Backlog");
   faire(e, "assigner", { ticket: "F07", par: "pix" });                // 1 effort : il reste 1 place chez PIX
-  faire(e, "assigner", { ticket: "F09", par: "pix" });                // 1 effort : PIX est plein
+  egal(Moteur.raison(e, "assigner", { ticket: "F09", par: "pix" }), "raison.pixPresquePlein", "1 place libre, F09 en demande 2 (GDD 0.93)");
+  faire(e, "assigner", { ticket: "F02", par: "pix" });                // 1 effort : PIX est plein
   egal(Moteur.pixLibre(e), 0, "PIX a ses 3 efforts");
-  egal(Moteur.raison(e, "assigner", { ticket: "F02", par: "pix" }), "raison.pixPlein", "cycle 1 : on ne confie plus rien à PIX");
-  egal(Moteur.raison(e, "assigner", { ticket: "F02", par: "resp" }), null, "mais un développeur peut le prendre");
-  faire(e, "desassigner", { ticket: "F09" });
-  egal([e.backlog[0], e.tickets.F09.par, e.filePix], ["F09", null, ["F13", "F07"]], "F09 revient en tête du Backlog");
-  egal(Moteur.raison(e, "assigner", { ticket: "F05", par: "pix" }), "raison.pixPresquePlein", "1 place libre, F05 en demande 3");
-  faire(e, "assigner", { ticket: "F02", par: "resp" });
+  egal(Moteur.raison(e, "assigner", { ticket: "F09", par: "pix" }), "raison.pixPlein", "cycle 1 : on ne confie plus rien à PIX");
+  egal(Moteur.raison(e, "assigner", { ticket: "F09", par: "resp" }), null, "mais un développeur peut le prendre");
   faire(e, "desassigner", { ticket: "F02" });
-  egal(e.backlog[0], "F02", "une assignation à un développeur s'annule aussi");
+  egal([e.backlog[0], e.tickets.F02.par, e.filePix], ["F02", null, ["F13", "F07"]], "F02 revient en tête du Backlog");
+  egal(Moteur.raison(e, "assigner", { ticket: "F05", par: "pix" }), "raison.pixPresquePlein", "1 place libre, F05 en demande 3");
+  faire(e, "assigner", { ticket: "F09", par: "resp" });
+  faire(e, "desassigner", { ticket: "F09" });
+  egal(e.backlog[0], "F09", "une assignation à un développeur s'annule aussi");
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
   egal(Moteur.raison(e, "desassigner", { ticket: "F13" }), "raison.dejaCommence", "specs écrites : on n'annule plus");
 }
@@ -603,11 +605,11 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   const demo = (r) => r.effets.filter((x) => x.type === "demoVera").map((x) => [x.resultat, x.cause, x.n, x.delta, x.liste]);
   egal([bons.note, demo(rb)], [4.5, [["conquis", null, 11, 0.5, []]]], "11 fonctionnalités, aucun bug : +0,5 (le Pas fun de F13 ne compte pas)");
   egal(Moteur.contenuDemo(e), { n: 10, vise: 11, crashs: ["F09"] }, "au Brief, F09 plante : elle ne compte pas");
-  // On ne répare que F09 : F07 reste en ligne avec son bug mineur, la note ne bouge pas.
+  // On ne répare que F09 : F07 reste en ligne avec son bug mineur ; les investisseurs sont convaincus (GDD 0.93 : +0,25).
   const un = JSON.parse(JSON.stringify(e));
   un.temps = "release"; un.fileFeedback = [];
-  egal(demo(faire(un, "publier", { tickets: ["F09-c"] })), [["convaincus", null, 11, 0, ["F07"]]], "un bug mineur passe, sans bonus");
-  egal(un.note, 4, "un bug mineur ne coûte rien de plus à la démo");
+  egal(demo(faire(un, "publier", { tickets: ["F09-c"] })), [["convaincus", null, 11, 0.25, ["F07"]]], "un bug mineur passe : +0,25");
+  egal(un.note, 4.25, "un bug mineur en ligne : la démo rapporte quand même 0,25");
   // Rien de publié : le crash de F09 est encore là, et il n'y a que 10 fonctionnalités. Une seule baisse.
   const rien = JSON.parse(JSON.stringify(e));
   rien.temps = "release"; rien.fileFeedback = [];
@@ -617,7 +619,7 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   const raté = JSON.parse(JSON.stringify(e));
   raté.backlog = []; raté.tickets["F07-c"] = correctif("F07", "T18"); raté.temps = "release"; raté.fileFeedback = [];
   egal(demo(faire(raté, "publier", { tickets: ["F07-c", "F09-c"] }))[0].slice(0, 2), ["convaincus", null], "un bug mineur publié maintenant se voit aussi");
-  egal(raté.note, 3.5, "4 − 0,5 (bug publié), rien de plus pour la démo");
+  egal(raté.note, 4, "4 − 0,25 (bug mineur publié) + 0,25 (démo réussie avec un bug mineur)");
   // Un correctif qui plante pendant ce cycle est un crash, même si l'ancien bug était mineur.
   const plante = JSON.parse(JSON.stringify(e));
   plante.backlog = []; plante.tickets["F07-c"] = correctif("F07", "T16"); plante.temps = "release"; plante.fileFeedback = [];
@@ -700,18 +702,18 @@ console.log("1 undecies. Le cycle 5 : la Beta, les finitions et les réparations
   egal(r.flat().filter((x) => x.type === "rechute" || x.type === "carteFun").length, 0, "ni bug restant, ni carte Fun");
   faire(e, "passer"); faire(e, "passer");
   const pub = faire(e, "publier", { tickets: T }).effets;
-  egal([e.gamers, e.note], [350, 3.5], "250 (le Pas fun est réparé) + 2 × 50 ; les deux finitions : +0,5 de note");
-  egal(pub.filter((x) => x.raison === "finitions").map((x) => x.delta), [0.5], "la prime tombe une seule fois");
+  egal([e.gamers, e.note], [325, 3.5], "250 (le Pas fun est réparé) + 25 (le vaisseau s'incline) + 50 (les tirs) ; +0,25 par finition (GDD 0.93)");
+  egal(pub.filter((x) => x.raison === "finitions").map((x) => [x.delta, x.liste]), [[0.5, ["F07", "F06"]]], "les finitions publiées ensemble : un seul effet");
   egal([e.fonct.F09.live.mineur, e.fonct.F07.live.pasfun, e.fonct.F06.live.peaufinee, !!e.fonct.F09.live.peaufinee], [false, false, true, false], "tout est réparé");
   faire(e, "passer");
   egal([e.fini, e.cycle], [true, 5], "la partie finit après le cycle 5");
   egal(Moteur.raison(e, "debloquer", { par: "licence" }), "raison.rienADebloquer", "rien de plus à débloquer");
 
-  // Une seule finition : des gamers, pas de note.
+  // Une seule finition : +25 gamers et +0,25 ; la streameuse trouve le Pas fun de F13 et le bug de F09 (−0,25 chacun).
   const u = beta(5);
   faire(u, "peaufiner", { f: "F07" }); faire(u, "passer"); faire(u, "assigner", { ticket: "F07-p", par: "resp" }); faire(u, "passer");
   u.hasard = 2; faire(u, "coder", { ticket: "F07-p" }); faire(u, "passer"); faire(u, "passer"); faire(u, "publier", { tickets: ["F07-p"] });
-  egal([u.gamers, u.note], [275, 3], "une seule finition : +50 gamers, la note ne bouge pas");
+  egal([u.gamers, u.note], [250, 2.75], "une seule finition : 3 + 0,25 − 0,5 (deux défauts en ligne au festival)");
 
   // Une carte Feedback rejoint une finition, ou une réparation : elle ne se retire plus.
   const FB = (f) => S.cartes.feedback.find((x) => x.cible === f).id;
@@ -729,12 +731,21 @@ console.log("1 undecies. Le cycle 5 : la Beta, les finitions et les réparations
   egal(d.backlog, ["F07-c", "F07-p"], "le correctif et la finition, deux tickets");
   d.fonct.F02.live.bloquant = true;
   egal(Moteur.raison(d, "peaufiner", { f: "F06" }), "raison.peaufinerSansMvp", "d'abord le MVP");
-  // Un bug publié au festival coûte 1.
+  // Un bug mineur publié au festival coûte 0,5 (le double) ; puis la streameuse compte les défauts en ligne (GDD 0.93).
   const b = beta(5);
   b.temps = "release";
   b.tickets["F07-c"] = { id: "F07-c", f: "F07", correctif: true, station: "test", par: "resp", total: 1, efforts: [{ qui: "humain", carte: "T18", connue: true }], feedbacks: [], entree: 5, boucles: 0 };
   faire(b, "publier", { tickets: ["F07-c"] });
-  egal(b.note, 2, "3 − 1 : le bug se voit en direct");
+  egal(b.note, 1.75, "3 − 0,5 (bug mineur publié) − 0,75 (F07, F09 et F13 ont un défaut en ligne)");
+  // GDD 0.93 : la note 5 se mérite. Un jeu sans défaut en ligne garde ses 5 étoiles ; un seul Pas fun : 4,75.
+  for (const [defaut, attendu] of [[null, 5], ["pasfun", 4.75], ["bloquant", 4.5]]) {
+    const z = beta(5);
+    z.fonct.F13 = live({}); z.fonct.F09 = live({});
+    if (defaut) z.fonct.F18 = live({ [defaut]: true, defauts: [{ carte: "T16", type: defaut }] });   // pas un Must : le MVP tient
+    z.note = 5; z.temps = "release";
+    const fx = faire(z, "publier", { tickets: [] }).effets.find((x) => x.type === "streameuse");
+    egal([z.note, fx.liste.length], [attendu, defaut ? 1 : 0], "la streameuse et la note 5 : " + (defaut || "aucun défaut"));
+  }
 }
 
 console.log("2. Le MVP cassé, puis réparé");

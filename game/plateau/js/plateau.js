@@ -799,8 +799,13 @@
     if (estVisuel(f)) return Object.assign({}, base, { efforts: 1, etoiles: S.regles.arty.etoiles, visuel: true, resp: "designer", ideeGamer: false });
     if (!estCorrectif(f)) return base;
     // Une finition (« F07-p », GDD 0.74) : 1 effort aussi, mais la fonctionnalité attire des gamers de plus.
-    if (estPeaufine(f)) return Object.assign({}, base, { efforts: 1, etoiles: S.regles.peaufiner.etoiles, peaufine: true, ideeGamer: false });
+    if (estPeaufine(f)) return Object.assign({}, base, { efforts: 1, etoiles: etoilesFinition(idBase(f)), peaufine: true, ideeGamer: false });
     return Object.assign({}, base, { efforts: 1, etoiles: 0, correctif: true, ideeGamer: false });
+  }
+  // GDD 0.93 : chaque finition a sa valeur (un nombre seul : la même pour toutes).
+  function etoilesFinition(f) {
+    const e = S.regles.peaufiner.etoiles;
+    return typeof e === "number" ? e : e[f] || 0;
   }
   // Un correctif : « F06-c », puis « F06-c2 » si la même fonctionnalité en a un deuxième (moteur de règles).
   function estCorrectif(f) { return /-(c\d*|p)$/.test(f); }

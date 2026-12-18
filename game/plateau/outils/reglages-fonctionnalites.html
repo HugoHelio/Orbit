@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglages des fonctionnalités — Orbit : Studio</title>
+<!-- Outil interne (pas une page du jeu) : revoir les efforts et l'intérêt pour les gamers (silhouettes) de chaque
+     fonctionnalité. Les valeurs actuelles sont lues dans js/scenario-studio.js ; les changements restent dans le
+     navigateur (localStorage) jusqu'à « Copier pour Claude », qui les reporte dans le scénario, le GDD et le simulateur. -->
+<script src="../js/scenario-studio.js"></script>
+<style>
+  :root {
+    --bg: #E9F3F1; --surface: #FFFFFF; --surface-2: #F4F9F8; --text: #0D2329; --text-muted: #4B5F63;
+    --accent: #23C2AA; --accent-text: #0E7C6B; --sun: #FBAB00; --sun-text: #8A5A00; --danger: #E5484D;
+    --fun-text: #6D28D9; --feedback-text: #0B7C82; --line: #D5E3E0; --change: #FFF4D6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 24px 60px; background: var(--bg); color: var(--text);
+         font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 28px 0 8px; }
+  p.aide { color: var(--text-muted); margin: 0 0 12px; max-width: 1000px; }
+  .barre { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+           border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button.principal { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:hover { filter: brightness(0.96); }
+  table { border-collapse: collapse; background: var(--surface); width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
+       color: var(--text-muted); position: sticky; top: 0; z-index: 1; cursor: pointer; white-space: nowrap; }
+  td.num, th.num { text-align: center; }
+  tr.groupe td { background: var(--surface-2); font-weight: 600; }
+  input[type=number] { width: 52px; font: inherit; padding: 3px 4px; text-align: center;
+                       border: 1px solid var(--line); border-radius: 4px; }
+  input.change { background: var(--change); border-color: var(--sun); font-weight: 700; }
+  textarea { width: 100%; min-width: 180px; font: inherit; font-size: 13px; border: 1px solid var(--line);
+             border-radius: 4px; padding: 3px 5px; resize: vertical; min-height: 28px; }
+  .avant { display: block; font-size: 11px; color: var(--sun-text); }
+  .silh { color: var(--accent-text); letter-spacing: 1px; white-space: nowrap; }
+  .prio { font-weight: 700; font-size: 12px; padding: 1px 6px; border-radius: 10px; white-space: nowrap; }
+  .prio.Must { background: #FDE2E3; color: #A11A1F; }
+  .prio.Should { background: #DDF5F1; color: var(--accent-text); }
+  .prio.Could { background: #EEE7FD; color: var(--fun-text); }
+  .prio.Panier { background: #EEE; color: var(--text-muted); }
+  .muted { color: var(--text-muted); font-size: 12px; }
+  .note { font-weight: 700; white-space: nowrap; }
+  .note.oui { color: var(--accent-text); }
+  .note.si { color: var(--sun-text); }
+  .note.non { color: var(--danger); }
+  .cartes { font-size: 12px; color: var(--text-muted); }
+  .cartes b { color: var(--feedback-text); font-weight: 600; }
+  .ratio { font-size: 12px; color: var(--text-muted); }
+  .totaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .bloc { background: var(--surface); border-radius: 8px; padding: 10px 14px; }
+  .bloc h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; color: var(--text-muted); }
+  .bloc .ligne { display: flex; justify-content: space-between; gap: 8px; }
+  .bloc .ligne b.change { color: var(--sun-text); }
+  .legende { background: var(--surface); border-radius: 8px; padding: 10px 14px; max-width: 1000px; font-size: 13px; }
+  .legende li { margin: 2px 0; }
+  #sortie { width: 100%; height: 220px; font: 12px/1.4 Consolas, monospace; display: none; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Réglages des fonctionnalités</h1>
+<p class="aide">Les valeurs de départ sont celles du jeu (<code>js/scenario-studio.js</code>). Modifie les efforts et les silhouettes ;
+une case changée passe en jaune, avec l'ancienne valeur dessous. Tout est gardé dans ce navigateur, même si tu fermes la page.
+Quand tu as fini : <b>Copier pour Claude</b>, puis colle le texte dans la conversation.</p>
+
+<div class="barre">
+  <button class="principal" id="copier">Copier pour Claude</button>
+  <button id="telecharger">Télécharger (.json)</button>
+  <button id="reinit">Revenir aux valeurs du jeu</button>
+  <span class="muted">|</span>
+  <span class="muted">Mettre tous les</span>
+  <select id="lotPrio"><option>Must</option><option>Should</option><option>Could</option></select>
+  <span class="muted">à</span>
+  <input type="number" id="lotVal" min="0" max="4" value="3">
+  <span class="muted">silhouettes</span>
+  <button id="lotOk">Appliquer</button>
+  <span id="msg" class="muted"></span>
+</div>
+<textarea id="sortie" readonly></textarea>
+
+<h2>Totaux (se mettent à jour pendant que tu modifies)</h2>
+<div class="totaux" id="totaux"></div>
+
+<h2>Les fonctionnalités</h2>
+<table id="table">
+  <thead><tr>
+    <th data-tri="id">Id</th>
+    <th data-tri="nom">Fonctionnalité</th>
+    <th data-tri="prio">Priorité</th>
+    <th data-tri="origine">Origine</th>
+    <th data-tri="resp">Resp.</th>
+    <th class="num" data-tri="efforts">Efforts</th>
+    <th class="num" data-tri="silh">Silhouettes</th>
+    <th class="num" data-tri="ratio">Silh. / effort</th>
+    <th data-tri="note">+0,5 de note à la livraison ?</th>
+    <th>Cartes Feedback qui la citent</th>
+    <th>Ton commentaire</th>
+  </tr></thead>
+  <tbody></tbody>
+</table>
+
+<h2>Les autres tickets</h2>
+<table id="extras">
+  <thead><tr>
+    <th>Ticket</th><th>Quand</th><th class="num">Coût</th><th class="num">Silhouettes</th><th>Note</th><th>Ton commentaire</th>
+  </tr></thead>
+  <tbody></tbody>
+</table>
+
+<h2>Comment lire le tableau</h2>
+<div class="legende"><ul>
+  <li><b>Effort</b> : un effort codé par un développeur = 2 heures ; par PIX = 1 token. Taille : <i>Low</i> = 1, <i>Medium</i> = 2, <i>High</i> = 3 (4 pour le panier).</li>
+  <li><b>Silhouettes</b> : ce que l'équipe voit sur le ticket (1 à 4). Dans le moteur, caché : 1 silhouette = <span id="parEtoile"></span> gamers. Un Pas fun publié : 1 silhouette de moins. Sans les 5 Must en ligne : 0 gamer.</li>
+  <li><b>+0,5 de note</b> : la note ne monte que quand un ticket qui porte une carte Feedback est publié (+0,5 par carte).
+    <span class="note oui">Toujours</span> : une idée de gamer, qu'une carte fait apparaître, donc la carte est déjà sur le ticket.
+    <span class="note si">Si demandée avant</span> : une idée de l'équipe ; elle rapporte +0,5 seulement si une carte qui la réclame a été tirée et triée avant sa publication.
+    <span class="note non">Jamais</span> : un Must ; il n'apporte rien à la note quand il sort, seules ses cartes plus tard (bug, Pas fun) rapportent +0,5, par un ticket correctif.</li>
+  <li><b>Cartes Feedback</b> : en <b>couleur</b>, celles qui se posent sur la fonctionnalité avant sa sortie (+0,5 à la livraison) ; en gris, celles qui arrivent quand elle est déjà en ligne (ticket correctif, +0,5 à sa publication). ★ = incontournable (sort à coup sûr, au cycle indiqué).</li>
+  <li><b>Score</b> = gamers × note. La note part de <span id="noteDepart"></span>, entre <span id="noteMin"></span> et <span id="noteMax"></span> ; −0,5 par bug publié.</li>
+  <li>Le GDD dit aujourd'hui : « Les Should attirent plus de gamers que les Must : c'est un piège voulu (la valeur n'est pas la nécessité). »</li>
+</ul></div>
+
+<script>
+(function () {
+  const S = window.SCENARIO, R = S.regles, T = S.textes.fr;
+  const CLE = "orbit.reglages-fonctionnalites.v1";
+  const PAR_ETOILE = R.gamersParEtoile;
+
+  // La priorité n'est pas dans le scénario (elle n'est jamais montrée aux joueurs) : celle de docs/jeu/cartes-orbit-studio.md.
+  const PRIO = { F01: "Could", F02: "Must", F03: "Could", F04: "Could", F05: "Should", F06: "Must", F07: "Must",
+    F08: "Should", F09: "Must", F10: "Should", F12: "Should", F13: "Must", F14: "Should", F15: "Should", F16: "Should",
+    F17: "Should", F18: "Should", F19: "Could", F20: "Could", F21: "Should", F22: "Panier", F23: "Panier", F24: "Panier" };
+  const ORDRE_PRIO = { Must: 0, Should: 1, Could: 2, Panier: 3 };
+  const RESP = { designer: "Sam (D)", programmeur: "Max (P)" };
+
+  // Les cartes Feedback, par fonctionnalité citée (cible), et celles du panier (idee).
+  const fbPar = {};
+  for (const c of S.cartes.feedback) {
+    const f = c.cible && c.cible.startsWith("F") ? c.cible : (c.idee || null);
+    if (!f) continue;
+    (fbPar[f] = fbPar[f] || []).push(c);
+  }
+
+  // Une carte se pose-t-elle sur la fonctionnalité avant sa sortie (+0,5 à la livraison) ou après (correctif) ?
+  function avantSortie(c, fid) {
+    if (R.musts.includes(fid)) return false;                 // un Must est en ligne dès le MVP
+    if (c.requiert && c.requiert.includes(fid)) return false; // la carte suppose la fonctionnalité en ligne
+    return true;
+  }
+
+  const lignes = Object.keys(S.fonctionnalites).map((id) => {
+    const f = S.fonctionnalites[id];
+    const prio = PRIO[id] || "?";
+    const origine = f.horsJeu ? "Panier (cycle 3+)" : f.ideeGamer ? "Idée de gamer" : f.arriveAuCycle ? "Équipe, cycle " + f.arriveAuCycle : "Équipe, départ";
+    const cartes = fbPar[id] || [];
+    let note;
+    if (R.musts.includes(id)) note = "non";
+    else if (f.ideeGamer) note = "oui";
+    else note = cartes.some((c) => avantSortie(c, id)) ? "si" : "non";
+    return { id, nom: T["f." + id] || id, prio, origine, resp: f.resp, efforts0: f.efforts, silh0: f.etoiles,
+             ideeGamer: !!f.ideeGamer, cartes, note };
+  });
+
+  const P = R.peaufiner, A = R.arty;
+  const extras = [
+    { id: "correctif", nom: "Ticket correctif (bug ou Pas fun en ligne)", quand: "dès le cycle 2", unite: "effort",
+      cout0: 1, silh0: 0, note: "+0,5 par carte Feedback qui l'a demandé (rien pour un crash ou une réparation spontanée)",
+      remarque: "Rend ses gamers à la fonctionnalité ; n'en ajoute pas." },
+    { id: "finition.F07", nom: "Finition : " + T["ticket.finition.F07"], quand: "cycle " + P.desLeCycle + ", Max", unite: "effort",
+      cout0: 1, silh0: P.etoiles.F07, note: "+" + String(P.chacune).replace(".", ",") + " de note, publiée" },
+    { id: "finition.F06", nom: "Finition : " + T["ticket.finition.F06"], quand: "cycle " + P.desLeCycle + ", Sam", unite: "effort",
+      cout0: 1, silh0: P.etoiles.F06, note: "+" + String(P.chacune).replace(".", ",") + " de note, publiée" },
+    { id: "arty.jet", nom: "ARTY : un visuel, premier jet gardé (vaisseaux ou aliens)", quand: "cycle " + A.desLeCycle, unite: "tokens",
+      cout0: A.tokensParVisuel, silh0: A.etoiles, note: "Prix « art » au festival avec 2 visuels", remarque: "+ 1 heure de prompt" },
+    { id: "arty.retouche", nom: "ARTY : visuel retouché par Sam (au lieu du premier jet)", quand: "cycle " + A.desLeCycle, unite: "tokens",
+      cout0: A.tokensParVisuel + A.retouche.tokens, silh0: A.retouche.etoiles, note: "idem",
+      remarque: "+ " + A.retouche.heures + " heures de Sam" }
+  ];
+
+  // ---- état sauvegardé
+  let etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { etat = {}; }
+  const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
+  const val = (id, champ, defaut) => (etat[id] && etat[id][champ] !== undefined ? etat[id][champ] : defaut);
+  function poser(id, champ, v, defaut) {
+    etat[id] = etat[id] || {};
+    if (v === defaut || v === "") delete etat[id][champ]; else etat[id][champ] = v;
+    if (!Object.keys(etat[id]).length) delete etat[id];
+    sauver();
+  }
+
+  const silhouettes = (n) => "👤".repeat(Math.max(0, n)) || "—";
+  const fmt = (x) => (Math.round(x * 100) / 100).toString().replace(".", ",");
+
+  // ---- le tableau des fonctionnalités
+  let tri = { cle: "prio", sens: 1 };
+  const tbody = document.querySelector("#table tbody");
+
+  function champNombre(id, champ, defaut, min, max) {
+    const v = val(id, champ, defaut);
+    const ch = v !== defaut;
+    return `<input type="number" min="${min}" max="${max}" value="${v}" data-id="${id}" data-champ="${champ}" data-defaut="${defaut}"${ch ? ' class="change"' : ""}>` +
+           (ch ? `<span class="avant">avant : ${defaut}</span>` : "");
+  }
+
+  function dessinerTable() {
+    const L = lignes.map((l) => {
+      const e = val(l.id, "efforts", l.efforts0), s = val(l.id, "silh", l.silh0);
+      return Object.assign({}, l, { efforts: e, silh: s, ratio: s / e });
+    });
+    const k = tri.cle;
+    L.sort((a, b) => {
+      let x = a[k], y = b[k];
+      if (k === "prio") { x = ORDRE_PRIO[x]; y = ORDRE_PRIO[y]; }
+      if (k === "note") { x = { oui: 0, si: 1, non: 2 }[x]; y = { oui: 0, si: 1, non: 2 }[y]; }
+      return (x < y ? -1 : x > y ? 1 : a.id < b.id ? -1 : 1) * tri.sens;
+    });
+    tbody.innerHTML = L.map((l) => {
+      const cartes = l.cartes.map((c) => {
+        const tag = c.id + (c.incontournable ? "★" + c.incontournable : "") + " (" + c.type + ")";
+        return avantSortie(c, l.id) ? `<b>${tag}</b>` : tag;
+      }).join(", ") || "—";
+      const noteTxt = { oui: "Toujours", si: "Si demandée avant", non: "Jamais" }[l.note];
+      return `<tr>
+        <td><b>${l.id}</b></td>
+        <td>${l.nom}</td>
+        <td><span class="prio ${l.prio}">${l.prio}</span></td>
+        <td class="muted">${l.origine}</td>
+        <td class="muted">${RESP[l.resp] || l.resp}</td>
+        <td class="num">${champNombre(l.id, "efforts", l.efforts0, 1, 6)}</td>
+        <td class="num">${champNombre(l.id, "silh", l.silh0, 0, 4)}<div class="silh">${silhouettes(l.silh)}</div></td>
+        <td class="num ratio">${fmt(l.ratio)}</td>
+        <td><span class="note ${l.note}">${noteTxt}</span></td>
+        <td class="cartes">${cartes}</td>
+        <td><textarea data-id="${l.id}" data-champ="commentaire" rows="1">${val(l.id, "commentaire", "")}</textarea></td>
+      </tr>`;
+    }).join("");
+    document.querySelectorAll("#table th").forEach((th) => {
+      th.textContent = th.textContent.replace(/ [▲▼]$/, "");
+      if (th.dataset.tri === tri.cle) th.textContent += tri.sens > 0 ? " ▲" : " ▼";
+    });
+  }
+
+  function dessinerExtras() {
+    document.querySelector("#extras tbody").innerHTML = extras.map((x) => `<tr>
+      <td><b>${x.nom}</b>${x.remarque ? `<div class="muted">${x.remarque}</div>` : ""}</td>
+      <td class="muted">${x.quand}</td>
+      <td class="num">${champNombre(x.id, "cout", x.cout0, 0, 6)} <span class="muted">${x.unite}</span></td>
+      <td class="num">${champNombre(x.id, "silh", x.silh0, 0, 4)}<div class="silh">${silhouettes(val(x.id, "silh", x.silh0))}</div></td>
+      <td class="muted">${x.note}</td>
+      <td><textarea data-id="${x.id}" data-champ="commentaire" rows="1">${val(x.id, "commentaire", "")}</textarea></td>
+    </tr>`).join("");
+  }
+
+  // ---- les totaux
+  function dessinerTotaux() {
+    const parPrio = {};
+    let changes = 0;
+    for (const l of lignes) {
+      const p = parPrio[l.prio] = parPrio[l.prio] || { n: 0, e: 0, s: 0, e0: 0, s0: 0 };
+      const e = val(l.id, "efforts", l.efforts0), s = val(l.id, "silh", l.silh0);
+      p.n++; p.e += e; p.s += s; p.e0 += l.efforts0; p.s0 += l.silh0;
+      if (e !== l.efforts0 || s !== l.silh0) changes++;
+    }
+    const ligne = (lib, v, v0) => `<div class="ligne"><span>${lib}</span><b${v !== v0 ? ' class="change"' : ""}>${v}${v !== v0 ? " <span class='muted'>(avant " + v0 + ")</span>" : ""}</b></div>`;
+    let html = "";
+    for (const pr of ["Must", "Should", "Could", "Panier"]) {
+      const p = parPrio[pr]; if (!p) continue;
+      html += `<div class="bloc"><h3>${pr} (${p.n})</h3>
+        ${ligne("Efforts", p.e, p.e0)}
+        ${ligne("Silhouettes", p.s, p.s0)}
+        ${ligne("Gamers (caché)", p.s * PAR_ETOILE, p.s0 * PAR_ETOILE)}
+        ${ligne("Silhouettes par effort", fmt(p.s / p.e), fmt(p.s0 / p.e0))}</div>`;
+    }
+    const hors = lignes.filter((l) => l.prio !== "Panier");
+    const E = hors.reduce((n, l) => n + val(l.id, "efforts", l.efforts0), 0), E0 = hors.reduce((n, l) => n + l.efforts0, 0);
+    const G = hors.reduce((n, l) => n + val(l.id, "silh", l.silh0), 0) * PAR_ETOILE, G0 = hors.reduce((n, l) => n + l.silh0, 0) * PAR_ETOILE;
+    const must = parPrio.Must;
+    const depart = lignes.filter((l) => l.origine === "Équipe, départ");
+    const Ed = depart.reduce((n, l) => n + val(l.id, "efforts", l.efforts0), 0), Ed0 = depart.reduce((n, l) => n + l.efforts0, 0);
+    html += `<div class="bloc"><h3>Le jeu entier (sans le panier)</h3>
+      ${ligne("Efforts", E, E0)}
+      ${ligne("Gamers au maximum", G, G0)}
+      ${ligne("Efforts des 10 idées de départ", Ed, Ed0)}
+      ${ligne("Fonctionnalités modifiées", changes, 0)}</div>`;
+    html += `<div class="bloc"><h3>Le MVP (les 5 Must)</h3>
+      ${ligne("Efforts", must.e, must.e0)}
+      ${ligne("Gamers au MVP", must.s * PAR_ETOILE, must.s0 * PAR_ETOILE)}
+      ${ligne("Score au cycle 1 (× " + fmt(R.noteDepart) + ")", fmt(must.s * PAR_ETOILE * R.noteDepart), fmt(must.s0 * PAR_ETOILE * R.noteDepart))}</div>`;
+    const heures = R.heures * 3 * (R.cycles - 1) + (R.heuresParCycle[1] || R.heures) * 3;
+    const pixMax = [1, 2, 3, 4, 5].reduce((n, c) => n + (c >= 3 ? R.evenements[3].pixCapacite : R.pixCapacite), 0);
+    html += `<div class="bloc"><h3>Les ressources (repères)</h3>
+      <div class="ligne"><span>Heures de l'équipe (partie)</span><b>${heures}</b></div>
+      <div class="ligne"><span>Un effort codé par un humain</span><b>${R.effortHumain} h</b></div>
+      <div class="ligne"><span>Efforts de PIX au plus (3, puis 4 dès le cycle 3)</span><b>${pixMax}</b></div>
+      <div class="ligne"><span>Tokens IA (PIX, SCAN, corrections)</span><b>${R.tokens} + ${A.tokens} d'ARTY</b></div>
+      <div class="ligne"><span>Démo de Vera (cycle 4)</span><b>${R.evenements[4].demo.fonctionnalites} fonct.</b></div></div>`;
+    document.getElementById("totaux").innerHTML = html;
+  }
+
+  function toutDessiner() { dessinerTable(); dessinerExtras(); dessinerTotaux(); }
+
+  // ---- saisie
+  document.addEventListener("change", (ev) => {
+    const el = ev.target; if (!el.dataset || !el.dataset.champ) return;
+    if (el.type === "number") {
+      const d = Number(el.dataset.defaut), v = el.value === "" ? d : Number(el.value);
+      poser(el.dataset.id, el.dataset.champ, v, d);
+      toutDessiner();
+    }
+  });
+  document.addEventListener("input", (ev) => {
+    const el = ev.target;
+    if (el.tagName === "TEXTAREA" && el.dataset.champ === "commentaire") poser(el.dataset.id, "commentaire", el.value.trim() ? el.value : "", "");
+  });
+  document.querySelectorAll("#table th[data-tri]").forEach((th) => th.addEventListener("click", () => {
+    tri = { cle: th.dataset.tri, sens: tri.cle === th.dataset.tri ? -tri.sens : 1 };
+    dessinerTable();
+  }));
+  document.getElementById("lotOk").addEventListener("click", () => {
+    const pr = document.getElementById("lotPrio").value, v = Number(document.getElementById("lotVal").value);
+    for (const l of lignes) if (l.prio === pr) poser(l.id, "silh", v, l.silh0);
+    toutDessiner();
+  });
+  document.getElementById("reinit").addEventListener("click", () => {
+    if (!confirm("Effacer tous tes changements et commentaires ?")) return;
+    etat = {}; sauver(); toutDessiner();
+  });
+
+  // ---- export
+  function texteExport() {
+    const out = ["Réglages des fonctionnalités (" + new Date().toLocaleDateString("fr-FR") + ")", ""];
+    for (const l of lignes) {
+      const e = val(l.id, "efforts", l.efforts0), s = val(l.id, "silh", l.silh0), c = val(l.id, "commentaire", "");
+      const bouts = [];
+      if (e !== l.efforts0) bouts.push("efforts " + l.efforts0 + " → " + e);
+      if (s !== l.silh0) bouts.push("silhouettes " + l.silh0 + " → " + s);
+      if (c) bouts.push("« " + c.trim() + " »");
+      if (bouts.length) out.push(l.id + " " + l.nom + " (" + l.prio + ") : " + bouts.join(" ; "));
+    }
+    for (const x of extras) {
+      const k = val(x.id, "cout", x.cout0), s = val(x.id, "silh", x.silh0), c = val(x.id, "commentaire", "");
+      const bouts = [];
+      if (k !== x.cout0) bouts.push(x.unite + " " + x.cout0 + " → " + k);
+      if (s !== x.silh0) bouts.push("silhouettes " + x.silh0 + " → " + s);
+      if (c) bouts.push("« " + c.trim() + " »");
+      if (bouts.length) out.push(x.nom + " : " + bouts.join(" ; "));
+    }
+    if (out.length === 2) out.push("(aucun changement)");
+    return out.join("\n") + "\n\nJSON : " + JSON.stringify(etat);
+  }
+  document.getElementById("copier").addEventListener("click", () => {
+    const t = texteExport(), zone = document.getElementById("sortie");
+    zone.value = t; zone.style.display = "block";
+    const ok = () => (document.getElementById("msg").textContent = "Copié : colle-le dans la conversation.");
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, () => { zone.select(); document.execCommand("copy"); ok(); });
+    else { zone.select(); document.execCommand("copy"); ok(); }
+  });
+  document.getElementById("telecharger").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ date: new Date().toISOString(), reglages: etat }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "reglages-fonctionnalites.json"; a.click();
+  });
+
+  document.getElementById("parEtoile").textContent = PAR_ETOILE;
+  document.getElementById("noteDepart").textContent = fmt(R.noteDepart);
+  document.getElementById("noteMin").textContent = R.noteMin;
+  document.getElementById("noteMax").textContent = R.noteMax;
+  toutDessiner();
+})();
+</script>
+</body>
+</html>

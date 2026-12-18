@@ -16,7 +16,7 @@
     return s;
   }
   const locale = () => (langue() === "fr" ? "fr-FR" : "en-US");
-  const nombre = (n) => n.toLocaleString(locale(), { maximumFractionDigits: 1 });
+  const nombre = (n) => n.toLocaleString(locale(), { maximumFractionDigits: 2 });
 
   // --- Les dessins du jeu de l'équipe ------------------------------------------------------
 

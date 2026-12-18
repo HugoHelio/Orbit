@@ -857,6 +857,19 @@ h2.intro-titre { margin: 0; font: 800 clamp(28px, 5.4vh, 56px)/1.08 var(--intro-
 .intro-mission-feuille h3 { margin: 0; font: 800 clamp(24px, 4.2vh, 40px)/1.12 var(--intro-titre); text-wrap: balance; }
 .intro-mission-feuille p { margin: 0.8em 0 0; font-size: clamp(16px, 2.5vh, 21px); line-height: 1.45; font-weight: 500; }
 .intro-mission-feuille .intro-duree { font-weight: 800; }
+/* GDD 0.93 : le prototype de Max, une photo posée sur la feuille de mission. Un triangle tire, le carré clignote. */
+.intro-proto { display: flex; align-items: center; gap: 18px; margin: 0 0 2.4vh; }
+.intro-proto p { margin: 0; font-size: clamp(14px, 2.1vh, 18px); line-height: 1.4; font-weight: 600; }
+.intro-proto-photo { flex: none; margin: 0; padding: 7px 7px 6px; border-radius: 3px; background: var(--surface); box-shadow: 0 4px 12px rgba(3, 18, 20, 0.35); rotate: -4deg; }
+.intro-proto-photo figcaption { margin-top: 5px; font-size: 12px; font-weight: 700; text-align: center; color: var(--text-muted); }
+.intro-proto-ecran { position: relative; width: clamp(96px, 15vh, 132px); aspect-ratio: 1; border-radius: 2px; background: var(--ecran-fond); overflow: hidden; }
+.intro-proto-ecran span { position: absolute; left: 50%; }
+.intro-proto-carre { top: 14%; width: 18%; aspect-ratio: 1; margin-left: -9%; background: var(--danger); animation: proto-touche 2s steps(1) infinite; }
+.intro-proto-triangle { bottom: 10%; width: 22%; aspect-ratio: 1 / 0.8; margin-left: -11%; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.intro-proto-missile { bottom: 30%; width: 4%; height: 9%; margin-left: -2%; background: var(--sun); animation: proto-tir 2s linear infinite; }
+@keyframes proto-tir { 0% { transform: translateY(0); opacity: 1; } 40% { transform: translateY(-340%); opacity: 1; } 41%, 100% { opacity: 0; } }
+@keyframes proto-touche { 0%, 40% { opacity: 1; } 41% { opacity: 0.15; } 47% { opacity: 1; } 53% { opacity: 0.15; } 59%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .intro-proto-carre, .intro-proto-missile { animation: none; } }
 
 @media (max-width: 800px) {
   .intro-page.intro-titre { width: auto; padding: 24px; }

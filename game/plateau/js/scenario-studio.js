@@ -109,7 +109,8 @@ window.SCENARIO = {
     correctifAuto: "bloquant",
     backlogPlaces: 5,          // le Backlog a 5 places : il faut prioriser
     noteDepart: 1.5, noteMin: 1, noteMax: 5,   // GDD 0.67 (2 depuis la 0.32)
-    malusBug: 0.5,             // un bug publié (bloquant ou mineur) fait baisser la note
+    malusBug: 0.5,             // un crash (bug bloquant) publié fait baisser la note
+    malusMineur: 0.25,         // GDD 0.93 : un bug mineur publié, moitié moins (la note se compte au quart)
     bonusFeedback: 0.5,        // une carte Feedback livrée fait monter la note
     fileMax: 4,                // à la Release, plus de 4 cartes Feedback non triées : la note baisse
     malusFile: 0.5,
@@ -120,7 +121,8 @@ window.SCENARIO = {
     // « F07-p » par finition (1 effort du responsable, jamais PIX), sur des Must : toute équipe qui a son MVP les a en
     // ligne. Chacune fait gagner des gamers (1 étoile = gamersParEtoile) ; publiées toutes les deux, la note monte.
     // Au même cycle, l'équipe peut aussi réparer d'elle-même un problème en ligne (un ticket correctif, sans bonus).
-    peaufiner: { desLeCycle: 5, etoiles: 2, finitions: ["F07", "F06"], toutes: 0.5 },
+    // GDD 0.93 : chaque finition a sa valeur (etoiles, par Must) et fait monter la note de « chacune ».
+    peaufiner: { desLeCycle: 5, etoiles: { F07: 1, F06: 2 }, finitions: ["F07", "F06"], chacune: 0.25 },
     // GDD 0.77, la soirée du Nebulous Festival, après la Beta. Le résultat : le premier dont les seuils sont atteints.
     // Les prix : les premiers mérités, deux au plus (du plus rare au plus courant) ; sinon, le prix de repli.
     festival: {
@@ -148,7 +150,7 @@ window.SCENARIO = {
     // tokensParVisuel. ARTY montre un premier jet en 3 palettes (le choix est gratuit) ; l'équipe le garde, ou le designer
     // le retouche (heures et tokens en plus). etoiles : les gamers gagnés (1 étoile = gamersParEtoile).
     arty: { desLeCycle: 5, tokens: 4, tokensParVisuel: 2, propositions: 3, etoiles: 2,
-            retouche: { heures: 2, tokens: 1, etoiles: 4 },
+            retouche: { heures: 2, tokens: 0, etoiles: 3 },   // GDD 0.93 : la retouche ne coûte que les heures du designer
             visuels: { vaisseaux: "F02", aliens: "F09" } },
     palierFeedback: 100,       // une carte Feedback à chaque nouveau palier de 100 gamers
     // GDD 0.40 : un vrai Test dès le cycle 1, allégé : cartes Qualité sous les efforts de PIX et cartes Fun dès le
@@ -174,8 +176,12 @@ window.SCENARIO = {
       // GDD 0.63 : Vera essaie le jeu au Brief (un ticket correctif par bug en ligne). GDD 0.71, la démo de l'Alpha : à la
       // Release, il faut ce nombre de fonctionnalités en ligne, sans crash. Raté : malus ; réussi sans aucun bug : bonus ;
       // réussi avec un bug mineur : rien. (Le nombre est aussi écrit dans vera.V4 et carte.E3.effet.)
-      4: { carte: "E3", essaiDeVera: true, demo: { fonctionnalites: 11, bonus: 0.5, malus: 0.5 } },
-      5: { carte: "E4", malusBug: 1, enDirect: true }   // enDirect : la fiche des gamers raconte le direct de la streameuse
+      // GDD 0.93 : réussie avec un bug mineur, la démo rapporte « mineur » (au lieu de rien).
+      4: { carte: "E3", essaiDeVera: true, demo: { fonctionnalites: 11, bonus: 0.5, malus: 0.5, mineur: 0.25 } },
+      // enDirect : la fiche des gamers raconte le direct de la streameuse. GDD 0.93, streameuse : elle joue à tout le jeu en
+      // ligne ; chaque défaut encore en ligne lui coûte de la note (un crash : bloquant ; un bug mineur ou un Pas fun : defaut),
+      // après les autres effets : la note 5 n'est possible qu'avec un jeu sans défaut en ligne.
+      5: { carte: "E4", malusBug: 1, malusMineur: 0.5, enDirect: true, streameuse: { bloquant: 0.5, defaut: 0.25 } }
     },
     // Les effets des cartes de rechange (E5, E6), pour varier les parties plus tard.
     rechange: {
@@ -338,20 +344,20 @@ window.SCENARIO = {
   fonctionnalites: {
     F01: { efforts: 1, etoiles: 2, resp: "designer" }, F02: { efforts: 1, etoiles: 2, resp: "programmeur" },
     F03: { efforts: 2, etoiles: 2, resp: "programmeur" }, F04: { efforts: 2, etoiles: 2, resp: "designer" },
-    F05: { efforts: 3, etoiles: 3, resp: "programmeur" }, F06: { efforts: 1, etoiles: 2, resp: "designer" },
+    F05: { efforts: 3, etoiles: 2, resp: "programmeur" }, F06: { efforts: 1, etoiles: 2, resp: "designer" },
     F07: { efforts: 1, etoiles: 2, resp: "programmeur" }, F08: { efforts: 2, etoiles: 3, resp: "designer", ideeGamer: true },
-    F09: { efforts: 1, etoiles: 2, resp: "programmeur" }, F10: { efforts: 2, etoiles: 3, resp: "programmeur" },
+    F09: { efforts: 2, etoiles: 2, resp: "programmeur" }, F10: { efforts: 2, etoiles: 3, resp: "programmeur" },
     F12: { efforts: 2, etoiles: 3, resp: "programmeur", ideeGamer: true },
-    F13: { efforts: 1, etoiles: 2, resp: "designer" }, F14: { efforts: 2, etoiles: 3, resp: "designer", ideeGamer: true },
-    F15: { efforts: 1, etoiles: 3, resp: "designer", ideeGamer: true }, F16: { efforts: 3, etoiles: 3, resp: "designer", ideeGamer: true },
-    F17: { efforts: 3, etoiles: 3, resp: "designer", ideeGamer: true }, F18: { efforts: 1, etoiles: 3, resp: "designer", ideeGamer: true },
-    F19: { efforts: 3, etoiles: 2, resp: "designer", arriveAuCycle: 2 }, F20: { efforts: 3, etoiles: 2, resp: "programmeur", ideeGamer: true },
-    F21: { efforts: 2, etoiles: 3, resp: "designer", ideeGamer: true },
+    F13: { efforts: 1, etoiles: 2, resp: "designer" }, F14: { efforts: 2, etoiles: 2, resp: "designer", ideeGamer: true },
+    F15: { efforts: 1, etoiles: 2, resp: "designer", ideeGamer: true }, F16: { efforts: 2, etoiles: 3, resp: "designer", ideeGamer: true },
+    F17: { efforts: 3, etoiles: 3, resp: "designer", ideeGamer: true }, F18: { efforts: 1, etoiles: 2, resp: "designer", ideeGamer: true },
+    F19: { efforts: 1, etoiles: 1, resp: "designer", arriveAuCycle: 2 }, F20: { efforts: 3, etoiles: 2, resp: "programmeur", ideeGamer: true },
+    F21: { efforts: 1, etoiles: 2, resp: "designer", ideeGamer: true },
     // GDD 0.86 : trois idées que le jeu ne prévoit pas (horsJeu) : elles n'entrent dans les Idées que si l'équipe
-    // le choisit au tri ; sinon, leur carte va au panier. Chères (4 efforts) et peu rentables (+25 gamers).
-    F22: { efforts: 4, etoiles: 1, resp: "programmeur", ideeGamer: true, horsJeu: true },
+    // le choisit au tri ; sinon, leur carte va au panier. Chères (3 ou 4 efforts, GDD 0.93) et peu rentables (+25 gamers).
+    F22: { efforts: 3, etoiles: 1, resp: "programmeur", ideeGamer: true, horsJeu: true },
     F23: { efforts: 4, etoiles: 1, resp: "designer", ideeGamer: true, horsJeu: true },
-    F24: { efforts: 4, etoiles: 1, resp: "programmeur", ideeGamer: true, horsJeu: true }
+    F24: { efforts: 3, etoiles: 1, resp: "programmeur", ideeGamer: true, horsJeu: true }
   },
 
   // La voix de K6 lit certains mots anglais de travers : on lui donne une orthographe à prononcer
@@ -402,6 +408,8 @@ window.SCENARIO = {
       "jeu.intro.mission.texte": "Une toute première version, très simple, mais à laquelle on peut vraiment jouer.",
       "jeu.intro.mission.duree": "Vous avez {min} minutes.",
       "jeu.intro.mission.suite": "Découvrir le plateau →",
+      "jeu.intro.proto.legende": "Le prototype de {nom}",
+      "jeu.intro.proto.texte": "Un triangle qui tire sur un carré : c'est ce petit prototype qui a convaincu {nom} de vous choisir.",
       // Le cycle 1 : une bulle par zone, quand elle apparaît (js/visite.js, GDD 0.80)
       "jeu.visite.suivant": "Suivant",
       "jeu.visite.compris": "Compris",
@@ -745,7 +753,7 @@ window.SCENARIO = {
       "jeu.ex.vera.enRoute": "Son ticket correctif est déjà en route.",
       "jeu.ex.vera.pied": "Sans aucun bug en ligne à la Release : +{note} de note. À vous de choisir : réparer, ou ajouter du contenu.",
       "jeu.section.peaufiner": "Vos idées pour la streameuse ({n})",
-      "jeu.note.peaufiner": "Plus d'intérêt pour les gamers. Les deux : +{note} de note.",
+      "jeu.note.peaufiner": "Plus d'intérêt pour les gamers, et +{note} de note.",
       "jeu.b.peaufiner.titre": "Mettre cette finition au Backlog",
       "jeu.peaufiner.probleme": "Un problème est en ligne : la peaufiner le répare.",
       "jeu.detail.peaufiner": "Plus d'intérêt pour les gamers une fois publiée",
@@ -756,10 +764,10 @@ window.SCENARIO = {
       "jeu.ex.peaufinee.texte": "C'est réparé : les gamers le verront à la Release.",
       "jeu.ex.peaufinees": "La streameuse adore : {liste}",
       "jeu.ex.peaufinees.texte": "Plus d'intérêt pour les gamers.",
-      "jeu.ex.direct.bug": "La streameuse a vu un bug en direct ({liste})",
-      "jeu.ex.direct.bug.texte": "Ses milliers de spectateurs aussi : la note baisse de {n} par bug.",
+      "jeu.ex.direct.bug": "La streameuse a trouvé des défauts en direct ({liste})",
+      "jeu.ex.direct.bug.texte": "Ses spectateurs aussi : −{n} de note. Un jeu à 5 étoiles n'a aucun défaut en ligne.",
       "jeu.ex.direct.ok": "Le direct de la streameuse s'est bien passé",
-      "jeu.ex.direct.ok.texte": "Aucun bug dans ce que vous avez publié pour le festival.",
+      "jeu.ex.direct.ok.texte": "Elle a joué à tout le jeu : aucun défaut en ligne.",
       "jeu.k6.c5.brief": "Dernier Brief : ARTY est là pour les visuels. Choisissez bien, le Backlog n'a que 5 places.",
       "raison.peaufinerPlusTard": "Les finitions, c'est au dernier cycle, pour la Beta.",
       "raison.pasEnLigne": "Cette fonctionnalité n'est pas en ligne.",
@@ -775,8 +783,8 @@ window.SCENARIO = {
       "jeu.section.reparer": "Réparer un problème en ligne ({n})",
       "jeu.note.reparer": "Les chiffres l'ont montré. Un ticket correctif, 1 effort.",
       "jeu.b.reparer.titre": "Mettre au Backlog un ticket correctif",
-      "jeu.ex.finitions.toutes": "La streameuse est conquise !",
-      "jeu.ex.finitions.toutes.texte": "Les deux finitions sont là : la note monte de {n}.",
+      "jeu.ex.finitions.toutes": "La streameuse aime vos finitions ({liste})",
+      "jeu.ex.finitions.toutes.texte": "La note monte de {n}.",
       "raison.pasFinition": "Ce n'est pas une des finitions pour la streameuse.",
       "raison.rienAReparer": "Elle n'a pas de problème en ligne.",
       "build.interrupteurs.finitions": "Pour la streameuse",
@@ -819,8 +827,8 @@ window.SCENARIO = {
       "jeu.arty.choisir": "Choisir",
       "jeu.arty.retour": "← Autres couleurs",
       "jeu.arty.retoucher": "Retoucher",
-      "jeu.arty.retouche.cout": "{h} h de {nom} · {n} token",
-      "jeu.arty.retouche.cout.prises": "{h} h de {nom}, prévues pour {f} · {n} token",
+      "jeu.arty.retouche.cout": "{h} h de {nom}",
+      "jeu.arty.retouche.cout.prises": "{h} h de {nom}, prévues pour {f}",
       "jeu.arty.retouche": "Retouché par {nom}",
       "jeu.arty.garder": "Garder",
       "jeu.arty.jet.cout": "Rien de plus à payer",
@@ -840,7 +848,7 @@ window.SCENARIO = {
       "raison.pasAssezDeTokens": "Pas assez de tokens.",
       "raison.pasDePropositions": "Il n'y a pas de proposition à regarder.",
       "glo.arty.mot": "ARTY",
-      "glo.arty.def": "L'agent IA artiste, au cycle 5. Avec un prompt et 2 tokens, il fait un premier jet. L'équipe le garde, ou le designer le retouche (2 heures et 1 token de plus) pour intéresser davantage les gamers.",
+      "glo.arty.def": "L'agent IA artiste, au cycle 5. Avec un prompt et 2 tokens, il fait un premier jet. L'équipe le garde, ou le designer le retouche (2 heures de plus) pour intéresser davantage les gamers.",
       "carte.phrase.bloquant.F21": "Le jeu plante quand un nouveau type d'alien apparaît.",
       "carte.phrase.mineur.F21": "Un alien change parfois de forme en plein vol.",
       "carte.phrase.pasfun.F21": "Les nouveaux aliens ont tous la même couleur : on voit à peine la différence.",
@@ -864,7 +872,7 @@ window.SCENARIO = {
       "jeu.ex.demo.convaincus.titre": "Ses investisseurs sont convaincus",
       "jeu.ex.demo.decus.titre": "Ses investisseurs sont déçus",
       "jeu.ex.demo.conquis": "{n} fonctionnalités et aucun bug : +{note} de note (5 au maximum).",
-      "jeu.ex.demo.convaincus": "{n} fonctionnalités, et un petit bug en ligne ({liste}) : pas de bonus de note.",
+      "jeu.ex.demo.convaincus": "{n} fonctionnalités, et un petit bug en ligne ({liste}) : +{note} de note.",
       "jeu.ex.demo.crash": "Le jeu a planté en pleine démo ({liste}) : −{note} de note.",
       "jeu.ex.demo.contenu": "{n} fonctionnalités sur les {vise} attendues : −{note} de note.",
       "jeu.ex.demo.mvp": "Sans MVP, le jeu n'est pas jouable : −{note} de note.",
@@ -1580,7 +1588,7 @@ window.SCENARIO = {
       "guide.c1.brief": "Brief : bienvenue au cycle 1 ! Vera, qui représente votre éditeur, vous explique ce qu'elle attend.",
       "guide.c1.musts": "Toujours au Brief : qu'est-ce qui rend ce jeu jouable ? L'équipe sélectionne les 5 fonctionnalités essentielles (les Must) pour le Backlog.",
       "guide.c1.planning": "Planning : l'équipe décide qui fait chaque fonctionnalité. Mais d'abord, un renfort arrive.",
-      "guide.c1.prompt": "PIX est un agent IA qui a besoin d'un prompt. À la station Planning et prompt, le chef de projet prend une heure pour F09, F13 et F07, pour clarifier et lister les specs de chaque fonctionnalité, qui serviront aussi au plan de test, puis écrire le prompt.",
+      "guide.c1.prompt": "PIX est un agent IA qui a besoin d'un prompt. À la station Planning et prompt, le chef de projet prend une heure pour F09 et F13, pour clarifier et lister les specs de chaque fonctionnalité, qui serviront aussi au plan de test, puis écrire le prompt.",
       "guide.c1.build": "Build : on développe le jeu. PIX code à partir de ses prompts ; les développeurs codent leurs fonctionnalités à la main.",
       "guide.c1.test": "Test : pour ce premier cycle, on simplifie. Les fonctionnalités ont été testées et relues pendant le Build : tout est validé, on passe directement à la Release. Dès le cycle 2, le Test devient une étape à part entière.",
       "guide.c1.release": "Release : les 5 fonctionnalités « Must » sont publiées : Star Squadron est jouable. Le MVP est live !",
@@ -1679,8 +1687,8 @@ window.SCENARIO = {
       "guide.c2.aiguillage": "Planning : l'assignation des tâches. PIX prend F17, le designer F18, le programmeur F10. Et le correctif de F06 ? PIX n'a plus d'efforts disponibles : ses 3 efforts du cycle sont affectés à F17. Et le designer garde 2 heures pour le Test. Et F05 ? Le programmeur n'a plus qu'une heure, et coder un effort en prend 2.",
       "guide.c2.choix": "Maintenant, un choix : c'est l'équipe qui décide quelles idées entrent au Backlog pour ce cycle. Le Backlog a 5 places, et le correctif de F06 en occupe déjà une. L'équipe le remplit : F17 et F18, demandées par les gamers, puis F10 et F05. Le reste attend dans les Idées.",
       "guide.c2.correctif": "Un bug sur F06, la collision des missiles : un gamer a touché un alien, et l'alien n'a pas disparu. Or F06 est déjà live ! Au MVP, personne ne le savait : c'est la carte Feedback qui dit pourquoi. Un ticket correctif part au Backlog et refera tout le chemin. F06 reste live, marquée « bug signalé ».",
-      "guide.c1.prod": "Coder à la main prend 2 heures par effort : le programmeur fait F02, le designer F06. Il leur reste du temps pour le Test.",
-      "guide.c1.pix": "PIX code F09, F13 et F07, en un clin d'œil : 1 token IA par effort. Trois efforts, c'est tout ce qu'il peut faire en un cycle.",
+      "guide.c1.prod": "Coder à la main prend 2 heures par effort : le programmeur fait F02 et F07, le designer F06. Il reste du temps à Sam pour le Test.",
+      "guide.c1.pix": "PIX code F09 (2 efforts) et F13, en un clin d'œil : 1 token IA par effort. Trois efforts, c'est tout ce qu'il peut faire en un cycle.",
       "guide.c1.voies": "Les tickets de PIX s'arrêtent à la station Planning et prompt, pour leurs specs et leur prompt (badge </>). Ceux du responsable vont droit au Build et l'y attendent (badge à sa lettre).",
       "guide.c1.aiguillage": "L'aiguillage, c'est l'assignation des tâches : pour chaque ticket, qui le produit ? PIX code vite mais fait plus de bugs ; son responsable (membre de l'équipe) est lent, mais fait moins de bugs.",
       "guide.intro.bonjour": "Bonjour ! Je suis K6, le maître du jeu.",
@@ -1724,7 +1732,7 @@ window.SCENARIO = {
       "guide.lecon.1.courte": "Mais avant que PIX écrive une ligne, Nora passe 3 heures sur les specs et les prompts. Première leçon.",
       "guide.c1.build.courte": "Build : on fabrique !",
       "guide.c1.pix.courte": "PIX : 3 efforts, en un clin d'œil.",
-      "guide.c1.prod.courte": "À la main, c'est 2 heures par effort. Max et Sam en codent un chacun.",
+      "guide.c1.prod.courte": "À la main, c'est 2 heures par effort. Max en code deux, Sam un.",
       "guide.lecon.2.courte": "Trois efforts en un clin d'œil pour PIX, quatre heures pour deux efforts à la main. Deuxième leçon.",
       "guide.c1.release.courte": "Release : Star Squadron est jouable. Le MVP est live !",
       "guide.c1.jouer.courte": "À votre tour : jouez au MVP de Star Squadron !",
@@ -1840,7 +1848,7 @@ window.SCENARIO = {
       "carte.test.effet.ok": "Rien à corriger.",
       "carte.test.effet.bug": "Publiée ainsi : personne ne joue à cette fonctionnalité, et −0,5 de note.",
       "carte.test.effet.bug.bloquant": "Elle ne marche pas. Publiée ainsi : aucun gamer et −0,5 de note. Sur un Must, le MVP est cassé.",
-      "carte.test.effet.bug.mineur": "On peut jouer. Publiée ainsi : elle garde ses gamers, mais −0,5 de note.",
+      "carte.test.effet.bug.mineur": "On peut jouer. Publiée ainsi : elle garde ses gamers, mais −0,25 de note.",
       "carte.type.bug.bloquant": "Bug bloquant",
       "carte.type.bug.mineur": "Bug mineur",
       "carte.test.effet.pasfun": "Publiée ainsi : elle intéresse moins les gamers.",
@@ -1895,9 +1903,9 @@ window.SCENARIO = {
       "carte.E2.titre": "Mise à jour du modèle IA de PIX. Plus rapide, toujours aussi sûr de lui.",
       "carte.E2.effet": "Désormais, PIX peut produire 4 efforts par cycle au lieu de 3.",
       "carte.E3.titre": "Vera veut une démo pour ses investisseurs.",
-      "carte.E3.effet": "À la Release : 11 fonctionnalités en ligne, sans crash. Réussi et sans aucun bug : +0,5 de note. Raté : −0,5.",
+      "carte.E3.effet": "À la Release : 11 fonctionnalités en ligne, sans crash. Réussi sans aucun bug : +0,5 de note ; avec un bug mineur : +0,25. Raté : −0,5.",
       "carte.E4.titre": "Une streameuse célèbre joue en direct au Nebulous Festival.",
-      "carte.E4.effet": "Ce cycle, chaque bug publié coûte 1 de note au lieu de 0,5.",
+      "carte.E4.effet": "Ce cycle, un bug publié coûte deux fois plus. Et elle joue à tout le jeu : chaque défaut encore en ligne fait baisser la note.",
       "carte.E5.titre": "SCAN est en maintenance.",
       "carte.E5.effet": "Ce cycle, SCAN ne peut faire aucun test.",
       "carte.E6.titre": "Les tokens IA augmentent.",
@@ -2011,6 +2019,8 @@ window.SCENARIO = {
       "jeu.intro.mission.texte": "A very first version, very simple, but one you can really play.",
       "jeu.intro.mission.duree": "You have {min} minutes.",
       "jeu.intro.mission.suite": "Discover the board →",
+      "jeu.intro.proto.legende": "{nom}'s prototype",
+      "jeu.intro.proto.texte": "A triangle shooting at a square: this little prototype is what convinced {nom} to pick you.",
       // Cycle 1: one bubble per zone, when it appears (js/visite.js, GDD 0.80)
       "jeu.visite.suivant": "Next",
       "jeu.visite.compris": "Got it",
@@ -2354,7 +2364,7 @@ window.SCENARIO = {
       "jeu.ex.vera.enRoute": "Its fix ticket is already on its way.",
       "jeu.ex.vera.pied": "No live bug at the Release: +{note} rating. Your call: fix, or add content.",
       "jeu.section.peaufiner": "Your ideas for the streamer ({n})",
-      "jeu.note.peaufiner": "More interest for gamers. Both: +{note} rating.",
+      "jeu.note.peaufiner": "More interest for gamers, and +{note} rating.",
       "jeu.b.peaufiner.titre": "Put this finishing touch in the Backlog",
       "jeu.peaufiner.probleme": "It has a live problem: polishing fixes it.",
       "jeu.detail.peaufiner": "More interest for gamers once shipped",
@@ -2365,10 +2375,10 @@ window.SCENARIO = {
       "jeu.ex.peaufinee.texte": "It's fixed: the gamers will see it at the Release.",
       "jeu.ex.peaufinees": "The streamer loves it: {liste}",
       "jeu.ex.peaufinees.texte": "More interest for gamers.",
-      "jeu.ex.direct.bug": "The streamer hit a bug live ({liste})",
-      "jeu.ex.direct.bug.texte": "So did her thousands of viewers: the rating drops by {n} per bug.",
+      "jeu.ex.direct.bug": "The streamer found flaws live ({liste})",
+      "jeu.ex.direct.bug.texte": "So did her viewers: −{n} rating. A 5-star game has no flaw left live.",
       "jeu.ex.direct.ok": "The streamer's live show went well",
-      "jeu.ex.direct.ok.texte": "No bugs in what you shipped for the festival.",
+      "jeu.ex.direct.ok.texte": "She played the whole game: no flaw left live.",
       "jeu.k6.c5.brief": "Last Brief: ARTY is here for the visuals. Choose well, the Backlog only has 5 slots.",
       "raison.peaufinerPlusTard": "Finishing touches come in the last cycle, for the Beta.",
       "raison.pasEnLigne": "This feature isn't live.",
@@ -2384,8 +2394,8 @@ window.SCENARIO = {
       "jeu.section.reparer": "Fix a live problem ({n})",
       "jeu.note.reparer": "The numbers showed it. A fix ticket, 1 effort.",
       "jeu.b.reparer.titre": "Put a fix ticket in the Backlog",
-      "jeu.ex.finitions.toutes": "The streamer is won over!",
-      "jeu.ex.finitions.toutes.texte": "Both finishing touches are in: the rating goes up by {n}.",
+      "jeu.ex.finitions.toutes": "The streamer loves your finishing touches ({liste})",
+      "jeu.ex.finitions.toutes.texte": "The rating goes up by {n}.",
       "raison.pasFinition": "That's not one of the finishing touches for the streamer.",
       "raison.rienAReparer": "It has no live problem.",
       "build.interrupteurs.finitions": "For the streamer",
@@ -2428,8 +2438,8 @@ window.SCENARIO = {
       "jeu.arty.choisir": "Choose",
       "jeu.arty.retour": "← Other colours",
       "jeu.arty.retoucher": "Rework",
-      "jeu.arty.retouche.cout": "{h} h of {nom} · {n} token",
-      "jeu.arty.retouche.cout.prises": "{h} h of {nom}, set aside for {f} · {n} token",
+      "jeu.arty.retouche.cout": "{h} h of {nom}",
+      "jeu.arty.retouche.cout.prises": "{h} h of {nom}, set aside for {f}",
       "jeu.arty.retouche": "Reworked by {nom}",
       "jeu.arty.garder": "Keep",
       "jeu.arty.jet.cout": "Nothing more to pay",
@@ -2449,7 +2459,7 @@ window.SCENARIO = {
       "raison.pasAssezDeTokens": "Not enough tokens.",
       "raison.pasDePropositions": "There is no proposal to look at.",
       "glo.arty.mot": "ARTY",
-      "glo.arty.def": "The AI artist agent, in cycle 5. With a prompt and 2 tokens, it makes a first draft. The team keeps it, or the designer reworks it (2 more hours and 1 more token) to interest gamers more.",
+      "glo.arty.def": "The AI artist agent, in cycle 5. With a prompt and 2 tokens, it makes a first draft. The team keeps it, or the designer reworks it (2 more hours) to interest gamers more.",
       "carte.phrase.bloquant.F21": "The game crashes when a new type of alien appears.",
       "carte.phrase.mineur.F21": "An alien sometimes changes shape in mid-flight.",
       "carte.phrase.pasfun.F21": "The new aliens are all the same colour: you can barely tell them apart.",
@@ -2473,7 +2483,7 @@ window.SCENARIO = {
       "jeu.ex.demo.convaincus.titre": "Her investors are convinced",
       "jeu.ex.demo.decus.titre": "Her investors are disappointed",
       "jeu.ex.demo.conquis": "{n} features and no bugs: +{note} rating (5 at most).",
-      "jeu.ex.demo.convaincus": "{n} features, and a small live bug ({liste}): no rating bonus.",
+      "jeu.ex.demo.convaincus": "{n} features, and a small live bug ({liste}): +{note} rating.",
       "jeu.ex.demo.crash": "The game crashed during the demo ({liste}): −{note} rating.",
       "jeu.ex.demo.contenu": "{n} features out of the {vise} expected: −{note} rating.",
       "jeu.ex.demo.mvp": "Without an MVP, the game isn't playable: −{note} rating.",
@@ -3188,7 +3198,7 @@ window.SCENARIO = {
       "guide.c1.brief": "Brief: welcome to cycle 1! Vera, who represents your publisher, explains what she expects.",
       "guide.c1.musts": "Still in the Brief: what makes this game playable? The team selects the 5 essential features (the Musts) for the Backlog.",
       "guide.c1.planning": "Planning: the team decides who builds each feature. But first, reinforcements arrive.",
-      "guide.c1.prompt": "PIX is an AI agent that needs a prompt. At the Planning & prompt station, the project manager spends 1 hour each on F09, F13 and F07: clarifying and listing each feature's specs, which will also feed the test plan, then writing the prompt.",
+      "guide.c1.prompt": "PIX is an AI agent that needs a prompt. At the Planning & prompt station, the project manager spends 1 hour each on F09 and F13: clarifying and listing each feature's specs, which will also feed the test plan, then writing the prompt.",
       "guide.c1.build": "Build: the game gets developed. PIX codes from its prompts; the developers code their features by hand.",
       "guide.c1.test": "Test: for this first cycle, we keep it simple. The features were tested and reviewed during the Build: everything is approved, straight on to the Release. From cycle 2, Test becomes a full step of its own.",
       "guide.c1.release": "Release: the 5 “Must” features are shipped: Star Squadron is playable. The MVP is live!",
@@ -3287,8 +3297,8 @@ window.SCENARIO = {
       "guide.c2.aiguillage": "Planning: assigning the tasks. PIX takes F17, the designer F18, the programmer F10. And F06's fix? PIX has no efforts left: its 3 efforts this cycle are assigned to F17. And the designer keeps 2 hours for the Test. And F05? The programmer has only 1 hour left, and coding an effort takes 2.",
       "guide.c2.choix": "Now a choice: the team decides which ideas enter the Backlog this cycle. The Backlog has 5 slots, and F06's fix already takes one. The team fills it: F17 and F18, requested by the gamers, then F10 and F05. The rest waits in the Ideas.",
       "guide.c2.correctif": "A bug on F06, the missile collision: a gamer hit an alien, and the alien didn't disappear. And F06 is already live! At the MVP, nobody knew: the Feedback card tells why. A fix ticket goes to the Backlog and will travel the whole loop again. F06 stays live, marked “bug reported”.",
-      "guide.c1.prod": "Coding by hand takes 2 hours per effort: the programmer builds F02, the designer F06. They still have time for the Test.",
-      "guide.c1.pix": "PIX codes F09, F13 and F07, in the blink of an eye: 1 AI token per effort. Three efforts is all it can do in one cycle.",
+      "guide.c1.prod": "Coding by hand takes 2 hours per effort: the programmer builds F02 and F07, the designer F06. Sam still has time for the Test.",
+      "guide.c1.pix": "PIX codes F09 (2 efforts) and F13, in the blink of an eye: 1 AI token per effort. Three efforts is all it can do in one cycle.",
       "guide.c1.voies": "PIX's tickets stop at the Planning & prompt station, for their specs and prompt (</> badge). The owner's tickets go straight to Build and wait for them there (badge with their letter).",
       "guide.c1.aiguillage": "The switch is the task assignment: who builds each ticket? PIX codes fast but makes more bugs; its owner (a team member) is slow, but makes fewer bugs.",
       "guide.intro.bonjour": "Hello! I'm K6, the game master.",
@@ -3332,7 +3342,7 @@ window.SCENARIO = {
       "guide.lecon.1.courte": "But before PIX writes a single line, Nora spends 3 hours on specs and prompts. First lesson.",
       "guide.c1.build.courte": "Build: let's make it!",
       "guide.c1.pix.courte": "PIX: 3 efforts, in the blink of an eye.",
-      "guide.c1.prod.courte": "By hand, it's 2 hours per effort. Max and Sam code one each.",
+      "guide.c1.prod.courte": "By hand, it's 2 hours per effort. Max codes two, Sam one.",
       "guide.lecon.2.courte": "Three efforts in the blink of an eye for PIX, four hours for two efforts by hand. Second lesson.",
       "guide.c1.release.courte": "Release: Star Squadron is playable. The MVP is live!",
       "guide.c1.jouer.courte": "Your turn: play the Star Squadron MVP!",
@@ -3448,7 +3458,7 @@ window.SCENARIO = {
       "carte.test.effet.ok": "Nothing to fix.",
       "carte.test.effet.bug": "Shipped as is: nobody plays this feature, and −0.5 rating.",
       "carte.test.effet.bug.bloquant": "It doesn't work. Shipped as is: no gamers and −0.5 rating. On a Must, the MVP is broken.",
-      "carte.test.effet.bug.mineur": "Still playable. Shipped as is: it keeps its gamers, but −0.5 rating.",
+      "carte.test.effet.bug.mineur": "Still playable. Shipped as is: it keeps its gamers, but −0.25 rating.",
       "carte.type.bug.bloquant": "Blocking bug",
       "carte.type.bug.mineur": "Minor bug",
       "carte.test.effet.pasfun": "Shipped as is: it interests gamers less.",
@@ -3503,9 +3513,9 @@ window.SCENARIO = {
       "carte.E2.titre": "PIX's AI model gets an update. Faster, and just as sure of itself.",
       "carte.E2.effet": "From now on, PIX can make 4 efforts per cycle instead of 3.",
       "carte.E3.titre": "Vera wants a demo for her investors.",
-      "carte.E3.effet": "At the Release: 11 live features, with no crash. Done with no bugs at all: +0.5 rating. Missed: −0.5.",
+      "carte.E3.effet": "At the Release: 11 live features, with no crash. Done with no bugs at all: +0.5 rating; with a minor bug: +0.25. Missed: −0.5.",
       "carte.E4.titre": "A famous streamer plays live at the Nebulous Festival.",
-      "carte.E4.effet": "This cycle, each shipped bug costs 1 rating point instead of 0.5.",
+      "carte.E4.effet": "This cycle, a shipped bug costs twice as much. And she plays the whole game: each flaw still live lowers the rating.",
       "carte.E5.titre": "SCAN is under maintenance.",
       "carte.E5.effet": "This cycle, SCAN can't run any test.",
       "carte.E6.titre": "AI tokens get more expensive.",

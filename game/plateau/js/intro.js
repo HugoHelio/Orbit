@@ -191,6 +191,15 @@
     img.alt = t("jeu.depart.mvp.alt");
     h("figcaption", undefined, t("jeu.depart.mvp"), vue);
     const texte = h("div", undefined, undefined, feuille);
+    // GDD 0.93 : le petit prototype de Max (un triangle qui tire sur un carré), qui a fait sélectionner l'équipe.
+    // C'est pourquoi le vaisseau, ses contrôles et les collisions coûtent peu : on part de lui.
+    const proto = h("div", "intro-proto", undefined, texte);
+    const photo = h("figure", "intro-proto-photo", undefined, proto);
+    const ecran = h("div", "intro-proto-ecran", undefined, photo);
+    ecran.setAttribute("aria-hidden", "true");
+    ["carre", "missile", "triangle"].forEach((k) => h("span", "intro-proto-" + k, undefined, ecran));
+    h("figcaption", undefined, t2("jeu.intro.proto.legende", { nom: t("nom." + S.equipe.programmeur) }), photo);
+    h("p", undefined, t2("jeu.intro.proto.texte", { nom: t("nom.vera") }), proto);
     h("h3", undefined, t("jeu.intro.mission.sous"), texte);
     h("p", undefined, t("jeu.intro.mission.texte"), texte);
     h("p", "intro-duree", t2("jeu.intro.mission.duree", { min: S.regles.chrono[1] }), texte);

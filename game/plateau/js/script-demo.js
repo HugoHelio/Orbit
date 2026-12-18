@@ -156,7 +156,7 @@ window.DEMO_SCRIPT = {
     // lire : le panneau reste ouvert longtemps, le temps de lire le message de K6 et le panneau.
     { faire: "aiguiller", sortie: "backlog", lire: 15000, courte: { lire: 10000 }, lignes: [
       { f: "F02", choix: "resp" },
-      { f: "F07", choix: "pix" },
+      { f: "F07", choix: "resp" },
       { f: "F09", choix: "pix" },
       { f: "F06", choix: "resp" },
       { f: "F13", choix: "pix" }
@@ -166,7 +166,6 @@ window.DEMO_SCRIPT = {
     { faire: "zoom", backlog: false },
     { faire: "station", id: "prompt" },
     { faire: "guide", texte: "guide.c1.voies", sansAttendre: true, courte: false },
-    { faire: "heure", role: "chef", station: "prompt" },
     { faire: "heure", role: "chef", station: "prompt" },
     { faire: "heure", role: "chef", station: "prompt" },
     // Le temps de finir de lire le message des deux voies (les heures volent pendant qu'on lit).
@@ -179,14 +178,16 @@ window.DEMO_SCRIPT = {
 
     // Le Build est un moment important : la comète file vers le Build pendant que K6 parle ; on laisse le temps de lire.
     { faire: "temps", temps: "build", station: "build", guide: "guide.c1.build", ms: 8500, courte: { ms: 2500 } },
-    { faire: "avancer", f: ["F09", "F13", "F07"] },
+    { faire: "avancer", f: ["F09", "F13"] },
     { faire: "guide", texte: "guide.c1.pix", ms: 6500, courte: { ms: 2000 } },
+    // GDD 0.93 : la grille d'aliens (F09) fait 2 efforts ; PIX la code avec F13 (3 efforts).
+    { faire: "effort", f: "F09", qui: "pix", sansCarte: true },
     { faire: "effort", f: "F09", qui: "pix", sansCarte: true },
     { faire: "effort", f: "F13", qui: "pix", sansCarte: true },
-    { faire: "effort", f: "F07", qui: "pix", sansCarte: true },
-    // GDD 0.55 : Game over (F13) ne fait plus qu'un effort ; Max et Sam codent un effort chacun et gardent 3 heures.
+    // Max code F02 et F07 (le prototype de Max : 1 effort chacun), Sam code F06 et garde 3 heures pour le Test.
     { faire: "guide", texte: "guide.c1.prod", ms: 1500 },
     { faire: "effort", f: "F02", qui: "humain" },
+    { faire: "effort", f: "F07", qui: "humain" },
     { faire: "effort", f: "F06", qui: "humain" },
     // Leçon 2 : au milieu, le code va vite (PIX en un clin d'œil, les humains en 2 heures par effort).
     { faire: "guide", texte: "guide.lecon.2", sansAttendre: true },

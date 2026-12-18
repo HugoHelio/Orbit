@@ -421,13 +421,15 @@
         release.correctifs.push(e);
       } else if (e.type === "feedback") {
         release.feedback.push(e);
+      } else if (e.type === "streameuse") {
+        release.streameuse = e;
       } else if (e.type === "demoVera") {
         release.demoVera = e;
       } else if (e.type === "note" && e.raison === "feedback") {
         release.demandes++;
         release.gains.push(e);
       } else if (e.type === "note" && e.raison === "finitions") {
-        release.finitions = e.delta;
+        release.finitions = e;
       } else if (e.type === "note" && ["bloquant", "mineur"].includes(e.raison)) {
         release.bugs.push(e);
       } else if (e.type === "peaufinee") {
@@ -716,7 +718,7 @@
       id: e.carte, f, depuis: mini, retourner: true, fondContinue: !probleme,
       genre: probleme ? "probleme" : e.resultat === "fun" ? "fun" : "ok",
       titre,
-      texte: t2("jeu.ex.resultat." + e.resultat, { n: formaterNote(Moteur.regle(etat, "malusBug")) }),
+      texte: t2("jeu.ex.resultat." + e.resultat, { n: formaterNote(Moteur.malus(etat, e.resultat)) }),
       // GDD 0.76 : PIX n'est proposé que pour un bug de son propre code, s'il n'a pas encore corrigé ce cycle.
       // Le responsable n'a plus d'heure : la pop-up ne le propose pas (le bouton serait grisé).
       suite: probleme ? t2("jeu.ex.quefaire" + quiCorrige(e), { f, nom }) : null
@@ -909,22 +911,22 @@
     } : {
       marque: "!", genre: "probleme",
       titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t(d.decouvert ? "jeu.ex.crash" : "jeu.resultat." + d.resultat).replace(/\s*!$/, "") }),
-      texte: [guillemets(Pioches.phrase(d.carte, d.f)), t2((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat, { n: formaterNote(Moteur.regle(etat, "malusBug")) })].filter(Boolean).join(" ")
+      texte: [guillemets(Pioches.phrase(d.carte, d.f)), t2((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat, { n: formaterNote(Moteur.malus(etat, d.resultat)) })].filter(Boolean).join(" ")
     });
     const fBons = [...new Set(r.publies.filter((p) => !p.peaufine && !p.visuel).map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
     // « Ce que vous n'aviez pas vérifié était bon » : seulement si les gamers ont retourné des cartes.
     if (fBons.length && r.decouvertes.length) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.gamers.bons", { liste: fBons.join(", ") }), texte: t("jeu.ex.gamers.bons.texte") });
     if (r.publies.length && !r.decouvertes.length && !problemes.length) lignes.push({ marque: "✓", genre: "ok", titre: t("jeu.ex.gamers.rien"), texte: t("jeu.ex.gamers.rien.texte") });
-    // E4 (cycle 5) : la streameuse joue en direct à ce que l'équipe vient de publier.
-    if ((R.evenements[etat.cycle] || {}).enDirect && r.tableau.mvp) {
-      const vus = [...new Set(r.bugs.map((b) => Plateau.idBase(b.ticket)))];
-      lignes.push(vus.length
-        ? { marque: "!", genre: "probleme", titre: t2("jeu.ex.direct.bug", { liste: vus.join(", ") }), texte: t2("jeu.ex.direct.bug.texte", { n: formaterNote(-r.bugs[0].delta) }) }
+    // E4 (cycle 5) : la streameuse joue en direct à tout le jeu en ligne (GDD 0.93) : chaque défaut encore en ligne coûte.
+    if (r.streameuse && r.tableau.mvp) {
+      const st = r.streameuse;
+      lignes.push(st.liste.length
+        ? { marque: "!", genre: "probleme", titre: t2("jeu.ex.direct.bug", { liste: st.liste.map((d) => d.f).join(", ") }), texte: t2("jeu.ex.direct.bug.texte", { n: formaterNote(-st.delta) }) }
         : { marque: "✓", genre: "ok", titre: t("jeu.ex.direct.ok"), texte: t("jeu.ex.direct.ok.texte") });
     }
     const peaufinees = r.publies.filter((p) => p.peaufine).map((p) => Plateau.nomF(p.ticket));
     if (peaufinees.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.peaufinees", { liste: peaufinees.join(", ") }), texte: t("jeu.ex.peaufinees.texte") });
-    if (r.finitions && r.tableau.mvp) lignes.push({ marque: "★", genre: "ok", titre: t("jeu.ex.finitions.toutes"), texte: t2("jeu.ex.finitions.toutes.texte", { n: formaterNote(r.finitions) }) });
+    if (r.finitions && r.tableau.mvp) lignes.push({ marque: "★", genre: "ok", titre: t2("jeu.ex.finitions.toutes", { liste: (r.finitions.liste || []).join(", ") }), texte: t2("jeu.ex.finitions.toutes.texte", { n: formaterNote(r.finitions.delta) }) });
     // Les visuels d'ARTY, premier jet ou retouchés par le designer (GDD 0.75).
     const visuels = r.publies.filter((p) => p.visuel);
     if (visuels.length && r.tableau.mvp) lignes.push({ marque: "✓", genre: "ok", titre: t2("jeu.ex.visuels", { liste: visuels.map((p) => Plateau.nomF(p.ticket)).join(", ") }), texte: t("jeu.ex.visuels.texte") });
@@ -1190,7 +1192,7 @@
     const finitions = peaufinables(), problemes = reparables(), sections = [];
     if (finitions.length) sections.push({
       titre: t2("jeu.section.peaufiner", { n: finitions.length }), compacte: true,
-      note: t2("jeu.note.peaufiner", { note: formaterNote(R.peaufiner.toutes) }),
+      note: t2("jeu.note.peaufiner", { note: formaterNote(R.peaufiner.chacune) }),
       lignes: finitions.map((f) => ligne("peaufiner", f, "-p", { titreValeur: t("jeu.finition." + f) }))
     });
     if (problemes.length) sections.push({
@@ -2175,7 +2177,7 @@
   // La carte de fin du chapitre gratuit : le bilan, cycle par cycle, et la suite de l'aventure.
   // L'intérêt pour les gamers, en mot (faible, moyen, fort…) : jamais un nombre de gamers (GDD 0.92).
   function interet(n) { return t("jeu.interet." + Math.max(0, Math.min(4, n || 0))); }
-  function formaterNote(n) { return n.toLocaleString(prefs.langue === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 }); }
+  function formaterNote(n) { return n.toLocaleString(prefs.langue === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 2 }); }
 
   function carteDeFin() {
     const boite = element("div", "depart-carte fin-carte");

@@ -121,7 +121,7 @@
     const aide = document.getElementById("note-aide");
     if (aide) aide.hidden = !sans;
     document.getElementById("valeur-note").textContent =
-      note.toLocaleString(document.documentElement.lang || "fr", { maximumFractionDigits: 1 });
+      note.toLocaleString(document.documentElement.lang || "fr", { maximumFractionDigits: 2 });
     document.querySelectorAll("#note-etoiles .note-etoile-pleine").forEach((e, i) => {
       const remplissage = Math.max(0, Math.min(1, note - i));
       e.style.width = remplissage * 100 + "%";

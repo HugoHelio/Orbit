@@ -320,6 +320,27 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v38 : les efforts et l'intérêt revus, la note au quart (17 décembre 2026, GDD 0.93)
+
+**Les questions** : (1) la passe de l'utilisateur sur les efforts et les silhouettes (F05, F14, F15, F18 à 2 silhouettes ; F16 2 efforts ; F19 1 effort et 1 silhouette ; F21 1 effort et 2 silhouettes ; F22 et F24 3 efforts ; finition du vaisseau 1 silhouette ; retouche d'ARTY sans token, 3 silhouettes) garde-t-elle le MVP possible au cycle 1 ? (2) Comment rendre la note 5 plus rare et départager les équipes ? 1 000 parties par profil et par variante, puis l'étude complète (3 000 par profil).
+
+**Le MVP au cycle 1** (moyenne des six profils ; équipe experte ; élèves sérieux) : aujourd'hui (5 efforts de Must) 54 %, 99 %, 58 % ; F06, F07 et F09 à 2 efforts (8 efforts) **0 %** partout (au cycle 1, l'équipe produit 7 efforts au plus : 3 pour PIX, 2 pour chaque développeur) ; F07 et F09 à 2 (7 efforts) 37 %, 97 %, 29 % ; la même avec 6 heures au cycle 1 43 %, 97 %, 48 % ; **F09 seule à 2 (6 efforts) 47 %, 97 %, 45 %, retenue** ; PIX à 4 efforts dès le cycle 1 : +4 points, écarté (la carte E2 perdait son effet).
+
+**La note 5** (part des parties à 5 : moyenne, équipe experte, élèves sérieux) : aujourd'hui 26 %, 69 %, 44 %. Note de départ à 1 : 14 %, 51 %, 24 %. Plafond de 4,5 s'il reste un bug en ligne : 17 %, 45 %, 33 %. Plafond s'il reste un bug ou un Pas fun : 5 %, 12 %, 7 %, mais **30 % des équipes finissent pile à 4,5** (deux équipes ont la même note 15 fois sur 100). Plafond si un bug a été publié pendant la partie : 9 %, 21 %, 16 % (trop punitif). **Retenu : la note au quart et la streameuse** (bug mineur −0,25, démo de Vera avec un bug mineur +0,25, +0,25 par finition ; au festival, −0,25 par défaut léger encore en ligne et −0,5 par crash, après le plafond de 5) : note 5 dans 6 %, 14 %, 7 % ; deux équipes ont la même note 7 fois sur 100 ; les notes de 4 à 5 se répartissent sur 4 / 4,25 / 4,5 / 4,75 / 5. Un correctif à +0,25 au lieu de +0,5 a été écarté (sélection au festival : 24 % au lieu de 40 %).
+
+**L'étude complète** (GDD 0.93) :
+
+| Profil | Score moyen | Gamers | Note | Note 5 | MVP au cycle 1 | Tokens restants |
+|---|---|---|---|---|---|---|
+| Les fonceurs | 1 268 | 705 | 1,74 | 0 % | 9 % | 18,4 |
+| Les élèves sérieux | 3 373 | 829 | 4,04 | 8 % | 45 % | 7,8 |
+| Les perfectionnistes | 2 845 | 694 | 4,06 | 16 % | 76 % | 10,6 |
+| Le chef de projet débordé | 1 153 | 687 | 1,63 | 0 % | 32 % | 14,3 |
+| Les artistes | 2 160 | 743 | 2,84 | 1 % | 18 % | 13,0 |
+| L'équipe experte | 3 795 | 875 | 4,33 | 14 % | 98 % | 1,3 |
+
+Les scores baissent de 10 à 20 % (moins de gamers : 1 100 au maximum au lieu de 1 325, et une note plus dure) ; le classement ne change pas ; les tokens restants sont semblables. Meilleur score trouvé : 5 375.
+
 ## Étude v37 : FB22 attend les vagues (17 décembre 2026, GDD 0.91)
 
 **La question** : FB22 (« Ça devrait se corser ! », qui demande F08) ne sortait que si les boucliers (F03) étaient en ligne : dans 1 % des parties de l'équipe automatique des tests du moteur. Elle attend maintenant les vagues (F12). Moteur, 500 parties : FB22 dans 4 % des parties (1 % avant), F08 demandée dans 21 % (18 %), en ligne dans 19 % (16 %).

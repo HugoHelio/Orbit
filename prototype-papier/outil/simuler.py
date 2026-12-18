@@ -39,6 +39,12 @@ REGLES = dict(
     pix_c1_payant=True,   # GDD 0.28 : les efforts de PIX coûtent 1 token dès le cycle 1 (gratuits avant)
     note_depart=1.5,      # GDD 0.67 : la note des gamers commence à 1,5 (2 depuis la 0.32)
     note_min=1.0, note_max=5.0,
+    # GDD 0.93 (étude v38) : la note se compte au quart. Un bug mineur publié coûte malus_mineur (un crash : 0,5) ;
+    # au cycle 5 (E4), le double. None = la 0.92 : 0,5 pour tout bug.
+    malus_mineur=0.25,
+    # GDD 0.93 : le soir du festival, la streameuse joue à tout le jeu en ligne : chaque défaut encore en ligne coûte
+    # « defaut » (bug mineur ou Pas fun), un crash « bloquant », après le plafond de 5. None = pas de règle (la 0.92).
+    streameuse=dict(bloquant=0.5, defaut=0.25),
     fb_note=True,         # simplification : tout feedback traité rapporte de la note (au lieu d'étoiles)
     fb_requiert=True,     # GDD 0.42 : une carte Feedback ne parle que de ce que les gamers ont joué
     pasfun_moins1=True,   # simplification : un Pas fun publié coûte 1 étoile (au lieu de la moitié)
@@ -102,7 +108,7 @@ REGLES = dict(
     # GDD 0.71 (étude v27) : à la Release du cycle 4, les investisseurs veulent ce nombre de fonctionnalités en ligne,
     # sans crash. Raté (ou pas de MVP) : malus ; réussi sans aucun bug : bonus ; avec un bug mineur : rien.
     # None = la 0.63 : s'il reste un bug en ligne, −0,5.
-    demo=dict(fonctionnalites=11, bonus=0.5, malus=0.5),   # 12 avant la GDD 0.76 (étude v31)
+    demo=dict(fonctionnalites=11, bonus=0.5, malus=0.5, mineur=0.25),   # 12 avant la GDD 0.76 (étude v31) ; mineur : GDD 0.93
     # Étude v23 (la Beta) : au dernier cycle, un ticket « Peaufiner » sur une fonctionnalité en ligne : 1 effort de son
     # responsable (jamais PIX), une seule fois par fonctionnalité ; ses problèmes sont réparés et elle gagne des gamers.
     # etoiles : le gain (1 = 25 gamers) ; toujours=False : pas de gain si un problème a été réparé. None = pas de règle.
@@ -111,14 +117,16 @@ REGLES = dict(
     # GDD 0.74 (étude v29) : finitions = les seules fonctionnalités à peaufiner (les idées de l'équipe pour la
     # streameuse) ; toutes publiées, la note monte de « toutes » ; ailleurs, on répare les problèmes connus, sans gain.
     # finitions=None : la 0.64, n'importe quelle fonctionnalité en ligne.
-    peaufiner=dict(etoiles=2, toujours=True, finitions=("F07", "F06"), toutes=0.5),
+    # GDD 0.93 : chaque finition a sa valeur (etoiles par fonctionnalité) et rapporte « chacune » de note (0.74 : « toutes »).
+    peaufiner=dict(etoiles=dict(F07=1, F06=2), toujours=True, finitions=("F07", "F06"), chacune=0.25),
     # GDD 0.73 (étude v28) : ARTY, l'agent artiste, au cycle 5, avec des tokens en plus. Deux visuels (vaisseaux, aliens) :
     # 2 tokens chacun. GDD 0.75 (étude v30) : 1 heure du chef de projet ou du designer pour le prompt ; puis l'équipe garde
     # le premier jet (etoiles), ou le designer le retouche (heures et tokens en plus, etoiles_retouche à la place).
     # Ce que fait l'équipe est dans son profil, clé « arty » : retouche (défaut : dès que le designer a les heures, sans
     # toucher à celle du test de la version), tout (il y laisse aussi cette heure), jet (jamais) ou rien (pas d'ARTY).
     # None = la 0.72 : pas d'ARTY.
-    arty=dict(cycle=5, tokens=4, cout=2, prompt=1, etoiles=2, retouche=dict(heures=2, tokens=1), etoiles_retouche=4),
+    # GDD 0.93 : la retouche ne coûte que 2 heures du designer (plus de token) et rapporte 3 étoiles au lieu de 4.
+    arty=dict(cycle=5, tokens=4, cout=2, prompt=1, etoiles=2, retouche=dict(heures=2, tokens=0), etoiles_retouche=3),
     sans=(),              # étude v28 : les fonctionnalités à retirer du jeu (F21 : la carte FB17 redevient hors liste)
     # Étude v23 : au festival, la streameuse joue à tout le jeu : chaque fonctionnalité en ligne avec un bug coûte 1 de
     # note, même publiée avant. False = la carte E4 d'origine : seulement les bugs publiés au cycle 5.
@@ -310,13 +318,15 @@ class Partie:
             casse = any(b["c"] != "none" for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun")
             if casse:
                 self.reparer(f); self.log["peaufines_repares"] += 1
+            gain = regle["etoiles"] if isinstance(regle["etoiles"], (int, float)) else regle["etoiles"].get(f["id"], 0)
             if fins:
                 if f["id"] in fins:
-                    f["bonus"] += regle["etoiles"]; faites += 1; self.log["finitions"] += 1
+                    f["bonus"] += gain; faites += 1; self.log["finitions"] += 1
+                    self.note = min(5, self.note + (regle.get("chacune") or 0))
             elif not casse or regle["toujours"]:
-                f["bonus"] += regle["etoiles"]
+                f["bonus"] += gain
             self.temps += DUREES["bloc_humain"]; self.log["peaufines"] += 1
-        if fins and faites == len(fins):
+        if fins and faites == len(fins) and regle.get("toutes"):
             self.note = min(5, self.note + regle["toutes"])
 
     def visuels(self, pa, res):
@@ -614,7 +624,8 @@ class Partie:
                 if b["c"] in BUGS:
                     bugs += 1
                     if not (c == 5 and R.get("festival_tout")):
-                        self.note -= 1.0 if c == 5 else 0.5
+                        malus = 0.5 if b["c"] == "bugB" or R.get("malus_mineur") is None else R["malus_mineur"]
+                        self.note -= malus * (2 if c == 5 else 1)
                     if c == 4 and f["must"] and not R.get("demo_vera"):
                         self.note -= 0.5
         if c == 4 and R.get("demo_vera"):
@@ -627,7 +638,7 @@ class Partie:
                 self.note -= 0.5 if rate else 0
             else:
                 rate = len(propres) < demo["fonctionnalites"] or len(propres) < len(en_ligne) or not self.jouable()
-                self.note += -demo["malus"] if rate else 0 if bug else demo["bonus"]
+                self.note += -demo["malus"] if rate else demo.get("mineur", 0) if bug else demo["bonus"]
             self.log["demo_ratee"] += rate; self.log["demo_conquis"] += not rate and not bug
         if c == 5:
             en_ligne = sum(self.bug_en_ligne(f) for f in self.f.values())
@@ -658,6 +669,16 @@ class Partie:
         if R["file_simple"] and restantes > 4:
             self.note -= 0.5; self.log["communaute_ignoree"] += 1
         self.note = max(R["note_min"], min(R["note_max"], self.note))
+        st_ = R.get("streameuse")
+        if c == R["cycles"] and st_ and self.jouable():   # GDD 0.93 : la streameuse compte les défauts en ligne
+            for f in self.f.values():
+                if not f["rel"]:
+                    continue
+                if any(b["c"] == "bugB" for b in f["blocks"]):
+                    self.note -= st_["bloquant"]; self.log["defauts_festival"] += 1
+                elif any(b["c"] == "bugM" for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun"):
+                    self.note -= st_["defaut"]; self.log["defauts_festival"] += 1
+            self.note = max(R["note_min"], self.note)
         j = self.gamers()
         if c == 1:
             self.log["jouable_c1"] += int(self.jouable())
@@ -712,7 +733,7 @@ def etude(n=3000, graine=1):
         out[nom] = dict(
             moyen=st.mean(sc), p10=pct(sc, .1), med=st.median(sc), p90=pct(sc, .9), mini=min(sc), maxi=max(sc),
             zero=sum(s == 0 for s in sc) / n, gamers=st.mean(r["gamers"] for r in res),
-            note=st.mean(r["note"] for r in res), jouable_c1=sum(r["log"]["jouable_c1"] for r in res) / n,
+            note=st.mean(r["note"] for r in res), note5=sum(r["note"] >= 5 for r in res) / n, jouable_c1=sum(r["log"]["jouable_c1"] for r in res) / n,
             bugs=st.mean(r["log"]["bugs_publies"] for r in res), credits=st.mean(r["credits"] for r in res),
             temps=[st.mean(r["temps"][c] for r in res) for c in range(REGLES["cycles"])], res=res)
     return out
@@ -756,11 +777,11 @@ def meilleur_score(n=20000, graine=3):
 if __name__ == "__main__":
     rapide = "--rapide" in sys.argv
     etu = etude(600 if rapide else 3000)
-    print("| Profil | Score moyen | 10 % pires | Médiane | 10 % meilleurs | Min | Max | Parties à 0 | Gamers | Note | Jouable au cycle 1 | Bugs publiés | Crédits restants |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| Profil | Score moyen | 10 % pires | Médiane | 10 % meilleurs | Min | Max | Parties à 0 | Gamers | Note | Note 5 | Jouable au cycle 1 | Bugs publiés | Crédits restants |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for nom, e in etu.items():
         print(f"| {nom} | {e['moyen']:.0f} | {e['p10']} | {e['med']:.0f} | {e['p90']} | {e['mini']} | {e['maxi']} | "
-              f"{100 * e['zero']:.0f} % | {e['gamers']:.0f} | {e['note']:.2f} | {100 * e['jouable_c1']:.0f} % | {e['bugs']:.1f} | {e['credits']:.1f} |")
+              f"{100 * e['zero']:.0f} % | {e['gamers']:.0f} | {e['note']:.2f} | {100 * e['note5']:.0f} % | {100 * e['jouable_c1']:.0f} % | {e['bugs']:.1f} | {e['credits']:.1f} |")
     print("\nCHANCE")
     for nom in PROFILS:
         print(nom, {k: round(v, 2) for k, v in chance(etu[nom]["res"]).items()})
