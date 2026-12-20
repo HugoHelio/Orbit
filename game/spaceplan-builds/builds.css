@@ -94,9 +94,8 @@ html, body { margin: 0; height: 100%; background: var(--build-fond); color: var(
 .build-victoire-titre { font-size: 44px; font-weight: 900; color: var(--build-accent); text-shadow: 0 0 24px var(--build-accent); }
 .build-victoire-etoiles { font-size: 34px; letter-spacing: 0.2em; color: var(--build-accent); }
 .build-victoire-texte { font-size: 18px; font-weight: 700; }
-.build-victoire.plate { background: var(--build-voile); }
-.build-victoire.plate .build-victoire-titre { font-size: 20px; font-weight: 600; color: var(--build-texte); text-shadow: none; }
-.build-victoire [hidden] { display: none; }
+/* F16 en Pas fun : la fête est toute grise. */
+.build-victoire.grise, .build-terre.grise { filter: grayscale(1) brightness(0.65); }
 /* La victoire d'étape : la partie continue derrière, pas de bouton. */
 .build-victoire.etape { pointer-events: none; }
 .build-victoire.etape button { display: none; }

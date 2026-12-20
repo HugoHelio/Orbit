@@ -12,7 +12,7 @@ LOGOS = ICI / "../../../assets/logos"
 fichiers = {f"spaceships/spaceship00{n}.png": IMG for n in (0, 1, 2)}
 for k in range(3):
     fichiers[f"invaders/invaderdesign-SP0{k}-shape0{k}.png"] = IMG
-for etape in ("jet", "retouche"):
+for etape in ("jet", "choix2", "retouche"):
     for p in "abc":
         for m in ("eclaireur", "chasseur", "croiseur"):
             fichiers[f"arty/{etape}/vaisseau-{p}-{m}.png"] = IMG

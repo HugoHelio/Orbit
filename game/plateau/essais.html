@@ -7,7 +7,9 @@
   <title>Helioso Orbit · Essais</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .essais { display: grid; gap: 14px; justify-items: center; }
+    /* La page est plus haute que l'écran : elle défile, et commence en haut. */
+    body.page-credits { height: auto; min-height: 100%; overflow: auto; place-items: start center; align-items: start; }
+    .essais { display: grid; gap: 14px; justify-items: center; margin-top: 24px; margin-bottom: 24px; }
     .essais-rangee { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
     .essais h2 { margin: 18px 0 0; font-size: 18px; }
     .essais p { margin: 0; }
@@ -40,11 +42,49 @@
     <div class="essais-rangee">
       <button class="couche-bouton" data-debrief>Ouvrir le débrief</button>
     </div>
+    <h2>Les fiches de specs des cycles 1 à 5</h2>
+    <div class="essais-rangee">
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F13">Game over</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F06">Collisions</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F09">Grille d'aliens</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F03">Boucliers</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F10">Grille qui descend</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F05">Collision alien / vaisseau</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F04">Alien bonus</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F12">Nouvelles vagues</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F14">Système de score</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F17">Explosions</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-F16">Victoire et récompense</a>
+      <a class="couche-bouton" href="jeu.html?essai=1&apercu=fiche-direction">Direction artistique (ARTY)</a>
+    </div>
+    <p>La fiche seule, sans dépenser d'heure. Dans une partie : au Planning, confiez un de ces tickets à PIX.</p>
+    <h2>Les nouveaux Pas fun, dans la version jouable</h2>
+    <div class="essais-rangee">
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?regle=FB03&f=F03&pasfun=F03">Boucliers</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?regle=FB03&f=F04&pasfun=F04">Alien bonus</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?regle=FB03&f=F03,F05,F10&pasfun=F05">Collision alien / vaisseau</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?regle=FB03&f=F05,F10&pasfun=F10">Grille qui descend</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?regle=FB03&f=F12&pasfun=F12">Nouvelles vagues</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?regle=FB03&f=F14&pasfun=F14">Système de score</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?regle=FB03&f=F17&pasfun=F17">Explosions</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?regle=FB03&f=F16&pasfun=F16">Victoire et récompense</a>
+    </div>
+    <h2>Le mini débrief, à la fin du cycle…</h2>
+    <div class="essais-rangee">
+      <button class="couche-bouton" data-mini="1">Cycle 1</button>
+      <button class="couche-bouton" data-mini="3">Cycle 3</button>
+      <button class="couche-bouton" data-mini="5">Cycle 5</button>
+    </div>
+    <p>La partie s'ouvre à la Review : cliquez sur le gros bouton du bas.</p>
     <h2>Voir aussi</h2>
     <div class="essais-rangee">
       <a class="couche-bouton" href="jeu.html?essai=1">Reprendre la partie d'essai</a>
       <a class="couche-bouton" href="jeu.html">Reprendre la vraie partie</a>
       <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?f=F01,F03,F04,F08,F12,F14,F17,F18,F21&neuf=F17&regle=FB03&fin=F07,F06">Les finitions : vaisseau et tirs</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?f=F01,F03,F12,F14,F17,F18,F21&neuf=F21&regle=FB03&art=vaisseaux:0:2,aliens:0:2,decor:0:2">Deuxième choix d'ARTY : Sobre</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?f=F01,F03,F12,F14,F17,F18,F21&neuf=F21&regle=FB03&art=vaisseaux:1:2,aliens:1:2,decor:1:2">Deuxième choix d'ARTY : Néon</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?f=F01,F03,F12,F14,F17,F18,F21&neuf=F21&regle=FB03&art=vaisseaux:2:2,aliens:2:2,decor:2:2">Deuxième choix d'ARTY : Arcade</a>
+      <a class="couche-bouton" href="../spaceplan-builds/1-mvp/index.html?regle=FB01,FB02">Le MVP avec les bonnes zones de collision</a>
       <a class="couche-bouton" href="../spaceplan-builds/essai-visuels.html">Les vaisseaux et les aliens</a>
     </div>
   </main>

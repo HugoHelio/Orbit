@@ -335,7 +335,12 @@
 
   // GDD 0.75 : un visuel d'ARTY retouché par le designer attire plus de gamers que son premier jet.
   // GDD 0.95 : un premier jet raté, gardé tel quel, attire moins (une silhouette de moins).
-  function etoilesVisuel(v) { return !v ? 0 : v.retouche ? R.arty.retouche.etoiles : R.arty.etoiles - (v.rate ? 1 : 0); }
+  // GDD 1.4 : le deuxième choix (une fiche claire du premier coup), entre les deux.
+  function etoilesVisuel(v) {
+    return !v ? 0 : v.retouche ? R.arty.retouche.etoiles : v.deuxieme ? R.arty.deuxieme.etoiles : R.arty.etoiles - (v.rate ? 1 : 0);
+  }
+  // Les dessins à montrer (S.visuels, « {etape} ») pour un visuel : le premier jet, le deuxième choix ou la retouche.
+  function etapeVisuel(v) { return v.retouche ? "retouche" : v.deuxieme ? "choix2" : "jet"; }
 
   function etoilesLive(etat, f) {
     const l = etat.fonct[f].live;
@@ -390,7 +395,9 @@
           res.cible = f || "aucune";
           res.surprise = true;
         }
-        if (S.fonctionnalites[f] && (carte.manque || []).includes(f) && etat.fonct[f].zone === "live") {
+        if (S.fonctionnalites[f] && etat.fonct[f].zone === "live"
+            && ((carte.manque || []).includes(f) || (etat.fonct[f].live.reglees || []).includes(id))) {
+          // GDD 1.0 : … ou le problème qu'elle signale est déjà réglé (une fiche de specs, la carte attendait au tri).
           // GDD 0.56 : la carte demandait une idée de l'équipe, publiée depuis (la carte a attendu au tri) :
           // il n'y a plus rien à faire, elle est écartée comme un compliment.
           etat.ecartes.push(id);
@@ -676,6 +683,23 @@
     }
   };
 
+  // GDD 1.0, les fiches de specs : une fiche appartient à une fonctionnalité (S.fiches), jamais à un correctif ni à une
+  // finition. Elle s'ouvre quand le ticket est chez PIX, et l'équipe n'en complète qu'une par cycle : les autres tickets
+  // gardent leur prompt simple. L'écran propose toujours la fiche ; une équipe automatique peut s'en passer.
+  // « si » (GDD 1.3) : la fiche n'existe que si cette autre fonctionnalité est en ligne (F16 parle de la 7e vague).
+  // GDD 1.4 : la commande à ARTY a la sienne (S.fiches.direction).
+  function ficheDe(t) { return t && (t.visuel || nouvelle(t)) && (S.fiches || {})[t.visuel || t.f]; }
+  function aFiche(etat, t) {
+    const fiche = ficheDe(t);
+    return !!fiche && (!fiche.si || etat.fonct[fiche.si].zone === "live");
+  }
+  function ficheOuverte(etat, t) {
+    // Une fiche par cycle : si ARTY a une commande, c'est la sienne, et PIX garde ses prompts simples (GDD 1.4).
+    if (t && !t.visuel && Object.values(etat.tickets).some((x) => x.visuel && ficheDe(x))) return false;
+    return aFiche(etat, t) && t.par === (t.visuel ? "arty" : "pix") && !t.prompt
+      && etat.journal.filter((l) => l.a === "prompt" && l.niveau === "fiche" && l.c === etat.cycle).length < R.fichesParCycle;
+  }
+
   ACTIONS.prompt = {
     temps: ["planning"],
     verif(etat, a) {
@@ -685,6 +709,14 @@
       if (a.role !== "chef" && a.role !== "designer") return "raison.promptParChefOuDesigner";
       const cout = R.prompt[a.niveau];
       if (!cout) return "raison.choixInconnu";
+      // GDD 1.0 : la fiche de specs (S.fiches). « floues » : les lignes que l'équipe a dû corriger après une question de PIX.
+      if (a.niveau === "fiche") {
+        if (!ficheOuverte(etat, t)) return "raison.pasDeFiche";
+        const n = ficheDe(t).specs.length;
+        if (!Array.isArray(a.floues) || !a.floues.every((i) => i >= 0 && i < n)) return "raison.choixInconnu";
+      }
+      // Un ticket qui a une fiche n'a plus de specs détaillées : la fiche les remplace.
+      if (a.niveau === "detaille" && aFiche(etat, t)) return "raison.ficheRemplace";
       // GDD 0.38 : des specs détaillées (2 heures) seulement pour une grosse fonctionnalité (2 efforts ou plus).
       if (a.niveau === "detaille" && t.total < R.specsDetailleesDes) return "raison.specsDetailleesPetit";
       if (etat.heures[a.role] < cout) return "raison.plusDHeure." + a.role;
@@ -694,8 +726,10 @@
       const t = etat.tickets[a.ticket];
       depenser(etat, effets, a.role, R.prompt[a.niveau], "prompt");
       t.prompt = a.niveau;
-      effets.push({ type: "prompt", ticket: t.id, niveau: a.niveau, role: a.role });
-      noter(etat, "prompt", { ticket: t.id, niveau: a.niveau, role: a.role });
+      const fiche = a.niveau === "fiche" ? { floues: a.floues.length } : {};
+      if (a.niveau === "fiche") t.ficheClaire = !a.floues.length;
+      effets.push(Object.assign({ type: "prompt", ticket: t.id, niveau: a.niveau, role: a.role }, fiche));
+      noter(etat, "prompt", Object.assign({ ticket: t.id, niveau: a.niveau, role: a.role }, fiche));
     }
   };
 
@@ -802,7 +836,7 @@
       }
       if (reste) signalerRechute(etat, t, t.efforts.length - 1, qui, effets);
     } else {
-      let carte = carteQualite(etat, qui, qui === "pix" && t.prompt === "detaille");
+      let carte = carteQualite(etat, qui, qui === "pix" && (t.prompt === "detaille" || !!t.ficheClaire));
       if (carte) carte = unSeulProbleme(etat, t, CARTES[carte].paquet, carte);
       // Sans carte (un développeur au cycle 1), l'effort est réputé vérifié.
       t.efforts.push({ qui: qui, carte: carte, connue: !carte, verifiee: !carte, corrigee: false });
@@ -886,6 +920,8 @@
       const t = etat.tickets[a.ticket], r = R.arty.retouche;
       if (!t || !t.serie || fini(t)) return "raison.pasDePropositions";
       if (!(a.choix >= 0 && a.choix < R.arty.propositions)) return "raison.choixInconnu";
+      // GDD 1.4 : le deuxième choix, seulement si la fiche était claire du premier coup. La retouche vaut pour les deux.
+      if (a.deuxieme && (!t.ficheClaire || a.retouche)) return "raison.choixInconnu";
       if (a.retouche && etat.heures.designer < r.heures) return "raison.pasAssezDHeures.designer";
       if (a.retouche && etat.tokens < r.tokens) return "raison.plusDeTokens";
       return null;
@@ -899,13 +935,14 @@
       }
       t.choix = a.choix;
       t.retouche = !!a.retouche;
+      t.deuxieme = !!a.deuxieme;
       // GDD 0.95 : garder le premier jet raté (sans retouche) laisse passer l'erreur d'ARTY.
-      t.rate = a.choix === R.arty.rate && !t.retouche;
+      t.rate = a.choix === R.arty.rate && !t.retouche && !t.deuxieme;
       // L'équipe a regardé le dessin : c'est la vérification, il n'y a pas d'autre carte à retourner.
       t.efforts.push({ qui: "arty", carte: null, connue: true, verifiee: true, corrigee: false });
       t.station = "test";
-      effets.push({ type: "visuelChoisi", ticket: t.id, visuel: t.visuel, choix: a.choix, retouche: t.retouche });
-      noter(etat, "choisirVisuel", { visuel: t.visuel, choix: a.choix, retouche: t.retouche, rate: t.rate });
+      effets.push({ type: "visuelChoisi", ticket: t.id, visuel: t.visuel, choix: a.choix, retouche: t.retouche, deuxieme: t.deuxieme });
+      noter(etat, "choisirVisuel", { visuel: t.visuel, choix: a.choix, retouche: t.retouche, deuxieme: t.deuxieme, rate: t.rate });
     }
   };
 
@@ -1111,7 +1148,7 @@
       let livres = [];
       if (t.visuel) {
         // Les visuels définitifs habillent une fonctionnalité déjà en ligne : elle attire des gamers de plus.
-        fo.live.visuel = { choix: t.choix, retouche: !!t.retouche, rate: !!t.rate };
+        fo.live.visuel = { choix: t.choix, retouche: !!t.retouche, deuxieme: !!t.deuxieme, rate: !!t.rate };
       } else if (!t.correctif) {
         fo.zone = "live";
         // GDD 0.51 : les cartes des défauts publiés restent avec la fonctionnalité ; la carte Feedback qui les signale
@@ -1120,6 +1157,13 @@
           .concat(pasfun ? [{ carte: t.fun.carte, type: "pasfun" }] : []);
         fo.live = { bloquant: bloquant, mineur: mineur, pasfun: pasfun, publieAu: etat.cycle, defauts };
         livres = fo.feedbacks.splice(0);
+        // GDD 1.0 : une fiche de specs règle d'avance des cartes Feedback (F06 : les bonnes zones de collision). Elles
+        // quittent la pioche, et la build le montre. Sans la fiche, rien ne change.
+        const regle = t.prompt === "fiche" && S.fiches[t.f].regle;
+        if (regle) {
+          fo.live.reglees = regle.slice();
+          etat.pioches.feedback = etat.pioches.feedback.filter((fb) => !regle.includes(fb));
+        }
       } else if (!bloquant) {
         // Le correctif est publié et marche : la fonctionnalité retrouve ses étoiles. S'il part avec un bug mineur à lui
         // (sa carte Qualité, ou une correction qui en a laissé un, GDD 0.59), ce bug-là est en ligne avec elle.
@@ -1413,6 +1457,20 @@
 
   // ------------------------------------------------------------------ le débrief (GDD 0.78)
 
+  // GDD 0.89, la grande leçon : où sont passées les heures de l'équipe. Avant le code (specs et prompts), le code à la
+  // main, et après le code (code review, test de la version, corrections faites par une personne).
+  // Pour un cycle (le mini débrief, GDD 0.99), ou pour toute la partie si « cycle » est absent.
+  function heures(etat, cycle) {
+    const J = (nom) => etat.journal.filter((l) => l.a === nom && (!cycle || l.c === cycle));
+    return {
+      heuresSpecs: J("prompt").reduce((n, l) => n + (R.prompt[l.niveau] || 1), 0),
+      heuresCode: J("coder").length * R.effortHumain,
+      heuresVerif: J("codeReview").length + J("testVersion").reduce((n, l) => n + (l.heures || 0), 0)
+        + J("corriger").filter((l) => l.qui !== "pix").length,
+      codePix: J("pix").length
+    };
+  }
+
   // Ce que la partie a été, d'après son journal : des chiffres, puis un film d'une ligne par cycle.
   // Le jeu ne choisit pas les « moments » de l'équipe : il rappelle des faits (deux au plus par cycle), elle choisit.
   // Rien n'est gardé dans l'état.
@@ -1421,23 +1479,21 @@
     const J = (nom) => etat.journal.filter((l) => l.a === nom);
     const probleme = (r) => r !== "ok" && r !== "fun";
     const publies = J("publier");
-    const chiffres = {
+    const chiffres = Object.assign({
       gamers: etat.gamers, note: etat.note, score: etat.score,
       fonctionnalites: Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live").length,
-      codeEquipe: J("coder").length, codePix: J("pix").length,
+      codeEquipe: J("coder").length,
       problemesEquipe: J("scanner").concat(J("codeReview")).filter((l) => probleme(l.resultat)).length
         + J("testVersion").reduce((n, l) => n + l.resultats.filter((r) => probleme(r.resultat)).length, 0),
       // Une partie commencée avant la 0.78 n'a pas « surprises » : on compte ses problèmes publiés.
       problemesGamers: publies.reduce((n, l) => n + (l.surprises !== undefined ? l.surprises : l.bugs + (l.pasfun ? 1 : 0)), 0),
       demandes: publies.reduce((n, l) => n + (l.feedbacks || 0), 0),
-      panier: (etat.panier || []).length,
-      // GDD 0.89, la grande leçon : où sont passées les heures de l'équipe. Avant le code (specs et prompts), le code
-      // à la main, et après le code (code review, test de la version, corrections faites par une personne).
-      heuresSpecs: J("prompt").reduce((n, l) => n + (R.prompt[l.niveau] || 1), 0),
-      heuresCode: J("coder").length * R.effortHumain,
-      heuresVerif: J("codeReview").length + J("testVersion").reduce((n, l) => n + (l.heures || 0), 0)
-        + J("corriger").filter((l) => l.qui !== "pix").length
-    };
+      panier: (etat.panier || []).length
+    }, heures(etat));
+    // GDD 0.98 : ce que disent ces heures. « main » : surtout du code à la main ; « ia » : PIX a codé, et les heures sont
+    // surtout passées avant et après le code ; null : égalité, ou pas de PIX (rien à conclure, les chiffres suffisent).
+    const autour = chiffres.heuresSpecs + chiffres.heuresVerif;
+    const bilanHeures = chiffres.heuresCode > autour ? "main" : autour > chiffres.heuresCode && chiffres.codePix ? "ia" : null;
     const ecart = (i) => (i ? H[i].gamers - H[i - 1].gamers : 0);      // au premier cycle, pas d'avant
     const iMvp = H.findIndex((h) => h.mvp);
     let mieux = -1;
@@ -1459,7 +1515,7 @@
       if (!faits.length) faits.push({ cle: !neuves ? "rien" : neuves > 1 ? "publie" : "publie.un", n: neuves, gamers: h.gamers });
       return { cycle: h.cycle, faits: faits };
     });
-    return { chiffres: chiffres, film: film };
+    return { chiffres: chiffres, film: film, bilanHeures: bilanHeures };
   }
 
   // ------------------------------------------------------------------ l'interface du moteur
@@ -1496,6 +1552,7 @@
     contenuDemo: (etat) => contenuDemo(etat),
     festival: (etat) => festival(etat),
     debrief: (etat) => debrief(etat),
+    heures: (etat, cycle) => heures(etat, cycle),
     jouable: (etat, id) => jouable(etat, id),
     heuresDuCycle: (cycle) => heuresDuCycle(cycle),
     gamersSiPublie: (etat) => calculerGamers(etat),
@@ -1509,6 +1566,9 @@
     pixSecoursLibre: pixSecoursLibre,
     tailleVersion: tailleVersion,
     heuresTestVersion: heuresTestVersion,
+    aFiche: aFiche,
+    ficheOuverte: ficheOuverte,
+    etapeVisuel: etapeVisuel,
     pixLibre: (etat) => pixLibre(etat),
     pixCharge: (etat) => pixCharge(etat),
     tokensEngages: tokensEngages,

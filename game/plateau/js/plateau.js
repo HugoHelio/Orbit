@@ -629,7 +629,7 @@
     titre.textContent = aide || texte;
   }
 
-  // La réserve d'un agent pour ce cycle (PIX : 3 efforts) : des cases sous son nom, pleines quand elles sont prises.
+  // La réserve d'un agent pour ce cycle (PIX : 5 efforts) : des cases sous son nom, pleines quand elles sont prises.
   // pris : les efforts déjà faits ou prévus ; ce qui dépasse la réserve attend le cycle suivant (« +n »).
   function reserveAgent(id, pris, cap, aide) {
     const g = svg.querySelector(`.satellite[data-agent="${id}"]`);
@@ -1026,8 +1026,8 @@
 
     const x0 = T + 9;
     el("text", { x: x0, y: -11, class: "ticket-nom", texte: abreger(nomF(v.f), 17) }, g);
-    // Un visuel retouché par le designer vaut plus que le premier jet (GDD 0.75).
-    const etoiles = v.retouche ? S.regles.arty.retouche.etoiles : def.etoiles - (v.rate ? 1 : 0);
+    // Un visuel retouché par le designer vaut plus que le premier jet (GDD 0.75), le deuxième choix aussi (GDD 1.4).
+    const etoiles = v.retouche ? S.regles.arty.retouche.etoiles : v.deuxieme ? S.regles.arty.deuxieme.etoiles : def.etoiles - (v.rate ? 1 : 0);
     if (etoiles) valeurGamers(g, x0 + 6, 5, etoiles, 1.05, "ticket-valeur");
     const faits = (v.efforts || []).filter(Boolean).length;
     el("text", {

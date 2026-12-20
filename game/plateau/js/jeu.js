@@ -100,7 +100,7 @@
       heures: res && res.parTicket[tk.id],
       station: tk.station,
       par: tk.par === "pix" || tk.par === "arty" ? tk.par : "humain",
-      retouche: tk.retouche,
+      retouche: tk.retouche, deuxieme: tk.deuxieme,
       // Un effort corrigé prend la couleur de celui qui l'a refait : PIX ou le responsable (ambre).
       efforts: tk.efforts.map((e) => e.refaitPar || (e.qui === "arty" ? "arty" : e.qui === "pix" && !e.corrigee ? "pix" : "humain")),
       cartesTest: tk.efforts.map((e, i) => ({ e, i })).filter((x) => x.e.carte && !x.e.corrigee)
@@ -1017,7 +1017,7 @@
         + "&regle=" + enLigne.flatMap((f) => etat.fonct[f].live.reglees || []).join(",")
         // Les finitions en ligne (GDD 0.74).
         + "&fin=" + R.peaufiner.finitions.filter((f) => etat.fonct[f].live.peaufinee).join(",")
-        // Les visuels d'ARTY en ligne, avec le style choisi ; « :r » s'ils sont retouchés (GDD 0.75) : « vaisseaux:1:r ».
+        // Les visuels d'ARTY en ligne, avec le style choisi ; « :r » s'ils sont retouchés (GDD 0.75), « :2 » pour le deuxième choix (GDD 1.4) : « vaisseaux:1:r ».
         + "&art=" + artEnLigne(),
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [], plantees: plantees(),
       textes: !Moteur.mvp(etat) ? "jeu.build.plante" : etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
@@ -1240,14 +1240,15 @@
   // GDD 0.96 : la direction artistique en ligne habille tout le jeu : vaisseaux, aliens et décor, dans un même style.
   function artEnLigne() {
     return Object.values(R.arty.visuels).map((f) => (etat.fonct[f].live || {}).visuel).filter(Boolean)
-      .flatMap((v) => ["vaisseaux", "aliens", "decor"].map((quoi) => quoi + ":" + v.choix + (v.retouche ? ":r" : ""))).join(",");
+      .flatMap((v) => ["vaisseaux", "aliens", "decor"].map((quoi) => quoi + ":" + v.choix + (v.retouche ? ":r" : v.deuxieme ? ":2" : ""))).join(",");
   }
   function visuelsAChoisir() { return Object.values(etat.tickets).filter((tk) => tk.serie && !Moteur.fini(tk)); }
-  function detailVisuel(tk) { return t2(tk.retouche ? "jeu.detail.visuel.retouche" : "jeu.detail.visuel.jet", { nom: NOM("designer") }); }
+  function detailVisuel(tk) { return t2("jeu.detail.visuel." + (tk.retouche ? "retouche" : tk.deuxieme ? "deuxieme" : "jet"), { nom: NOM("designer") }); }
 
   // Le premier jet d'ARTY en grand (GDD 0.75), en deux écrans. 1. Trois palettes : on choisit selon ses goûts, c'est
-  // gratuit. 2. Garder ce premier jet, ou le faire retoucher par le designer (des heures et un token de plus, plus de
-  // gamers). Le chrono attend, comme pour toutes les fiches. Rend l'action choisie, ou null (« Plus tard »).
+  // gratuit. 2. Garder ce premier jet, ou le faire retoucher par le designer (deux heures de plus, aucun token, plus de
+  // gamers). GDD 1.4 : avec une fiche claire du premier coup, un deuxième choix entre les deux, gratuit aussi.
+  // Le chrono attend, comme pour toutes les fiches. Rend l'action choisie, ou null (« Plus tard »).
   async function montrerPropositions(tk) {
     const V = S.visuels, A = R.arty, nom = NOM("designer");
     const couche = document.getElementById("couche-cartes");
@@ -1301,9 +1302,11 @@
       const lettre = V.propositions[choix], r = A.retouche;
       // Retour 105 : la retouche peut prendre des heures prévues pour un ticket que le designer doit coder.
       const prises = heuresPrises("designer", r.heures, null);
-      const suite = await ecran(t("jeu.arty.suite." + tk.visuel), t2("jeu.arty.suite.question", { nom }), [
+      const suite = await ecran(t("jeu.arty.suite." + tk.visuel), t2("jeu.arty.suite.question" + (tk.ficheClaire ? ".deuxieme" : ""), { nom }), [
         { titre: t("jeu.arty.jet"), etape: "jet", lettre, gain: Plateau.valeurHTML(gainVisuel({}), 6),
           cout: t("jeu.arty.jet.cout"), bouton: t("jeu.arty.garder"), valeur: { choix, retouche: false } },
+        ...(tk.ficheClaire ? [{ titre: t("jeu.arty.deuxieme"), etape: "choix2", lettre, gain: Plateau.valeurHTML(gainVisuel({ deuxieme: true }), 6),
+          cout: t("jeu.arty.jet.cout"), bouton: t("jeu.arty.garder"), valeur: { choix, retouche: false, deuxieme: true } }] : []),
         { titre: t2("jeu.arty.retouche", { nom }), etape: "retouche", lettre, gain: Plateau.valeurHTML(gainVisuel({ retouche: true }), 6),
           cout: t2(prises.h ? "jeu.arty.retouche.cout.prises" : "jeu.arty.retouche.cout", { nom, h: r.heures, n: r.tokens, f: prises.f }), bouton: t("jeu.arty.retoucher"),
           raison: peut("choisirVisuel", { ticket: tk.id, choix, retouche: true }), valeur: { choix, retouche: true } }
@@ -1464,13 +1467,16 @@
     const prompts = ticketsAPrompt().filter((tk) => !tk.prompt).map((tk) => {
       const b = [];
       // Des specs détaillées ne sont proposées que pour une grosse fonctionnalité (GDD 0.38).
-      const niveaux = tk.total >= R.specsDetailleesDes ? ["simple", "detaille"] : ["simple"];
+      // GDD 1.0 : la fiche de specs (une par cycle) les remplace sur les fonctionnalités qui en ont une.
+      const fiche = Moteur.ficheOuverte(etat, tk);
+      const niveaux = fiche ? ["fiche"] : tk.total >= R.specsDetailleesDes && !Moteur.aFiche(etat, tk) ? ["simple", "detaille"] : ["simple"];
       niveaux.forEach((niveau) => ["chef", "designer"].forEach((role) => b.push(avecHeuresPrises({
         texte: t2("jeu.b.prompt." + niveau, { nom: NOM(role), h: R.prompt[niveau] }), genre: "prompt",
         titre: t(tk.visuel ? "jeu.b.prompt.arty.titre" : "jeu.b.prompt." + niveau + ".titre"),
-        raison: peut("prompt", { ticket: tk.id, niveau, role }), action: () => agir("prompt", { ticket: tk.id, niveau, role })
+        raison: peut("prompt", { ticket: tk.id, niveau, role, floues: [] }),
+        action: () => fiche ? remplirFiche(tk.id, role) : agir("prompt", { ticket: tk.id, niveau, role })
       }, role, R.prompt[niveau]))));
-      return ligneTicket(tk, t(tk.visuel ? "jeu.detail.attendPrompt.arty" : "jeu.detail.attendPrompt"), b);
+      return ligneTicket(tk, t(fiche ? "jeu.detail.attendFiche" : tk.visuel ? "jeu.detail.attendPrompt.arty" : "jeu.detail.attendPrompt"), b);
     });
     // Les tickets confiés aux développeurs ce Planning : on peut encore annuler (GDD 0.49).
     // Un ticket à moitié codé au cycle d'avant y est aussi (sans annulation possible) : il réserve des heures.
@@ -1480,7 +1486,7 @@
     const chezArty = ticketsEnRoute().filter((tk) => tk.par === "arty" && tk.station === "prompt")
       .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
     const prets = ticketsAPrompt().filter((tk) => tk.prompt)
-      .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + (tk.visuel ? "arty" : tk.prompt)), []));
+      .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + (tk.visuel ? "arty" + (tk.ficheClaire ? ".claire" : "") : tk.ficheClaire ? "claire" : tk.prompt)), []));
     const arty = chezArty.length ? ".arty" : "";      // les textes citent ARTY seulement s'il a du travail
     // La charge de PIX se lit sur le plateau (sa réserve) et sur ses boutons : plus de pastille ici.
     const infos = infosEquipe().concat(infoVersionLongue());
@@ -1501,6 +1507,19 @@
         .concat(chezArty.length ? [{ titre: t2("jeu.section.chezArty", { n: chezArty.length }), compacte: true, lignes: chezArty }] : [])
         .concat(chezDevs.length ? [{ titre: t2("jeu.section.chezDevs", { n: chezDevs.length }), compacte: true, lignes: chezDevs }] : [])
     };
+  }
+
+  // GDD 1.0 : la fiche de specs en grand (js/fiche-specs.js), puis l'heure de prompt. Le chrono attend, comme pour toutes
+  // les fiches. « Plus tard » : rien n'est dépensé.
+  async function remplirFiche(id, role) {
+    if (occupe || bloque()) return;
+    occupe = true;
+    PanneauJeu.verrouiller(true);
+    let r = null;
+    try { r = await FicheSpecs.ouvrir({ f: etat.tickets[id].visuel || etat.tickets[id].f, role, nom: NOM(role), heures: R.prompt.fiche }); } catch (err) { console.warn("fiche", err); }
+    occupe = false;
+    PanneauJeu.verrouiller(false);
+    if (r) await agir("prompt", { ticket: id, niveau: "fiche", role, floues: r.floues });
   }
 
   // Le Planning en deux étapes : l'équipe en est-elle à l'écriture des prompts ? (un état d'écran, pas une règle)
@@ -1928,7 +1947,22 @@
 
   function suivant() {
     if (etat.temps === "release") agir("publier", { tickets: selection() });
+    else if (etat.temps === "review" && !etat.fini) finirCycle();
     else agir("passer");
+  }
+
+  // GDD 0.99 : avant de quitter un cycle, le mini débrief (js/mini-debrief.js), une seule fois par cycle.
+  async function finirCycle() {
+    if (occupe || MiniDebrief.estOuvert()) return;
+    const blocages = etat.ecran.blocages || (etat.ecran.blocages = {});
+    if (!blocages[etat.cycle]) {
+      Voix.couper();
+      const reponse = await MiniDebrief.demander({ etat, suite: texteSuivant });
+      if (!reponse) return;                    // fermé sans répondre (nouvelle partie)
+      blocages[etat.cycle] = reponse;
+      sauver();
+    }
+    agir("passer");
   }
 
   // Le chrono : il ne tourne que pendant les temps où l'on travaille (du Brief au Test).
@@ -2080,7 +2114,7 @@
 
   // Avant le chrono : trois bulles, une zone à la fois, puis l'équipe lance le chrono.
   async function visiterDepart() {
-    if (enVisite) return;
+    if (enVisite || url.get("apercu")) return;      // un aperçu montre son explication, rien d'autre
     enVisite = true;
     const min = Math.round(dureeChrono(1) / 60);
     const cases = '<span class="jeu-compacte-case"></span>';
@@ -2134,6 +2168,7 @@
   }
 
   function majDepart(forcer) {
+    if (etat.temps !== "review") MiniDebrief.fermer();      // une nouvelle partie, par exemple
     if (Intro.estOuverte()) return;      // l'écran-titre couvre tout : la suite s'ouvre quand l'équipe entre
     const carte = document.getElementById("jeu-depart");
     // À la fin du chapitre gratuit, la même place accueille la carte de fin (jusqu'à « Voir le plateau »).
@@ -2350,6 +2385,7 @@
     dessiner();
     Festival.rafraichir();
     Debrief.rafraichir();
+    MiniDebrief.rafraichir();
     Intro.rafraichir();
     parlerDuTemps();
   });
@@ -2371,6 +2407,8 @@
   BuildJouable.init({ traduire: t, langue: () => prefs.langue });
   Festival.init({ scenario: S, traduire: t, langue: () => prefs.langue });
   Debrief.init({ scenario: S, traduire: t, langue: () => prefs.langue });
+  MiniDebrief.init({ traduire: t, langue: () => prefs.langue });
+  FicheSpecs.init({ scenario: S, traduire: t });
   Intro.init({ scenario: S, traduire: t });
   document.getElementById("marque-logo").replaceChildren(logoOrbit("logo-orbit-petit"));
   traduirePage();
@@ -2390,6 +2428,7 @@
     const pix = tk.map((x) => ({ x, e: x.efforts.find((e) => e.carte && e.qui === "pix") })).find((o) => o.e);
     const fun = tk.find((x) => x.fun);
     if (apercu === "test") ficheTest();
+    else if (S.fiches[apercu.slice(6)]) FicheSpecs.ouvrir({ f: apercu.slice(6), role: "chef", nom: NOM("chef"), heures: R.prompt.fiche });   // une fiche de specs (jeu.html?apercu=fiche-F13)
     else if (apercu === "qualite" && pix) expliquerCarte(pix.e.carte, pix.x.id, "jeu.ex.qualite.test");
     else if (apercu === "fun" && fun) expliquerCarte(fun.fun.carte, fun.id, "jeu.ex.fun");
     else if (/^FB\d+$/.test(apercu)) Pioches.montrerCarte({ id: apercu, retourner: true });   // une carte Feedback (jeu.html?apercu=FB01)

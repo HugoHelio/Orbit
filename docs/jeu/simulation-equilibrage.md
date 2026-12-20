@@ -320,6 +320,104 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v48 : la fiche d'ARTY et son deuxième choix (20 décembre 2026, GDD 1.4)
+
+Au cycle 5, la fiche est celle d'ARTY s'il a une commande (5 étoiles au lieu de 4 si elle est claire du premier coup, et pas de style raté). 1 500 parties par profil (score, note, bugs publiés).
+
+| Fiches claires du premier coup | Fonceurs | Élèves sérieux | Perfectionnistes | Équipe experte |
+|---|---|---|---|---|
+| Une sur deux | 1 740 · 2,20 · 2,37 | 4 246 · 4,54 · 1,31 | 4 306 · 4,82 · 0,41 | 4 669 · 4,67 · 1,65 |
+| Toujours | 1 781 · 2,24 · 2,05 | 4 292 · 4,54 · 1,26 | 4 346 · 4,83 · 0,35 | 4 656 · 4,64 · 1,64 |
+
+**Lecture :** effet faible, dans la marge d'une étude à l'autre. L'équipe experte reste devant ; perfectionnistes et élèves sérieux sont toujours à égalité.
+
+## Étude v47 : les fiches des cycles 1 à 4 (20 décembre 2026, GDD 1.3)
+
+F17 en plus, et F16 quand F12 est en ligne. 1 500 parties par profil (score, note, bugs publiés).
+
+| Fiches claires du premier coup | Fonceurs | Élèves sérieux | Perfectionnistes | Équipe experte |
+|---|---|---|---|---|
+| Une sur deux | 1 657 · 2,11 · 2,28 | 4 322 · 4,58 · 1,34 | 4 323 · 4,84 · 0,42 | 4 623 · 4,67 · 1,71 |
+| Toujours | 1 824 · 2,29 · 1,99 | 4 298 · 4,58 · 1,17 | 4 281 · 4,82 · 0,36 | 4 628 · 4,68 · 1,57 |
+
+**Lecture :** les perfectionnistes sont maintenant à égalité avec les élèves sérieux (3 516 en GDD 0.99). L'équipe experte reste devant.
+
+## Étude v46 : les fiches des cycles 1 à 3 (20 décembre 2026, GDD 1.2)
+
+F12 et F14 en plus. 1 500 parties par profil (score, note, bugs publiés).
+
+| Fiches claires du premier coup | Fonceurs | Élèves sérieux | Perfectionnistes | Équipe experte |
+|---|---|---|---|---|
+| Une sur deux | 1 736 · 2,19 · 2,32 | 4 207 · 4,54 · 1,25 | 4 160 · 4,82 · 0,32 | 4 607 · 4,69 · 1,59 |
+| Toujours | 1 747 · 2,21 · 2,03 | 4 231 · 4,56 · 1,18 | 4 189 · 4,83 · 0,26 | 4 591 · 4,68 · 1,56 |
+
+**Lecture :** les perfectionnistes rattrapent presque les élèves sérieux (3 516 en GDD 0.99), car la fiche leur rend une heure par cycle. L'équipe experte reste devant. À surveiller avec les fiches du cycle 4.
+
+## Étude v45 : les fiches des cycles 1 et 2 (20 décembre 2026, GDD 1.1)
+
+F13, F06, F09, puis F03, F10, F05 et F04 ; une fiche par cycle. 1 500 parties par profil (score, note, bugs publiés).
+
+| Fiches claires du premier coup | Fonceurs | Élèves sérieux | Perfectionnistes | Équipe experte |
+|---|---|---|---|---|
+| Une sur deux | 1 722 · 2,17 · 2,33 | 4 151 · 4,51 · 1,24 | 3 983 · 4,76 · 0,23 | 4 583 · 4,70 · 1,48 |
+| Toujours | 1 681 · 2,14 · 2,15 | 4 170 · 4,54 · 1,14 | 3 974 · 4,77 · 0,20 | 4 574 · 4,69 · 1,43 |
+
+**Lecture :** le classement des meilleurs ne change pas. Les perfectionnistes gagnent environ 10 % (3 610 avec les fiches du cycle 1 seules) : ils écrivaient des specs détaillées à 2 heures, la fiche n'en coûte qu'une. Ils restent derrière l'équipe experte et les élèves sérieux.
+
+## Étude v44 : les fiches du cycle 1 et les zones de collision (20 décembre 2026, GDD 1.0)
+
+*La règle codée dans le jeu, maintenant dans `simuler.py` (`fiches`, `fiche_claire`, `fiche_regle`).* F13, F06 et F09 ont une fiche, une par cycle, pour 1 heure ; plus de specs détaillées sur ces trois tickets ; FB01 et FB02 quittent la pioche quand F06 sort avec sa fiche. 1 500 parties par profil (score, note, bugs publiés).
+
+| Fiches | Fonceurs | Élèves sérieux | Perfectionnistes | Équipe experte |
+|---|---|---|---|---|
+| Aucune (GDD 0.99) | 1 675 · 2,13 · 2,56 | 4 069 · 4,48 · 1,22 | 3 516 · 4,55 · 0,07 | 4 589 · 4,72 · 1,31 |
+| Jamais claires du premier coup | 1 676 · 2,13 · 2,58 | 4 092 · 4,51 · 1,17 | 3 618 · 4,61 · 0,13 | 4 577 · 4,70 · 1,37 |
+| Une sur deux | 1 627 · 2,08 · 2,46 | 4 076 · 4,50 · 1,15 | 3 610 · 4,60 · 0,11 | 4 571 · 4,72 · 1,36 |
+| Toujours claires | 1 689 · 2,15 · 2,31 | 4 072 · 4,49 · 1,11 | 3 644 · 4,63 · 0,08 | 4 567 · 4,70 · 1,37 |
+
+**Lecture :** l'équilibre ne bouge pas, le classement non plus. Une fiche claire aide surtout à sortir le MVP au cycle 1 (élèves sérieux : 63 % au lieu de 57 % ; chef de projet débordé : 52 % au lieu de 45 %).
+
+## Étude v43 : la fiche de specs (20 décembre 2026)
+
+*Variante d'essai, pas dans `simuler.py`. La règle codée : étude v44.* Aux cycles 1 à 4, le premier ticket de PIX qui a une fiche (F13, F06, F09, F03, F10, F12, F14, F17, F16), une par cycle. Claire du premier coup : deux cartes Qualité, on garde la meilleure. 1 500 parties par profil.
+
+| Fiches claires du premier coup | Élèves sérieux (score, note) | Équipe experte (score, note) | Fonceurs (score, note) |
+|---|---|---|---|
+| Jamais | 4 076 · 4,51 | 4 574 · 4,71 | 1 651 · 2,09 |
+| Une sur deux | 4 073 · 4,49 | 4 561 · 4,70 | 1 658 · 2,11 |
+| Toujours | 4 115 · 4,55 | 4 552 · 4,70 | 1 691 · 2,15 |
+
+**Lecture :** l'effet est très faible, l'équilibre ne bouge pas ; un peu moins de bugs publiés (élèves sérieux : 1,13 → 1,02). **Une fiche sort dans 98 % des parties au cycle 1, mais 45 %, 52 % et 54 % aux cycles 2, 3 et 4** (condition de F16 non simulée). Avec deux fiches de plus, F05 et F04 (ajoutées le même jour) : 100 %, 71 %, 62 % et 56 % (500 parties par profil).
+
+## Étude v42 : PIX code davantage (19 décembre 2026, GDD 0.98)
+
+**La question** : la leçon du jeu dit qu'avec l'IA, le travail passe avant et après le code. Les heures des équipes disent-elles la même chose ?
+
+**1. Où passent les heures** (le moteur du jeu, équipe automatique, 300 parties par réglage ; heures de l'équipe sur toute la partie) :
+
+| PIX (cycles 1-2 → 3-5), tokens | Specs | Code à la main | Vérifier | Parties où specs + vérifier dépassent le code | Score |
+|---|---|---|---|---|---|
+| 3 → 4, 32 tokens (GDD 0.97) | 10,1 | 27,8 | 7,3 | 0 % | 3 660 |
+| 4 → 5, 38 tokens | 12,5 | 21,9 | 9,5 | 43 % | 3 789 |
+| 4 → 6, 40 tokens | 13,8 | 17,1 | 12,5 | 96 % | 3 780 |
+| **5 → 6, 42 tokens (GDD 0.98)** | **15,6** | **13,9** | **13,3** | **100 %** | **3 753** |
+| 5 → 6, 46 tokens | 15,6 | 13,9 | 12,8 | 100 % | 3 902 |
+
+C'est une équipe qui confie d'abord à PIX. Une équipe qui code d'abord à la main ne change presque pas (34 heures de code, score 3 378) : le débrief lui dit que ses heures sont passées à coder. Sans aucune vérification, l'équipe qui mise sur PIX fait 2 784 au lieu de 3 753 (−26 %). Fonctionnalités en ligne à la fin : 16 sur 20 comme avant, les 5 places du Backlog obligent toujours à choisir.
+
+**2. Les scores** (simulateur, 2 500 parties par profil) :
+
+| Profil | Score (0.97 → 0.98) | Note 5 | MVP au cycle 1 |
+|---|---|---|---|
+| Les fonceurs | 1 422 → 1 655 | 0 % → 1 % | 9 % → 20 % |
+| Les élèves sérieux | 3 853 → 4 073 | 32 % → 39 % | 45 % → 57 % |
+| Les perfectionnistes | 3 522 → 3 497 | 46 % → 46 % | 76 % → 81 % |
+| Le chef de projet débordé | 1 308 → 1 496 | 0 % → 1 % | 31 % → 44 % |
+| Les artistes | 2 475 → 2 721 | 5 % → 6 % | 17 % → 29 % |
+| L'équipe experte | 4 117 → 4 592 | 35 % → 53 % | 97 % → 96 % |
+
+**Lecture** : classement inchangé, scores de −1 à +16 %. **À surveiller** : la note 5 de l'équipe experte (53 %), et les tokens qui restent aux équipes qui vérifient peu (20 à 27). Réglages : `pixCapacite`, `tokens` et `evenements[3]` du scénario ; `pix_cap`, `pix_cap_e2` et `tokens` du simulateur.
+
 ## Étude v41 : la direction artistique (18 décembre 2026, GDD 0.96)
 
 **La question** : l'utilisateur ne voyait presque jamais un beau jeu à la fin (visuels retouchés, fond étoilé). ARTY fait désormais une seule commande, hors du Backlog, pour tout le jeu (6 tokens offerts par Vera, 1 heure de prompt ; 4 silhouettes, 6 retouchée en une passe de 2 heures par le designer, 3 pour le jet raté) ; et FB19 (« L'espace paraît un peu statique », qui demande F18) devient incontournable dès la Review du cycle 3. Avant : deux visuels de 2 tokens chacun, chacun dans le Backlog et retouché 2 heures. 1 000 parties par profil et par variante (`arty.direction` dans le simulateur).

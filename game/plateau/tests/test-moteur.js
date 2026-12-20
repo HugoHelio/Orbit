@@ -58,15 +58,16 @@ console.log("1. La démo rejouée");
   faire(e, "assigner", { ticket: "F13", par: "pix" });
   // GDD 0.38 : des specs détaillées seulement pour une fonctionnalité de 2 efforts ou plus.
   // GDD 0.93 : F09 (la grille) fait 2 efforts, le seul Must qui ne part pas du prototype de Max.
-  egal(Moteur.raison(e, "prompt", { ticket: "F09", niveau: "detaille", role: "chef" }), null, "specs détaillées possibles pour F09 (2 efforts, GDD 0.93)");
+  // GDD 1.0 : F09 a une fiche de specs, qui remplace ses specs détaillées.
+  egal(Moteur.raison(e, "prompt", { ticket: "F09", niveau: "detaille", role: "chef" }), "raison.ficheRemplace", "F09 : la fiche remplace les specs détaillées");
   // GDD 0.55 : F13 (Game over) ne fait plus qu'un effort.
-  egal(Moteur.raison(e, "prompt", { ticket: "F13", niveau: "detaille", role: "chef" }), "raison.specsDetailleesPetit", "pas de specs détaillées pour F13 (1 effort, GDD 0.55)");
-  egal(Moteur.raison(e, "assigner", { ticket: "F02", par: "pix" }), "raison.pixPlein", "PIX a ses 3 efforts (F09 et F13)");
+  egal(Moteur.raison(e, "prompt", { ticket: "F13", niveau: "detaille", role: "chef" }), "raison.ficheRemplace", "F13 aussi");
+  egal(Moteur.raison(e, "assigner", { ticket: "F02", par: "pix" }), null, "GDD 0.98 : PIX a encore 2 efforts libres sur 5 (F09 et F13 en prennent 3)");
   for (const f of ["F02", "F07", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
   faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
   faire(e, "passer");                                   // Build : PIX fait F09 (2 efforts) et F13
-  egal(e.tokens, 29, "PIX a dépensé 3 tokens au cycle 1");
+  egal(e.tokens, 39, "PIX a dépensé 3 tokens au cycle 1");
   faire(e, "coder", { ticket: "F07" });
   egal(Moteur.raison(e, "coder", { ticket: "F07" }), "raison.pasAuBuild", "F07 est finie, elle est au Test");
   faire(e, "coder", { ticket: "F02" });
@@ -77,7 +78,7 @@ console.log("1. La démo rejouée");
   egal(e.tickets.F07.efforts[0].carte, null, "au cycle 1, le code d'un développeur n'a pas de carte Qualité");
   egal(e.tickets.F13.efforts.map((x) => !!x.carte), [true], "au cycle 1, le code de PIX a sa carte Qualité");
   faire(e, "scanner", { ticket: "F09", effort: 0 });
-  egal(e.tokens, 28, "SCAN sert dès le cycle 1 (1 token)");
+  egal(e.tokens, 38, "SCAN sert dès le cycle 1 (1 token)");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F02", "F07", "F09", "F06", "F13"] });
   egal([e.gamers, e.note, e.score], [250, 1.5, 375], "cycle 1 : 250 gamers, note 1,5, score 375");
@@ -99,7 +100,7 @@ console.log("1. La démo rejouée");
   faire(e, "assigner", { ticket: "F17", par: "pix" });
   faire(e, "assigner", { ticket: "F18", par: "resp" });
   faire(e, "assigner", { ticket: "F10", par: "resp" });
-  egal(Moteur.raison(e, "prompt", { ticket: "F17", niveau: "detaille", role: "chef" }), null, "specs détaillées possibles pour F17 (3 efforts)");
+  egal(Moteur.raison(e, "prompt", { ticket: "F17", niveau: "detaille", role: "chef" }), "raison.ficheRemplace", "F17 a une fiche : plus de specs détaillées (GDD 1.3)");
   faire(e, "prompt", { ticket: "F17", niveau: "simple", role: "chef" });
   faire(e, "passer");                                   // Build : PIX fait les 3 efforts de F17
   egal(e.tickets.F17.efforts.map((x) => x.carte), ["T03", "T02", "T04"], "3 cartes Qualité sous F17");
@@ -126,7 +127,7 @@ console.log("1. La démo rejouée");
   faire(e, "passer");                                   // Release
   faire(e, "publier", { tickets: ["F17", "F18"] });
   egal([e.gamers, e.note, e.score], [350, 2.5, 875], "cycle 2 : 350 gamers (F18 : 2 silhouettes, GDD 0.93), note 2,5, score 875");
-  egal(e.tokens, 22, "tokens : 32 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN)");
+  egal(e.tokens, 32, "tokens : 42 − 3 − 1 (cycle 1) − 3 (PIX) − 3 (SCAN)");
   egal(e.fileFeedback, ["FB12"], "une carte de plus (palier de 300 gamers)");
   egal(e.tickets["F17-c"], undefined, "GDD 0.37 : un Pas fun publié ne crée pas de correctif tout seul");
   egal(Moteur.etoilesLive(e, "F17"), 2, "F17 rapporte 2 étoiles au lieu de 3");
@@ -478,7 +479,7 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
     egal(Moteur.tailleVersion(e, true), 5, "un visuel n'est pas une fonctionnalité de plus");
     const t = e.tickets["F02-v"], chef = e.heures.chef, heures = e.heures.designer;
     egal(Moteur.raison(e, "prompt", { ticket: t.id, niveau: "simple", role: "programmeur" }), "raison.promptParChefOuDesigner", "le prompt : chef ou designer");
-    egal(Moteur.raison(e, "prompt", { ticket: t.id, niveau: "detaille", role: "chef" }), "raison.specsDetailleesPetit", "… et toujours simple");
+    egal(Moteur.raison(e, "prompt", { ticket: t.id, niveau: "detaille", role: "chef" }), "raison.ficheRemplace", "… ou sa fiche, jamais des specs détaillées");
     if (g % 2) {
       faire(e, "passer");
       egal([e.tokens, !!t.serie, t.station], [A.tokens, false, "prompt"], "sans prompt, ARTY ne dessine pas et ne coûte rien");
@@ -512,7 +513,7 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
     egal(Moteur.raison(y1, "choisirVisuel", { ticket: t.id, choix: 0, retouche: true }), "raison.pasAssezDHeures.designer", "pas de retouche sans 2 heures");
     faire(e, "choisirVisuel", { ticket: t.id, choix: 1, retouche: true });
     egal([e.heures.designer, e.tokens, t.station], [heures - 2, A.tokens - A.tokensParVisuel, "test"], "retoucher tout le jeu : 2 heures du designer, sans token");
-    for (const [y, visuel, etoiles] of [[x, { choix: 0, retouche: false, rate: false }, A.etoiles], [e, { choix: 1, retouche: true, rate: false }, A.retouche.etoiles]]) {
+    for (const [y, visuel, etoiles] of [[x, { choix: 0, retouche: false, deuxieme: false, rate: false }, A.etoiles], [e, { choix: 1, retouche: true, deuxieme: false, rate: false }, A.retouche.etoiles]]) {
       faire(y, "passer");
       egal(Moteur.raison(y, "testVersion"), "raison.pasDeCarteFun", "un visuel n'a pas de carte Fun");
       faire(y, "passer");
@@ -522,6 +523,34 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
       egal(y.note, note, "la note ne bouge pas");
       vrai(r.effets.some((z) => z.type === "publier" && z.visuel === "direction" && z.retouche === visuel.retouche), "l'effet dit ce qui est publié");
     }
+  }
+  // GDD 1.4 : la fiche d'ARTY. Claire du premier coup : un deuxième choix, gratuit, même pour le style raté.
+  for (const floues of [[], [1]]) {
+    const e = auCycle5(7);
+    faire(e, "visuel", { quoi: "direction" });
+    if (e.fonct.F03.zone === "idee") faire(e, "versBacklog", { f: "F03" });
+    faire(e, "passer");
+    faire(e, "assigner", { ticket: "F03", par: "pix" });
+    const id = "F02-v", designer = e.heures.designer;
+    vrai(Moteur.ficheOuverte(e, e.tickets[id]) && !Moteur.ficheOuverte(e, e.tickets.F03), "ARTY a une commande : la fiche du cycle est la sienne");
+    const sans = JSON.parse(JSON.stringify(e));
+    faire(sans, "desassigner", { ticket: id });
+    vrai(Moteur.ficheOuverte(sans, sans.tickets.F03), "commande annulée : la fiche revient à PIX");
+    faire(e, "prompt", { ticket: id, niveau: "fiche", role: "designer", floues });
+    egal(e.heures.designer, designer - 1, "la fiche d'ARTY : 1 heure");
+    vrai(!Moteur.ficheOuverte(e, e.tickets.F03), "… et une seule fiche au cycle 5");
+    faire(e, "passer");
+    const deuxieme = { ticket: id, choix: A.rate, deuxieme: true };
+    if (floues.length) { egal(Moteur.raison(e, "choisirVisuel", deuxieme), "raison.choixInconnu", "une ligne corrigée : pas de deuxième choix"); continue; }
+    egal(Moteur.raison(e, "choisirVisuel", Object.assign({ retouche: true }, deuxieme)), "raison.choixInconnu", "deuxième choix ou retouche, pas les deux");
+    const heures = e.heures.designer, tokens = e.tokens, gamers = Moteur.gamersSiPublie(e);
+    faire(e, "choisirVisuel", deuxieme);
+    egal([e.heures.designer, e.tokens, e.tickets[id].rate], [heures, tokens, false], "le deuxième choix : ni heure ni token, et sans erreur");
+    faire(e, "passer"); faire(e, "passer");
+    faire(e, "publier", { tickets: [id] });
+    egal(e.fonct.F02.live.visuel, { choix: A.rate, retouche: false, deuxieme: true, rate: false }, "le deuxième choix est en ligne");
+    egal(Moteur.etoilesVisuel(e.fonct.F02.live.visuel), A.deuxieme.etoiles, "ses silhouettes");
+    vrai(A.etoiles < A.deuxieme.etoiles && A.deuxieme.etoiles < A.retouche.etoiles, "entre le premier jet et la retouche");
   }
   // Une partie sauvegardée avant la 0.75 : un visuel déjà chez ARTY attend maintenant son prompt.
   const ancienne = auCycle5(2);
@@ -547,15 +576,15 @@ console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0
   faire(e, "passer");
   faire(e, "assigner", { ticket: "F13", par: "pix" });                // 1 effort (GDD 0.55)
   egal(Moteur.raison(e, "assigner", { ticket: "F06", par: "pix" }), "raison.pasAuBacklog", "F06 n'est pas au Backlog");
-  faire(e, "assigner", { ticket: "F07", par: "pix" });                // 1 effort : il reste 1 place chez PIX
+  faire(e, "assigner", { ticket: "F05", par: "pix" });                // 3 efforts : il reste 1 place sur 5 chez PIX (GDD 0.98)
   egal(Moteur.raison(e, "assigner", { ticket: "F09", par: "pix" }), "raison.pixPresquePlein", "1 place libre, F09 en demande 2 (GDD 0.93)");
   faire(e, "assigner", { ticket: "F02", par: "pix" });                // 1 effort : PIX est plein
-  egal(Moteur.pixLibre(e), 0, "PIX a ses 3 efforts");
+  egal(Moteur.pixLibre(e), 0, "PIX a ses 5 efforts");
   egal(Moteur.raison(e, "assigner", { ticket: "F09", par: "pix" }), "raison.pixPlein", "cycle 1 : on ne confie plus rien à PIX");
   egal(Moteur.raison(e, "assigner", { ticket: "F09", par: "resp" }), null, "mais un développeur peut le prendre");
   faire(e, "desassigner", { ticket: "F02" });
-  egal([e.backlog[0], e.tickets.F02.par, e.filePix], ["F02", null, ["F13", "F07"]], "F02 revient en tête du Backlog");
-  egal(Moteur.raison(e, "assigner", { ticket: "F05", par: "pix" }), "raison.pixPresquePlein", "1 place libre, F05 en demande 3");
+  egal([e.backlog[0], e.tickets.F02.par, e.filePix], ["F02", null, ["F13", "F05"]], "F02 revient en tête du Backlog");
+  egal(Moteur.raison(e, "assigner", { ticket: "F09", par: "pix" }), "raison.pixPresquePlein", "1 place libre de nouveau");
   faire(e, "assigner", { ticket: "F09", par: "resp" });
   faire(e, "desassigner", { ticket: "F09" });
   egal(e.backlog[0], "F09", "une assignation à un développeur s'annule aussi");
@@ -563,7 +592,7 @@ console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0
   egal(Moteur.raison(e, "desassigner", { ticket: "F13" }), "raison.dejaCommence", "specs écrites : on n'annule plus");
 }
 
-console.log("1 octies. Débloquer la suite, et PIX à 4 efforts au cycle 3 (GDD 0.57)");
+console.log("1 octies. Débloquer la suite, et PIX à 6 efforts au cycle 3 (GDD 0.57 et 0.98)");
 {
   const e = Moteur.nouvellePartie(S, { graine: 3, dernierCycle: S.regles.chapitreGratuit });
   egal(Moteur.raison(e, "debloquer", { par: "ecole" }), "raison.pasCeTemps", "rien à débloquer en cours de partie");
@@ -574,13 +603,13 @@ console.log("1 octies. Débloquer la suite, et PIX à 4 efforts au cycle 3 (GDD 
   faire(e, "debloquer", { par: "ecole" });
   egal([e.cycle, e.temps, e.fini, e.licence], [3, "brief", false, "ecole"], "la même partie continue au Brief du cycle 3");
   egal([e.tokens, e.idees.length, e.historique.length], [tokens, idees, 2], "rien n'est perdu");
-  egal([e.evenement, Moteur.regle(e, "pixCapacite")], ["E2", 4], "E2 : PIX fait 4 efforts ce cycle");
-  dessus(e, "pix", ["T01", "T02", "T03", "T04", "T05"]);
-  for (const f of ["F05", "F03"]) faire(e, "versBacklog", { f });   // 3 + 2 efforts
+  egal([e.evenement, Moteur.regle(e, "pixCapacite")], ["E2", 6], "E2 : PIX fait 6 efforts ce cycle");
+  dessus(e, "pix", ["T01", "T02", "T03", "T04", "T05", "T06", "T07"]);
+  for (const f of ["F05", "F10", "F03"]) faire(e, "versBacklog", { f });   // 3 + 2 + 2 efforts
   faire(e, "passer");
-  for (const f of ["F05", "F03"]) { faire(e, "assigner", { ticket: f, par: "pix" }); faire(e, "prompt", { ticket: f, niveau: "simple", role: "chef" }); }
+  for (const f of ["F05", "F10", "F03"]) { faire(e, "assigner", { ticket: f, par: "pix" }); faire(e, "prompt", { ticket: f, niveau: "simple", role: "chef" }); }
   faire(e, "passer");
-  egal([e.pixFaits, e.tickets.F03.efforts.length, e.tokens], [4, 1, tokens - 4], "4 efforts faits, le 5e attend");
+  egal([e.pixFaits, e.tickets.F03.efforts.length, e.tokens], [6, 1, tokens - 6], "6 efforts faits, le 7e attend");
   while (!e.fini) faire(e, "passer");
   egal([e.cycle, Moteur.raison(e, "debloquer", { par: "ecole" })], [S.regles.cyclesPrets, "raison.rienADebloquer"], "la partie test s'arrête au dernier cycle prêt");
 }
@@ -611,8 +640,8 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   };
   const { e, r } = partie(4, true);
   egal(e.evenement, "E3", "E3 tombe au cycle 4");
-  egal(Moteur.regle(e, "pixCapacite"), 4, "GDD 0.88 : la mise à jour de E2 reste, PIX garde 4 efforts au cycle 4");
-  egal(Moteur.regleAcquise(Object.assign({}, e, { cycle: 2 }), "pixCapacite"), 3, "avant le cycle 3, PIX a 3 efforts");
+  egal(Moteur.regle(e, "pixCapacite"), 6, "GDD 0.88 : la mise à jour de E2 reste, PIX garde 6 efforts au cycle 4");
+  egal(Moteur.regleAcquise(Object.assign({}, e, { cycle: 2 }), "pixCapacite"), 5, "avant le cycle 3, PIX a 5 efforts");
   egal(r.effets.filter((x) => x.type === "correctifVera").map((x) => [x.ticket, x.nouveau]).sort(), [["F07-c", true], ["F09-c", false]], "un ticket par bug en ligne, sauf s'il est déjà en route");
   egal([e.backlog, e.fonct.F07.signale, e.fonct.F13.signale || false], [["F07-c"], true, false], "F07 au Backlog ; le Pas fun de F13 n'intéresse pas Vera");
   egal(r.effets.filter((x) => x.type === "feedback").map((x) => x.pourquoi), ["communaute"], "cycle 4 : une carte Feedback de plus");
@@ -859,7 +888,7 @@ function joueurAuHasard(graine) {
       c.push(["ordonner", { ticket: id, place: Math.floor(r() * 5) }]);
     }
     for (const id of ids) {
-      c.push(["prompt", { ticket: id, niveau: r() < 0.7 ? "simple" : "detaille", role: r() < 0.6 ? "chef" : "designer" }]);
+      c.push(["prompt", { ticket: id, niveau: r() < 0.4 ? "fiche" : r() < 0.7 ? "simple" : "detaille", role: r() < 0.6 ? "chef" : "designer", floues: r() < 0.5 ? [] : [1] }]);
       if (r() < 0.2) c.push(["desassigner", { ticket: id }]);
       c.push(["coder", { ticket: id }]);
       c.push(["corriger", r() < 0.5 ? { ticket: id } : { ticket: id, par: "pix" }]);
@@ -883,6 +912,89 @@ function joueurAuHasard(graine) {
   const jouer = (e) => { let n = 0; while (unPas(e) && n++ < 5000); };
   jouer.unPas = unPas;
   return jouer;
+}
+
+console.log("3 bis. Les fiches de specs (GDD 1.0)");
+{
+  const R = S.regles;
+  for (const f in S.fiches) {
+    for (const l of ["fr", "en"]) {
+      const cles = ["titre", "prompt"].concat(...S.fiches[f].specs.map((s, i) => [i + ".claire", i + ".floue", i + ".question"]));
+      for (const c of cles) vrai(S.textes[l]["jeu.fiche." + f + "." + c], `texte ${l} de la fiche ${f} : ${c}`);
+    }
+    if (S.fiches[f].agent === "arty") { vrai(S.regles.arty.visuels[f] && Moteur.aFiche(null, { f: S.regles.arty.visuels[f], visuel: f }), `la fiche « ${f} » est une commande à ARTY`); continue; }
+    const e = Moteur.nouvellePartie(S, { graine: 5 });
+    if (S.fiches[f].si) {
+      vrai(!Moteur.aFiche(e, { f }), `${f} : pas de fiche tant que ${S.fiches[f].si} n'est pas en ligne`);
+      e.fonct[f].zone = "idee"; e.idees.push(f);
+      faire(e, "versBacklog", { f }); faire(e, "passer"); faire(e, "assigner", { ticket: f, par: "pix" });
+      const essayer = (niveau) => Moteur.raison(e, "prompt", { ticket: f, niveau, role: "chef", floues: [] });
+      egal([essayer("fiche"), essayer("detaille")], ["raison.pasDeFiche", null], `${f} sans ${S.fiches[f].si} : un prompt simple ou des specs détaillées`);
+      e.fonct[S.fiches[f].si].zone = "live";
+      egal([essayer("fiche"), essayer("detaille")], [null, "raison.ficheRemplace"], `${f} avec ${S.fiches[f].si} : la fiche`);
+      e.fonct[S.fiches[f].si].zone = "live";
+    }
+    vrai(Moteur.aFiche(e, { f }) && !Moteur.aFiche(e, { f, correctif: true }), `${f} a une fiche, pas son correctif`);
+  }
+  // Au Planning du cycle 1, F06, F13 et F09 chez PIX ; les deux premières cartes de sa pioche : un crash, puis un OK.
+  // floues : les lignes corrigées de la fiche de F06 ; null : un prompt simple. par : « resp » pour la coder à la main.
+  const partie = (floues, par) => {
+    const e = Moteur.nouvellePartie(S, { graine: 5 });
+    dessus(e, "pix", ["T16", "T01", "T02", "T03", "T04", "T05"]);
+    for (const f of ["F06", "F13", "F09", "F02", "F07"]) faire(e, "versBacklog", { f });
+    faire(e, "passer");
+    for (const f of ["F06", "F13", "F09"]) faire(e, "assigner", { ticket: f, par: f === "F06" ? par || "pix" : "pix" });
+    if (!par) faire(e, "prompt", floues ? { ticket: "F06", niveau: "fiche", role: "designer", floues } : { ticket: "F06", niveau: "simple", role: "designer" });
+    return e;
+  };
+  egal(Moteur.resultat("T16"), "bloquant", "T16 est bien un crash");
+
+  const claire = partie([]);
+  egal(claire.heures.designer, R.heuresParCycle[1] - 1, "la fiche coûte une heure à celui qui l'écrit");
+  egal(Moteur.raison(claire, "prompt", { ticket: "F13", niveau: "fiche", role: "chef", floues: [] }), "raison.pasDeFiche", "une seule fiche par cycle");
+  egal(Moteur.raison(claire, "prompt", { ticket: "F13", niveau: "simple", role: "chef" }), null, "les autres tickets gardent leur prompt simple");
+  egal(Moteur.heures(claire, 1).heuresSpecs, 1, "le débrief compte l'heure de la fiche");
+  faire(claire, "passer");
+  egal(Moteur.resultat(claire.tickets.F06.efforts[0].carte), "ok", "claire du premier coup : deux cartes, on garde la meilleure");
+
+  const floue = partie([0, 2]);
+  egal(Moteur.raison(floue, "prompt", { ticket: "F13", niveau: "fiche", role: "chef", floues: [] }), "raison.pasDeFiche", "une fiche corrigée compte aussi");
+  egal(floue.heures.designer, R.heuresParCycle[1] - 1, "corriger une ligne ne coûte rien de plus");
+  faire(floue, "passer");
+  egal(floue.tickets.F06.efforts[0].carte, "T16", "des lignes corrigées : une seule carte, comme d'habitude");
+  const neuve = partie(null);
+  egal(Moteur.raison(neuve, "prompt", { ticket: "F13", niveau: "fiche", role: "chef", floues: [7] }), "raison.choixInconnu", "une ligne qui n'existe pas");
+  egal(Moteur.raison(neuve, "prompt", { ticket: "F13", niveau: "fiche", role: "chef" }), "raison.choixInconnu", "la fiche dit toujours ses lignes corrigées");
+
+  // Les zones de collision : F06 codée par PIX avec sa fiche règle FB01 et FB02 d'avance ; sinon rien ne change.
+  const publier = (e) => {
+    if (e.tickets.F06.par === "resp") faire(e, "coder", { ticket: "F06" });
+    faire(e, "passer");
+    e.tickets.F06.efforts.forEach((x) => { if (x.carte) x.carte = "T01"; });
+    faire(e, "passer");
+    faire(e, "publier", { tickets: ["F06"] });
+    return e;
+  };
+  const dansLeJeu = (e) => ["FB01", "FB02"].filter((c) => e.pioches.feedback.includes(c) || e.fileFeedback.includes(c)).length;
+  egal([publier(claire).fonct.F06.live.reglees, dansLeJeu(claire)], [["FB01", "FB02"], 0], "fiche claire : les bonnes zones, FB01 et FB02 ne sortiront pas");
+  egal([publier(floue).fonct.F06.live.reglees, dansLeJeu(floue)], [["FB01", "FB02"], 0], "fiche corrigée : les bonnes zones aussi");
+  faire(neuve, "passer");
+  egal([publier(neuve).fonct.F06.live.reglees, dansLeJeu(neuve)], [undefined, 2], "sans la fiche : rien ne change");
+  const main = partie([], "resp");
+  faire(main, "passer");
+  egal([publier(main).fonct.F06.live.reglees, dansLeJeu(main)], [undefined, 2], "codée par un développeur : rien ne change");
+  // La carte attendait déjà au tri : elle est écartée, sans ticket correctif.
+  faire(claire, "passer");
+  claire.fileFeedback = ["FB01"];
+  faire(claire, "trier");
+  // Une nouvelle fiche au cycle 2 (GDD 1.1).
+  if (claire.fonct.F03.zone === "idee") faire(claire, "versBacklog", { f: "F03" });
+  faire(claire, "passer");
+  faire(claire, "assigner", { ticket: "F03", par: "pix" });
+  egal(Moteur.raison(claire, "prompt", { ticket: "F03", niveau: "detaille", role: "chef" }), "raison.ficheRemplace", "F03 : la fiche remplace les specs détaillées");
+  faire(claire, "prompt", { ticket: "F03", niveau: "fiche", role: "chef", floues: [] });
+  egal([claire.cycle, claire.tickets.F03.ficheClaire], [2, true], "une fiche au cycle 1, une autre au cycle 2");
+  vrai(!claire.tickets["F06-c"] && claire.ecartes.includes("FB01"), "FB01 au tri après la fiche : déjà réglée, pas de correctif");
 }
 
 console.log("4. 2 000 parties au hasard");
@@ -1046,6 +1158,13 @@ console.log("6 bis. Le tir continu (FB03), les aliens des côtés (FB05), les va
     // GDD 0.89 : les heures du débrief (avant le code, le code, après le code) sont des nombres positifs.
     const ch = Moteur.debrief(e).chiffres;
     vrai([ch.heuresSpecs, ch.heuresCode, ch.heuresVerif].every((n) => Number.isFinite(n) && n >= 0) && ch.heuresSpecs > 0, "le débrief compte les heures de specs, de code et de vérification");
+    // GDD 0.99 : les heures des mini débriefs, cycle par cycle, font bien celles du débrief final.
+    const parCycle = [1, 2, 3, 4, 5].map((c) => Moteur.heures(e, c));
+    ["heuresSpecs", "heuresCode", "heuresVerif", "codePix"].forEach((k) =>
+      egal(parCycle.reduce((n, x) => n + x[k], 0), ch[k], "les mini débriefs comptent toutes les heures (" + k + ")"));
+    // GDD 0.98 : la phrase du débrief ne contredit jamais les heures affichées.
+    const autour = ch.heuresSpecs + ch.heuresVerif;
+    egal(Moteur.debrief(e).bilanHeures, ch.heuresCode > autour ? "main" : autour > ch.heuresCode && ch.codePix ? "ia" : null, "la phrase du débrief suit les heures");
   }
   console.log(`  ${parties} parties avec un MVP au cycle 1 ; FB05 sortie dans ${fb5}`);
 }

@@ -27,14 +27,14 @@ RANG = {"none": 0, "pasfun": 1, "bugM": 2, "bugB": 3}
 # ------------------------------------------------------------------ règles
 REGLES = dict(
     cycles=5,             # cycles 1 à 5
-    humain_max=4, humain_c1=4, pix_cap=3,   # GDD 0.23 : plus de plafond d'efforts humains (le coût de 2 heures suffit)
+    humain_max=4, humain_c1=4, pix_cap=5, pix_cap_e2=6,   # GDD 0.98 (étude v42) : 5 efforts pour PIX, 6 après E2 (3 et 4 avant). GDD 0.23 : plus de plafond d'efforts humains (le coût de 2 heures suffit)
     humain_c5=4,
     feedback_prod=True,
     review_par_P=True,    # GDD 0.22 : la code review revient au programmeur (garant du code), pas au responsable
     review_bugs=True,     # GDD 0.31 : la code review ne trouve que les bugs, comme SCAN ; le fun se juge au test de la version
     heures=4,             # GDD 0.23 : 4 heures par joueur et par cycle, toutes égales
     effort_humain=2,      # GDD 0.23 : coder un effort soi-même prend 2 heures (plus de jeton Prod)
-    tokens=32,            # GDD 0.88 : 32 tokens IA pour la partie (30 depuis la 0.58, 23 depuis la 0.28, 20 avant)
+    tokens=42,            # GDD 0.98 : 42 tokens IA pour la partie (32 depuis la 0.88, 30 depuis la 0.58, 23 depuis la 0.28, 20 avant)
     pix_e2_permanent=True,  # GDD 0.88 : la mise à jour de PIX (E2, cycle 3) reste aux cycles 4 et 5 (étude v35)
     pix_c1_payant=True,   # GDD 0.28 : les efforts de PIX coûtent 1 token dès le cycle 1 (gratuits avant)
     note_depart=1.5,      # GDD 0.67 : la note des gamers commence à 1,5 (2 depuis la 0.32)
@@ -86,6 +86,10 @@ REGLES = dict(
     # GDD 0.66 (étude v24) : les cartes incontournables (FB03, le tir continu ; FB05, les aliens des côtés) sortent avant
     # les autres dès la Review de leur cycle, et au plus tard au début du cycle suivant. False = au hasard (0.65).
     fb_incontournables=True,
+    # GDD 1.0 (étude v44) : les fiches de specs. Une par cycle, sur le premier ticket de PIX qui en a une, pour 1 heure ;
+    # « fiche_claire » : la chance qu'elle soit claire du premier coup (deux cartes Qualité, on garde la meilleure). Ces
+    # tickets n'ont plus de specs détaillées. La fiche de F06 règle d'avance FB01 et FB02. fiches=() : la 0.99.
+    fiches=("F13", "F06", "F09", "F03", "F10", "F05", "F04", "F12", "F14", "F17", "F16"), fiche_si={"F16": "F12"}, fiche_claire=0.5, fiche_regle={"F06": ("FB01", "FB02")},
     # GDD 0.59 (étude v20). L'ancienne règle (0.58) : pix_corrige=False, rechute=0.0, un_bug_par_ticket=0.
     pix_corrige=True,     # au Test, PIX peut corriger un bug pour 1 token (au lieu de 1 heure du responsable)
     pix_corrige_fun=False,  # ... et aussi un Pas fun
@@ -130,6 +134,7 @@ REGLES = dict(
     # GDD 0.96 (étude v41) : la direction artistique, un seul ticket hors du Backlog pour tout le jeu (vaisseaux, aliens,
     # décor), payé par les tokens de Vera ; retouche en une passe de 2 heures. direction=False : les deux visuels de la 0.95.
     arty=dict(cycle=5, tokens=6, cout=6, prompt=1, etoiles=4, retouche=dict(heures=2, tokens=0), etoiles_retouche=6,
+              deuxieme=5,   # GDD 1.4 (étude v48) : fiche claire du premier coup, un deuxième choix gratuit, sans erreur
               rate=True, direction=True),   # GDD 0.95 : une proposition sur trois est ratée ; gardée sans retouche, un défaut en ligne
     sans=(),              # étude v28 : les fonctionnalités à retirer du jeu (F21 : la carte FB17 redevient hors liste)
     # Étude v23 : au festival, la streameuse joue à tout le jeu : chaque fonctionnalité en ligne avec un bug coûte 1 de
@@ -230,6 +235,8 @@ class Partie:
 
     def pressee(self, carte):
         return 0 < carte.get("incontournable", 0) <= self.c
+
+    fiche_c = 0              # le cycle de la dernière fiche de specs
 
     def tirer_feedback(self):
         """La prochaine carte Feedback dont la phrase parle de ce que les gamers ont joué (GDD 0.42) :
@@ -333,7 +340,7 @@ class Partie:
         if fins and faites == len(fins) and regle.get("toutes"):
             self.note = min(5, self.note + regle["toutes"])
 
-    def visuels(self, pa, res):
+    def visuels(self, pa, res, c):
         """GDD 0.75 : un prompt, le premier jet d'ARTY (vaisseaux, puis aliens), et le designer le retouche, ou non."""
         A, choix = self.R["arty"], self.p.get("arty", "retouche")
         if choix == "rien":
@@ -344,11 +351,17 @@ class Partie:
                 continue
             self.credits -= A["cout"]
             self.log["visuels_demandes"] += 0 if A.get("direction") else 1   # GDD 0.96 : hors du Backlog
+            # GDD 1.4 : la fiche du cycle est celle d'ARTY.
+            claire = False
+            if self.R["fiches"] and A.get("deuxieme"):
+                self.fiche_c = c; claire = self.r.random() < self.R["fiche_claire"]
             r, garde = A["retouche"], 0 if choix == "tout" else res["D"]
             if (choix != "jet" and self.credits >= r["tokens"] and pa["D"] - garde >= r["heures"]
                     and self.agit(pa, "D", r["heures"])):
                 self.credits -= r["tokens"]; self.log["retouches"] += 1
                 self.f[fid]["bonus"] += A["etoiles_retouche"]
+            elif claire:
+                self.f[fid]["bonus"] += A["deuxieme"]
             else:
                 # GDD 0.95 (étude v40) : l'équipe choisit la ratée une fois sur trois au hasard, moins si elle regarde bien
                 # (playtest : le soin du designer) ; gardée telle quelle, une silhouette de moins, et la streameuse la compte.
@@ -446,7 +459,7 @@ class Partie:
         h = R.get("heures_c1", R["heures"]) if c == 1 else R["heures"]
         pa = {"CP": h, "D": h, "P": h}
         # E2 (cycle 3) : PIX passe à 4 efforts. GDD 0.88 : c'est une mise à jour, elle reste pour les cycles 4 et 5.
-        pixcap = 4 if c == 3 or (c > 3 and R.get("pix_e2_permanent")) else R["pix_cap"]
+        pixcap = R["pix_cap_e2"] if c == 3 or (c > 3 and R.get("pix_e2_permanent")) else R["pix_cap"]
         hmax = R["humain_c1"] if c == 1 else (R["humain_c5"] if c == 5 else R["humain_max"])
         faits = {"D": 0, "P": 0}
         verif = c > 1 or R.get("verif_c1")   # GDD 0.40 : le Test dès le cycle 1
@@ -517,7 +530,7 @@ class Partie:
             if not any(f["blocks"] and not f["rel"] for f in self.f.values()):
                 res = {"P": 0, "D": 0}
         if arty and c == arty["cycle"] and self.jouable():
-            self.visuels(pa, res)
+            self.visuels(pa, res, c)
         if beta != "ajouter":
             self.peaufine(pa, res, faits)
         ordre = [f for f in self.ordre() if beta not in ("peaufiner", "ecoute") or f["blocks"]
@@ -536,6 +549,8 @@ class Partie:
                     self.temps += D["bloc_humain"]; self.log["blocs_humains"] += 1
         # 3b. briefs pour PIX
         a_produire = sum(x["blocs"] - len(x["blocks"]) for x in self.pix_file)
+        # GDD 1.3 : la fiche de F16 n'existe que si F12 est en ligne.
+        a_fiche = lambda f: f["id"] in R["fiches"] and (f["id"] not in R["fiche_si"] or self.f[R["fiche_si"][f["id"]]]["rel"])
         for f in ordre:
             if a_produire >= pixcap + 1:
                 break
@@ -543,12 +558,15 @@ class Partie:
             if f["id"] in en_pix or self.done(f) or (not vise_must and self.r.random() > p["pix"]):
                 continue
             # GDD 0.38 : des specs détaillées seulement pour une fonctionnalité de 2 efforts ou plus.
-            detail = verif and f["blocs"] >= 2 and self.r.random() < p["detail"]
+            detail = verif and f["blocs"] >= 2 and self.r.random() < p["detail"] and not a_fiche(f)
             cb = 2 if detail else 1
             qui = "CP" if pa["CP"] >= cb else ("D" if pa["D"] - res["D"] >= cb else None)
             if not qui:
                 break
             if self.agit(pa, qui, cb):
+                if a_fiche(f) and self.fiche_c != c:
+                    self.fiche_c = c; f["fiche"] = True; self.log["fiches"] += 1
+                    detail = self.r.random() < R["fiche_claire"]
                 f["detail"] = detail; self.pix_file.append(f); en_pix.add(f["id"])
                 self.temps += D["brief"]; a_produire += f["blocs"] - len(f["blocks"]); self.log["briefs"] += 1
         # 3c. PIX produit (les blocs en trop attendent)
@@ -629,6 +647,8 @@ class Partie:
             if connus and self.r.random() < p["garder_bug"]:
                 continue
             f["rel"] = True; sortis += 1; f["publie_au"] = c
+            if f.get("fiche"):
+                self.fbdeck = [x for x in self.fbdeck if x["id"] not in R["fiche_regle"].get(f["id"], ())]
             f["verifiee"] = all(b["s"] or b["k"] for b in f["blocks"]) and bool(f.get("fun") and f["fun"]["k"])
             self.log[f"publiees_c{c}"] += 1
             if f.get("fun") and not f["fun"]["k"]:   # pas testée fun : les gamers la testent

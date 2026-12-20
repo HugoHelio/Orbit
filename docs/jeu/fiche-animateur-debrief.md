@@ -20,6 +20,14 @@ Le jeu ne les écrit pas comme une morale ; il montre seulement, à l'écran 1, 
 
 **En une phrase :** avec l'IA, ce n'est plus le code qui bloque, c'est décider et vérifier.
 
+**C'est vous qui faites sortir la leçon.** Pendant la partie, les étudiants découvrent surtout le développement et les choix. Partez de leurs trois cases d'heures : une équipe a surtout codé, une autre a surtout écrit des specs et vérifié ? Demandez-leur ce que cela a changé.
+
+## Pendant la partie : le mini débrief de chaque cycle
+
+À la fin de chaque cycle, l'écran demande à l'équipe où elle a le plus bloqué (avant le code, le code, après le code), puis lui montre ses heures. **Moins d'une minute : laissez faire.** Si vous passez à ce moment-là, une seule question suffit : « Pourquoi ici ? »
+
+Au débrief, l'écran 1 rappelle ces réponses sous les trois cases. Si elles changent d'un cycle à l'autre, demandez à l'équipe ce qui a changé.
+
 ## Si la classe a du mal à démarrer
 
 - « Quand avez-vous manqué d'heures ? Pour faire quoi ? »

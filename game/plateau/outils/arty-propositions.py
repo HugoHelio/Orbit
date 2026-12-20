@@ -9,6 +9,9 @@
 # 680 × 600, la taille de la build), en pixel art, qui se raccorde en haut et en bas (F18 le fait défiler). Le premier
 # jet est plus simple ; retouché, il gagne des étoiles qui brillent et une petite planète. Le jet raté de c : sa planète
 # est coupée en deux, et la moitié a glissé.
+# Le deuxième choix (arty/choix2, 20 déc. 2026) : ce qu'ARTY montre en plus quand sa fiche de specs est claire du premier
+# coup. Entre le premier jet et la retouche : la bonne forme, un relief léger, un cockpit allumé, de petites flammes
+# sans halo ; un décor en aplats plus fins, plus étoilé, sans planète.
 # À relancer après un changement : python game/plateau/outils/arty-propositions.py [dossier de sortie]
 # (sans dossier : écrit dans game/spaceplan-builds/assets/img/arty). Les sources sont lues dans le dépôt (git), pour
 # que le script donne toujours le même résultat.
@@ -116,6 +119,42 @@ def rate(nom, img):
     return img
 
 
+def mi_chemin(jet, retouche, flammes=False):
+    """Le deuxième choix : la moitié du relief de la retouche, posée sur le premier jet sans erreur."""
+    w, h = retouche.size
+    fond = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    fond.paste(jet, (0, 0))
+    img = fond.copy()
+    p, a, b = img.load(), fond.load(), retouche.load()
+    for y in range(h):
+        for x in range(w):
+            (r1, g1, b1, a1), (r2, g2, b2, a2) = a[x, y], b[x, y]
+            if a1 == 0 and a2 == 0:
+                continue
+            tuyere = a1 > 0 and abs(x - w / 2) < w * 0.09 and y > h * 0.75 and r2 > 200 and r2 > b2 + 120   # le feu qui sort de la coque
+            if flammes and y > h * 0.75 and (tuyere or a1 == 0 and r2 > 180):
+                # Les flammes : deux couleurs, plus courtes, sans halo.
+                p[x, y] = ((255, 214, 90, 255) if g2 > 190 else (255, 122, 26, 255)) if a2 > 200 and y < h * 0.95 else (0, 0, 0, 0)
+            elif a1 < 128 or a2 < 128:
+                p[x, y] = (r1, g1, b1, a1)
+            else:
+                p[x, y] = melange((r1, g1, b1), (r2, g2, b2), 0.5) + (255,)
+    return img
+
+
+def cockpit_bleu(img, case=12):
+    """Le cockpit gris de l'Éclaireur s'allume."""
+    img = cockpit(img, case)
+    p = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            if p[x, y] == (74, 85, 104, 255):
+                p[x, y] = (58, 120, 214, 255)
+            elif p[x, y] == (118, 130, 150, 255):
+                p[x, y] = (150, 196, 255, 255)
+    return img
+
+
 # Le décor : couleur du fond, deux couleurs de nébuleuse, couleur des étoiles, la planète (retouche) et sa teinte.
 DECORS = {
     "a": dict(fond=(14, 18, 28), neb=[(52, 58, 78), (70, 66, 84)], force=0.55, etoiles=(150, 158, 170), planete=(96, 104, 118)),
@@ -131,7 +170,7 @@ def melange(a, b, t):
 
 def decor(p, etape):
     w, h = DECOR_TAILLE[0] // PIXEL, DECOR_TAILLE[1] // PIXEL
-    d, retouche = DECORS[p], etape == "retouche"
+    d, retouche, choix2 = DECORS[p], etape == "retouche", etape == "choix2"
     rng = random.Random("decor-" + p)          # la même nébuleuse au jet et à la retouche
     nuages = [(rng.uniform(0, w), rng.uniform(0, h), rng.uniform(14, 34), rng.uniform(0.5, 1), k % 2) for k in range(9)]
     img = Image.new("RGB", (w, h), d["fond"])
@@ -145,18 +184,20 @@ def decor(p, etape):
             c = d["fond"]
             for k in (0, 1):
                 t = min(1, dens[k]) * d["force"]
-                if not retouche:
+                if choix2:
+                    t = round(t * 8) / 8 * 0.9                # le deuxième choix : des aplats plus fins
+                elif not retouche:
                     t = round(t * 3) / 3 * 0.8                # le premier jet : trois aplats, plus pâles
                 c = melange(c, d["neb"][k], t)
             px[x, y] = c
     # Les étoiles : plus nombreuses retouchées, et quelques-unes en croix.
-    for i in range(140 if retouche else 70):
+    for i in range(140 if retouche else 105 if choix2 else 70):
         x, y = rng.randrange(w), rng.randrange(h)
         px[x, y] = melange(d["fond"], d["etoiles"], rng.uniform(0.45, 1))
         if retouche and i % 12 == 0:
             for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 px[(x + ex) % w, (y + ey) % h] = melange(d["fond"], d["etoiles"], 0.5)
-    if retouche or p == "c":
+    if retouche or (p == "c" and not choix2):
         planete(img, d, rate=(p == "c" and not retouche))
     return img.resize(DECOR_TAILLE, Image.NEAREST)
 
@@ -197,6 +238,18 @@ def main():
                         img = rate(typ, img)
                     img.save(SORTIE / etape / f"alien-{p}-{typ}-{coul}.png")
             decor(p, etape).save(SORTIE / etape / f"decor-{p}.png")
+    (SORTIE / "choix2").mkdir(parents=True, exist_ok=True)
+    for p, pal in PALETTES.items():
+        def peindre(etape, fichier, teinte, cible):
+            return recolorer(lire(f"{etape}/{fichier}"), teinte, cible, pal["ks"], pal["kv"])
+        for nom, (modele, teinte) in VAISSEAUX.items():
+            img = mi_chemin(*(peindre(e, f"vaisseau-{modele}-{nom}.png", teinte, pal[nom]) for e in ("jet", "retouche")), flammes=True)
+            (cockpit_bleu(img) if nom == "eclaireur" else img).save(SORTIE / "choix2" / f"vaisseau-{p}-{nom}.png")
+        for typ, teinte in ALIENS.items():
+            for coul, cible in enumerate(pal["aliens"]):
+                img = mi_chemin(*(peindre(e, f"alien-a-{typ}-0.png", teinte, cible) for e in ("jet", "retouche")))
+                img.save(SORTIE / "choix2" / f"alien-{p}-{typ}-{coul}.png")
+        decor(p, "choix2").save(SORTIE / "choix2" / f"decor-{p}.png")
     print("Dessins écrits dans", SORTIE)
 
 

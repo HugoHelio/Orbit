@@ -71,7 +71,7 @@ window.DEMO_SCRIPT = {
     gamers: 0,
     note: 1.5,
     score: 0,
-    tokensRestants: 32,
+    tokensRestants: 42,
     mvp: false,
     bouclesFaites: 0
   },
@@ -204,7 +204,7 @@ window.DEMO_SCRIPT = {
     { faire: "montrer", parties: ["tableau"] },
     { faire: "projecteur", cible: "partie:tableau", courte: false },
     { faire: "guide", texte: "guide.intro.tableau", courte: false },
-    // Les tokens dépensés par PIX au cycle 1 : 3 cases vides qui clignotent, il en reste 29.
+    // Les tokens dépensés par PIX au cycle 1 : 3 cases vides qui clignotent, il en reste 39.
     { faire: "projecteur", cible: "partie:tokens", courte: false },
     { faire: "guide", texte: "guide.c1.tokens", courte: false },
     { faire: "projecteur", cible: null, courte: false },
@@ -301,7 +301,7 @@ window.DEMO_SCRIPT = {
       { f: "F17", choix: "pix" },
       { f: "F18", choix: "resp" },
       { f: "F10", choix: "resp" },
-      { f: "F06-c", choix: null, detail: "aig.detail.garde", grises: { pix: "aig.raison.pixplein" } },
+      { f: "F06-c", choix: null, detail: "aig.detail.garde", grises: { pix: "aig.raison.specsNora" } },
       // Le Backlog est plein, mais l'équipe ne peut pas tout faire : F05 attend aussi.
       { f: "F05", choix: null, detail: "aig.detail.garde.max", grises: { pix: "aig.raison.pixplein" } }
     ] },
@@ -383,7 +383,7 @@ window.DEMO_SCRIPT = {
     { faire: "tableau", gamers: 375, note: 2.5, score: 938 },
     { faire: "boucle", faites: 2 },
     { faire: "attendre", ms: 3000 },
-    // La build Mise à jour de Star Squadron : le MVP + F17 (explosions trop discrètes, le Pas fun FN17) + F18 (fond étoilé).
+    // La build Mise à jour de Star Squadron : le MVP + F17 (des éclats qu'on prend pour des tirs, le Pas fun FN17) + F18 (fond étoilé).
     // Le bug de F06 est toujours là ; les missiles des deux camps ont la même couleur (la carte FB12, juste après).
     { faire: "guide", texte: "guide.c2.jouer", sansAttendre: true },
     { faire: "build", build: "update", lire: 14000 },

@@ -1,6 +1,6 @@
 # Plan de sprints, décembre 2026 – juin 2027
 
-*Document vivant : mis à jour à chaque fin de sprint. Version 13, 14 décembre 2026. Scénarios du jeu : voir `docs/offre/scenarios-business-game.md`. Design du jeu : `docs/jeu/gdd-orbit-studio.md`. Étape en cours : `docs/jeu/spec-jeu-n1.md` (le jeu numérique). Démo animée : `docs/jeu/spec-prototype-plateau.md`. Builds de SpacePlan : `docs/jeu/builds-spaceplan.md`.*
+*Document vivant : mis à jour à chaque fin de sprint. Version 16, 20 décembre 2026. Scénarios du jeu : voir `docs/offre/scenarios-business-game.md`. Design du jeu : `docs/jeu/gdd-orbit-studio.md`. Étape en cours : `docs/jeu/spec-jeu-n1.md` (le jeu numérique). Démo animée : `docs/jeu/spec-prototype-plateau.md`. Builds de SpacePlan : `docs/jeu/builds-spaceplan.md`.*
 
 ## Où on en est (pour reprendre une session, y compris avec Claude Code)
 
@@ -8,7 +8,8 @@
 - **En cours : la revue complète des cycles 1 à 5 par l'utilisateur.** Les retours sont numérotés dans `docs/jeu/spec-jeu-n1.md` (section 5).
 - **Fait le 14 déc. :** la soirée du Nebulous Festival, la fin de la partie (GDD 0.77), avec un diplôme par joueur et l'affiche du jeu ; à valider en jouant.
 - **Fait aussi le 14 déc. :** le débrief en trois écrans (GDD 0.78) et la fiche de l'animateur ; à valider en jouant.
-- **Ensuite :** la partie test avec 2 ou 3 proches (étape 4), le vrai code de licence (étape 5), la mise en ligne sur orbit.helioso.com et la page de présentation (étape 6).
+- **Fait le 19 déc. :** une partie test avec deux personnes, l'analyse complète du jeu et sa priorité 1 (GDD 0.98). **Fait le 20 déc. :** les fiches de specs des cycles 1 à 5, ARTY compris (GDD 1.0 à 1.4). **Prochaine étape : les retours de l'utilisateur, après une partie complète.**
+- **Ensuite :** d'autres parties test (étape 4), le vrai code de licence (étape 5), la mise en ligne sur orbit.helioso.com et la page de présentation (étape 6).
 - **En parallèle :** montrer la démo à 3 ou 4 personnes.
 - **En avance sur le plan :** les cycles 3 à 5, prévus en S2, sont codés ; la build Alpha, prévue en S2, n'est plus nécessaire (la build commune joue déjà ses fonctionnalités).
 - **À surveiller :** les idées s'épuisent dès le cycle 4 ; la note touche souvent 5 sur 5 en fin de partie.
@@ -126,6 +127,27 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | **Personnaliser le nom du jeu (jeu, pas la démo)** : l'équipe édite **le nom de son jeu** (à la place de Star Squadron). Le logo garde le même vaisseau pour tous ; seul le nom change, écrit en texte (pas en image). Le nom choisi s'affiche sur le plateau et **dans les builds SpacePlan** lancées pendant la partie (écran titre), à côté du vaisseau du logo | Avec les builds SpacePlan | Idée (30 nov.) |
 | Voix de K6 en fichiers : Paul enregistré hors ligne avec l'effet « robot métallique » (essai n° 5 du 30 nov.), quand le récit sera stable ; vérifier la licence des voix Windows | Après la démo | Idée (30 nov.) |
 | K6 en robot à visière : peaufiner l'image et revoir PIX et SCAN, qui étaient de la famille du K6 classique | Avant toute diffusion publique | À faire |
+
+### Améliorations issues de l'analyse du 19 décembre 2026 (GDD 0.98)
+
+Détail des propositions : `docs/jeu/spec-jeu-n1.md`, section 6.
+
+| Priorité | Élément | Statut |
+|---|---|---|
+| **P1** | Faire tester les cycles 1 et 2 sans aide, puis demander « Qu'avez-vous appris ? » | Fait avec 2 personnes : elles découvrent le développement et les choix ; la leçon reste à faire sortir par l'animateur. À refaire avec le nouveau réglage de PIX |
+| **P1** | La phrase du débrief suit les heures réelles | Fait (GDD 0.98) |
+| **P1** | PIX code davantage : 5 efforts puis 6, 42 tokens | Fait (GDD 0.98, étude v42), à valider en jouant |
+| **P1** | Rééquilibrer : la vérification pèse davantage, le tri du feedback un peu moins | À faire après les choix de jugement, qui renforcent déjà la vérification |
+| **P2** | Choisir la spec, au Planning : un choix par cycle | À relire dans `game/plateau/outils/cartes-choix.html` ; commencer par le cycle 1 |
+| **P2** | Choisir la bonne maquette de PIX, au Planning, avant qu'il ne code : un choix par cycle | À relire dans la même page ; commencer par le cycle 1 |
+| **P2** | Publier sans vérifier, possible aux cycles 3, 4 et 5, avec un avertissement | Décidé, à coder |
+| **P1** | Un mini débrief par cycle, une minute au plus | Fait (GDD 0.99), à valider en jouant |
+| **P1** | Les fiches de specs, au Planning (cycles 1 à 5 : douze fiches, ARTY compris) | Fait (GDD 1.0 à 1.4), à valider en jouant |
+| **P1** | Retirer des heures à Max et Sam au cycle 1 ? | Non : cela réduit surtout la vérification (GDD 0.99). À revoir après la prochaine partie test |
+| **P3** | Les files d'attente plus visibles quand elles débordent, les textes du plateau plus lisibles, **sans rien ajouter** : le plateau est déjà chargé | Décidé, à dessiner |
+| **P3** | Un moment pour chaque rôle, grâce aux choix de jugement | Avec les deux lignes P2 |
+| **P3** | Le débrief en 20 minutes au plus (15 aujourd'hui), avec une comparaison des équipes | Décidé, à concevoir |
+| **P3** | Aider l'animateur à faire sortir la leçon : enrichir sa fiche | Commencé (19 déc.) |
 
 ## Critères de décision, fin juin 2027
 

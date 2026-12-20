@@ -27,7 +27,7 @@
 //   pas de score (F14), pas de récompense quand on gagne (F16), une seule grille : vidée, c'est fini (F12, FB04).
 //
 // --- 2-update : la première mise à jour de la démo, fin du cycle 2 ---
-// Le MVP + F17 Explosions, publiée avec son Pas fun FN17 (« trop discrètes »), et F18 Fond étoilé défilant.
+// Le MVP + F17 Explosions, publiée avec son Pas fun FN17 (on prend ses éclats pour des tirs), et F18 Fond étoilé défilant.
 //
 // --- Les fonctionnalités du cycle 2 (11 déc. 2026) ---
 // Ce qu'une équipe peut publier au cycle 2 : les idées de l'équipe qui restent après le MVP (F01, F03, F04, F05,
@@ -80,11 +80,14 @@
   const tirRegle = liste("regle").includes("FB03");
   // FB05 : le correctif de la grille est publié : elle va jusqu'aux bords quand un côté est vidé (GDD 0.76, F11 avant).
   const bordsRegles = liste("regle").includes("FB05");
+  // FB01 et FB02 : les zones de collision (GDD 1.0), réglées par la fiche de specs de F06 ou par un correctif. Le doute
+  // profite au joueur : la zone est plus large que l'alien (FB02), et à l'intérieur du vaisseau (FB01).
+  const zoneVaisseau = liste("regle").includes("FB01"), zoneAlien = liste("regle").includes("FB02");
   // Les visuels finals dessinés par ARTY au cycle 5 (index.html?art=vaisseaux,aliens) : voir « Les dessins ».
-  // « vaisseaux:1:r » : la palette choisie (0, 1 ou 2 : a, b ou c dans S.visuels), et « r » si le designer l'a retouchée.
+  // « vaisseaux:1:r » : la palette choisie (0, 1 ou 2 : a, b ou c dans S.visuels), et « r » si le designer l'a retouchée, « 2 » si c'est le deuxième choix d'ARTY (GDD 1.4).
   const visuels = new Map(liste("art").map((x) => x.split(":")).map(([quoi, choix]) => [quoi, S.visuels.propositions[+choix || 0] || "a"]));
   const actives = new Set(publiees.filter((f) => SAIT.includes(f)));
-  const jetOuRetouche = new Map(liste("art").map((x) => x.split(":")).map(([quoi, , r]) => [quoi, r === "r" ? "retouche" : "jet"]));
+  const jetOuRetouche = new Map(liste("art").map((x) => x.split(":")).map(([quoi, , r]) => [quoi, r === "r" ? "retouche" : r === "2" ? "choix2" : "jet"]));
   const avec = (f) => actives.has(f);
   // Les finitions du cycle 5 (GDD 0.74, index.html?fin=F07,F06) : F07, le vaisseau s'incline dans les virages ;
   // F06, les tirs laissent une traînée lumineuse et font un impact. Elles se voient aussi avec les formes du MVP.
@@ -159,7 +162,8 @@
     points: "#ffd84d",          // F14
     trainee: "255, 170, 40",    // la finition des tirs : la traînée et l'onde de l'impact (rouge, vert, bleu)
     coeur: "#fffbe6",           // … et leur cœur presque blanc
-    confettis: ["#ffd84d", "#3fd8ff", "#ff5c5c", "#b6ff3b", "#ffffff"]   // F16
+    confettis: ["#ffd84d", "#3fd8ff", "#ff5c5c", "#b6ff3b", "#ffffff"],  // F16
+    confettisGris: ["#5c5c5c", "#7a7a7a", "#969696"]                     // F16 Pas fun
   };
 
   // --- Les dessins : trois étapes (13 déc. 2026) ---
@@ -243,12 +247,12 @@
   // grille est plafonnée : au-delà, elle tremble sur place au lieu de traverser l'écran, et devient facile à viser.
   // Réglé avec un robot joueur (13 déc. 2026).
   const MONTEE = { grille: 0.2, grilleMax: 6, tir: 0.15, tirMax: 9, cadence: 5, cadenceMin: 12 };
-  // F08 sans la grille qui descend (GDD 0.90) : sans F10 et F05 (ou l'une des deux en Pas fun), rien ne menace le
+  // F08 sans la grille qui descend (GDD 0.90) : sans F10 et F05 (ou F10 en Pas fun), rien ne menace le
   // vaisseau que les tirs des aliens, et le jeu restait trop facile. F08 règle la difficulté sur ce qui est en ligne :
   // les tirs montent plus vite et, à partir du niveau « salve », deux aliens tirent à la fois. Réglé avec le banc
   // d'essai (tests/banc-difficulte.html) : la même vague médiane qu'avec la descente.
   const MONTEE_TIRS = { ...MONTEE, tir: 0.25, tirMax: 10, cadence: 8, cadenceMin: 10, salve: 3 };
-  const sansDescente = () => !(fun("F10") && fun("F05"));
+  const sansDescente = () => !(fun("F10") && avec("F05"));
   const montee = () => (sansDescente() ? MONTEE_TIRS : MONTEE);
   // F16 : la victoire d'étape. Avec F12, elle arrive quand cette vague est vidée, puis les vagues continuent.
   const VAGUE_VICTOIRE = 7;
@@ -265,8 +269,9 @@
   const leModele = () => (fun("F01") ? VAISSEAUX[modele] : VAISSEAUX.chasseur);
 
   // --- F04, l'alien bonus : un alien doré au milieu de la grille ; touché, il donne 2 canons pendant 8 secondes ---
-  // (Pas fun : le bonus dure une seconde). En images, à 60 par seconde.
-  const dureeBonus = () => (fun("F04") ? 8 : 1) * 60;
+  // Pas fun (GDD 1.3) : il est minuscule, on le rate presque à chaque fois. La durée en images, à 60 par seconde.
+  const TAILLE_DORE = 0.45;
+  const dureeBonus = () => 8 * 60;
   const ECART_CANONS = 14;      // assez serré pour que les deux missiles touchent l'alien visé
 
   // --- Les objets du jeu ---
@@ -430,27 +435,28 @@
   }
 
   // F21 : plusieurs types d'aliens. À chaque vague (F12), un autre type ; après trois vagues, ils changent de couleur.
-  // Sans vagues, ou si elles sont toutes identiques (F12 en Pas fun), un type par rangée.
+  // Sans vagues, un type par rangée.
   // Pas fun : ils ont tous la même couleur, on voit à peine la différence.
   function typeAlien(numero, rangee) {
     if (!avec("F21")) return { type: 0, teinte: 0 };
-    const n = fun("F12") ? numero - 1 : rangee;
+    const n = avec("F12") ? numero - 1 : rangee;
     return { type: n % 3, teinte: fun("F21") ? (n + Math.floor(n / 3)) % 3 : 0 };
   }
 
   // F09 : la grille, 5 aliens sur 3 rangs (15 aliens), qui va et vient de gauche à droite.
   // F08 : 5 sur 4 rangs (20 aliens), plus petits.
-  // F12 : chaque vague est plus grande (Pas fun : toutes identiques). F10 : elle descend à chaque bord.
+  // F12 : chaque vague est plus grande. F10 : elle descend à chaque bord.
   // Le correctif de FB05 : elle va jusqu'aux bords quand des aliens meurent sur un côté.
   class Grid {
     constructor(numero) {
       this.position = { x: 0, y: 0 };
-      // F09 Pas fun : la grille bouge à peine (et tire rarement, voir la cadence).
-      this.velocity = { x: (fun("F08") ? Math.min(MONTEE.grilleMax, ALIEN_VITESSE + niveau() * MONTEE.grille) : ALIEN_VITESSE) * (mustPasFun("F09") ? 0.3 : 1), y: 0 };
+      // F09 Pas fun : la grille bouge à peine (et tire rarement, voir la cadence). F10 Pas fun (GDD 1.2) : elle met
+      // trois fois plus de temps à traverser l'écran, et ne descend donc presque jamais.
+      this.velocity = { x: (fun("F08") ? Math.min(MONTEE.grilleMax, ALIEN_VITESSE + niveau() * MONTEE.grille) : ALIEN_VITESSE) * (mustPasFun("F09") ? 0.3 : avec("F10") && !fun("F10") ? 0.35 : 1), y: 0 };
       this.pas = { x: 0, y: 0 };            // le déplacement de cette image (les aliens le suivent)
       this.invaders = [];
       const taille = this.taille = lesAliens();
-      const grandir = fun("F12") ? numero - 1 : 0;
+      const grandir = avec("F12") ? numero - 1 : 0;
       const columns = Math.min(taille.colonnes + Math.ceil(grandir / 2), taille.colonnesMax);
       const rows = Math.min(taille.rangs + Math.floor(grandir / 2), taille.rangsMax);
       this.width = columns * taille.pas;
@@ -458,17 +464,17 @@
         for (let y = 0; y < rows; y++) {
           // F04 : l'alien doré, un par grille, au milieu : il faut d'abord dégager ceux de devant.
           const dore = avec("F04") && x === Math.floor(columns / 2) && y === Math.floor(rows / 2);
-          const points = fun("F14") ? (rows - y) * 10 : 10;
+          const points = (rows - y) * 10;
           // Avec un tableau de bord en haut (boucliers, vague, score), la grille commence un peu plus bas.
           const haut = avec("F03") || avec("F12") || avec("F14") ? 34 : 0;
           const position = { x: x * taille.pas + taille.rayon, y: y * taille.pas + taille.rayon + 10 + haut };
-          this.invaders.push(new Invader({ position, points, dore, rayon: taille.rayon, ...typeAlien(numero, y) }));
+          this.invaders.push(new Invader({ position, points, dore, rayon: taille.rayon * (dore && !fun("F04") ? TAILLE_DORE : 1), ...typeAlien(numero, y) }));
         }
       }
       // F21 en bug bloquant : le jeu plante quand un nouveau type d'alien apparaît. Avec les vagues (F12), à la 2e,
-      // qui change de type ; sans elles (ou toutes identiques), dès la première grille, qui en a un par rangée.
+      // qui change de type ; sans elles, dès la première grille, qui en a un par rangée.
       // (Le jeu plante quand la grille s'affiche : voir tick.)
-      this.nouveauType = avec("F21") && (!fun("F12") || numero >= 2);
+      this.nouveauType = avec("F21") && (!avec("F12") || numero >= 2);
     }
     // Les bords de la grille : ceux de ses aliens vivants (le correctif de FB05), ou sa largeur de départ (le MVP).
     bords() {
@@ -484,8 +490,8 @@
       if (b.droite + dx >= canvas.width || b.gauche + dx <= 0) {
         this.velocity.x = -this.velocity.x;
         dx = -dx;
-        // F10 : la grille descend d'un cran à chaque bord (Pas fun : de si peu qu'on ne la voit pas descendre).
-        if (avec("F10")) dy = fun("F10") || plante("F10") ? 26 : 3;
+        // F10 : la grille descend d'un cran à chaque bord.
+        if (avec("F10")) dy = 26;
         // Elle s'arrête au-dessus du vaisseau (sans F05, les aliens ne peuvent pas le toucher).
         const bas = Math.max(...this.invaders.map((i) => i.position.y + i.radius), 0);
         // F10 en bug bloquant : le jeu plante quand la grille arrive en bas, au niveau du vaisseau.
@@ -512,6 +518,7 @@
     draw() {
       c.save();
       c.globalAlpha = Math.max(0, this.opacity);
+      if (this.forme) { this.forme.draw(); c.restore(); return; }      // F17 Pas fun : le dessin d'un tir
       c.beginPath();
       c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
       c.fillStyle = this.color;
@@ -543,21 +550,23 @@
   }
 
   // F17 : les explosions. Fun : 16 éclats qui jaillissent et s'éteignent vite.
-  // Pas fun (FN17, « trop discrètes ») : 4 éclats minuscules, qui s'écartent à peine et traînent.
+  // Pas fun (GDD 1.3) : 10 éclats tout pareils aux tirs des aliens, qui tombent comme eux avant de s'éteindre.
   function exploser(objet, couleur) {
     if (!avec("F17")) return;      // dans le MVP : rien ne se passe (FB18)
     const belle = fun("F17");
-    for (let i = 0; i < (belle ? 16 : 4); i++) {
-      eclats.push(new Particle({
+    for (let i = 0; i < (belle ? 16 : 10); i++) {
+      const eclat = new Particle({
         position: { x: objet.position.x, y: objet.position.y },
         velocity: belle
           ? { x: (Math.random() - 0.5) * 6, y: (Math.random() - 0.5) * 6 }
-          : { x: (Math.random() - 0.5) * 0.5, y: (Math.random() - 0.5) * 0.5 },
-        radius: belle ? Math.random() * 3 + 1.5 : Math.random() * 1.2 + 0.6,
+          : { x: (Math.random() - 0.5) * 4, y: 1 + Math.random() * 3.5 },
+        radius: Math.random() * 3 + 1.5,
         color: couleur,
         fades: true,
-        fondu: belle ? 0.025 : 0.006
-      }));
+        fondu: belle ? 0.025 : 0.02
+      });
+      if (!belle) eclat.forme = new Projectile({ position: eclat.position, velocity: eclat.velocity, alien: true });
+      eclats.push(eclat);
     }
   }
 
@@ -622,6 +631,7 @@
   // F06 (avec son bug) : le missile ne touche l'alien que dans un carré inscrit dans le rond,
   // réduit encore de 2 pixels : un tir sur le bord de l'alien passe au travers (FB02).
   function toucheAlien(p, invader) {
+    if (zoneAlien) return Math.hypot(p.position.x - invader.position.x, p.position.y - invader.position.y) <= invader.radius + 5;
     const demi = Math.sqrt((invader.radius * invader.radius) / 2);
     return p.position.y <= invader.position.y + demi - 2 &&
            p.position.y >= invader.position.y - demi + 2 &&
@@ -631,6 +641,9 @@
 
   // F06 : un missile alien touche le vaisseau dans tout le rectangle autour du triangle (trop large : FB01).
   function toucheVaisseau(p) {
+    // La bonne zone : le cœur du triangle (la moitié de sa largeur, les deux tiers du bas). Un tir qui frôle passe.
+    if (zoneVaisseau) return Math.abs(p.position.x - player.position.x) <= player.width / 4 &&
+           p.position.y >= player.position.y - player.height / 6 && p.position.y <= player.position.y + player.height / 2;
     return p.position.y + p.radius >= player.position.y - player.height / 2 &&
            p.position.y - p.radius <= player.position.y + player.height / 2 &&
            p.position.x + p.radius >= player.position.x - player.width / 2 &&
@@ -679,16 +692,16 @@
     }, 700);
   }
 
-  // F16 : le bilan quand on perd (en Pas fun ou sans F16, juste « Pas de chance, réessayez ! »).
+  // F16 : le bilan quand on perd (sans F16, juste « Pas de chance, réessayez ! »).
   // Le score (F14), la vague atteinte (F12), et le record à battre : le meilleur score ou, sans score, la vague.
   // Le record se garde d'une version à l'autre ; une nouvelle partie d'Orbit l'efface (js/jeu.js).
   function bilan() {
     const boite = document.getElementById("build-perdu");
     boite.querySelectorAll(".build-bilan, .build-terre").forEach((e) => e.remove());
-    const sauvee = fun("F16") && avec("F12") && vague > VAGUE_VICTOIRE;
+    const sauvee = avec("F16") && avec("F12") && vague > VAGUE_VICTOIRE;
     boite.querySelector("p").textContent = t(sauvee ? "build.perdu.sauvee" : "build.perdu");
-    if (sauvee) boite.prepend(laTerre());
-    if (!fun("F16") || !(avec("F14") || avec("F12"))) return;
+    if (sauvee) { boite.prepend(laTerre()); boite.querySelector(".build-terre").classList.toggle("grise", !fun("F16")); }
+    if (!avec("F16") || !(avec("F14") || avec("F12"))) return;
     const bouton = document.getElementById("build-rejouer");
     const ligne = (classe, texte) => boite.insertBefore(h("p", "build-bilan " + classe, texte), bouton);
     const parties = [];
@@ -708,38 +721,34 @@
   }
 
   function lancerConfettis() {
+    const couleurs = fun("F16") ? ART.confettis : ART.confettisGris;
     for (let i = 0; i < 120; i++) {
       eclats.push(new Particle({
         position: { x: canvas.width / 2, y: canvas.height / 2 },
         velocity: { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.8) * 10 },
         radius: Math.random() * 3 + 2,
-        color: ART.confettis[i % ART.confettis.length], fades: true, fondu: 0.008
+        color: couleurs[i % couleurs.length], fades: true, fondu: 0.008
       }));
     }
   }
 
   // F16 avec F12 : la victoire d'étape, après la 7e vague. On fête la Terre sauvée quelques secondes, sans danger
-  // ni bouton, puis la vague suivante arrive. Pas fun (« tombe à plat ») : « Gagné. », et on repart aussitôt.
+  // ni bouton, puis la vague suivante arrive. Pas fun (GDD 1.3) : la même fête, toute grise.
   function victoireEtape() {
     if (plante("F16")) { planter("F16"); return; }
-    const belle = fun("F16");
     invaderProjectiles = [];
-    if (belle) lancerConfettis();
-    afficherVictoire(belle, t("build.victoire.suite"));
+    lancerConfettis();
+    afficherVictoire(t("build.victoire.suite"));
     ecranVictoire.classList.add("etape");
-    pause = belle ? 300 : 100;
+    pause = 300;
   }
 
-  function afficherVictoire(belle, message) {
+  function afficherVictoire(message) {
     const v = ecranVictoire;
     v.classList.remove("etape");
-    v.classList.toggle("plate", !belle);
-    v.querySelector(".build-victoire-titre").textContent = t(belle ? "build.victoire.titre" : "build.victoire.plate");
-    v.querySelector(".build-terre").hidden = !belle;
-    v.querySelector(".build-victoire-etoiles").hidden = !belle;
-    const texte = v.querySelector(".build-victoire-texte");
-    texte.hidden = !belle;
-    texte.textContent = message;
+    v.classList.toggle("grise", !fun("F16"));
+    v.querySelector(".build-victoire-titre").textContent = t("build.victoire.titre");
+    v.querySelector(".build-victoire-texte").textContent = message;
     v.hidden = false;
   }
 
@@ -761,20 +770,19 @@
   }
 
   // F16 sans F12 : pas d'autre vague à attendre, la partie se termine sur la victoire.
-  // Fun : un écran de victoire, des étoiles, le score, des confettis. Pas fun : un simple message, aucune récompense.
+  // Fun : un écran de victoire, des étoiles, le score, des confettis. Pas fun : tout est gris.
   function gagner() {
     if (plante("F16")) { planter("F16"); return; }
     const partie = game;
     partie.over = true;
     bruiter("gagne");
-    const belle = fun("F16");
-    if (belle) lancerConfettis();
+    lancerConfettis();
     setTimeout(() => {
       if (game !== partie || plantee) return;
-      game.active = belle;      // les confettis continuent de tomber derrière l'écran de victoire
-      afficherVictoire(belle, avec("F14") ? t2("build.victoire.score", { score }) : t("build.victoire.texte"));
+      game.active = true;       // les confettis continuent de tomber derrière l'écran de victoire
+      afficherVictoire(avec("F14") ? t2("build.victoire.score", { score }) : t("build.victoire.texte"));
       ecranVictoire.querySelector("button").focus();
-    }, belle ? 400 : 200);
+    }, 400);
   }
 
   // --- Le pilote automatique du direct (?auto=1) ---
@@ -870,7 +878,7 @@
 
   // F03 : un bouclier du tableau de bord. GDD 0.96 : en Pas fun, un écu marqué d'un S en pixels, anguleux, qu'on
   // prend pour un 5 (la carte FB14 : « L'icône "Shield S", j'ai cru que c'était un 5. ») ; corrigé, un écu sans
-  // lettre, avec un reflet. Un bouclier perdu reste en filigrane.
+  // lettre, avec un reflet. GDD 1.2 : en Pas fun aussi, le bon nombre de boucliers. Un bouclier perdu reste en filigrane.
   const S_COMME_5 = ["#####", "#....", "####.", "....#", "....#", "#...#", "####."];   // un S qu'on lit 5
   function dessinerBouclier(x, y, perdu) {
     c.save();
@@ -912,9 +920,13 @@
       for (let i = 0; i < boucliersMax; i++) dessinerBouclier(22 + i * 29, 22, i >= boucliers);
     }
     if (avec("F14")) {
-      c.fillStyle = ART.hud;
+      // Pas fun (GDD 1.2) : minuscule et gris, on oublie de le regarder (et les points ne s'envolent pas).
+      c.save();
+      c.fillStyle = fun("F14") ? ART.hud : ART.hudDoux;
+      if (!fun("F14")) { c.globalAlpha = 0.6; c.font = "500 8px Inter, system-ui, sans-serif"; }
       c.textAlign = "right";
       c.fillText(t2("build.hud.score", { score }), canvas.width - 14, 12);
+      c.restore();
     }
     if (avec("F12")) {
       c.fillStyle = ART.hudDoux;
@@ -1048,10 +1060,13 @@
           }
         } else if (avec("F05") && !game.over && alienTouche(invader)) {
           if (plante("F05")) { planter("F05"); return; }
-          // F05 : un alien percute le vaisseau (Pas fun : l'alien disparaît, et rien d'autre ne se passe).
+          // F05 : un alien percute le vaisseau comme un tir reçu. Pas fun (GDD 1.2) : le choc envoie le
+          // vaisseau à l'autre bout de l'écran.
           exploser(invader, invader.couleur);
           retirer(grid.invaders, invader);
-          if (fun("F05")) touche();
+          const libre = !invulnerable;
+          touche();
+          if (!fun("F05") && libre && !plantee) player.position.x = player.position.x < canvas.width / 2 ? canvas.width - 40 : 40;
         }
       });
       // F21 en bug bloquant : la grille d'un nouveau type vient de s'afficher, le jeu plante.
@@ -1077,7 +1092,7 @@
       if (vide && !game.over && !pause) {
         if (!avec("F12")) gagner();
         else if (avec("F16") && vague === VAGUE_VICTOIRE) victoireEtape();
-        else pause = 90;
+        else pause = fun("F12") ? 90 : 600;      // Pas fun (GDD 1.2) : dix secondes de vide
       }
       if (pause > 0 && --pause === 0) {
         // F12 en bug bloquant : le jeu plante au début de la deuxième vague.
@@ -1233,8 +1248,8 @@
       img.style.width = (fun("F01") ? VAISSEAUX[m] : VAISSEAUX.chasseur).largeur * 1.4 + "px";      // leurs tailles se comparent
       h("strong", undefined, t("build.vaisseau." + m), b);
       h("span", undefined, t("build.vaisseau." + m + ".texte"), b);
-      // Les boucliers du vaisseau, si F03 est là (en Pas fun, tous en ont beaucoup trop : rien à comparer).
-      if (fun("F01") && fun("F03")) {
+      // Les boucliers du vaisseau, si F03 est là .
+      if (fun("F01") && avec("F03")) {
         const n = VAISSEAUX[m].boucliers;
         h("span", "build-choix-boucliers", t2(n > 1 ? "build.vaisseau.boucliers" : "build.vaisseau.bouclier", { n }), b);
       }
@@ -1255,9 +1270,9 @@
   let choisir = null;
 
   // F03 : les boucliers du vaisseau choisi ; chacun arrête un tir, et le tir suivant est le dernier.
-  // Pas fun : 5 boucliers (GDD 0.96, 9 avant), tellement qu'on ne craint plus rien, et leur S ressemble à un 5.
+  // Pas fun : leur S ressemble à un 5 (dessinerBouclier).
   function poserBoucliers() {
-    boucliers = boucliersMax = avec("F03") ? (fun("F03") ? leModele().boucliers : 5) : 0;
+    boucliers = boucliersMax = avec("F03") ? leModele().boucliers : 0;
   }
 
   // F13 : une nouvelle partie (au chargement, par « Rejouer », ou quand on bascule un interrupteur).

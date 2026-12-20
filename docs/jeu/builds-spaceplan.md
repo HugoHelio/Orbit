@@ -156,17 +156,17 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 | Id | Fonctionnalité | Fun | Pas fun (la phrase de sa carte) |
 |---|---|---|---|
 | F01 | 3 types de vaisseaux | Choix avant la partie. Plus un vaisseau est facile à toucher, plus il est solide : Éclaireur (petit, rapide, 1 bouclier), Chasseur (2 boucliers), Croiseur (gros, lent, 3 boucliers). Tous ont 1 canon (GDD 0.65). Sans F03, pas de boucliers : le Croiseur n'a aucun atout, et la carte FB08 les réclame | Les trois se pilotent exactement pareil |
-| F03 | Boucliers (vies) | Des écus bleus, en haut à gauche (en Pas fun, marqués d'un S qu'on lit 5 : l'icône dont parle la carte FB14 ; corrigé, sans lettre) : 2, ou ceux du vaisseau choisi avec F01 (1, 2 ou 3). Chacun arrête un tir ; sans bouclier, le tir suivant est le dernier. Touché, le vaisseau clignote et l'écu perdu reste en filigrane | 5 boucliers marqués d'un S qu'on lit 5 : on ne craint plus rien |
-| F04 | Alien bonus : puissance de feu | Un alien doré au milieu de chaque grille ; touché, il donne 2 canons pendant 8 secondes à n'importe quel vaisseau, avec une jauge qui se vide | Le bonus dure une seconde |
-| F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | L'alien disparaît, rien d'autre |
+| F03 | Boucliers (vies) | Des écus bleus, en haut à gauche (en Pas fun, marqués d'un S qu'on lit 5 : l'icône dont parle la carte FB14 ; corrigé, sans lettre) : 2, ou ceux du vaisseau choisi avec F01 (1, 2 ou 3). Chacun arrête un tir ; sans bouclier, le tir suivant est le dernier. Touché, le vaisseau clignote et l'écu perdu reste en filigrane | Le bon nombre, mais marqués d'un S qu'on lit 5 |
+| F04 | Alien bonus : puissance de feu | Un alien doré au milieu de chaque grille ; touché, il donne 2 canons pendant 8 secondes à n'importe quel vaisseau, avec une jauge qui se vide | L'alien doré est minuscule : on le rate presque à chaque fois |
+| F05 | Collision alien / vaisseau | Un alien qui touche le vaisseau le détruit | Le choc envoie le vaisseau à l'autre bout de l'écran |
 | F08 | Réglage de la difficulté | Dès la première grille, des aliens 15 % plus petits et un rang de plus (20 au lieu de 15, GDD 0.68) ; puis ils vont plus vite et tirent plus souvent, vague après vague et avec le temps ; sans la grille qui descend (F10 et F05), leurs tirs montent plus vite, et deux aliens tirent à la fois dès le niveau 3 (GDD 0.90) | La grille du MVP, ils tirent moins, et ça ne monte jamais |
-| F10 | Grille qui descend | Un cran à chaque bord | Un cran minuscule : aucune menace |
+| F10 | Grille qui descend | Un cran à chaque bord | La grille traverse l'écran trois fois plus lentement : elle ne descend presque jamais |
 | FB05 | Le correctif de la grille (F09 ; l'ancienne F11, GDD 0.76), passé par `index.html?regle=FB05` | La grille va jusqu'aux bords quand un côté est vidé | — |
-| F12 | Nouvelles vagues | Une grille vidée, et la vague suivante arrive, plus grande (jusqu'à la 5e), sans fin | Chaque vague est identique |
-| F14 | Système de score | Score en haut à droite ; les aliens du haut rapportent plus, « +30 » s'envole | Tous les aliens rapportent pareil |
+| F12 | Nouvelles vagues | Une grille vidée, et la vague suivante arrive, plus grande (jusqu'à la 5e), sans fin | Dix secondes de vide entre deux vagues |
+| F14 | Système de score | Score en haut à droite ; les aliens du haut rapportent plus, « +30 » s'envole | Un score minuscule et gris, et les points ne s'envolent pas |
 | F15 | Types de missiles | Les missiles des aliens deviennent un trait vert | Presque la même couleur que les nôtres |
-| F16 | Victoire et récompense | Après la 7e vague : « Vous avez sauvé la Terre ! », la Terre en pixel art de SpacePlan (`PlanetSaved.png`), étoiles et confettis pendant 5 secondes, puis la partie continue. Quand on perd : le score (F14), la vague atteinte (F12) et le record à battre. Sans F12, la victoire dès la grille vidée, et la partie s'arrête | « Gagné. », rien de plus ; et pas de bilan quand on perd |
-| F17 | Explosions | 16 éclats qui jaillissent | 4 éclats minuscules (la démo) |
+| F16 | Victoire et récompense | Après la 7e vague : « Vous avez sauvé la Terre ! », la Terre en pixel art de SpacePlan (`PlanetSaved.png`), étoiles et confettis pendant 5 secondes, puis la partie continue. Quand on perd : le score (F14), la vague atteinte (F12) et le record à battre. Sans F12, la victoire dès la grille vidée, et la partie s'arrête | La même fête, toute grise |
+| F17 | Explosions | 16 éclats qui jaillissent | 10 éclats tout pareils aux tirs des aliens, qui tombent comme eux (la démo) |
 | F18 | Fond étoilé défilant | Étoiles qui descendent lentement | Elles filent et scintillent |
 | F19 | Intro : SpaceTron | Le portrait fuchsia de SpaceTron (celui de SpacePlan) et une phrase, au début de chaque partie ; elle attend Espace ou un clic | Trois paragraphes, 20 s, impossible à passer |
 
@@ -177,6 +177,8 @@ F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau
 **Les bugs bloquants publiés (GDD 0.87)** : `&crash=F17` (Must compris). La fonctionnalité plante comme le dit la phrase de sa carte (`carte.phrase.bloquant.Fxx`) : l'image se fige, puis « Le jeu a planté ! », la phrase, la fonctionnalité en cause et « Rejouer ». F01 au choix du 3e vaisseau ; F02 écran vide (ni vaisseau ni aliens), 3 s ; F03 au premier bouclier perdu ; F04 à l'alien doré touché ; F05 quand un alien touche le vaisseau ; F06 au premier alien touché ; F07 les commandes meurent après 5 s, l'écran du crash 4 s plus tard ; F08 quand la difficulté monte d'un cran (25 s ou la vague 2) ; F09 aucun alien, 5 s ; F10 quand la grille arrive en bas ; F12 au début de la vague 2 ; F13 quand le vaisseau est détruit ; F14 quand le score dépasse 200 ; F15 au 4e tir en moins d'une seconde ; F16 à la victoire ; F17 quand deux aliens explosent en même temps ; F18 ralentit après 30 s, se fige vers une minute ; F19 à la fin de l'intro ; F21 quand un nouveau type d'alien apparaît (sans vagues, dès la première grille) ; F22 en reprenant après une pause ; F23 au premier son, même son coupé ; F24 quand deux missiles se croisent. Éteinte (Off), elle ne plante pas. Vérifié par un robot joueur (26 cas, 17 déc. 2026).
 
 **Le tir continu (GDD 0.66) :** un défaut voulu du MVP. Quand le correctif de FB03 est publié (`&regle=FB03` dans l'adresse), un missile par appui : il faut relâcher Espace pour tirer à nouveau, comme dans SpacePlan (`keys.space.pressed`, dès PP25).
+
+**Les zones de collision (GDD 1.0) :** un autre défaut voulu du MVP. `&regle=FB01` : un tir d'alien ne touche que le cœur du vaisseau ; `&regle=FB02` : notre tir touche l'alien dès son bord, avec 5 pixels de marge. Les deux arrivent ensemble si PIX a codé F06 avec sa fiche de specs, ou une par une avec le correctif de leur carte Feedback. **Le jeu devient plus facile :** avec F12, le robot « moyen » atteint en moyenne la vague 3,1 au lieu de 1,4 (environ 20 parties par cas, un ordre de grandeur) ; à surveiller en jouant.
 
 **Les vagues infinies (GDD 0.70) :** F08 ajoute un niveau à chaque vague et toutes les 25 secondes. À chaque niveau : la grille gagne 0,2 pixel par image (6 au plus ; au-delà, elle tremble sur place et devient facile), les tirs 0,15 (9 au plus), et les aliens tirent 5 images plus tôt. Réglages : `MONTEE` et `VAGUE_VICTOIRE`, dans `star-squadron.js`. Mesuré avec un robot joueur (24 parties par cas), avec F12 et F16 ; part des parties qui passent la 7e vague :
 
@@ -190,7 +192,7 @@ F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau
 
 Le robot moyen s'arrête vers la 5e vague avec les boucliers.
 
-**F08 sans la descente (GDD 0.90) :** sans F10 et F05 (ou l'une des deux en Pas fun), rien ne menace le vaisseau que les tirs. F08 règle alors la difficulté sur les tirs : vitesse +0,25 par niveau (10 au plus), 8 images plus tôt à chaque niveau (10 au plus court), et deux aliens tirent à la fois dès le niveau 3. Réglages : `MONTEE_TIRS`, dans `star-squadron.js`.
+**F08 sans la descente (GDD 0.90) :** sans F10 et F05 (ou F10 en Pas fun), rien ne menace le vaisseau que les tirs. F08 règle alors la difficulté sur les tirs : vitesse +0,25 par niveau (10 au plus), 8 images plus tôt à chaque niveau (10 au plus court), et deux aliens tirent à la fois dès le niveau 3. Réglages : `MONTEE_TIRS`, dans `star-squadron.js`.
 
 **Le banc d'essai** (`tests/banc-difficulte.html?n=24&robot=bon&f=F08,F03|F08,F03,F05,F10`) : le pilote automatique de la streameuse joue chaque combinaison (avec F12, F14, F16 et le correctif FB03), 40 fois plus vite, et donne la vague atteinte. Robot « moyen » : il vise et tire ; « bon » : il esquive aussi les tirs (il ne prévoit pas la descente). Il s'ouvre dans Chrome ; 24 parties par combinaison prennent quelques minutes. Mesures du 17 déc. 2026, robot bon, vague médiane (où il perd) :
 
@@ -205,7 +207,7 @@ Sans F08, avec F03 et F04 : la 14e, et 1 partie sur 3 au-delà de la 15e (le jeu
 
 **Les dessins, en trois étapes (13 déc. 2026, GDD 0.72 ; la 3e a deux niveaux depuis la 0.75) :** pour comparer, ouvrir `game/spaceplan-builds/essai-visuels.html`.
 
-| | 1. Forme | 2. Design (Sam) | 3. Final (ARTY, `&art=vaisseaux:1:r,aliens:0` : la palette choisie, et `:r` si Sam l'a retouché, GDD 0.75) |
+| | 1. Forme | 2. Design (Sam) | 3. Final (ARTY, `&art=vaisseaux:1:r,aliens:0` : la palette choisie, et `:r` si Sam l'a retouché, GDD 0.75, ou `:2` pour le deuxième choix d'ARTY, GDD 1.4) |
 |---|---|---|---|
 | Éclaireur | Triangle rouge | Avec F01 : `spaceship002`, cyan | `arty/vaisseau-p-eclaireur` |
 | Chasseur | Triangle rouge | Avec F01 : `spaceship000`, rouge | `arty/vaisseau-p-chasseur` |
@@ -216,11 +218,11 @@ Sans F08, avec F03 et F04 : la 14e, et 1 partie sur 3 au-delà de la 15e (le jeu
 
 **La direction artistique (GDD 0.96)** : ARTY dessine tout le jeu dans un même style, et l'adresse le dit trois fois : `&art=vaisseaux:1:r,aliens:1:r,decor:1:r`. **Le décor** (`arty/jet|retouche/decor-p.png`, 680 × 600, en pixel art) : un fond d'étoiles et de nébuleuse, fixe ; retouché, il gagne des étoiles en croix et une petite planète ; le jet raté de c a sa planète coupée en deux. Il se raccorde en haut et en bas : **avec F18, il défile** (lentement ; en Pas fun, très vite), et les étoiles de F18 passent devant. Le même décor habille le direct du festival, l'affiche et le diplôme.
 
-**Le bouclier de F03 (GDD 0.96)** : en Pas fun, 5 boucliers marqués d'un S en pixels, anguleux, qu'on lit 5 (la carte FB14) ; corrigé, le bon nombre et un écu sans lettre, avec un reflet.
+**Le bouclier de F03 (GDD 0.96)** : en Pas fun, des boucliers marqués d'un S en pixels, anguleux, qu'on lit 5 (la carte FB14) ; corrigé, le bon nombre et un écu sans lettre, avec un reflet.
 
-Les dessins d'ARTY sont dans `arty/jet/` (son premier jet, plus terne et sans détails) et `arty/retouche/` (reflets, ombres, yeux et cockpits allumés). L'image d'un vaisseau retouché est plus haute que large : le bas est la flamme de ses réacteurs, dessinée sous la coque, et elle vacille ; la boîte de collision ne change pas.
+Les dessins d'ARTY sont dans `arty/jet/` (son premier jet, plus terne et sans détails), `arty/choix2/` (son deuxième choix, à mi-chemin, sans erreur) et `arty/retouche/` (reflets, ombres, yeux et cockpits allumés). L'image d'un vaisseau retouché est plus haute que large : le bas est la flamme de ses réacteurs, dessinée sous la coque, et elle vacille ; la boîte de collision ne change pas.
 
-Dans les noms des fichiers, `shape00`, `01`, `02` sont le classique, les Impériaux, les Golgoths ; `SP00`, `01`, `02`, le vert, l'orange, le rose. Avec F21, un type par vague, et les couleurs tournent à partir de la 4e ; sans vagues (ou F12 en Pas fun), un type par rangée ; en Pas fun, ils sont tous verts. Sans F21, seulement le classique vert. L'alien bonus est le même dessin, en doré. Les aliens gardent la boîte de collision du MVP ; celle du vaisseau suit la hauteur de son dessin. `&vague=3` commence à la 3e vague, pour essayer.
+Dans les noms des fichiers, `shape00`, `01`, `02` sont le classique, les Impériaux, les Golgoths ; `SP00`, `01`, `02`, le vert, l'orange, le rose. Avec F21, un type par vague, et les couleurs tournent à partir de la 4e ; sans vagues, un type par rangée ; en Pas fun, ils sont tous verts. Sans F21, seulement le classique vert. L'alien bonus est le même dessin, en doré. Les aliens gardent la boîte de collision du MVP ; celle du vaisseau suit la hauteur de son dessin. `&vague=3` commence à la 3e vague, pour essayer.
 
 **Les finitions (13 déc. 2026, GDD 0.74) :** `&fin=F07,F06`. F07 : le vaisseau s'incline dans les virages (le dessin seul : la boîte de collision ne bouge pas). F06 : nos tirs laissent une traînée lumineuse, et un alien touché fait un éclair, une onde, des étincelles et une petite secousse, même sans F17. Elles ont leurs interrupteurs, « Pour la streameuse ».
 

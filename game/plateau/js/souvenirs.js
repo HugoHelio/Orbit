@@ -26,7 +26,7 @@
     const A = S.regles.arty.visuels, V = S.visuels;
     // GDD 0.96 : la direction artistique habille tout le jeu (vaisseaux, aliens, décor) dans un même style.
     const v = Object.values(A).map((f) => (live(f) || {}).visuel).find(Boolean);
-    const style = (chemin) => v && chemin.replace("{etape}", v.retouche ? "retouche" : "jet").replace("{p}", V.propositions[v.choix || 0]);
+    const style = (chemin) => v && chemin.replace("{etape}", Moteur.etapeVisuel(v)).replace("{p}", V.propositions[v.choix || 0]);
     const arty = (quoi, k) => v && style(V[quoi][k]);
     const vaisseau = (k) => arty("vaisseaux", k) || (live("F01") ? "spaceships/spaceship00" + [2, 0, 1][k] + ".png" : null);
     const alien = (k) => arty("aliens", k) || (live("F21") ? `invaders/invaderdesign-SP0${k}-shape0${k}.png` : null);

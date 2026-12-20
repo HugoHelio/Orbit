@@ -126,9 +126,14 @@
       const d = h("div", "debrief-etape " + qui, undefined, tuyau);
       h("strong", "", t2("jeu.debrief.heures.n", { n: nombre(n) }), d);
       h("span", "", t("jeu.debrief.heures." + cle), d);
+      // GDD 0.99 : ce que l'équipe a répondu aux mini débriefs, sous l'étape où elle a bloqué.
+      const bloques = Object.keys(ouvert.o.etat.ecran.blocages || {}).filter((x) => ouvert.o.etat.ecran.blocages[x] === cle);
+      if (bloques.length) h("span", "debrief-blocage", t2("jeu.debrief.blocage" + (bloques.length > 1 ? "s" : ""), { n: bloques.join(", ") }), d);
       if (cle === "code" && c.codePix) h("em", "", t2("jeu.debrief.heures.pix", { n: nombre(c.codePix) }), d);
     });
-    h("p", "debrief-lecon", t(c.codePix >= c.codeEquipe ? "jeu.debrief.heures.ia" : "jeu.debrief.heures.main"), s);
+    // GDD 0.98 : la phrase suit les heures affichées juste au-dessus, jamais le nombre d'efforts (Moteur.debrief).
+    const { bilanHeures } = ouvert.bilan;
+    if (bilanHeures) h("p", "debrief-lecon", t("jeu.debrief.heures." + bilanHeures), s);
   }
 
   // --- 2. Les deux moments -----------------------------------------------------------------------------

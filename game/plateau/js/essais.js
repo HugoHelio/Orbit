@@ -7,13 +7,14 @@
   const S = window.SCENARIO, R = S.regles, F = S.fonctionnalites;
   Moteur.charger(S);
 
-  // L'équipe joue jusqu'au début du cycle demandé.
-  function jouerJusquau(cycle, graine) {
+  // L'équipe joue jusqu'au début du cycle demandé, ou jusqu'à la Review de ce cycle (review).
+  function jouerJusquau(cycle, graine, review) {
     const e = Moteur.nouvellePartie(S, { graine, dernierCycle: R.chapitreGratuit });
     const agir = (n, a) => Moteur.agir(e, n, a).ok;
     const tickets = () => Object.values(e.tickets);
     const valeur = (f) => F[f].etoiles / F[f].efforts;
-    for (let pas = 0; pas < 200 && e.cycle < cycle; pas++) {
+    for (let pas = 0; pas < 200 && (review ? e.cycle <= cycle : e.cycle < cycle); pas++) {
+      if (review && e.cycle === cycle && e.temps === "review") break;
       if (e.fini) { if (!agir("debloquer", { par: "ecole" })) break; continue; }
       if (e.temps === "brief") {
         while (e.fileFeedback.length && e.heures.chef > 1 && agir("trier"));
@@ -69,6 +70,24 @@
     location.href = "jeu.html?essai=1";
   }
 
+  // Le mini débrief (GDD 0.99) : la partie s'ouvre à la Review du cycle demandé, la version déjà jouée.
+  function ouvrirMini(cycle) {
+    let e = null;
+    for (let i = 0; i < 60; i++) {
+      e = jouerJusquau(cycle, Math.floor(Math.random() * 1e9), true);
+      if (Moteur.mvp(e)) break;
+    }
+    const blocages = {};
+    for (let c = 1; c < cycle; c++) blocages[c] = reponseAuHasard();
+    e.ecran = {
+      chrono: 0, chronoEnPause: true, lance: cycle, dits: [], desactivees: [], pixPleinDit: true, filesVues: ["specs", "verif"], blocages,
+      vus: ["qualite.test", "fun", "test", "mvp", "feedback.lu", "qualite.humain", "tri.regle", "evenement.regle"]
+    };
+    localStorage.setItem("helioso-orbit-essai", JSON.stringify(e));
+    location.href = "jeu.html?essai=1";
+  }
+  const reponseAuHasard = () => ["specs", "code", "verif"][Math.floor(Math.random() * 3)];
+
   // La soirée du festival, avec le résultat demandé : une partie jouée jusqu'au bout, puis retouchée pour l'essai.
   const VERDICTS = { selection: [850, 4.5], coeur: [650, 3.5], presente: [400, 2.5], essai: [0, 1] };
   // debrief : la soirée est déjà vue, la partie s'ouvre sur le débrief, avec ses vrais chiffres.
@@ -84,11 +103,12 @@
     if (resultat === "essai") e.fonct.F13.live.bloquant = true;
     else if (resultat !== "presente" && !debrief) {
       // L'équipe automatique ne prend ni ARTY ni les finitions : on en ajoute, au hasard, pour voir les dessins.
-      const choix = () => ({ choix: Math.floor(Math.random() * R.arty.propositions), retouche: Math.random() < 0.6 });
+      const choix = () => { const de = Math.random(); return { choix: Math.floor(Math.random() * R.arty.propositions), retouche: de < 0.5, deuxieme: de >= 0.5 && de < 0.8 }; };
       Object.values(R.arty.visuels).forEach((f) => { if (e.fonct[f].live) e.fonct[f].live.visuel = choix(); });
       R.peaufiner.finitions.forEach((f) => { if (e.fonct[f].live) e.fonct[f].live.peaufinee = Math.random() < 0.7; });
     }
-    e.ecran = { chrono: 0, chronoEnPause: true, lance: R.cycles, dits: [], desactivees: [], vus: [], filesVues: [], finVue: false, festivalVu: !!debrief };
+    e.ecran = { chrono: 0, chronoEnPause: true, lance: R.cycles, dits: [], desactivees: [], vus: [], filesVues: [], finVue: false, festivalVu: !!debrief, blocages: {} };
+    for (let c = 1; c <= R.cycles; c++) e.ecran.blocages[c] = reponseAuHasard();
     localStorage.setItem("helioso-orbit-essai", JSON.stringify(e));
     location.href = "jeu.html?essai=1";
   }
@@ -96,6 +116,7 @@
   document.querySelectorAll("[data-festival]").forEach((b) => b.addEventListener("click", () => ouvrirFestival(b.dataset.festival)));
   document.querySelector("[data-debrief]").addEventListener("click", () => ouvrirFestival(null, true));
   document.querySelectorAll("[data-cycle]").forEach((b) => b.addEventListener("click", () => ouvrir(+b.dataset.cycle)));
+  document.querySelectorAll("[data-mini]").forEach((b) => b.addEventListener("click", () => ouvrirMini(+b.dataset.mini)));
   // Pour les essais automatiques.
   window.Essais = { jouerJusquau };
 })();
