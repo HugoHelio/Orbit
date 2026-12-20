@@ -271,6 +271,7 @@
     TableauDeBord.afficherHeures(Plateau.jetons());
     majTokens();
     TableauDeBord.afficherMvp(Moteur.mvp(etat), etat.versions);
+    majBoutonJouer();
     majAppelZoneAction();
     const signalees = {};
     live().forEach((f) => { if (etat.fonct[f].signale) signalees[f] = "bug"; });
@@ -1027,6 +1028,17 @@
       obligatoire: true
     };
   }
+  // Retour 122 : on oublie vite ce qu'il y a dans la version en ligne. Un bouton du dashboard la rouvre à tout moment
+  // (le chrono continue : regarder prend du temps, comme dans un vrai studio).
+  function majBoutonJouer() {
+    const b = document.getElementById("jouer-version");
+    if (!b) return;
+    b.hidden = !(etat.versions > 0 && jouable());
+    b.onclick = () => {
+      if (occupe) return;
+      BuildJouable.jouer(Object.assign(optionsBuild(), { textes: "jeu.build.enLigne", valeurs: { n: etat.versions }, nouvelles: [], obligatoire: false }));
+    };
+  }
   // Retour 99 : après avoir joué à sa version, l'équipe revenait au plateau complet sans savoir quoi faire (le bouton
   // « Cycle suivant » est dans le panneau, où l'on a déjà tant cliqué). Au retour du jeu, la pop-up propose donc
   // elle-même le cycle suivant, en gros ; « Voir le plateau d'abord » la ferme sans passer (le panneau garde son bouton).
@@ -1100,6 +1112,7 @@
     }
     if (etat.cycle === 1) return "jeu.k6.c1." + etat.temps;
     // Retour 107 (GDD 0.94) : un problème en ligne se répare dès le cycle 4 ; K6 l'annonce la veille et le rappelle au Brief.
+    if (auxArty()) return "jeu.k6.brief.arty";
     if (etat.temps === "brief" && !auTri() && reparables().length) return "jeu.k6.brief.reparer";
     if (etat.temps === "brief" && triDuCycle() && !auTri()) return "jeu.k6.brief.choix";
     // Les visuels d'ARTY (cycle 5) : K6 n'en parle que si l'équipe les a commandés.
@@ -1167,6 +1180,7 @@
     const id = tk.id || tk;
     return {
       id: Plateau.idBase(id), nom: Plateau.nomF(id), correctif: !!def.correctif, peaufine: !!def.peaufine, visuel: !!def.visuel, gamer: !!def.ideeGamer,
+      probleme: problemeDuCorrectif(id),
       detail: detail !== undefined ? detail : def.correctif ? detailCorrectif(id) : t2("jeu.detail.taille", { efforts: def.efforts, interet: interet(def.etoiles), lettre: t("role." + def.resp + ".court") }),
       boutons
     };
@@ -1179,9 +1193,27 @@
     return t2(noteMonte ? "jeu.detail.correctif.note" : "jeu.detail.correctif.repare", { efforts: def.efforts, lettre: t("role." + def.resp + ".court") });
   }
 
+  // Retour 122 : au survol d'un ticket correctif, le problème qu'il répare (on l'oublie vite une fois le cycle lancé) :
+  // ce qu'ont dit les gamers, puis le défaut en ligne, s'il y en a un.
+  function problemeDuCorrectif(id) {
+    const tk = etat.tickets[id];
+    if (!tk || !tk.correctif || tk.peaufine) return null;
+    const lignes = (tk.feedbacks || []).map((fb) => t("carte." + fb)).filter((x) => x && !x.startsWith("carte.")).map((x) => guillemets(x));
+    // Un défaut caché (GDD 0.51) ne se dévoile pas ici : seulement un crash, un défaut signalé, ou réparé par l'équipe.
+    const fo = etat.fonct[tk.f] || {}, l = fo.live || {}, connu = fo.signale || tk.origine === "equipe" || tk.origine === "vera";
+    const genre = l.bloquant ? "bloquant" : !connu ? null : l.mineur ? "mineur" : l.pasfun ? "pasfun" : null;
+    if (genre) {
+      const cle = "carte.phrase." + genre + "." + tk.f, propre = t(cle);
+      lignes.push(t2("jeu.probleme.enLigne." + genre, { x: propre !== cle ? propre : t("carte.phrase." + genre) }));
+    }
+    if (tk.origine === "vera" && !lignes.length) lignes.push(t("jeu.probleme.vera"));
+    return lignes.length ? t("jeu.probleme.titre") + "\n" + lignes.join("\n") : null;
+  }
+
   function ligneCompacte(id) {
     const d = Plateau.def(id);
     return {
+      probleme: problemeDuCorrectif(id),
       id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, peaufine: !!d.peaufine, visuel: !!d.visuel, gamers: d.etoiles, efforts: d.efforts,
       titreValeur: d.etoiles ? t2("jeu.detail.valeur", { interet: interet(d.etoiles) }) : "",
       titreEfforts: t2("jeu.detail.efforts", { n: d.efforts }), lettre: t("role." + d.resp + ".court")
@@ -1344,8 +1376,25 @@
     parlerDuTemps();
   }
 
+  // Retour 121 : au cycle 5, ARTY a son étape à lui, après le Backlog (« Valider le Backlog », puis la direction
+  // artistique). Cinq cycles ont appris que toute idée prend une place : la commande d'ARTY, hors Backlog, ne se
+  // mélange plus aux idées. Un état d'écran, pas une règle.
+  function artyAuBrief() { return etat.temps === "brief" && !etat.fini && !auTri() && sectionVisuels().length > 0; }
+  function auxArty() { return artyAuBrief() && etat.ecran.arty === etat.cycle; }
+  function allerAArty(oui) {
+    etat.ecran.arty = oui ? etat.cycle : 0;
+    sauver();
+    majPanneau();
+    parlerDuTemps();
+  }
+
   function suivantDuBrief(s) {
     const n = etat.fileFeedback.length, lot = Math.min(n, R.triParHeure);
+    if (auxArty()) return Object.assign(s, { aide: t("jeu.suivant.aide.brief.arty"), retour: { texte: t("jeu.suivant.retour.backlog"), action: () => allerAArty(false) } });
+    if (artyAuBrief()) {
+      const valider = { texte: t("jeu.suivant.backlog"), aide: t("jeu.suivant.aide.backlog.arty"), valider: true, action: () => allerAArty(true) };
+      return aTrier() ? Object.assign(valider, { retour: { texte: t2("jeu.suivant.retour.tri", { n }), action: () => allerAuTri(true) } }) : valider;
+    }
     if (!auTri()) return aTrier() ? Object.assign(s, { retour: { texte: t2("jeu.suivant.retour.tri", { n }), action: () => allerAuTri(true) } }) : s;
     return {
       texte: t2(lot > 1 ? "jeu.b.trier" : "jeu.b.trier.un", { nom: NOM("chef"), n: lot }), genre: "feedback", action: () => agir("trier"),
@@ -1397,10 +1446,16 @@
   }
 
   function panneauBrief() {
-    const n = etat.fileFeedback.length;
+    const n = etat.fileFeedback.length, etapes = artyAuBrief() ? ".arty" : "";
+    if (auxArty()) {
+      return {
+        titre: t("jeu.panneau.titre.brief.arty" + (triDuCycle() ? ".3" : ".2")), aide: t2("jeu.panneau.aide.brief.arty", { nom: NOM("designer") }), infos: infosEquipe(),
+        sections: sectionVisuels()
+      };
+    }
     if (auTri()) {
       return {
-        titre: t("jeu.panneau.titre.brief.tri"), aide: t("jeu.panneau.aide.brief.tri"), infos: infosEquipe(),
+        titre: t("jeu.panneau.titre.brief.tri" + etapes), aide: t("jeu.panneau.aide.brief.tri"), infos: infosEquipe(),
         sections: [...sectionADecider(), {
           titre: t2("jeu.section.feedback", { n }),
           lignes: lotsATrier()
@@ -1433,8 +1488,8 @@
         ] });
       })
     });
-    sections.push(...sectionVisuels(), ...sectionPeaufiner().filter((x) => !x.reparer));
-    return { titre: t(triDuCycle() ? "jeu.panneau.titre.brief.choix" : "jeu.panneau.titre.brief"), aide: t("jeu.panneau.aide.brief"), infos: infosEquipe(), sections };
+    sections.push(...sectionPeaufiner().filter((x) => !x.reparer));
+    return { titre: t((triDuCycle() ? "jeu.panneau.titre.brief.choix" : "jeu.panneau.titre.brief") + etapes), aide: t("jeu.panneau.aide.brief"), infos: infosEquipe(), sections };
   }
 
   function panneauPlanning() {
@@ -1857,14 +1912,14 @@
     const demo = c.suivant && previsionDemo();
     if (demo) c.suivant.aide = demo;
     const vide = rienEnCours();
-    if (c.suivant && c.suivant.action === suivant && vide) {
+    if (c.suivant && (c.suivant.action === suivant || c.suivant.valider) && vide) {
       c.suivant.raison = t("raison.rienEnCours." + etat.temps);
       c.suivant.aide = t("jeu.suivant.aide." + etat.temps + ".bloque");
     }
-    if (c.suivant && c.suivant.action === suivant && choisirDAbord()) {
+    if (c.suivant && (c.suivant.action === suivant || c.suivant.valider) && choisirDAbord()) {
       c.suivant.raison = t("raison.choisirDAbord");
       c.suivant.aide = t("jeu.suivant.aide.brief.choisir");
-      c.suivant.autre = { texte: t("jeu.suivant.sansIdee"), action: suivant };
+      c.suivant.autre = { texte: t("jeu.suivant.sansIdee"), action: c.suivant.action };
     }
     if (c.suivant && c.suivant.action === suivant && verifierDAbord()) {
       c.suivant.raison = t("raison.verifierDAbord");

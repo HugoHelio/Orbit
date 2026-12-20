@@ -233,6 +233,9 @@
   margin-left: auto; flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
   background: var(--danger); color: var(--sur-danger); font-size: 12px; font-weight: 900;
 }
+/* Retour 122 : le « ? » d'un ticket correctif, qui rappelle son problème au survol. */
+.jeu-marque.jeu-probleme { background: var(--line-soft); color: var(--text); cursor: help; }
+.jeu-marque.jeu-probleme + .jeu-marque { margin-left: 4px; }
 .jeu-boutons { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; width: 100%; }
 .jeu-boutons:empty { display: none; }
 

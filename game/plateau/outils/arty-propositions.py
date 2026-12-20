@@ -157,9 +157,12 @@ def cockpit_bleu(img, case=12):
 
 # Le décor : couleur du fond, deux couleurs de nébuleuse, couleur des étoiles, la planète (retouche) et sa teinte.
 DECORS = {
-    "a": dict(fond=(14, 18, 28), neb=[(52, 58, 78), (70, 66, 84)], force=0.55, etoiles=(150, 158, 170), planete=(96, 104, 118)),
-    "b": dict(fond=(12, 4, 30), neb=[(150, 20, 160), (20, 150, 200)], force=0.6, etoiles=(235, 240, 255), planete=(255, 70, 190)),
-    "c": dict(fond=(4, 4, 10), neb=[(30, 40, 120), (110, 20, 40)], force=0.45, etoiles=(255, 255, 255), planete=(255, 170, 40)),
+# Retour 121 (20 déc. 2026) : les nébuleuses étaient trop colorées, elles chargeaient l'écran. Elles restent, mais
+# presque de la couleur du fond : un voile à peine visible, juste plus clair de quelques niveaux.
+# Retour 122 : les planètes aussi, sombres et éteintes, pour ne pas gêner la lecture des aliens.
+    "a": dict(fond=(14, 18, 28), neb=[(22, 27, 39), (25, 26, 37)], force=1, etoiles=(150, 158, 170), planete=(44, 50, 64)),
+    "b": dict(fond=(12, 4, 30), neb=[(25, 9, 44), (13, 15, 44)], force=1, etoiles=(235, 240, 255), planete=(78, 34, 92)),
+    "c": dict(fond=(4, 4, 10), neb=[(11, 12, 25), (17, 7, 14)], force=1, etoiles=(255, 255, 255), planete=(64, 46, 30)),
 }
 DECOR_TAILLE, PIXEL = (680, 600), 4   # dessiné en petit (170 × 150), puis agrandi : des pixels de 4
 

@@ -33,6 +33,10 @@
     const mvp = h("div", "bloc-mvp", undefined, jeu);
     mvp.id = "bloc-mvp";
     h("div", "mvp-texte", "", mvp).id = "texte-mvp";
+    // Retour 122 : rejouer à la version en ligne à tout moment (le jeu le montre une fois une version publiée).
+    const jouer = h("button", "bouton bouton-texte bloc-jouer", t("tableau.jouer"), jeu);
+    jouer.id = "jouer-version";
+    jouer.hidden = true;
 
     // Les fonctionnalités live : celles qui sont publiées dans le jeu.
     const live = bloc(t("tableau.live"), "bloc-live");

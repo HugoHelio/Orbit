@@ -22,7 +22,7 @@
   }
 
   // La fiche d'ARTY (GDD 1.4) est la même ; « agent » dit qui la lit, et quelques phrases changent (« .arty »).
-  // o : { f (la clé dans SCENARIO.fiches), role, nom (celui qui écrit), heures }. Rend { floues: [les lignes corrigées] }, ou null (« Plus tard »).
+  // o : { f (la clé dans SCENARIO.fiches), role, nom (celui qui écrit), heures }. Rend { floues: [les lignes corrigées] }, ou null (« Fermer pour l'instant », retour 122).
   function ouvrir(o) {
     const F = S.fiches[o.f], cle = "jeu.fiche." + o.f + ".";
     const nomDe = (i) => t("jeu.fiche.nom." + F.specs[i].nom);
@@ -124,7 +124,7 @@
     }
     const donner = h("button", "couche-bouton fiche-donner", dit("donner").replace("{h}", o.heures), pied);
     donner.addEventListener("click", suite);
-    h("button", "couche-bouton secondaire", t("jeu.arty.plusTard"), pied).addEventListener("click", () => fermer(null));
+    h("button", "couche-bouton secondaire", t("jeu.fiche.fermer"), pied).addEventListener("click", () => fermer(null));
     dire(t("jeu.fiche.attend"));
     dessiner();
     ajuster();

@@ -60,7 +60,9 @@
     const ligne = h("div", "jeu-compacte" + (l.gamer ? " gamer" : "") + (l.peaufine ? " peaufine" : "") + (l.visuel ? " visuel" : "") + (l.action && !l.raison ? " cliquable" : ""), undefined, parent);
     if (l.rang) h("span", "jeu-compacte-rang", l.rang, ligne);
     h("span", "jeu-compacte-id", l.id, ligne);
-    h("span", "jeu-compacte-nom", l.nom, ligne).title = l.nom;   // le nom entier au survol, s'il est coupé
+    h("span", "jeu-compacte-nom", l.nom, ligne).title = l.probleme || l.nom;   // le nom entier au survol, s'il est coupé
+    // Retour 122 : un ticket correctif rappelle son problème au survol.
+    if (l.probleme) h("span", "jeu-marque jeu-probleme", "?", ligne).title = l.probleme;
     if (l.alerte) h("span", "jeu-marque", "!", ligne).title = l.alerte;
     const meta = h("span", "jeu-compacte-meta", undefined, ligne);
     const valeur = h("span", "jeu-compacte-valeur", undefined, meta);
@@ -128,6 +130,7 @@
         const haut = h("div", "aig-ticket-haut", undefined, ticket);
         if (l.id) h("span", "aig-ticket-id", l.id, haut);
         h("span", "aig-ticket-nom", l.nom, haut);
+        if (l.probleme) { ticket.title = l.probleme; h("span", "jeu-marque jeu-probleme", "?", haut); }
         if (l.marque) h("span", "jeu-marque", l.marque, haut);
         if (l.interrupteur) interrupteur(haut, l.interrupteur);
         if (l.detail) h("div", "aig-ticket-detail", l.detail, ticket);
