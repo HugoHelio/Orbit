@@ -4,12 +4,13 @@
 
 | | |
 |---|---|
-| **Version** | 1.4 — 20 décembre 2026 |
+| **Version** | 1.5 — 21 décembre 2026 |
 | **Statut** | Règles validées par simulation ; démo animée du plateau en cours d'itération (`game/plateau/`) ; **le jeu numérique (N1) est commencé** (`docs/jeu/spec-jeu-n1.md`). Le kit papier est abandonné (29 nov. 2026) |
 | **Plateau de travail** | Whiteboard « Helioso Orbit — plateau de l'orbite d'itération » : https://claude.ai/artifact/6uS1vcS3rbC3wgpG6S7YHn (sauvegarde : `docs/whiteboard/plateau-orbite.json`) |
 | **Documents liés** | `docs/jeu/regles-une-page.md` (les règles pour les joueurs), `docs/jeu/simulation-equilibrage.md` (la simulation), `docs/jeu/cartes-orbit-studio.md` (toutes les cartes), `docs/jeu/direction-artistique.md` (palette, thèmes, typographie), `docs/jeu/reprise-spaceplan.md` (ce qu'on reprend de SpacePlan), `docs/jeu/builds-spaceplan.md` (les builds jouables de SpacePlan, fonctionnalité par fonctionnalité), `docs/offre/scenarios-business-game.md` (les autres scénarios), `docs/pilotage/plan-sprints-2027.md` (le calendrier) |
 
 **Journal des versions**
+- **1.5** — **Le mini débrief dit où ça a coincé, d'après les faits.** Les heures ne montraient rien : le code prend presque toujours le plus d'heures, la réponse était la même à chaque cycle, et sans commentaire. (1) En haut, **l'enjeu du cycle** en une ligne (le MVP, les premières demandes des gamers, PIX mis à jour, la démo de Vera, la Beta). (2) La question devient **« Ce cycle, où le travail a-t-il coincé ? »** ; mêmes trois cases. (3) Après la réponse, **chaque case montre deux faits du cycle**, ⚠ sous tension ou ✔ bien tenu (PIX qui attendait ses prompts, ses questions sur la fiche ; des tickets pas finis au Build ; des tickets restés au Test, des problèmes trouvés par les gamers, des crashs, des problèmes connus publiés quand même ; ce que l'équipe a trouvé elle-même). (4) **Le jeu montre la case la plus en tension** (« Ici, ça a coincé »), ou « Rien n'a vraiment coincé », et compare avec l'avis de l'équipe. Il commente désormais, avec des faits et sans leçon : la 0.99 disait « le jeu ne commente pas ». (5) Les heures quittent le mini débrief et restent au débrief final, où chaque case rappelle les cycles où ça a coincé. Banc d'essai avec le vrai moteur (étude v49) : chaque façon de jouer est reconnue, et les trois cases sortent toutes (23 %, 20 % et 32 % des cycles, « rien » 25 %).
 - **1.4** — **La fiche d'ARTY, et son deuxième choix.** Sa commande a une fiche de specs (style, lisibilité, droits), pour 1 heure, comme celles de PIX. **Claire du premier coup**, ARTY montre aussi un deuxième choix, plus abouti : 5 silhouettes, entre les 4 du premier jet et les 6 de la retouche, sans heure ni token en plus, et sans l'erreur du style raté. Une ligne corrigée : le premier jet seulement, comme avant. La retouche de Sam reste possible dans tous les cas. **Toujours une seule fiche par cycle** : si ARTY a une commande, c'est la sienne ; sinon, PIX peut avoir la sienne. Toutes les fiches validées sont dans le jeu (douze). Étude v48.
 - **1.3** — **Les fiches du cycle 4, et trois Pas fun réécrits.** (1) Les fiches des explosions (F17) et de la victoire (F16). Celle de F16 parle de la 7e vague : elle n'existe que si les nouvelles vagues (F12) sont en ligne ; sinon, le ticket garde son prompt simple ou ses specs détaillées. (2) Pas fun de F17 : des éclats qu'on prend pour des tirs ; de F16 : une fête toute grise (le bilan avec record reste affiché quand on perd) ; de F04 : un alien bonus minuscule, à la place des canons trop écartés, que l'utilisateur ne comprenait pas. Le bug mineur de F16 ne parle plus d'un alien restant : la fiche couvre ce cas. La build joue les trois Pas fun, et la démo suit pour F17. Étude v47.
 - **1.2** — **Un Pas fun ne contredit plus une fiche bien remplie, et les fiches du cycle 3.** (1) L'équipe pouvait écrire « Deux boucliers », puis tirer « Trop de boucliers ». Les Pas fun de F03, F04, F05, F10, F12 et F14 parlent maintenant d'un défaut que la fiche ne couvre pas, et la build le joue : le S des boucliers qu'on lit 5 (mais le bon nombre), deux canons trop écartés, un choc qui envoie le vaisseau à l'autre bout de l'écran, une grille qui traverse l'écran trop lentement, dix secondes de vide entre deux vagues, un score minuscule et gris. Le bug mineur de F06 ne parle plus du bord de l'alien. F06, F09 et F13 ne changent pas : rien ne contredit leur fiche. F16 et F17 suivront avec leur fiche. (2) **Les fiches du cycle 3** : nouvelles vagues (F12) et système de score (F14). Étude v46.
@@ -475,15 +476,27 @@ Le score et son évolution se lisent dans le dashboard, les récompenses sont le
 
 **Le rythme est voulu :** 25 minutes au cycle 1, où l'on apprend les règles, puis 20 minutes à chaque cycle, pendant que les événements se durcissent et que le feedback s'accumule.
 
-### Le mini débrief de chaque cycle *(GDD 0.99)*
+### Le mini débrief de chaque cycle *(GDD 0.99 ; 1.5)*
 
 Au clic sur « Cycle suivant », à la Review, un seul écran, moins d'une minute :
 
-1. **« Où avez-vous le plus bloqué ? »** Trois gros boutons : avant le code (specs et prompts) · le code (à la main) · après le code (vérifier et corriger). L'équipe répond avant de voir ses heures.
-2. **Ses heures du cycle** apparaissent dans les trois mêmes cases, avec les efforts codés par PIX. Elle peut changer d'avis.
-3. **« Cycle suivant »**.
+1. **L'enjeu du cycle**, en une ligne : le MVP en ligne ou pas (cycle 1), les demandes des gamers satisfaites (cycle 2), les efforts de PIX mis à jour (cycle 3), le résultat de la démo de Vera et sa cause (cycle 4), les fonctionnalités en ligne pour la Beta (cycle 5).
+2. **« Ce cycle, où le travail a-t-il coincé ? »** Trois gros boutons : avant le code (specs et prompts) · le code (vous et PIX) · après le code (vérifier et corriger). L'équipe répond avant de voir les faits ; sa réponse ne change plus ensuite.
+3. **Les faits du cycle**, deux au plus par case, ⚠ sous tension, ✔ bien tenu, · pour information.
+4. **La case où ça a coincé**, d'après les faits, et une phrase : « Vous aviez vu juste », « Vous pensiez à… Les faits montrent plutôt… » ou « Rien n'a vraiment coincé ce cycle ».
+5. **« Cycle suivant »**.
 
-Le jeu ne commente pas. Au débrief final, sous chaque case d'heures : « Vous avez bloqué ici aux cycles 1, 3 ».
+**Le calcul** (`Moteur.point`, réglages `regles.miniDebrief`, gardé dans le journal de partie à chaque Release). Chaque case a une tension, en « efforts qui ont coincé » :
+
+| Case | Ce qui compte | Poids |
+|---|---|---|
+| Avant le code | un effort que PIX pouvait faire et n'a pas fait, faute de prompt | 1 |
+| | une ligne floue de la fiche (une question de PIX) | 0,5 |
+| Le code | un effort pas fini au Build | 1 |
+| Après le code | un ticket fini resté au Test ; un problème trouvé par les gamers ; un crash publié ou toujours en ligne | 1 |
+| | un problème connu publié quand même | 0,5 |
+
+La case la plus chargée ressort ; sous 1, « rien n'a vraiment coincé » ; à égalité, la plus en amont (ce qui bloque en amont bloque tout le reste). Le jeu dit des faits, sans leçon : l'animateur la fait sortir. Au débrief final, sous chaque case d'heures : « Ça a coincé ici aux cycles 1, 3 ».
 
 ### Le débrief : trois écrans, 15 minutes *(GDD 0.78)*
 
@@ -722,6 +735,8 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 | 17 déc. 2026 | **GDD 0.93 : les efforts et l'intérêt revus, le prototype de Max, la note au quart** (passe de l'utilisateur sur toutes les fonctionnalités, dans un tableau de réglages ; « rendre la note 5 plus dure » ; « départager les équipes avec des quarts de point »). Choix : seule la grille d'aliens passe à 2 efforts (proposition G, le MVP reste possible au cycle 1), justifiée par le prototype de Max ; PIX reste à 3 efforts au cycle 1 ; la streameuse compte les défauts en ligne au festival (plutôt qu'un plafond de 4,5 sans défaut, qui regroupait 30 % des équipes à 4,5) ; un correctif reste à +0,5 (à +0,25, les notes s'effondraient). Étude v38. |
 | 19 déc. 2026 | **Cartes de choix : PIX montre sa maquette avant de coder, réécrire la spec coûte 1 heure** (question, puis accord de l'utilisateur ; règle à coder avec les cartes du cycle 1). Une erreur vue avant le code coûte 1 heure et aucun token ; validée quand même, elle devient un Pas fun. Gratuite, la réécriture pousserait à essayer les trois phrases sans réfléchir. |
 | 19 déc. 2026 | **GDD 0.99 : le mini débrief ; les choix avant le code ; les heures ne bougent pas** (retour 115 de l'utilisateur). Le mini débrief est validé et codé. Les deux choix de chaque cycle se placent au Planning, avant que PIX ne code : c'était l'intention de l'utilisateur, la proposition précédente en mettait un au Test. Heures de Max et Sam au cycle 1, simulées (5, 4 ou 3 heures) : à 4, peu d'effet sur le score, mais moins de vérification ; à 3 (pour les trois rôles), les élèves sérieux ne sont plus que 21 % à avoir leur MVP au cycle 1, au lieu de 58 %. Gardées à 5, à revoir après la prochaine partie test. |
+| 21 déc. 2026 | **GDD 1.5 : le mini débrief dit où ça a coincé, d'après les faits** (retour 124 ; proposition et réglage validés par l'utilisateur après le banc d'essai, étude v49). Les heures disaient toujours « le code » ; la tension se lit dans le travail qui attend et dans ce qui passe aux gamers. L'enjeu du cycle en haut, deux faits par case, la case qui coince et une phrase qui compare avec l'avis de l'équipe. Un problème connu publié compte pour moitié : gardé, c'est vrai et cela porte la leçon (l'équipe experte coince après le code aux cycles 4 et 5). |
+| 21 déc. 2026 | **Retour 123 : la fiche de specs devient une discussion avec PIX** (demande de l'utilisateur ; sans changement de règle). Le chat à gauche, la fiche à droite ; le prompt part comme un message, avec la fiche jointe ; le bouton sur fond clair. |
 | 20 déc. 2026 | **Retour 122 : se souvenir de ce qui est en ligne** (demande de l'utilisateur ; sans changement de règle). Un ticket correctif rappelle son problème au survol ; un bouton du dashboard rouvre la version en ligne à tout moment (le chrono continue) ; planètes des décors d'ARTY plus sombres. |
 | 20 déc. 2026 | **Retour 121 : ARTY a son étape au Brief, des décors plus sobres** (demande de l'utilisateur ; sans changement de règle). Au cycle 5, la commande d'ARTY ne se mêle plus aux idées : on valide le Backlog, puis une étape à part propose ARTY, en plus du Backlog. Les nébuleuses des décors d'ARTY, trop colorées, deviennent un voile presque de la couleur du fond. |
 | 20 déc. 2026 | **Cartes de choix : une fiche de trois specs, et PIX pose ses questions** (retours de l'utilisateur ; à l'essai, rien n'est codé dans le jeu). Une phrase n'est pas une spec. L'équipe complète une fiche (règle du jeu, design, technique) pour 1 heure ; une ligne floue, et PIX s'arrête pour poser une question : la ligne se corrige sans heure en plus. Une mauvaise spec n'entre jamais dans le jeu, donc ni Pas fun ni carte Feedback en plus. Remplace « réécrire la spec coûte 1 heure ». Trois lignes claires du premier coup : deux cartes Qualité, on garde la meilleure (à passer au simulateur). |

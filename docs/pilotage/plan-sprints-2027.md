@@ -141,7 +141,7 @@ Détail des propositions : `docs/jeu/spec-jeu-n1.md`, section 6.
 | **P2** | Choisir la spec, au Planning : un choix par cycle | À relire dans `game/plateau/outils/cartes-choix.html` ; commencer par le cycle 1 |
 | **P2** | Choisir la bonne maquette de PIX, au Planning, avant qu'il ne code : un choix par cycle | À relire dans la même page ; commencer par le cycle 1 |
 | **P2** | Publier sans vérifier, possible aux cycles 3, 4 et 5, avec un avertissement | Décidé, à coder |
-| **P1** | Un mini débrief par cycle, une minute au plus | Fait (GDD 0.99), à valider en jouant |
+| **P1** | Un mini débrief par cycle, une minute au plus | Fait (GDD 0.99) ; refait au GDD 1.5 (où ça a coincé, d'après les faits), à valider en jouant |
 | **P1** | Les fiches de specs, au Planning (cycles 1 à 5 : douze fiches, ARTY compris) | Fait (GDD 1.0 à 1.4), à valider en jouant |
 | **P1** | Retirer des heures à Max et Sam au cycle 1 ? | Non : cela réduit surtout la vérification (GDD 0.99). À revoir après la prochaine partie test |
 | **P3** | Les files d'attente plus visibles quand elles débordent, les textes du plateau plus lisibles, **sans rien ajouter** : le plateau est déjà chargé | Décidé, à dessiner |

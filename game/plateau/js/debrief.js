@@ -126,8 +126,11 @@
       const d = h("div", "debrief-etape " + qui, undefined, tuyau);
       h("strong", "", t2("jeu.debrief.heures.n", { n: nombre(n) }), d);
       h("span", "", t("jeu.debrief.heures." + cle), d);
-      // GDD 0.99 : ce que l'équipe a répondu aux mini débriefs, sous l'étape où elle a bloqué.
-      const bloques = Object.keys(ouvert.o.etat.ecran.blocages || {}).filter((x) => ouvert.o.etat.ecran.blocages[x] === cle);
+      // Retour 124 : sous chaque étape, les cycles où les faits ont montré que ça coinçait là (Moteur.point). Une partie
+      // commencée avant n'a pas ces faits : on rappelle alors ce que l'équipe avait répondu (GDD 0.99).
+      const etat = ouvert.o.etat, points = etat.historique.map((x) => Moteur.point(etat, x.cycle)).filter(Boolean);
+      const bloques = points.length ? points.filter((x) => x.coince === cle).map((x) => x.c)
+        : Object.keys(etat.ecran.blocages || {}).filter((x) => etat.ecran.blocages[x] === cle);
       if (bloques.length) h("span", "debrief-blocage", t2("jeu.debrief.blocage" + (bloques.length > 1 ? "s" : ""), { n: bloques.join(", ") }), d);
       if (cle === "code" && c.codePix) h("em", "", t2("jeu.debrief.heures.pix", { n: nombre(c.codePix) }), d);
     });

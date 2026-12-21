@@ -409,11 +409,13 @@
 .arty-images.decor img { width: 26%; }
 .arty-choisir { padding: 8px 14px; border-radius: 10px; background: var(--arty); color: var(--sur-arty); font-weight: 800; font-size: 14px; }
 .arty-pied { display: flex; gap: 12px; justify-content: center; align-items: center; }
-/* La fiche de specs (GDD 1.0, js/fiche-specs.js) : à gauche le prompt et les lignes à choisir, à droite PIX. */
+/* La fiche de specs (GDD 1.0, js/fiche-specs.js). Retour 123 : comme une discussion avec un agent IA,
+   le chat avec PIX à gauche, la fiche à droite (un document ouvert à côté du chat). */
 .aiguillage.fiche-specs { width: min(1080px, 97%); gap: 10px; }
+.fiche-titres { flex: 1; min-width: 0; }
 .fiche-qui { font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
-.fiche-zone { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.fiche-prompt { margin: 0 0 8px; font-size: 14px; line-height: 1.45; font-style: italic; }
+.couche-bouton.fiche-fermer { flex: none; margin: 0; padding: 6px 14px; font-size: 13px; box-shadow: none; }
+.fiche-zone { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 16px; align-items: stretch; }
 .fiche-spec { border-top: 1px solid var(--line-soft); padding: 7px 8px 9px; }
 .fiche-spec h4 { margin: 0 0 4px; font-size: 13px; color: var(--text-muted); }
 .fiche-spec.active { border-color: transparent; border-radius: 12px; background: var(--surface-2); box-shadow: 0 0 0 3px var(--sun); }
@@ -430,16 +432,44 @@
 .fiche-spec.active .fiche-version:not(:disabled) { background: var(--surface); border-color: var(--accent); }
 .fiche-specs .scene-choix { display: block; width: 100%; height: auto; border-radius: 10px; }
 .fiche-specs .fiche-schema { aspect-ratio: 240 / 92; object-fit: cover; border-radius: 8px; }
-.fiche-pix { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background: var(--surface-2); }
-.fiche-scene-vide { aspect-ratio: 240 / 150; margin-bottom: 45px; }
-.fiche-pix-dit { display: flex; align-items: center; gap: 12px; min-height: 84px; font-size: 15px; line-height: 1.4; font-weight: 700; }
-.fiche-pix-dit img { flex: none; width: 60px; height: 60px; border-radius: 50%; object-fit: cover; background: var(--surface); border: 3px solid var(--agent); }
+/* Le chat : l'en-tête de l'agent, le fil des bulles, la consigne, la barre d'envoi. */
+.fiche-chat { display: flex; flex-direction: column; gap: 8px; min-height: 540px; padding: 10px 12px 12px; border-radius: 14px; background: var(--surface-2); }
+.fiche-chat-tete { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+.fiche-chat-tete img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--surface); border: 2px solid var(--agent); }
+/* Le chat garde la même hauteur du début à la fin (min-height plus haut que tout son contenu) : les anciennes bulles montent et s'effacent en haut, sans barre de défilement. */
+.fiche-fil {
+  flex: 1 1 0; min-height: 200px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+  -webkit-mask-image: linear-gradient(transparent, #000 36px); mask-image: linear-gradient(transparent, #000 36px);
+}
+.fiche-bulle { flex: none; display: flex; align-items: flex-end; gap: 8px; animation: bulle-entree 0.3s ease-out; }
+@keyframes bulle-entree { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .fiche-bulle { animation: none; } }
+.fiche-bulle img { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--surface); border: 2px solid var(--agent); }
+.fiche-bulle-texte { min-width: 0; padding: 9px 12px; font-size: 14.5px; line-height: 1.4; font-weight: 600; }
+.fiche-bulle.agent .fiche-bulle-texte { max-width: 92%; border-radius: 14px 14px 14px 4px; background: var(--surface); border: 1.5px solid var(--line-soft); }
+.fiche-bulle.agent .fiche-bulle-texte:has(.scene-choix) { flex: 1; }
+.fiche-bulle.agent .scene-choix { margin-top: 8px; }
+.fiche-bulle.equipe { align-self: flex-end; max-width: 85%; }
+.fiche-bulle.equipe .fiche-bulle-texte { border-radius: 14px 14px 4px 14px; background: var(--accent); color: var(--sur-accent); font-size: 13.5px; }
+.fiche-consigne-zone:empty { display: none; }
 .fiche-consigne { padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; background: var(--surface); border-left: 5px solid var(--sun); }
 .fiche-consigne.bonus { border-left-color: var(--accent); }
-.fiche-pied { display: flex; gap: 12px; align-items: center; min-height: 48px; }
+/* La barre d'envoi, sur fond clair : la fiche jointe et le bouton qui l'envoie (puis « Continuer »). */
+.fiche-pied { display: flex; flex-direction: column; gap: 8px; padding: 10px 8px 8px 14px; border-radius: 16px; background: var(--surface); border: 2px solid var(--line-soft); }
+.fiche-prompt { margin: 0; padding-right: 6px; font-size: 14px; line-height: 1.45; }
+.fiche-ligne-envoi { display: flex; gap: 10px; align-items: center; min-height: 46px; }
+.fiche-jointe {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: auto;
+  padding: 5px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12.5px; font-weight: 700; color: var(--text);
+}
+.fiche-jointe.envoyee { opacity: 0.45; }
+.fiche-bulle.equipe .fiche-jointe { display: block; width: fit-content; max-width: 100%; margin: 8px 0 0; background: var(--surface); }
+.fiche-envoi { flex: none; display: flex; }
 .fiche-pied .couche-bouton { margin: 0; }
-.fiche-donner { padding: 11px 24px; font-size: 16px; }
-.fiche-donner:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
+.fiche-pied .couche-bouton.bouton-continuer { padding: 10px 24px; font-size: 16px; }
+.fiche-donner { padding: 11px 22px; font-size: 15px; border: 2.5px solid var(--ink); }
+.fiche-donner:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
 /* La boucle en petit schéma : trois étapes reliées par des flèches. */
 .jeu-boucle { display: flex; align-items: stretch; gap: 6px; }
 .jeu-boucle-etape {
@@ -732,18 +762,38 @@
 
 .debrief-etape .debrief-blocage { align-self: center; margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 13px; }
 
-/* Le mini débrief de chaque cycle (GDD 0.99, js/mini-debrief.js) : les trois mêmes cases, en boutons. */
+/* Le mini débrief de chaque cycle (GDD 0.99 ; retour 124) : l'enjeu du cycle, puis les trois cases en boutons ;
+   après la réponse, les faits de chaque case et la case où ça a coincé. */
+.mini-enjeu { margin: 4px 0 0; padding: 7px 14px; border-radius: 999px; background: var(--surface-2); font-size: 15px; font-weight: 700; }
 .mini-tuyau { width: 100%; margin-top: 6px; }
-.mini-etape { flex: 1 1 0; align-items: center; gap: 6px; padding: 22px 14px 18px; color: var(--text); font: inherit; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
-.mini-etape:hover { transform: translateY(-3px); box-shadow: var(--ombre); }
+.mini-etape { position: relative; flex: 1 1 0; align-items: center; gap: 6px; padding: 22px 14px 14px; color: var(--text); font: inherit; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.mini-tuyau:not(.vu) .mini-etape:hover { transform: translateY(-3px); box-shadow: var(--ombre); }
+.mini-tuyau.vu .mini-etape { cursor: default; }
 .mini-etape[aria-pressed="true"] { outline: 4px solid var(--accent); outline-offset: 3px; }
-.mini-etape .mini-heures { display: flex; flex-direction: column; align-items: center; min-height: 66px; margin-top: 8px; }
-.mini-heures b { font-size: 38px; font-weight: 900; line-height: 1.1; color: var(--text-muted); opacity: 0.45; }
-.mini-heures.vues b { color: var(--text); opacity: 1; animation: avis-entree 0.35s ease-out; }
-.mini-aide { margin: 18px 0 0; }
+/* La case où ça a coincé : cernée de la couleur du texte (visible dans les deux thèmes), avec son étiquette au-dessus. */
+.mini-etape.coince { border: 3px solid var(--text); box-shadow: 0 0 0 5px var(--halo-soleil); }
+.mini-coince {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 3px 12px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 13px; font-weight: 800;
+  animation: avis-entree 0.35s ease-out;
+}
+.debrief-etape .mini-aide-etape { font-size: 14px; font-weight: 700; }
+/* Les faits : leur place est gardée avant la réponse (rien ne saute). */
+.mini-faits { display: flex; flex-direction: column; gap: 6px; width: 100%; min-height: 128px; margin: 10px 0 0; padding: 0; list-style: none; text-align: left; }
+.mini-faits li {
+  display: flex; gap: 7px; padding: 6px 9px; border-radius: 9px; background: var(--surface);
+  font-size: 13.5px; font-weight: 600; line-height: 1.35; animation: avis-entree 0.35s ease-out;
+}
+.mini-faits li::before { flex: none; width: 18px; font-weight: 900; text-align: center; }
+.mini-faits li.alerte::before { content: "⚠"; color: var(--danger); }
+.mini-faits li.ok::before { content: "✔"; color: var(--accent-text); }
+.mini-faits li.info::before { content: "·"; color: var(--text-muted); }
+.mini-faits li.info { color: var(--text-muted); }
+.mini-verdict { margin: 18px 0 0; }
+.mini-verdict.vu { font-size: 17px; font-weight: 800; color: var(--text); animation: avis-entree 0.35s ease-out; }
 .debrief-pied .couche-bouton:disabled { opacity: 0.4; cursor: not-allowed; animation: none; }
 @media (max-width: 800px) { .mini-tuyau { flex-direction: column; } .mini-tuyau .debrief-fleche { transform: rotate(90deg); } }
-@media (prefers-reduced-motion: reduce) { .mini-etape { transition: none; } .mini-etape:hover { transform: none; } .mini-heures.vues b { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mini-etape { transition: none; } .mini-etape:hover { transform: none; } .mini-faits li, .mini-coince, .mini-verdict.vu { animation: none; } }
 
 /* 2. Le film de la partie, et les cases à remplir. */
 .debrief-film { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; width: 100%; text-align: left; }

@@ -24,9 +24,9 @@ Le jeu ne les écrit pas comme une morale ; il montre seulement, à l'écran 1, 
 
 ## Pendant la partie : le mini débrief de chaque cycle
 
-À la fin de chaque cycle, l'écran demande à l'équipe où elle a le plus bloqué (avant le code, le code, après le code), puis lui montre ses heures. **Moins d'une minute : laissez faire.** Si vous passez à ce moment-là, une seule question suffit : « Pourquoi ici ? »
+À la fin de chaque cycle, l'écran rappelle l'enjeu du cycle (le MVP, la démo de Vera…), puis demande à l'équipe où le travail a coincé (avant le code, le code, après le code). Ensuite seulement, il montre les faits du cycle dans chaque case (⚠ sous tension, ✔ bien tenu), la case où ça a coincé, et compare avec l'avis de l'équipe. **Moins d'une minute : laissez faire.** Si vous passez à ce moment-là, une seule question suffit : « Vous êtes d'accord avec les faits ? Pourquoi ? »
 
-Au débrief, l'écran 1 rappelle ces réponses sous les trois cases. Si elles changent d'un cycle à l'autre, demandez à l'équipe ce qui a changé.
+Au débrief, l'écran 1 rappelle sous chaque case les cycles où ça a coincé. Une équipe qui confie le code à PIX coince rarement au code, mais avant (des prompts pas prêts) ou après (des problèmes qui passent aux gamers) : c'est la leçon, à faire dire par l'équipe.
 
 ## Si la classe a du mal à démarrer
 

@@ -320,6 +320,38 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v49 : le banc d'essai du mini débrief, « où ça a coincé ? » (21 décembre 2026, retour 124)
+
+*Script : `game/plateau/tests/banc-mini-debrief.js`, avec le vrai moteur du jeu (pas le simulateur Python) ; 500 parties par profil. Relancer : `node game/plateau/tests/banc-mini-debrief.js 500`.*
+
+**La question** : à la fin de chaque cycle, le jeu peut-il dire, d'après des faits, où le travail a coincé (avant le code, le code, après le code), et les trois réponses sortent-elles toutes ? Les heures ne le disaient pas : le code prend presque toujours le plus d'heures.
+
+**Les faits relevés à chaque Release** (une même unité, « un effort qui a coincé ») :
+- *Avant le code* : les efforts que PIX pouvait faire et n'a pas faits, faute de prompt (1 par effort) ; les questions de PIX sur la fiche (0,5 par ligne floue).
+- *Le code* : les efforts restés au Build, pas finis (1 par effort).
+- *Après le code* : les tickets finis restés au Test, les problèmes trouvés par les gamers, les crashs publiés (1 chacun) ; les problèmes connus publiés quand même (0,5).
+- La case la plus chargée ressort ; sous 1, « rien n'a vraiment coincé » ; à égalité, la plus en amont.
+
+**Case qui ressort, cycles 1 à 5** :
+
+| Profil | Avant | Code | Après | Rien |
+|---|---|---|---|---|
+| Experte (IA, fiche, vérifie) | 6 → 2 % | 0 → 14 % | 0 → 59 % | 94 → 23 % |
+| IA à fond, fiches floues | 49 → 18 % | 0 → 9 % | 0 → 52 % | 51 → 13 % |
+| Pressée (IA, ne vérifie pas) | 0 % | 0 → 8 % | **60 à 94 %** | 6 → 37 % |
+| Oublie des prompts | **62 à 86 %** | 0 → 9 % | 0 → 22 % | 6 → 14 % |
+| Garde le code pour elle | 0 → 5 % | **60 à 97 %** | 0 → 8 % | 0 → 35 % |
+| Trop ambitieuse | 46 → 15 % | 0 → 31 % | 0 → 59 % | 54 → 12 % |
+| **Tous profils** | **23 %** | **20 %** | **31 %** | **25 %** |
+
+**Résultats** :
+- **Chaque façon de jouer est reconnue.** L'équipe qui ne vérifie pas voit « après le code », celle qui oublie ses prompts « avant le code », celle qui garde le code pour elle « le code ». Les trois cases sortent, et « rien » aussi : l'écran change d'un cycle et d'une équipe à l'autre.
+- **Le code ne coince que si l'équipe le garde pour elle.** Une équipe qui confie le code à PIX passe des heures à coder sans y coincer : la tension se déplace avant (les specs) et après (la vérification). C'est la leçon du jeu, vue dans les faits et non dans les heures.
+- **Au cycle 1, une bonne équipe n'a souvent rien qui coince** (94 % pour l'équipe experte) : le cycle est petit. L'écran dit alors ce qu'elle a bien fait.
+- **L'équipe experte coince après le code aux cycles 4 et 5** (52 à 59 %), surtout parce qu'elle publie des problèmes connus qu'elle n'a pas eu le temps de corriger : c'est vrai, et c'est le moment où la version grossit.
+- **Codé tel quel dans le jeu (GDD 1.5)** : le calcul est `Moteur.point` (réglages `regles.miniDebrief`), et le banc le relit, pour ne jamais diverger. Ajout pendant le codage : un crash publié à un cycle d'avant et toujours en ligne compte aussi après le code (sinon « Investisseurs déçus » à côté de « Rien n'a coincé »). Effet sur le banc : moins d'un point.
+- Les robots n'assignent jamais plus que leurs heures, sauf le profil « garde le code pour elle » ; de vrais élèves débordent sans doute plus souvent : « le code » sortira un peu plus en classe.
+
 ## Étude v48 : la fiche d'ARTY et son deuxième choix (20 décembre 2026, GDD 1.4)
 
 Au cycle 5, la fiche est celle d'ARTY s'il a une commande (5 étoiles au lieu de 4 si elle est claire du premier coup, et pas de style raté). 1 500 parties par profil (score, note, bugs publiés).

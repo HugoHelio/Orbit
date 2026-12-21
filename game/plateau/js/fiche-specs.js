@@ -1,5 +1,8 @@
 // La fiche de specs (GDD 1.0), au Planning : l'équipe choisit une version par ligne, puis donne la fiche à PIX (ou à ARTY).
 // PIX pose une question par ligne floue, avec une petite scène (js/scenes-choix.js), et l'équipe corrige la ligne.
+// Retour 123 : comme une discussion avec un agent IA. À gauche, le fil avec PIX (ses bulles à gauche, celles de l'équipe
+// à droite, et la barre d'envoi dessous : le prompt de l'équipe, avec la fiche jointe) ; à droite, la fiche, comme un document
+// ouvert à côté du chat.
 // Rien n'est dépensé ici : la fiche rend les lignes corrigées, et le moteur fait payer l'heure (ACTIONS.prompt).
 // Ses lignes sont dans le scénario (SCENARIO.fiches), ses textes sous les clés « jeu.fiche. ».
 
@@ -40,33 +43,58 @@
     const visage = h("img", "jeu-fiche-visage pixel", undefined, entete);
     visage.src = "../../assets/personnages/" + S.equipe[o.role] + "-portrait.png";
     visage.alt = "";
-    const titres = h("div", "", undefined, entete);
-    h("div", "aig-titre", t2("jeu.fiche.titre", { f: t(cle + "titre") }), titres);
+    const titres = h("div", "fiche-titres", undefined, entete);
+    const titreFiche = t2("jeu.fiche.titre", { f: t(cle + "titre") });
+    h("div", "aig-titre", titreFiche, titres);
     h("div", "fiche-qui", t2("jeu.fiche.qui", { nom: o.nom }), titres);
     panneau.setAttribute("aria-label", entete.textContent);
+    const fermerB = h("button", "couche-bouton secondaire fiche-fermer", t("jeu.fiche.fermer"), entete);
+    fermerB.addEventListener("click", () => fermer(null));
     const zone = h("div", "fiche-zone", undefined, panneau);
-    const gauche = h("div", "fiche-gauche", undefined, zone), pix = h("div", "fiche-pix", undefined, zone);
-    pix.setAttribute("aria-live", "polite");
-    h("p", "fiche-prompt", t(cle + "prompt"), gauche);
-    const corps = h("div", "", undefined, gauche);
-    const pied = h("div", "fiche-pied", undefined, fond);
 
-    // Ce que dit PIX, la scène qui le montre, et la consigne dessous.
-    function dire(mots, scene, image, consigne, genre) {
-      pix.replaceChildren();
-      const p = h("div", "fiche-pix-dit", undefined, pix), img = h("img", "pixel", undefined, p);
-      img.src = "../../assets/personnages/" + agent + "-portrait.png";
-      img.alt = t("agent." + agent);
-      h("div", "", mots, p);
+    // À gauche, le chat avec l'agent.
+    const chat = h("div", "fiche-chat", undefined, zone);
+    const chatTete = h("div", "fiche-chat-tete", undefined, chat), tete = h("img", "pixel", undefined, chatTete);
+    tete.src = "../../assets/personnages/" + agent + "-portrait.png";
+    tete.alt = "";
+    h("strong", "", t("agent." + agent), chatTete);
+    const fil = h("div", "fiche-fil", undefined, chat);
+    fil.setAttribute("aria-live", "polite");
+    const consigneZone = h("div", "fiche-consigne-zone", undefined, chat);
+    const pied = h("div", "fiche-pied", undefined, chat);
+    const prompt = h("p", "fiche-prompt", sansGuillemets(t(cle + "prompt")), pied);
+    const ligneEnvoi = h("div", "fiche-ligne-envoi", undefined, pied);
+    const jointe = h("div", "fiche-jointe", "\u{1F4C4} " + titreFiche, ligneEnvoi);
+    const envoi = h("div", "fiche-envoi", undefined, ligneEnvoi);
+
+    // À droite, la fiche : les lignes à choisir.
+    const gauche = h("div", "fiche-gauche", undefined, zone);
+    const corps = h("div", "", undefined, gauche);
+
+    function sansGuillemets(mots) { return mots.replace(/^\s*[«“]\s*/, "").replace(/\s*[»”]\s*$/, ""); }
+    // Une bulle dans le fil. Dans un chat, plus de guillemets autour de ce que dit l'agent.
+    function bulle(qui, mots, scene, image, jointeAussi) {
+      if (qui === "agent") fil.querySelectorAll(".fiche-bulle .scene-choix").forEach((e) => e.remove());   // seule la dernière scène reste
+      const b = h("div", "fiche-bulle " + qui, undefined, fil);
+      if (qui === "agent") {
+        const img = h("img", "pixel", undefined, b);
+        img.src = "../../assets/personnages/" + agent + "-portrait.png";
+        img.alt = t("agent." + agent);
+      }
+      const texte = h("div", "fiche-bulle-texte", sansGuillemets(mots), b);
+      if (jointeAussi) h("div", "fiche-jointe", "\u{1F4C4} " + titreFiche, texte);
       if (scene) {
         const s = ScenesChoix.creer(scene, true);
         s.setAttribute("role", "img");
         s.setAttribute("aria-label", image);
-        pix.appendChild(s);
+        texte.appendChild(s);
       }
-      // Avant la première question, la place de la scène est gardée : la fiche ne change pas de taille.
-      else h("div", "fiche-scene-vide", undefined, pix);
-      if (consigne) h("div", "fiche-consigne" + (genre ? " " + genre : ""), consigne, pix);
+    }
+    // Ce que dit PIX, la scène qui le montre, et la consigne sous le fil.
+    function dire(mots, scene, image, consigne, genre) {
+      bulle("agent", mots, scene, image);
+      consigneZone.replaceChildren();
+      if (consigne) h("div", "fiche-consigne" + (genre ? " " + genre : ""), consigne, consigneZone);
     }
 
     function dessiner() {
@@ -83,7 +111,10 @@
           if (s.schemas) { const z = ScenesChoix.creer(s.schemas[k]); z.classList.add("fiche-schema"); b.appendChild(z); }
           b.addEventListener("click", () => {
             choix[i] = k;
-            if (etape === "question") return suite();
+            if (etape === "question") {
+              bulle("equipe", t2("jeu.fiche.reponse", { nom: nomDe(i), texte: t(cle + i + "." + k) }));
+              return suite();
+            }
             dessiner();
             corps.querySelector("[data-version='" + i + "." + k + "']").focus({ preventScroll: true });
           });
@@ -95,7 +126,9 @@
     // PIX relit la fiche : une question sur la première ligne floue, ou « C'est clair ».
     function suite() {
       ligne = choix.indexOf("floue");
-      pied.replaceChildren();
+      envoi.replaceChildren();
+      fermerB.remove();
+      jointe.classList.add("envoyee");
       if (ligne >= 0) {
         etape = "question";
         if (!floues.includes(ligne)) floues.push(ligne);
@@ -109,7 +142,7 @@
       dessiner();
       dire(dit("clair"), F.fin, dit("image.fin"), dit(floues.length ? "normal" : "bonus"), floues.length ? "" : "bonus");
       Sons.jouer(floues.length ? "carte" : "nouveau");
-      const b = h("button", "couche-bouton bouton-continuer", t("pioche.continuer"), pied);
+      const b = h("button", "couche-bouton bouton-continuer", t("pioche.continuer"), envoi);
       b.addEventListener("click", () => fermer({ floues }));
       b.focus({ preventScroll: true });
     }
@@ -122,9 +155,12 @@
       fond.remove();
       rendre(valeur);
     }
-    const donner = h("button", "couche-bouton fiche-donner", dit("donner").replace("{h}", o.heures), pied);
-    donner.addEventListener("click", suite);
-    h("button", "couche-bouton secondaire", t("jeu.fiche.fermer"), pied).addEventListener("click", () => fermer(null));
+    const donner = h("button", "couche-bouton fiche-donner", dit("donner").replace("{h}", o.heures), envoi);
+    donner.addEventListener("click", () => {
+      bulle("equipe", t(cle + "prompt"), null, null, true);   // le prompt part avec la fiche jointe
+      prompt.remove();
+      suite();
+    });
     dire(t("jeu.fiche.attend"));
     dessiner();
     ajuster();

@@ -1254,7 +1254,67 @@
     }).filter((d) => d.type);
   }
 
+  // Le point du cycle (retour 124, étude v49) : à la Release, où le travail a-t-il coincé ? Des faits du cycle, rangés
+  // dans trois cases (avant le code, le code, après le code), chacune avec sa tension, dans une même unité : « un effort
+  // qui a coincé » (R.miniDebrief.poids). La case la plus chargée ressort ; sous le seuil, « rien » ; à égalité, la plus en
+  // amont (ce qui bloque en amont bloque tout le reste). Gardé dans le journal : le débrief final le relit.
+  function pointDuCycle(etat) {
+    const P = R.miniDebrief, c = etat.cycle;
+    const J = (a) => etat.journal.filter((l) => l.a === a && l.c === c);
+    const tickets = Object.values(etat.tickets);
+    const cap = regle(etat, "pixCapacite"), pixFaits = etat.pixFaits || 0;
+    // Avant le code : les efforts que PIX pouvait faire et n'a pas faits, faute de prompt ; ses questions sur la fiche.
+    const sansPrompt = tickets.filter((t) => t.par === "pix" && !t.prompt && t.station !== "backlog")
+      .reduce((n, t) => n + t.total - t.efforts.length, 0);
+    const pixPerdu = Math.min(Math.max(0, cap - pixFaits), sansPrompt);
+    const fiches = J("prompt").filter((l) => l.niveau === "fiche");
+    const questions = fiches.reduce((n, l) => n + (l.floues || 0), 0);
+    // Le code : les tickets restés au Build, pas finis.
+    const pasFinis = tickets.filter((t) => t.station === "build" && !fini(t));
+    const effortsRestants = pasFinis.reduce((n, t) => n + t.total - t.efforts.length, 0);
+    // Après le code : les tickets restés au Test, ce que les gamers ont trouvé, les crashs, les problèmes connus publiés.
+    const pub = J("publier");
+    const surprises = pub.reduce((n, l) => n + (l.surprises || 0), 0);
+    const crashs = pub.filter((l) => l.bloquant).length;
+    // Un crash publié à un cycle d'avant et toujours pas réparé : toujours en ligne, tous les gamers le voient.
+    const publiesIci = pub.map((l) => l.f);
+    const crashsAnciens = Object.keys(etat.fonct).filter((x) => etat.fonct[x].zone === "live" && etat.fonct[x].live.bloquant && !publiesIci.includes(x)).length;
+    const connus = Math.max(0, pub.reduce((n, l) => n + l.bugs + (l.pasfun ? 1 : 0), 0) - surprises);
+    const probleme = (r) => r !== "ok" && r !== "fun";
+    const trouves = J("scanner").concat(J("codeReview")).filter((l) => probleme(l.resultat)).length
+      + J("testVersion").reduce((n, l) => n + l.resultats.filter((x) => probleme(x.resultat)).length, 0);
+    const f = { pixFaits, cap, pixPerdu, questions, fiche: fiches.length > 0, ficheClaire: fiches.some((l) => !l.floues),
+                pasFinis: pasFinis.length, effortsRestants, codeMain: J("coder").length,
+                restesTest: tickets.filter((t) => t.station === "test").length, surprises, crashs, crashsAnciens, connus, trouves, publies: pub.length };
+    const w = P.poids;
+    const tension = {
+      specs: f.pixPerdu * w.pixPerdu + f.questions * w.question,
+      code: f.effortsRestants * w.effortRestant,
+      verif: f.restesTest * w.resteTest + f.surprises * w.surprise + (f.crashs + f.crashsAnciens) * w.crash + f.connus * w.connu
+    };
+    const max = Math.max(tension.specs, tension.code, tension.verif);
+    const coince = max < P.seuil ? "rien" : ["specs", "code", "verif"].find((k) => tension[k] === max);
+    // L'enjeu du cycle, dit en une ligne en haut de l'écran.
+    const enjeu = { cle: P.enjeux[c] };
+    if (enjeu.cle === "mvp") enjeu.ok = mvp(etat);
+    else if (enjeu.cle === "demandes") enjeu.n = pub.reduce((n, l) => n + (l.feedbacks || 0), 0);
+    else if (enjeu.cle === "pix") Object.assign(enjeu, { n: pixFaits, cap });
+    else if (enjeu.cle === "vera") {
+      const d = J("demoVera")[0];
+      if (d) Object.assign(enjeu, { n: d.n, vise: d.vise, resultat: d.resultat, cause: d.cause });
+      else enjeu.cle = null;
+    } else if (enjeu.cle === "beta") enjeu.n = Object.keys(etat.fonct).filter((x) => etat.fonct[x].zone === "live").length;
+    return Object.assign(f, { tension, coince, enjeu });
+  }
+  // Le point d'un cycle : celui du journal ; pour une partie commencée avant, calculé maintenant si l'on est à sa Review.
+  function point(etat, cycle) {
+    const l = etat.journal.find((x) => x.a === "point" && x.c === cycle);
+    if (l) return l;
+    return etat.cycle === cycle && etat.temps === "review" ? pointDuCycle(etat) : null;
+  }
+
   function review(etat, effets) {
+    noter(etat, "point", pointDuCycle(etat));
     etat.temps = "review";
     etat.gamers = calculerGamers(etat);
     etat.score = Math.round(etat.gamers * etat.note);
@@ -1567,6 +1627,7 @@
     tailleVersion: tailleVersion,
     heuresTestVersion: heuresTestVersion,
     aFiche: aFiche,
+    point: point,
     ficheOuverte: ficheOuverte,
     etapeVisuel: etapeVisuel,
     pixLibre: (etat) => pixLibre(etat),

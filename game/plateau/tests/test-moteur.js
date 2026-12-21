@@ -1162,6 +1162,12 @@ console.log("6 bis. Le tir continu (FB03), les aliens des côtés (FB05), les va
     const parCycle = [1, 2, 3, 4, 5].map((c) => Moteur.heures(e, c));
     ["heuresSpecs", "heuresCode", "heuresVerif", "codePix"].forEach((k) =>
       egal(parCycle.reduce((n, x) => n + x[k], 0), ch[k], "les mini débriefs comptent toutes les heures (" + k + ")"));
+    // Retour 124 : un point par cycle, gardé dans le journal ; une case, ou « rien » ; l'enjeu du cycle a son texte.
+    e.historique.forEach((x) => {
+      const p = Moteur.point(e, x.cycle);
+      vrai(p && ["specs", "code", "verif", "rien"].includes(p.coince), "le point du cycle " + x.cycle);
+      if (p && p.enjeu.cle === "vera" && p.enjeu.resultat === "decus") for (const lg of ["fr", "en"]) vrai(S.textes[lg]["jeu.mini.enjeu.vera.decus." + p.enjeu.cause], "la cause de la démo ratée a son texte");
+    });
     // GDD 0.98 : la phrase du débrief ne contredit jamais les heures affichées.
     const autour = ch.heuresSpecs + ch.heuresVerif;
     egal(Moteur.debrief(e).bilanHeures, ch.heuresCode > autour ? "main" : autour > ch.heuresCode && ch.codePix ? "ia" : null, "la phrase du débrief suit les heures");
