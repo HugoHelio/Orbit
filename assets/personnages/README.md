@@ -2,7 +2,8 @@
 
 | Fichier | Personnage | Origine |
 |---|---|---|
-| `Planche de portraits pixel art 16 bits.png` | Les quatre portraits retouchés (21 déc. 2026, retour 143) | Faite par Hugo avec ChatGPT à partir des portraits de SpacePlan ; découpée par `game/plateau/outils/decouper-portraits.py` en `vera-`, `nora-`, `sam-` et `max-portrait.png` (fond rendu transparent, 304 × 304) |
+| `Planche de portraits pixel art 16 bits.png` | Les quatre portraits retouchés sur fond noir (21 déc. 2026, retour 143) | Faite par Hugo avec ChatGPT à partir des portraits de SpacePlan |
+| `Gemini_Generated_Image_65093fa4f44b2321.jpeg` | La même planche sur fond blanc (retour 144) : **la source des quatre portraits** | Faite par Hugo avec Gemini ; découpée par `game/plateau/outils/decouper-portraits.py` en `vera-`, `nora-`, `sam-` et `max-portrait.png` (fond transparent, bord démêlé du blanc, 460 × 460, sans redimensionnement) |
 | `vera-portrait.png` | Vera, éditrice chez Nebulous Publishing | Portrait « Kira » de SpacePlan (HLC), généré par IA |
 | `max-portrait.png` | Max, le programmeur d'Orbital Studio | Portrait « Ben » de SpacePlan, généré par IA |
 | `sam-portrait.png` | Sam, le designer d'Orbital Studio (depuis le 5 déc. 2026) | Portrait « Bill » de SpacePlan, généré par IA, retouché : le costume et la cravate remplacés par un t-shirt vert à col rond, puis recadré sur le visage (moins de t-shirt) |
