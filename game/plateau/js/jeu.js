@@ -229,7 +229,8 @@
     // Retour 125 : au Test, sa case de secours (GDD 0.76), vide tant qu'elle est libre, s'il a du code à vérifier.
     const secoursPix = etat.temps === "test" && Object.values(etat.tickets).some((tk) => tk.efforts.some((e) => e.qui === "pix"))
       ? Moteur.pixSecoursLibre(etat) > 0 : undefined;
-    Plateau.reserveAgent("pix", Moteur.pixCharge(etat), capPix, t2("pix.reserve.aide", { cap: capPix }), secoursPix);
+    Plateau.reserveAgent("pix", Moteur.pixCharge(etat), capPix,
+      t2(secoursPix === undefined ? "pix.reserve.aide" : "pix.reserve.aide.test", { cap: capPix }), secoursPix);
     // La réserve de SCAN : ses tests faits ce cycle.
     const capScan = Moteur.regle(etat, "scanCapacite");
     Plateau.reserveAgent("scan", etat.scanFaits, capScan, t2("scan.reserve.aide", { cap: capScan }));
@@ -2361,7 +2362,7 @@
     majDepart();
     Intro.ouvrir({
       fin: true, reprendre: false, nouvelle: recommencer,
-      noms: Festival.noms(), panier: Moteur.debrief(etat).chiffres.panier || 0,
+      noms: Festival.noms(),
       debrief: () => { etat.ecran.finVue = false; sauver(); majDepart(); },
       plateau: () => { dessiner(); majDepart(); },
       finir: () => { dessiner(); parlerDuTemps(); majChrono(); }

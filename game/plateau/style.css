@@ -276,6 +276,8 @@ html, body {
 /* La case de secours de PIX au Test (retour 125) : en pointillés, à part des efforts du cycle. */
 .reserve-case.reserve-secours { stroke-dasharray: 3 2; }
 .reserve-case.reserve-secours.prise { stroke-dasharray: none; }
+/* Au Test, une case du cycle restée vide ne sert plus (PIX ne code plus) : elle s'efface. */
+.reserve-case.perdue { opacity: 0.2; }
 .reserve-case.arrive { animation: case-arrive 0.5s cubic-bezier(.3, 1.6, .5, 1); }
 .plateau .reserve-plus { font-size: 13px; font-weight: 800; fill: var(--queue); }
 .file-principale .file-fond { stroke: var(--queue); stroke-width: 2; }

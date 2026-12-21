@@ -926,7 +926,6 @@
 .intro-atouts li.ia::before { background: var(--agent); }
 /* La fin de la partie (retour 133) : le miroir de l'écran-titre. */
 .intro-page.intro-fin { margin: auto 0; padding-left: 7vw; width: 50vw; align-items: flex-start; }
-.intro-epilogue { margin: 1.4vh 0 0; max-width: 30em; font-size: clamp(15px, 2.2vh, 20px); line-height: 1.45; font-weight: 600; color: var(--text-muted); }
 .intro-generique { margin: 2.2vh 0 0; font-size: clamp(14px, 2vh, 18px); font-weight: 700; color: var(--sun); }
 .intro-liens { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
 .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 4.6vh; }

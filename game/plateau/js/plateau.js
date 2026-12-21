@@ -656,9 +656,13 @@
     plus.setAttribute("x", +plus.dataset.x + (secours === undefined ? 0 : 19));
     const avant = +(r.dataset.pris || 0);
     r.dataset.pris = pris;
-    r.querySelectorAll(".reserve-case").forEach((c) => {
+    // Seulement les cases du cycle (la case de secours n'a pas d'index : sans ce filtre, elle était vidée aussitôt).
+    // Au Test (secours défini), une case du cycle restée vide ne sert plus : PIX ne code plus. Elle s'efface,
+    // pour que la seule case libre qu'on voie soit celle du secours.
+    r.querySelectorAll(".reserve-case[data-index]").forEach((c) => {
       const i = +c.dataset.index;
       c.classList.toggle("prise", i < pris);
+      c.classList.toggle("perdue", secours !== undefined && i >= pris);
       c.classList.remove("arrive");
       if (i < pris && i >= avant) { void c.getBoundingClientRect(); c.classList.add("arrive"); }
     });

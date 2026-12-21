@@ -224,9 +224,7 @@
     nom.appendChild(logoOrbit("intro-logo", ""));
     h("span", undefined, t("jeu.intro.nom"), nom);
     h("p", "intro-accroche", t("jeu.epilogue.merci"), page);
-    const mot = h("p", "intro-epilogue", undefined, page);
-    h("span", undefined, t2("jeu.epilogue.vera", { jeu: t("studio.projet"), studio: t("studio.nom") }), mot);
-    if (o.panier) h("span", undefined, " " + t2(o.panier > 1 ? "jeu.epilogue.panier" : "jeu.epilogue.panier.un", { n: o.panier }), mot);
+    // Retour 145 : page allégée, plus de mot de Vera ni de panier (le débrief les compte déjà).
     // Les noms des joueurs (en mémoire seulement, jamais sauvegardés) : le générique de la partie.
     if (o.noms && o.noms.length) h("p", "intro-generique", t2("jeu.epilogue.equipe", { noms: o.noms.join(" · ") }), page);
     const actions = h("div", "intro-actions", undefined, page);
