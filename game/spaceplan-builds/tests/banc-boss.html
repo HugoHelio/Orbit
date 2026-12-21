@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Banc d'essai : le combat contre SpaceTron</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 20px; }
+    table { border-collapse: collapse; margin-top: 12px; }
+    td, th { border: 1px solid #999; padding: 4px 10px; text-align: right; }
+    td:first-child, th:first-child, td:nth-child(2), th:nth-child(2) { text-align: left; }
+    iframe { width: 340px; height: 300px; border: 1px solid #ccc; margin: 4px; }
+  </style>
+</head>
+<body>
+  <!-- Outil de réglage (pas une page du jeu, textes non traduits). Le pilote automatique de la streameuse affronte
+       SpaceTron (F20) dès la vague 7, 40 fois plus vite, et on note s'il l'abat, et en combien de temps.
+       Adresse : banc-boss.html?n=16&robot=bon&f=|F03|F08,F03&reglages=180,25,75,4|220,30,75,4&vague=7
+       n : combats par ligne ; robot : moyen (vise et tire) ou bon (esquive aussi les tirs) ;
+       f : les fonctionnalités en plus, séparées par « | » (toutes ont F12, F14, F16, F20 et le correctif FB03) ;
+       reglages : largeur de SpaceTron, sa vie (les missiles qu'il faut lui mettre), l'écart entre deux paires de
+       missiles (en images, 60 par seconde) et leur vitesse ; vague : 7, 14 ou 21 (avec F08, plus c'est loin, plus
+       ses missiles vont vite). -->
+  <h1>Banc d'essai : SpaceTron</h1>
+  <p id="etat">En cours…</p>
+  <table id="table"><tr><th>Fonctionnalités (+ F12, F14, F16, F20)</th><th>Réglage (largeur, vie, cadence, tir)</th><th>Combats</th><th>Gagnés</th><th>Durée médiane (gagnés)</th><th>Boucliers perdus (gagnés)</th><th>Vie restante médiane (perdus)</th></tr></table>
+  <pre id="resultats"></pre>
+  <div id="ecrans"></div>
+  <script>
+    const adresse = new URLSearchParams(location.search);
+    const n = Number(adresse.get("n")) || 12;
+    const robot = adresse.get("robot") || "bon";
+    const vague = adresse.get("vague") || "7";
+    const combinaisons = (adresse.get("f") === null ? "|F03|F08|F03,F08" : adresse.get("f")).split("|");
+    const reglages = (adresse.get("reglages") || "").split("|");
+    const mediane = (l) => { if (!l.length) return "—"; const s = [...l].sort((a, b) => a - b); return s[Math.floor((s.length - 1) / 2)]; };
+    const lignes = [];
+    let restantes = combinaisons.length * reglages.length;
+
+    combinaisons.forEach((combi) => reglages.forEach((reglage) => {
+      const f = ["F12", "F14", "F16", "F20", ...combi.split(",").filter(Boolean)].join(",");
+      const cadre = document.createElement("iframe");
+      cadre.src = "../2-update/index.html?auto=1&banc=" + robot + "&mesure=boss&vague=" + vague + "&regle=FB03&f=" + f + (reglage ? "&boss=" + reglage : "");
+      document.getElementById("ecrans").appendChild(cadre);
+      const combats = [];
+      addEventListener("message", (e) => {
+        if (e.source !== cadre.contentWindow || !e.data || !e.data.orbitBoss) return;
+        combats.push(e.data.orbitBoss);
+        if (combats.length < n) return;
+        cadre.remove();
+        const gagnes = combats.filter((x) => x.gagne), perdus = combats.filter((x) => !x.gagne);
+        const ligne = [combi || "—", reglage || "défaut", n, Math.round(100 * gagnes.length / n) + " %",
+          mediane(gagnes.map((x) => x.secondes)) + " s", mediane(gagnes.map((x) => x.boucliersPerdus)),
+          mediane(perdus.map((x) => x.vieRestante))];
+        lignes.push(ligne.join(" ; "));
+        const tr = document.getElementById("table").insertRow();
+        ligne.forEach((x) => (tr.insertCell().textContent = x));
+        document.getElementById("resultats").textContent = lignes.join("\n");
+        if (--restantes === 0) document.getElementById("etat").textContent = "Fini (robot " + robot + ", vague " + vague + ", " + n + " combats par ligne).";
+      });
+    }));
+  </script>
+</body>
+</html>

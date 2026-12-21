@@ -68,7 +68,7 @@ Il y a aussi **quatre démos complètes** : Proto, PoC (« FP »), Alpha et Beta
 | F17 | Explosions | PoC (PP24) |
 | F18 | Fond étoilé défilant | PR5 (0.12) |
 | F19 | Intro : SpaceTron, le boss alien | CL6 (0.33) |
-| F20 | Combat de boss contre SpaceTron | **Aucune** : à coder dans `game/spaceplan-builds/star-squadron.js` (priorité basse) |
+| F20 | Combat de boss contre SpaceTron | **Aucune** dans SpacePlan : codée dans `star-squadron.js` (GDD 1.12) |
 | F22 *(pas prévue, GDD 0.86)* | Bouton pause | **Aucune** dans SpacePlan : version simple codée dans `star-squadron.js` (P ; en Pas fun, l'image se fige sans un mot) |
 | F23 *(pas prévue, GDD 0.86)* | Effets sonores | **Aucune** dans SpacePlan : sons synthétisés dans `star-squadron.js` (en Pas fun, le même bip strident pour tout ; muets si le son d'Orbit est coupé) |
 | F24 *(pas prévue, GDD 0.86)* | Missiles contre missiles | **Aucune** dans SpacePlan : codée dans `star-squadron.js` (en Pas fun, il faut viser au pixel près) |
@@ -169,8 +169,9 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 | F17 | Explosions | 16 éclats qui jaillissent | 10 éclats tout pareils aux tirs des aliens, qui tombent comme eux (la démo) |
 | F18 | Fond étoilé défilant | Étoiles qui descendent lentement | Elles filent et scintillent |
 | F19 | Intro : SpaceTron | Le portrait fuchsia de SpaceTron (celui de SpacePlan) et une phrase, au début de chaque partie ; elle attend Espace ou un clic | Trois paragraphes, 20 s, impossible à passer |
+| F20 | Combat de boss contre SpaceTron (GDD 1.12) | SpaceTron (le portrait de l'intro, 220 pixels de large) est la vague 7, 14, 21… avec F12 ; sans vagues, il vient quand la grille est vidée. « SpaceTron arrive ! », une barre de vie, 25 coups pour l'abattre ; il tire ses missiles roses deux par deux, qui se referment sur le vaisseau ; à mi-vie, il enrage. Il explose en plusieurs fois ; avec F16, la Terre est sauvée à chaque fois. Réglages : `BOSS` dans `star-squadron.js`, ou `?boss=largeur,vie,cadence,tir` ; `?vague=7` pour l'affronter tout de suite | Il se bat comme un alien ordinaire : là d'un coup, sans barre ni rage, un seul tir droit, il disparaît sans éclat |
 
-F20 (le combat de boss) n'est pas encore codée : elle apparaît dans le panneau, grisée, « Pas encore dans cette build ». Les bugs mineurs publiés ne changent pas encore la build, et le bug de F06 du MVP reste.
+Les bugs mineurs publiés ne changent pas encore la build, et le bug de F06 du MVP reste.
 
 **Les Pas fun des Must (GDD 0.97, retour 113)** : `&pasfun=F02,F06,F07,F09,F13` marche aussi pour les Must, comme le dit la phrase de leur carte. F02 : le vaisseau est minuscule (45 %), on le perd de vue. F06 : les tirs des aliens filent 2,6 fois plus vite, impossibles à éviter. F07 : le vaisseau est lent et lourd (40 % de sa vitesse). F09 : la grille bouge à peine (30 % de sa vitesse) et tire trois fois moins souvent. F13 : le game over tombe d'un coup, sans explosion ni son : on ne voit pas ce qui nous a eus.
 
@@ -204,6 +205,17 @@ Le robot moyen s'arrête vers la 5e vague avec les boucliers.
 | F03, F04, F24 | — | 9e | 6e |
 
 Sans F08, avec F03 et F04 : la 14e, et 1 partie sur 3 au-delà de la 15e (le jeu sans F08 ne change pas). Un bon joueur va plus loin que ce robot ; ce qui compte, c'est l'écart entre les combinaisons. Le record est gardé dans le navigateur (`orbit.build.records`) ; une nouvelle partie d'Orbit l'efface.
+
+**Le banc d'essai du boss** (`tests/banc-boss.html?n=16&robot=bon&f=|F03|F08&reglages=220,25,90,4|180,25,75,4&vague=7`, GDD 1.12) : le même pilote automatique affronte SpaceTron dès la vague 7 (avec F12, F14, F16, F20 et le correctif FB03), 40 fois plus vite. Un réglage : largeur, vie (les coups qu'il faut), écart entre deux paires de missiles (en images, 60 par seconde), vitesse des missiles. Mesures du 21 déc. 2026, 16 combats par ligne ; part des combats gagnés et durée médiane :
+
+| Réglage | Bon robot, sans boucliers | Bon robot, F08 | Robot moyen, F03 | Robot moyen, F03 et F08 | Robot moyen, sans boucliers |
+|---|---|---|---|---|---|
+| 180, 25, 75, 4 (le premier essai) | 31 %, 39 s | 13 % | 50 % | 50 % | 0 % |
+| **220, 25, 90, 4 (retenu)** | 94 %, 29 s | 100 %, 29 s | 100 %, 33 s (1 bouclier perdu) | 100 % (2 perdus) | 0 à 13 % |
+| 220, 20, 90, 3,5 | 100 %, 26 s | 94 % | 100 %, 23 s | 100 % | — |
+| 260, 20, 90, 3,5 | 100 %, 22 s | 100 % | 100 %, 20 s | 100 % | — |
+
+À la vague 14, avec F08 (ses missiles vont plus vite), le bon robot sans boucliers gagne 25 % des combats, et 100 % avec F03. Le robot moyen n'esquive jamais : sans boucliers, le premier missile le détruit, contre SpaceTron comme contre les vagues. Un joueur esquive : il se situe entre les deux robots.
 
 **Les dessins, en trois étapes (13 déc. 2026, GDD 0.72 ; la 3e a deux niveaux depuis la 0.75) :** pour comparer, ouvrir `game/spaceplan-builds/essai-visuels.html`.
 

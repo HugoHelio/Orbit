@@ -33,7 +33,7 @@
 // Ce qu'une équipe peut publier au cycle 2 : les idées de l'équipe qui restent après le MVP (F01, F03, F04, F05,
 // F10, F12, F19) et les idées de gamers que les cartes Feedback révèlent (F08, F14, F15, F16, F17, F18).
 // Chacune a sa version « Pas fun », qui joue la phrase de sa carte (carte.phrase.pasfun.Fxx du scénario).
-// F20 (le combat de boss) n'est pas encore là : 3 efforts, une idée de gamer qui arrive tard.
+// F20 (le combat de boss, GDD 1.12) : SpaceTron arrive seul à la vague 7, puis à la 14, la 21… (voir « F20 », plus bas).
 // Les bugs mineurs publiés ne changent pas encore la build ; le bug de F06 du MVP reste.
 //
 // --- Les idées pas prévues (GDD 0.86, le panier) ---
@@ -51,7 +51,7 @@
 //   F08 quand la difficulté monte d'un cran (25 s, ou la vague 2) · F09 aucun alien, 5 s · F10 quand la grille arrive
 //   en bas · F12 au début de la vague 2 · F13 quand le vaisseau est détruit · F14 quand le score dépasse 200 ·
 //   F15 au 4e tir en moins d'une seconde · F16 à la victoire · F17 quand deux aliens explosent en même temps ·
-//   F18 ralentit après 30 s, se fige vers une minute · F19 à la fin de l'intro · F21 quand un nouveau type d'alien
+//   F18 ralentit après 30 s, se fige vers une minute · F19 à la fin de l'intro · F20 quand SpaceTron apparaît · F21 quand un nouveau type d'alien
 //   apparaît (sans vagues : dès la grille, qui en a trois) · F22 en reprenant après une pause · F23 au premier son
 //   (même son coupé) · F24 quand deux missiles se croisent. Une fonctionnalité éteinte (interrupteur Off) ne plante pas.
 
@@ -67,7 +67,7 @@
 
   // --- Les fonctionnalités publiées en plus du MVP (et les interrupteurs) ---
   // Celles que ce moteur sait jouer ; une autre, publiée, apparaît dans le panneau comme « pas encore dans la build ».
-  const SAIT = ["F01", "F03", "F04", "F05", "F08", "F10", "F12", "F14", "F15", "F16", "F17", "F18", "F19", "F21", "F22", "F23", "F24"];
+  const SAIT = ["F01", "F03", "F04", "F05", "F08", "F10", "F12", "F14", "F15", "F16", "F17", "F18", "F19", "F20", "F21", "F22", "F23", "F24"];
   const liste = (nom) => {
     const v = adresse.get(nom);
     return v !== null ? v.split(",").filter(Boolean) : ((window.BUILD || {})[nom] || []);
@@ -116,7 +116,8 @@
   const SONS = {
     tir: [880, 440, 0.08, "square", 0.04], alien: [320, 50, 0.28, "sawtooth", 0.07], missiles: [1400, 700, 0.07, "square", 0.04],
     touche: [200, 40, 0.45, "triangle", 0.14], fin: [440, 90, 0.9, "triangle", 0.12], gagne: [440, 990, 0.5, "triangle", 0.1],
-    pause: [660, 660, 0.1, "sine", 0.07]
+    pause: [660, 660, 0.1, "sine", 0.07],
+    bossTouche: [180, 120, 0.06, "square", 0.05], boss: [140, 30, 1.4, "sawtooth", 0.16], bossArrive: [60, 120, 1.2, "sawtooth", 0.12]
   };
   let audio = null;
   function sonCoupe() {
@@ -159,6 +160,8 @@
     hudDoux: "#8a96a3",
     bouclier: "#3fd8ff",        // F03
     points: "#ffd84d",          // F14
+    boss: "#ff22b8",            // F20 : SpaceTron, son rose (celui de son portrait), ses missiles et sa barre de vie
+    bossCoeur: "#ffe3f6",
     trainee: "255, 170, 40",    // la finition des tirs : la traînée et l'onde de l'impact (rouge, vert, bleu)
     coeur: "#fffbe6",           // … et leur cœur presque blanc
     confettis: ["#ffd84d", "#3fd8ff", "#ff5c5c", "#b6ff3b", "#ffffff"],  // F16
@@ -348,13 +351,29 @@
 
   // Un missile : un rond orange. F15 : ceux des aliens deviennent un trait vert (Pas fun : un rond presque orange).
   class Projectile {
-    constructor({ position, velocity, alien }) {
+    constructor({ position, velocity, alien, boss }) {
       this.position = position;
       this.velocity = velocity;
-      this.radius = 5;
+      this.radius = boss ? 6 : 5;
       this.alien = !!alien;
+      this.boss = !!boss;         // F20 : un missile de SpaceTron, une boule rose qui brille
     }
     draw() {
+      if (this.boss) {
+        c.save();
+        c.shadowColor = ART.boss;
+        c.shadowBlur = 12;
+        c.fillStyle = ART.boss;
+        c.beginPath();
+        c.arc(this.position.x, this.position.y, this.radius + 1, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = ART.bossCoeur;
+        c.beginPath();
+        c.arc(this.position.x, this.position.y, this.radius - 3, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+        return;
+      }
       if (this.alien && fun("F15")) {
         c.fillStyle = ART.missileAlien;
         c.fillRect(this.position.x - 2, this.position.y - 9, 4, 18);
@@ -509,6 +528,160 @@
     }
   }
 
+  // --- F20 : le combat de boss contre SpaceTron (GDD 1.12, 21 déc. 2026) ---
+  // SpaceTron, le gros alien rose de l'intro (F19), arrive seul : avec les vagues (F12), il est la vague 7, puis la 14,
+  // la 21… ; sans elles, il vient quand la grille est vidée. Il descend du haut de l'écran (« SpaceTron arrive ! »),
+  // va et vient en flottant, et tire ses missiles deux par deux : ils partent de ses deux côtés et se referment là où
+  // est le vaisseau. Rester sur place, c'est les prendre tous les deux : il faut bouger. Une barre de vie en haut ;
+  // à mi-vie, il enrage (il rougeoie, va plus vite et tire plus souvent). Vaincu, il explose en plusieurs fois, et la
+  // Terre est sauvée (F16) ; sans F16, la vague suivante arrive (ou, sans vagues, « Gagné ! Game over. »).
+  // Pas fun (« SpaceTron se bat comme un alien ordinaire : aucun frisson. ») : il est là d'un coup, sans annonce ni
+  // barre de vie ni rage ; il tire un seul missile tout droit, comme un alien, et disparaît sans un éclat.
+  // F08 : ses missiles vont un peu plus vite à chaque niveau (la moitié de plus, au plus).
+  // Réglé avec le banc d'essai (tests/banc-boss.html). Pour essayer d'autres réglages : ?boss=largeur,vie,cadence,tir
+  const BOSS = { largeur: 220, vie: 25, cadence: 90, tir: 4, vitesse: 1.6, rage: 0.5, repit: 4 };
+  (adresse.get("boss") || "").split(",").map(Number).forEach((v, k) => { if (v > 0) BOSS[["largeur", "vie", "cadence", "tir"][k]] = v; });
+  const VAGUE_BOSS = 7;
+  const SPACETRON = { x: 34, y: 126, l: 560, h: 362 };       // le dessin dans son image (le reste est transparent)
+  const imageBoss = dessin("brand/SpaceTron-v3-pink.png");
+  // Touché, il devient blanc un instant (le même dessin, peint en blanc).
+  let bossBlanc = null;
+  function enBlanc(img) {
+    if (!bossBlanc) {
+      bossBlanc = document.createElement("canvas");
+      bossBlanc.width = img.naturalWidth; bossBlanc.height = img.naturalHeight;
+      const x = bossBlanc.getContext("2d");
+      x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = "source-in";
+      x.fillStyle = "white";
+      x.fillRect(0, 0, bossBlanc.width, bossBlanc.height);
+    }
+    return bossBlanc;
+  }
+  class Boss {
+    constructor() {
+      this.width = BOSS.largeur;
+      this.height = this.width * SPACETRON.h / SPACETRON.l;
+      this.cibleY = 84 + this.height / 2;            // sous la barre de vie
+      this.position = { x: canvas.width / 2, y: fun("F20") ? -this.height / 2 : this.cibleY };
+      this.vx = BOSS.vitesse;
+      this.vie = this.vieMax = BOSS.vie;
+      this.age = 0;           // en images, depuis son apparition
+      this.flash = 0;         // touché : blanc quelques images
+      this.repit = 0;         // touché : il encaisse, le missile suivant ne compte qu'après ce répit (le tir continu)
+      this.prochainTir = 60;
+      this.mort = 0;          // les images depuis sa défaite (0 : vivant)
+      this.fini = false;      // son explosion est finie : la suite peut venir
+    }
+    get entre() { return this.position.y >= this.cibleY - 9; }
+    get vivant() { return !this.mort; }
+    enRage() { return fun("F20") && this.vie <= this.vieMax * BOSS.rage; }
+    update() {
+      this.age++;
+      if (this.mort) {
+        this.mort++;
+        // Fun : des explosions éclatent sur tout son corps pendant une seconde, puis la grande.
+        if (fun("F20") && this.mort < 60 && this.mort % 6 === 0) {
+          const x = this.position.x + (Math.random() - 0.5) * this.width * 0.8, y = this.position.y + (Math.random() - 0.5) * this.height * 0.6;
+          eclater(x, y, 14, [ART.boss, ART.bossCoeur, ART.alienDore], 4);
+          bruiter("bossTouche");
+        }
+        if (fun("F20") && this.mort === 60) { eclater(this.position.x, this.position.y, 90, [ART.boss, ART.bossCoeur, ART.alienDore, "white"], 9); bruiter("boss"); }
+        if (this.mort < 60 && fun("F20")) this.draw();
+        if (this.mort > (fun("F20") ? 130 : 20)) this.fini = true;
+        return;
+      }
+      if (!this.entre) {
+        this.position.y = Math.min(this.cibleY, this.position.y + 1.6);
+        this.draw();
+        return;
+      }
+      const v = BOSS.vitesse * (this.enRage() ? 1.7 : 1);
+      this.vx = Math.sign(this.vx) * v;
+      const marge = this.width / 2 + 4;
+      if (this.position.x + this.vx > canvas.width - marge || this.position.x + this.vx < marge) this.vx = -this.vx;
+      this.position.x += this.vx;
+      if (fun("F20")) this.position.y = this.cibleY + Math.sin(this.age / 30) * 9;
+      if (this.flash > 0) this.flash--;
+      if (this.repit > 0) this.repit--;
+      this.draw();
+    }
+    draw() {
+      const { x, y } = this.position, l = this.width, ht = this.height;
+      c.save();
+      if (this.mort && Math.floor(this.mort / 4) % 2) c.globalAlpha = 0.4;          // il clignote en explosant
+      if (this.enRage()) { c.shadowColor = "#ff2a2a"; c.shadowBlur = 18 + Math.sin(this.age / 5) * 8; }
+      if (prete(imageBoss)) {
+        const img = this.flash > 0 ? enBlanc(imageBoss) : imageBoss;
+        c.drawImage(img, SPACETRON.x, SPACETRON.y, SPACETRON.l, SPACETRON.h, x - l / 2, y - ht / 2, l, ht);
+      } else {
+        c.fillStyle = this.flash > 0 ? "white" : ART.boss;
+        c.beginPath();
+        c.ellipse(x, y, l / 2, ht / 2, 0, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+    }
+    // Un missile qui entre dans son corps (une ellipse un peu plus petite que le dessin, qui a des pattes et des ailes).
+    touchePar(p) {
+      const dx = (p.position.x - this.position.x) / (this.width * 0.44), dy = (p.position.y - this.position.y) / (this.height * 0.42);
+      return dx * dx + dy * dy <= 1;
+    }
+    tirer() {
+      const v = BOSS.tir * (fun("F08") ? 1 + Math.min(0.5, niveau() * 0.04) : 1) * (mustPasFun("F06") ? 2.6 : 1);
+      const depart = this.position.y + this.height * 0.32;
+      if (!fun("F20")) {
+        invaderProjectiles.push(new Projectile({ position: { x: this.position.x, y: depart }, velocity: { x: 0, y: 3 }, alien: true }));
+        return;
+      }
+      // Deux missiles, de ses deux côtés, qui se referment là où est le vaisseau.
+      const temps = Math.max(30, (player.position.y - depart) / v);
+      [-1, 1].forEach((cote) => {
+        const x = this.position.x + cote * this.width * 0.3;
+        const vx = Math.max(-2.5, Math.min(2.5, (player.position.x - x) / temps));
+        invaderProjectiles.push(new Projectile({ position: { x, y: depart }, velocity: { x: vx, y: v }, alien: true, boss: true }));
+      });
+    }
+    // Un de nos missiles l'a touché.
+    blesser(p) {
+      this.vie--;
+      this.flash = 5;
+      this.repit = BOSS.repit;
+      eclater(p.position.x, p.position.y - 4, fun("F20") ? 6 : 0, [ART.boss, ART.bossCoeur], 3);
+      if (avec("F14")) {
+        score += 10;
+        if (plante("F14") && score > 200) { planter("F14"); return; }
+      }
+      if (this.vie > 0) { bruiter("bossTouche"); return; }
+      // Vaincu.
+      this.mort = 1;
+      invaderProjectiles = invaderProjectiles.filter((q) => !q.boss);
+      if (!fun("F20")) { exploser(this, ART.boss); bruiter("alien"); }
+      if (avec("F14")) {
+        score += 500;
+        if (fun("F14")) gains.push({ x: this.position.x, y: this.position.y, points: 500, vie: 90 });
+      }
+      if (banc) resultatBoss = resultatBoss || { gagne: true, secondes: Math.round(this.age / 60), boucliersPerdus: boucliersMax - boucliers };
+    }
+  }
+  // Des éclats (le combat de SpaceTron a les siens, même sans F17).
+  function eclater(x, y, n, couleurs, force) {
+    for (let i = 0; i < n; i++) {
+      const angle = Math.random() * Math.PI * 2, v = Math.random() * force;
+      eclats.push(new Particle({
+        position: { x, y }, velocity: { x: Math.cos(angle) * v, y: Math.sin(angle) * v },
+        radius: 1.5 + Math.random() * 3, color: couleurs[i % couleurs.length], fades: true, fondu: 0.015 + Math.random() * 0.02
+      }));
+    }
+  }
+  // SpaceTron arrive (et, s'il est publié avec un bug bloquant, le jeu plantera dès qu'on le voit : voir tick).
+  function appelerBoss() {
+    boss = new Boss();
+    if (fun("F20")) { annonceBoss = 150; bruiter("bossArrive"); }
+  }
+  // Avec les vagues (F12), SpaceTron est la vague 7, puis la 14, la 21…
+  const vagueDuBoss = (n) => avec("F20") && avec("F12") && n % VAGUE_BOSS === 0;
+
   // F17 et F18 : une particule (un éclat d'explosion, une étoile du fond, un confetti de la victoire).
   class Particle {
     constructor({ position, velocity, radius, color, fades, fondu }) {
@@ -621,6 +794,8 @@
   let score = 0, gains = [];               // F14 : le score, et les « +30 » qui s'envolent
   let vague = 1, pause = 0, banniere = 0;  // F12 : la vague en cours, l'attente avant la suivante, son annonce
   let images = 0;                          // F08 : le temps de jeu (en images)
+  let boss = null, annonceBoss = 0;        // F20 : SpaceTron, et son annonce
+  let resultatBoss = null;                 // le banc d'essai du boss : l'issue du combat
   // Les bugs bloquants : la fonctionnalité qui a fait planter la partie, et ce qu'il faut pour savoir quand planter.
   let plantee = null, derniereExplosion = -999, tirs = [], commandesMortes = false, lent = 0;
   const keys = { gauche: false, droite: false };
@@ -677,6 +852,7 @@
     if (plante("F13")) { planter("F13"); return; }
     const partie = game;
     partie.over = true;
+    if (banc && boss && boss.vivant) resultatBoss = resultatBoss || { gagne: false, secondes: Math.round(boss.age / 60), vieRestante: boss.vie };
     // F13 Pas fun : le game over tombe d'un coup, sans explosion ni son : on ne voit pas ce qui nous a eus.
     if (mustPasFun("F13")) {
       game.active = false;
@@ -796,6 +972,7 @@
   function piloter() {
     if (!auto || !game || game.over || commandesMortes || !player) return;
     const cibles = grids.flatMap((g) => g.invaders);
+    if (boss && boss.vivant && boss.entre) cibles.push(boss);         // F20 : SpaceTron
     if (!cibles.length) { keys.gauche = keys.droite = false; return; }
     const x = player.position.x;
     const cible = cibles.reduce((a, b) => (b.position.y > a.position.y + 4
@@ -807,8 +984,11 @@
     // celle qui est la plus proche de sa cible.
     if (banc === "bon") {
       const haut = player.position.y - player.height / 2, marge = player.width / 2 + 10, v = player.vitesse;
-      const tirsProches = invaderProjectiles.map((p) => ({ x: p.position.x, t: (haut - p.position.y - p.radius) / p.velocity.y,
-        fin: -(player.height + 2 * p.radius) / p.velocity.y })).filter((p) => p.t > p.fin && p.t < 110);
+      // (Un tir en biais, ceux de SpaceTron : on regarde où il sera quand il arrivera à hauteur du vaisseau.)
+      const tirsProches = invaderProjectiles.map((p) => {
+        const t = (haut - p.position.y - p.radius) / p.velocity.y;
+        return { x: p.position.x + p.velocity.x * Math.max(0, t), t, fin: -(player.height + 2 * p.radius) / p.velocity.y };
+      }).filter((p) => p.t > p.fin && p.t < 110);
       const sure = (xc) => tirsProches.every((p) => {
         if (Math.abs(p.x - xc) < marge) return false;
         const entre = p.x > Math.min(x, xc) - marge && p.x < Math.max(x, xc) + marge;
@@ -949,8 +1129,37 @@
       c.globalAlpha = 1;
       c.fillRect(14, canvas.height - 18, 130 * bonus / dureeBonus(), 6);
     }
-    // F12 : l'annonce d'une nouvelle vague.
-    if (banniere > 0) {
+    // F20 : la barre de vie de SpaceTron, sous la vague (Pas fun : pas de barre).
+    if (boss && boss.vivant && fun("F20")) {
+      const l = 260, x = (canvas.width - l) / 2, y = 56;
+      c.fillStyle = ART.boss;
+      c.textAlign = "center";
+      c.font = "800 13px Inter, system-ui, sans-serif";
+      c.fillText(t("build.boss.nom").toUpperCase(), canvas.width / 2, 36);
+      c.globalAlpha = 0.25;
+      c.fillRect(x, y, l, 9);
+      c.globalAlpha = 1;
+      c.fillStyle = boss.enRage() ? "#ff2a2a" : ART.boss;
+      c.fillRect(x, y, l * boss.vie / boss.vieMax, 9);
+      c.strokeStyle = ART.bossCoeur;
+      c.lineWidth = 1;
+      c.strokeRect(x - 0.5, y - 0.5, l + 1, 10);
+    }
+    // F20 : « SpaceTron arrive ! », puis « SpaceTron est vaincu ! ».
+    const vaincu = boss && fun("F20") && boss.mort > 60 && !boss.fini;
+    if (annonceBoss > 0 || vaincu) {
+      c.save();
+      c.globalAlpha = vaincu ? Math.min(1, (boss.mort - 60) / 15) : Math.min(1, annonceBoss / 30);
+      c.fillStyle = ART.boss;
+      c.shadowColor = ART.boss;
+      c.shadowBlur = 16;
+      c.textAlign = "center";
+      c.font = "900 40px Inter, system-ui, sans-serif";
+      c.fillText(t(vaincu ? "build.boss.vaincu" : "build.boss.arrive"), canvas.width / 2, canvas.height / 2 + 20);
+      c.restore();
+    }
+    // F12 : l'annonce d'une nouvelle vague (pas celle de la vague de SpaceTron : il s'annonce lui-même).
+    if (banniere > 0 && !(boss && fun("F20"))) {
       c.globalAlpha = Math.min(1, banniere / 30);
       c.fillStyle = ART.hud;
       c.textAlign = "center";
@@ -992,7 +1201,8 @@
     dessinerDecor(true);
     c.save();
     // La finition F06 : un choc tout neuf secoue un peu l'image (le tableau de bord, lui, ne bouge pas).
-    if (impacts.some((i) => i.vie > IMPACT - 5)) c.translate((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
+    // F20 : SpaceTron qui explose secoue l'écran.
+    if (impacts.some((i) => i.vie > IMPACT - 5) || (boss && fun("F20") && boss.mort && boss.mort < 75)) c.translate((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
 
     // F18 : les étoiles défilent (Pas fun : elles scintillent aussi).
     etoiles.forEach((e) => {
@@ -1078,6 +1288,23 @@
       // F21 en bug bloquant : la grille d'un nouveau type vient de s'afficher, le jeu plante.
       if (grid.nouveauType && plante("F21")) planter("F21");
     });
+    // F20 : SpaceTron bouge, tire, encaisse nos missiles.
+    if (boss) {
+      boss.update();
+      // F20 en bug bloquant : le jeu plante dès qu'on voit SpaceTron (au bout de deux tiers de seconde).
+      if (plante("F20") && boss.age >= 40) planter("F20");
+      if (boss.vivant && boss.entre && gameStarted && !game.over && --boss.prochainTir <= 0) {
+        boss.tirer();
+        boss.prochainTir = !fun("F20") ? 100 : Math.round(BOSS.cadence * (boss.enRage() ? 0.65 : 1));
+      }
+      [...projectiles].forEach((p) => {
+        if (!boss.vivant || !boss.touchePar(p)) return;
+        retirer(projectiles, p);
+        // Pendant son entrée et juste après un coup, il encaisse sans perdre de vie.
+        if (boss.entre && !boss.repit) boss.blesser(p);
+      });
+    }
+    if (annonceBoss > 0) annonceBoss--;
     dessinerImpacts();
     c.restore();
     gains.forEach((g) => { g.y -= 1; g.vie--; });
@@ -1089,15 +1316,19 @@
     else if (!game.over && !commandesMortes && keys.droite && player.position.x + 5 <= canvas.width) player.velocity.x = player.vitesse;
     else player.velocity.x = 0;
 
+    // F20 sans vagues : la grille vidée fait venir SpaceTron (une fois). C'est lui qu'il faut abattre pour gagner.
+    const grilleVide = grids.length && grids.every((g) => !g.invaders.length);
+    if (avec("F20") && !avec("F12") && grilleVide && !boss && !game.over && !plante("F09")) appelerBoss();
+    const vide = boss ? boss.fini : grilleVide;
     if (plante("F09")) {
       // Rien à abattre : pas de grille, pas de vague, pas de victoire.
     } else if (avec("F12") || avec("F16")) {
       // F12 : une grille vidée, et la vague suivante arrive, sans fin. F16 : la victoire d'étape après la 7e vague ;
       // sans F12, la victoire dès la grille vidée, et la partie s'arrête.
-      const vide = grids.length && grids.every((g) => !g.invaders.length);
+      // F20 : SpaceTron est la vague 7 (puis 14, 21…) ; avec F16, chaque fois qu'on l'abat, la Terre est sauvée.
       if (vide && !game.over && !pause) {
         if (!avec("F12")) gagner();
-        else if (avec("F16") && vague === VAGUE_VICTOIRE) victoireEtape();
+        else if (avec("F16") && (avec("F20") ? vague % VAGUE_VICTOIRE === 0 : vague === VAGUE_VICTOIRE)) victoireEtape();
         else pause = fun("F12") ? 90 : 600;      // Pas fun (GDD 1.2) : dix secondes de vide
       }
       if (pause > 0 && --pause === 0) {
@@ -1105,14 +1336,19 @@
         if (plante("F12") && vague === 1) { planter("F12"); return; }
         vague++;
         ecranVictoire.hidden = true;
-        grids = [new Grid(vague)];
+        grids = [];
+        boss = null;
         banniere = 90;
       }
-      if (!grids.length) grids.push(new Grid(vague));
-    } else if (grids.length && grids.every((g) => !g.invaders.length)) {
+      if (!grids.length && !boss) {
+        if (vagueDuBoss(vague)) appelerBoss();
+        else grids.push(new Grid(vague));
+      }
+    } else if (vide) {
       // F13 (GDD 0.84) : sans vagues (F12) ni victoire (F16), la grille vidée termine la partie : « Gagné ! Game over. »
+      // (F20 : une fois SpaceTron abattu.)
       if (!game.over) finGagnee();
-    } else if (frames % randomInterval === 0) {
+    } else if (!boss && frames % randomInterval === 0) {
       // Le MVP : une grille apparaît au début ; la suivante, seulement près de 3 minutes plus tard (pas de vagues : F12).
       grids.push(new Grid(1));
       randomInterval = Math.floor(Math.random() * 600 + 10000);
@@ -1298,7 +1534,8 @@
     grids = [];
     frames = 0;
     images = 0;
-    vague = Number(adresse.get("vague")) || 1; pause = 0; banniere = 0;      // ?vague=3 : pour essayer une vague
+    vague = Number(adresse.get("vague")) || 1; pause = 0; banniere = 0;      // ?vague=3 : pour essayer une vague (?vague=7 : SpaceTron)
+    boss = null; annonceBoss = 0; resultatBoss = null;
     bonus = 0;
     poserBoucliers();
     invulnerable = 0;
@@ -1455,6 +1692,13 @@
       const fin = !ecranPlante.hidden || !document.getElementById("build-perdu").hidden
         || (!ecranVictoire.hidden && !ecranVictoire.classList.contains("etape"));
       finie = fin ? finie + 1 : 0;
+      // Le banc d'essai du boss (tests/banc-boss.html, ?vague=7&mesure=boss) : l'issue du combat contre SpaceTron.
+      // Un combat de plus de 3 minutes s'arrête là (perdu, faute de temps).
+      if (banc && adresse.get("mesure") === "boss") {
+        if (!resultatBoss && boss && boss.vivant && boss.age > 60 * 180) resultatBoss = { gagne: false, secondes: 180, vieRestante: boss.vie, plafond: true };
+        if (resultatBoss) { window.parent.postMessage({ orbitBoss: resultatBoss }, "*"); finie = 0; nouvellePartie(); }
+        return;
+      }
       // Le banc d'essai : la vague atteinte et la durée, aussitôt (une partie de plus de 15 minutes s'arrête là).
       const longue = banc && game.active && images >= 60 * 60 * 15;
       if (banc && (fin || longue)) {
