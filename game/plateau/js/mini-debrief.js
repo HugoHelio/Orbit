@@ -1,13 +1,13 @@
 // Le mini débrief (GDD 0.99 ; retour 124, GDD 1.5), à la fin de chaque Review : un seul écran, moins d'une minute.
-// En haut, l'enjeu du cycle. L'équipe dit où le travail a coincé (avant le code, le code, après le code) ; alors
-// seulement, chaque case montre les faits du cycle (⚠ sous tension, ✔ bien tenu), le jeu montre la case la plus en
-// tension (Moteur.point, gardé dans le journal) et compare avec l'avis de l'équipe. Des faits, pas de leçon :
+// En haut, l'enjeu du cycle. L'équipe dit quelle étape l'a le plus freinée (avant le code, le code, après le code) ;
+// alors seulement, chaque case montre les faits du cycle (⚠ sous tension, ✔ bien tenu) et les heures de l'équipe
+// (Moteur.heures, retour 130), le jeu montre la case la plus en tension (Moteur.point, gardé dans le journal) et compare avec l'avis de l'équipe. Des faits, pas de leçon :
 // l'animateur la fait sortir. La réponse reste avec la partie (etat.ecran.blocages).
 
 (function () {
   let t, langue;
   let ouvert = null;       // { fond, corps, o, choix, fin }
-  const ETAPES = [["specs", "humain"], ["code", "agent"], ["verif", "humain"]];
+  const ETAPES = [["specs", "heuresSpecs", "humain"], ["code", "heuresCode", "agent"], ["verif", "heuresVerif", "humain"]];
   const MAX_FAITS = 2;
 
   function h(tag, classe, texte, parent) {
@@ -97,6 +97,7 @@
   function dessiner() {
     const { fond, corps, o, choix } = ouvert, { etat } = o;
     const p = Moteur.point(etat, etat.cycle);
+    const heures = Moteur.heures(etat, etat.cycle);
     fond.setAttribute("aria-label", t("jeu.mini.question"));
     corps.replaceChildren();
     h("div", "accueil-etiquette", t2("jeu.mini.etiquette", { n: etat.cycle }), corps);
@@ -104,7 +105,7 @@
     if (enjeu) h("p", "mini-enjeu", enjeu, corps);
     h("h2", "accueil-titre titre-police debrief-titre", t("jeu.mini.question"), corps).tabIndex = -1;
     const tuyau = h("div", "debrief-tuyau mini-tuyau" + (choix ? " vu" : ""), undefined, corps);
-    ETAPES.forEach(([cle, qui], k) => {
+    ETAPES.forEach(([cle, champ, qui], k) => {
       if (k) h("span", "debrief-fleche", "›", tuyau);
       const coince = choix && p && p.coince === cle;
       const b = h("button", "debrief-etape mini-etape " + qui + (coince ? " coince" : ""), undefined, tuyau);
@@ -119,6 +120,12 @@
       // Les faits attendent la réponse : ils ne la soufflent pas. Leur place est déjà gardée (rien ne saute).
       const ul = h("ul", "mini-faits" + (choix ? " vus" : ""), undefined, b);
       if (choix && p) for (const [genre, texte] of faits(cle, p)) h("li", genre, texte, ul);
+      // Les heures de l'équipe dans cette case (et les efforts de PIX, sans ses heures, dans « Le code »).
+      const hr = h("span", "mini-heures" + (choix ? " vues" : ""), undefined, b);
+      if (choix) {
+        h("b", "", t2("jeu.mini.heures", { n: nombre(heures[champ]) }), hr);
+        if (cle === "code" && heures.codePix) h("em", "", compte("jeu.mini.heures.pix", heures.codePix), hr);
+      }
       b.addEventListener("click", () => {
         if (ouvert.choix) return;
         ouvert.choix = cle;

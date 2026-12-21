@@ -386,7 +386,7 @@ window.SCENARIO = {
       { id: "FB18", type: "pasfun", cible: "F17", incontournable: 3 },     // GDD 0.85 : les explosions, toujours demandées
       { id: "FB19", type: "pasfun", cible: "F18", incontournable: 3 },     // GDD 0.96 : le fond étoilé, toujours demandé (il fait défiler le décor d'ARTY)
       { id: "FB20", type: "idee", cible: "panier", idee: "F23", desLeCycle: 3 },
-      { id: "FB21", type: "compliment", cible: "hors" },
+      { id: "FB21", type: "compliment", cible: "hors", requiert: ["F04"] },   // retour 130 : deux tirs, la puissance de feu de l'alien bonus
       // GDD 0.69 : avec les boucliers, le jeu devient trop facile ; la carte réclame le réglage de la difficulté.
       { id: "FB22", type: "idee", cible: "F08", requiert: ["F12"], manque: ["F08"] },   // GDD 0.91 : les vagues, et non plus les boucliers
       // GDD 0.86 : le classement en ligne, Vera le refuse (la version 1 sera hors ligne) : la carte va droit au panier.
@@ -616,7 +616,7 @@ window.SCENARIO = {
       "jeu.fiche.attend": "« Cette fonctionnalité laisse des choix ouverts. Avant de coder, précisez ces {n} points. »",
       "jeu.fiche.attend.arty": "« Cette direction artistique laisse des choix ouverts. Avant de dessiner, précisez ces {n} points. »",
       "jeu.fiche.pourquoi": "K6 : un vrai agent pose des questions dès qu'une spec est floue. Ici, PIX en pose une fois par cycle, pour ne pas allonger la partie.",
-      "jeu.fiche.clair": "« C'est clair. Je code ! »",
+      "jeu.fiche.clair": "« C'est clair. Voici ce que je vais coder : »",
       "jeu.fiche.corrigez": "Corrigez la ligne « {nom} ».",
       "jeu.fiche.bonus": "Fiche claire du premier coup : moins de risques de bugs.",
       "jeu.fiche.normal": "PIX code comme d'habitude.",
@@ -1408,7 +1408,7 @@ window.SCENARIO = {
       // Le débrief (GDD 0.78, js/debrief.js) : trois écrans, après la soirée du festival.
       // Le mini débrief de fin de cycle (GDD 0.99, js/mini-debrief.js).
       "jeu.mini.etiquette": "Cycle {n} · Le point de l'équipe",
-      "jeu.mini.question": "Ce cycle, où le travail a-t-il coincé ?",
+      "jeu.mini.question": "Ce cycle, quelle étape vous a le plus freinés ?",
       "jeu.mini.aide": "Décidez ensemble, puis regardez les faits.",
       "jeu.mini.specs": "Avant le code",
       "jeu.mini.specs.aide": "Specs et prompts",
@@ -1459,12 +1459,16 @@ window.SCENARIO = {
       "jeu.mini.fait.trouves.un": "Vous avez trouvé 1 problème avant la Release.",
       "jeu.mini.fait.rienPasse": "Rien n'est passé aux gamers.",
       "jeu.mini.fait.rienPublie": "Rien n'a été publié ce cycle.",
-      "jeu.mini.coince": "Ici, ça a coincé",
+      "jeu.mini.coince": "C'est ici que ça a freiné",
       "jeu.mini.verdict.juste": "Vous aviez vu juste.",
+      // Retour 130 : les heures de l'équipe reviennent dans chaque case, sous les faits.
+      "jeu.mini.heures": "Vos heures : {n} h",
+      "jeu.mini.heures.pix": "PIX : {n} efforts",
+      "jeu.mini.heures.pix.un": "PIX : 1 effort",
       "jeu.mini.verdict.autre": "Vous pensiez à « {choix} ». Les faits montrent plutôt « {coince} ».",
-      "jeu.mini.verdict.rien": "Rien n'a vraiment coincé ce cycle.",
-      "jeu.debrief.blocage": "Ça a coincé ici au cycle {n}",
-      "jeu.debrief.blocages": "Ça a coincé ici aux cycles {n}",
+      "jeu.mini.verdict.rien": "Aucune étape ne vous a vraiment freinés ce cycle.",
+      "jeu.debrief.blocage": "Ça a freiné ici au cycle {n}",
+      "jeu.debrief.blocages": "Ça a freiné ici aux cycles {n}",
       "jeu.debrief.nom": "Débrief",
       "jeu.debrief.etiquette": "Débrief · {n} / {total}",
       "jeu.debrief.titre.1": "Votre partie en chiffres",
@@ -2608,7 +2612,7 @@ window.SCENARIO = {
       "jeu.fiche.attend": "“This feature leaves choices open. Before I code, please clarify these {n} points.”",
       "jeu.fiche.attend.arty": "“This art direction leaves choices open. Before I draw, please clarify these {n} points.”",
       "jeu.fiche.pourquoi": "K6: a real agent asks questions as soon as a spec is unclear. Here, PIX asks once per cycle, so the game doesn't drag on.",
-      "jeu.fiche.clair": "“That's clear. I'm coding!”",
+      "jeu.fiche.clair": "“That's clear. Here is what I will code:”",
       "jeu.fiche.corrigez": "Fix the “{nom}” line.",
       "jeu.fiche.bonus": "Clear sheet on the first try: less risk of bugs.",
       "jeu.fiche.normal": "PIX codes as usual.",
@@ -3399,7 +3403,7 @@ window.SCENARIO = {
       // Le débrief (GDD 0.78, js/debrief.js).
       // Le mini débrief de fin de cycle (GDD 0.99, js/mini-debrief.js).
       "jeu.mini.etiquette": "Cycle {n} · Team check-in",
-      "jeu.mini.question": "This cycle, where did the work get stuck?",
+      "jeu.mini.question": "This cycle, which step held you back the most?",
       "jeu.mini.aide": "Decide together, then look at the facts.",
       "jeu.mini.specs": "Before the code",
       "jeu.mini.specs.aide": "Specs and prompts",
@@ -3450,12 +3454,15 @@ window.SCENARIO = {
       "jeu.mini.fait.trouves.un": "You found 1 problem before the Release.",
       "jeu.mini.fait.rienPasse": "Nothing slipped through to the gamers.",
       "jeu.mini.fait.rienPublie": "Nothing was released this cycle.",
-      "jeu.mini.coince": "Stuck here",
+      "jeu.mini.coince": "This is what held you back",
       "jeu.mini.verdict.juste": "You saw it right.",
+      "jeu.mini.heures": "Your hours: {n} h",
+      "jeu.mini.heures.pix": "PIX: {n} efforts",
+      "jeu.mini.heures.pix.un": "PIX: 1 effort",
       "jeu.mini.verdict.autre": "You thought of “{choix}”. The facts point rather to “{coince}”.",
-      "jeu.mini.verdict.rien": "Nothing really got stuck this cycle.",
-      "jeu.debrief.blocage": "Stuck here in cycle {n}",
-      "jeu.debrief.blocages": "Stuck here in cycles {n}",
+      "jeu.mini.verdict.rien": "No step really held you back this cycle.",
+      "jeu.debrief.blocage": "Held you back in cycle {n}",
+      "jeu.debrief.blocages": "Held you back in cycles {n}",
       "jeu.debrief.nom": "Debrief",
       "jeu.debrief.etiquette": "Debrief · {n} / {total}",
       "jeu.debrief.titre.1": "Your game in numbers",

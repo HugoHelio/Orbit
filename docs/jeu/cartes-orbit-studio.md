@@ -254,7 +254,7 @@ Après chaque release, l'équipe pioche **1 nouvelle carte Feedback à chaque pa
 | FB18 | Pas fun | « Quand je touche ou que je suis touchée, il ne se passe rien. Il faut des explosions ! » | F17 (incontournable dès la Review du cycle 3) |
 | FB19 | Pas fun | « L'espace paraît un peu statique. » | F18 (incontournable dès la Review du cycle 3) |
 | FB20 | Idée | « Dommage qu'il n'y ait pas de son… » | Hors liste (pas prévue : F23 aux Idées ou au panier ; dès le cycle 3, GDD 0.86) |
-| FB21 | Compliment | « La sensation de puissance du vaisseau est géniale ! » | Hors liste |
+| FB21 | Compliment | « La sensation de puissance du vaisseau est géniale ! » | Hors liste (seulement avec l'alien bonus F04 en ligne, retour 130) |
 | FB22 | Idée | « Les vagues se suivent, et je gagne à tous les coups. Ça devrait se corser ! » | F08 (suppose en ligne : F12 ; pas encore en ligne : F08) |
 | FB23 | Idée | « Un classement en ligne, et je fais un live tous les soirs ! » | Hors liste (Vera la met au panier ; dès le cycle 3 ; suppose en ligne : F14) |
 | FB24 | Idée | « Un combat de boss pour finir en beauté ? » | F20 |

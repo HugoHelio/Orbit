@@ -795,11 +795,15 @@
 .mini-faits li.ok::before { content: "✔"; color: var(--accent-text); }
 .mini-faits li.info::before { content: "·"; color: var(--text-muted); }
 .mini-faits li.info { color: var(--text-muted); }
+/* Les heures de l'équipe (retour 130) : sous les faits, leur place gardée elle aussi. */
+.mini-heures { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; min-height: 22px; margin-top: 8px; font-size: 15px; }
+.mini-heures em { font-style: normal; font-weight: 700; color: var(--text-muted); }
+.mini-heures.vues { animation: avis-entree 0.35s ease-out; }
 .mini-verdict { margin: 18px 0 0; }
 .mini-verdict.vu { font-size: 17px; font-weight: 800; color: var(--text); animation: avis-entree 0.35s ease-out; }
 .debrief-pied .couche-bouton:disabled { opacity: 0.4; cursor: not-allowed; animation: none; }
 @media (max-width: 800px) { .mini-tuyau { flex-direction: column; } .mini-tuyau .debrief-fleche { transform: rotate(90deg); } }
-@media (prefers-reduced-motion: reduce) { .mini-etape { transition: none; } .mini-etape:hover { transform: none; } .mini-faits li, .mini-coince, .mini-verdict.vu { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mini-etape { transition: none; } .mini-etape:hover { transform: none; } .mini-faits li, .mini-heures, .mini-coince, .mini-verdict.vu { animation: none; } }
 
 /* 2. Le film de la partie, et les cases à remplir. */
 .debrief-film { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; width: 100%; text-align: left; }
