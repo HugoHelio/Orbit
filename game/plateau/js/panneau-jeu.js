@@ -64,13 +64,15 @@
     // Retour 122 : un ticket correctif rappelle son problème au survol.
     if (l.probleme) h("span", "jeu-marque jeu-probleme", "?", ligne).title = l.probleme;
     if (l.alerte) h("span", "jeu-marque", "!", ligne).title = l.alerte;
+    // GDD 1.8 : un ticket revenu au Backlog dit où il en est (« Codée · un bug mineur à corriger »), en clair.
+    if (l.etat) { ligne.classList.add("avec-etat"); h("span", "jeu-compacte-etat", l.etat, ligne); }
     const meta = h("span", "jeu-compacte-meta", undefined, ligne);
     const valeur = h("span", "jeu-compacte-valeur", undefined, meta);
     valeur.innerHTML = l.gamers ? Plateau.valeurHTML(l.gamers) : "";
     if (l.titreValeur) valeur.title = l.titreValeur;
     const cases = h("span", "jeu-compacte-efforts", undefined, meta);
     if (l.titreEfforts) cases.title = l.titreEfforts;
-    for (let i = 0; i < (l.efforts || 0); i++) h("span", "jeu-compacte-case", undefined, cases);
+    for (let i = 0; i < (l.efforts || 0); i++) h("span", "jeu-compacte-case" + (i < (l.faits || 0) ? " faite" : ""), undefined, cases);
     if (l.lettre) h("span", "jeu-compacte-lettre", l.lettre, meta);
     const boutons = h("span", "jeu-compacte-boutons", undefined, ligne);
     (l.boutons || []).forEach((b) => bouton(boutons, b).classList.add("pastille"));

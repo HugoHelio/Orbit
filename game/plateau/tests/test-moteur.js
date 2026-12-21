@@ -487,7 +487,10 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
     }
     faire(e, "prompt", { ticket: t.id, niveau: "simple", role: "chef" });
     egal(e.heures.chef, chef - 1, "un prompt pour ARTY : 1 heure");
-    egal(Moteur.raison(e, "desassigner", { ticket: t.id }), "raison.dejaCommence", "avec un prompt, on n'annule plus");
+    // Retour 132 : au Planning, le prompt choisi pour ARTY s'annule (l'heure revient), puis se choisit de nouveau.
+    faire(e, "annulerPrompt", { ticket: t.id });
+    egal([e.heures.chef, t.prompt], [chef, null], "le prompt d'ARTY s'annule, l'heure revient");
+    faire(e, "prompt", { ticket: t.id, niveau: "simple", role: "chef" });
     faire(e, "passer");
     egal(e.tokens, A.tokens - A.tokensParVisuel, "ARTY dessine tout le jeu : ses tokens");
     egal(Moteur.raison(e, "choisirVisuel", { ticket: t.id, choix: 3 }), "raison.choixInconnu", "seulement trois styles");
@@ -588,8 +591,26 @@ console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0
   faire(e, "assigner", { ticket: "F09", par: "resp" });
   faire(e, "desassigner", { ticket: "F09" });
   egal(e.backlog[0], "F09", "une assignation à un développeur s'annule aussi");
+  // Retour 132 : pendant tout le Planning, on ajuste. Un prompt s'annule, ses heures reviennent ; une assignation aussi,
+  // avec son prompt. Après le Planning, plus rien ne s'annule.
+  const nora = e.heures.chef, sam = e.heures.designer;
   faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
-  egal(Moteur.raison(e, "desassigner", { ticket: "F13" }), "raison.dejaCommence", "specs écrites : on n'annule plus");
+  egal(e.heures.chef, nora - 1, "1 heure de Nora");
+  faire(e, "annulerPrompt", { ticket: "F13" });
+  egal([e.heures.chef, e.tickets.F13.prompt, (e.heuresPosees.prompt || []).length], [nora, null, 0], "le prompt s'annule : l'heure revient à Nora");
+  egal(Moteur.raison(e, "annulerPrompt", { ticket: "F13" }), "raison.pasDePromptAAnnuler", "rien à annuler deux fois");
+  faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "designer" });
+  egal(e.heures.designer, sam - 1, "Sam l'écrit à la place");
+  faire(e, "desassigner", { ticket: "F13" });
+  egal([e.backlog[0], e.heures.designer, e.tickets.F13.prompt, e.journal.filter((l) => l.a === "prompt" && l.c === 1).length], ["F13", sam, null, 0],
+       "l'assignation s'annule avec son prompt : l'heure de Sam revient, le prompt n'a jamais été écrit");
+  faire(e, "assigner", { ticket: "F13", par: "pix" });
+  // La fiche de specs, elle, est remplie avec PIX : elle est écrite, ni elle ni son assignation ne s'annulent.
+  faire(e, "prompt", { ticket: "F13", niveau: "fiche", role: "chef", floues: [] });
+  egal([Moteur.raison(e, "annulerPrompt", { ticket: "F13" }), Moteur.raison(e, "desassigner", { ticket: "F13" })],
+       ["raison.ficheEcrite", "raison.ficheEcrite"], "une fiche remplie ne s'annule pas");
+  faire(e, "passer");
+  egal(Moteur.raison(e, "annulerPrompt", { ticket: "F13" }), "raison.pasCeTemps", "au Build, le prompt est parti");
 }
 
 console.log("1 octies. Débloquer la suite, et PIX à 6 efforts au cycle 3 (GDD 0.57 et 0.98)");
@@ -636,7 +657,14 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
       e.fonct.F13 = live({ pasfun: true });
     }
     e.note = 4; e.gamers = 250; e.versions = 2;
-    return { e, r: faire(e, "passer") };
+    const r = faire(e, "passer");
+    // GDD 1.8 : le correctif de F09, resté au Test, revient d'abord au Backlog ; l'équipe le renvoie au Test.
+    if (e.tickets["F09-c"]) {
+      vrai(e.backlog[0] === "F09-c" && e.tickets["F09-c"].station === "backlog", "GDD 1.8 : le correctif pas publié revient en tête du Backlog");
+      e.tickets["F09-c"].station = "test"; e.tickets["F09-c"].par = "test";
+      e.backlog = e.backlog.filter((x) => x !== "F09-c");
+    }
+    return { e, r };
   };
   const { e, r } = partie(4, true);
   egal(e.evenement, "E3", "E3 tombe au cycle 4");
@@ -905,12 +933,13 @@ function joueurAuHasard(graine) {
     if (e.cycle === 4) for (const f of Object.keys(e.fonct)) if (e.fonct[f].zone === "live") c.push(["reparer", { f }]);
     for (const id of e.backlog) {
       c.push(["versIdees", { ticket: id }]);
-      c.push(["assigner", { ticket: id, par: r() < 0.5 ? "pix" : "resp" }]);
+      c.push(["assigner", { ticket: id, par: r() < 0.45 ? "pix" : r() < 0.9 ? "resp" : "test" }]);
       c.push(["ordonner", { ticket: id, place: Math.floor(r() * 5) }]);
     }
     for (const id of ids) {
       c.push(["prompt", { ticket: id, niveau: r() < 0.4 ? "fiche" : r() < 0.7 ? "simple" : "detaille", role: r() < 0.6 ? "chef" : "designer", floues: r() < 0.5 ? [] : [1] }]);
       if (r() < 0.2) c.push(["desassigner", { ticket: id }]);
+      if (r() < 0.1) c.push(["annulerPrompt", { ticket: id }]);
       c.push(["coder", { ticket: id }]);
       c.push(["corriger", r() < 0.5 ? { ticket: id } : { ticket: id, par: "pix" }]);
       for (let i = 0; i < 3; i++) {
@@ -1085,8 +1114,10 @@ function equipeRaisonnable(e, beta) {
       let pix = tickets().filter((t) => t.par === "pix").reduce((n, t) => n + t.total - t.efforts.length, 0);
       const heures = { designer: e.heures.designer, programmeur: e.heures.programmeur - 1 };   // il garde 1 heure pour la code review
       // Les gros tickets d'abord : chaque humain prend ce qu'il peut coder, PIX fait le reste.
+      // GDD 1.8 : ce qui revient au Backlog déjà codé retourne au Test.
+      for (const id of e.backlog.slice()) if (Moteur.fini(e.tickets[id])) agir("assigner", { ticket: id, par: "test" });
       for (const id of e.backlog.slice().sort((a, b) => e.tickets[b].total - e.tickets[a].total)) {
-        const t = e.tickets[id], resp = F[t.f].resp, reste = t.total;
+        const t = e.tickets[id], resp = F[t.f].resp, reste = t.total - t.efforts.length;
         if (heures[resp] >= 2 * reste) {
           agir("assigner", { ticket: id, par: "resp" }); heures[resp] -= 2 * reste;
         } else if (!t.correctif && pix + reste <= R.pixCapacite && e.tokens - reste >= 4 && e.heures.chef >= 1) {

@@ -163,6 +163,10 @@
 .jeu-compacte-valeur { font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
 .jeu-compacte-efforts { display: flex; gap: 2px; }
 .jeu-compacte-case { width: 9px; height: 6px; border-radius: 2px; border: 1.5px solid var(--line); }
+/* GDD 1.8 (retour 131) : un ticket revenu au Backlog. Ses efforts déjà codés sont pleins ; une deuxième ligne dit où il en est. */
+.jeu-compacte-case.faite { background: var(--text-muted); border-color: var(--text-muted); }
+.jeu-compacte.avec-etat { flex-wrap: wrap; row-gap: 2px; }
+.jeu-compacte-etat { order: 10; flex: 1 0 100%; padding-left: 24px; font-size: 12px; font-weight: 700; color: var(--accent-text); }
 .jeu-compacte-lettre {
   min-width: 18px; height: 16px; padding: 0 3px; border-radius: 999px; display: grid; place-items: center;
   font-size: 9.5px; font-weight: 900; border: 1.5px solid var(--sun);

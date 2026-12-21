@@ -997,6 +997,11 @@
   function jouable() { return R.musts.every((f) => etat.fonct[f].zone === "live"); }
   // Les fonctionnalités en ligne avec un bug bloquant : elles plantent dans la build (?crash=).
   function plantees() { return live().filter((f) => etat.fonct[f].live && etat.fonct[f].live.bloquant); }
+  // Les tickets pas publiés (pas les visuels d'ARTY) : { f, nom, etat }. Ils reviendront au Backlog au cycle suivant.
+  function pasPubliees() {
+    return ticketsEnRoute().filter((tk) => !tk.visuel)
+      .map((tk) => ({ f: Plateau.idBase(tk.id), nom: Plateau.nomF(tk.id), etat: etatDuTicket(tk) || t("jeu.reporte.rien") }));
+  }
 
   function optionsBuild() {
     if (!jouable()) {
@@ -1027,6 +1032,8 @@
         // Les visuels d'ARTY en ligne, avec le style choisi ; « :r » s'ils sont retouchés (GDD 0.75), « :2 » pour le deuxième choix (GDD 1.4) : « vaisseaux:1:r ».
         + "&art=" + artEnLigne(),
       f: enLigne, nouvelles: etat.cycle > 1 ? nouvelles : [], plantees: plantees(),
+      // Retour 131 : ce qui n'est pas publié, sous la liste, avec ce qu'il reste à faire (on s'en souvient au Brief).
+      retenues: pasPubliees(),
       textes: !Moteur.mvp(etat) ? "jeu.build.plante" : etat.cycle === 1 ? "jeu.build.mvp" : "jeu.build.version",
       valeurs: { n: etat.cycle }, retour: "jeu.build.retour",
       // Retour du 11 déc. : à chaque version, « Continuer » n'apparaît qu'après avoir joué (un clic trop rapide
@@ -1216,9 +1223,24 @@
     return lignes.length ? t("jeu.probleme.titre") + "\n" + lignes.join("\n") : null;
   }
 
+  // GDD 1.8 (retour 131) : où en est un ticket pas publié. Revenu au Backlog, il garde son travail : sa ligne le dit.
+  // null pour un ticket pas commencé (rien à rappeler).
+  function etatDuTicket(tk) {
+    if (!tk || tk.visuel) return null;
+    if (Moteur.fini(tk)) {
+      const types = Moteur.problemesConnus(tk).map((p) => p.type);
+      const genre = ["bloquant", "mineur", "pasfun"].find((g) => types.includes(g));
+      return t(genre ? "jeu.reporte." + genre : "jeu.reporte.prete");
+    }
+    if (tk.efforts.length) return t2("jeu.reporte.partiel", { n: tk.efforts.length, total: tk.total });
+    if (tk.prompt) return t("jeu.reporte.prompt");
+    return null;
+  }
+
   function ligneCompacte(id) {
-    const d = Plateau.def(id);
+    const d = Plateau.def(id), tk = etat.tickets[id];
     return {
+      etat: etatDuTicket(tk), faits: tk ? tk.efforts.length : 0,
       probleme: problemeDuCorrectif(id),
       id: Plateau.idBase(id), nom: Plateau.nomF(id), gamer: !!d.ideeGamer, peaufine: !!d.peaufine, visuel: !!d.visuel, gamers: d.etoiles, efforts: d.efforts,
       titreValeur: d.etoiles ? t2("jeu.detail.valeur", { interet: interet(d.etoiles) }) : "",
@@ -1511,17 +1533,22 @@
       // PIX fait {cap} efforts par cycle : au-delà, le ticket attend le cycle suivant (le bouton le dit).
       // Au cycle 1 (GDD 0.49), un ticket qui n'entre pas en entier chez PIX ne peut pas lui être confié : le bouton
       // se grise et dit pourquoi (« confiez-le à un développeur »).
+      // GDD 1.8 : déjà codé (retenu à la Release d'avant), il n'a plus qu'à retourner au Test.
+      if (Moteur.fini(tk)) return ligneTicket(tk, etatDuTicket(tk), [
+        { texte: t("jeu.b.auTest"), titre: t("jeu.b.auTest.titre"), genre: "resp", raison: peut("assigner", { ticket: id, par: "test" }), action: () => agir("assigner", { ticket: id, par: "test" }) }
+      ]);
+      const reste = tk.total - tk.efforts.length;
       const raisonPix = peut("assigner", { ticket: id, par: "pix" });
       const clePix = Moteur.raison(etat, "assigner", { ticket: id, par: "pix" });
       const bloque = clePix === "raison.pixPlein" || clePix === "raison.pixPresquePlein";
-      const quand = libre >= tk.total ? "" : bloque ? ".bloque" : libre > 0 ? ".partiel" : ".plein";
+      const quand = libre >= reste ? "" : bloque ? ".bloque" : libre > 0 ? ".partiel" : ".plein";
       // Le développeur aussi : ses heures déjà réservées ne sont plus libres (le bouton le dit).
-      const h = tk.total * R.effortHumain;
+      const h = reste * R.effortHumain;
       const libresH = Math.max(0, etat.heures[resp] - res.total[resp]);
       const quandH = libresH >= h ? "" : libresH > 0 ? ".partiel" : ".plein";
       const valeursH = { nom: NOM(resp), lettre: t("role." + resp + ".court"), h, libre: quandH ? libresH : libresH - h };
-      return ligneTicket(tk, undefined, [
-        { texte: t2("jeu.b.pix" + quand, { n: tk.total, libre, cycle: etat.cycle + 1 }), titre: t2("jeu.b.pix" + quand + ".titre", { cap, libre }), genre: "pix", raison: raisonPix, action: () => agir("assigner", { ticket: id, par: "pix" }) },
+      return ligneTicket(tk, etatDuTicket(tk) || undefined, [
+        { texte: t2("jeu.b.pix" + quand, { n: reste, libre, cycle: etat.cycle + 1 }), titre: t2("jeu.b.pix" + quand + ".titre", { cap, libre }), genre: "pix", raison: raisonPix, action: () => agir("assigner", { ticket: id, par: "pix" }) },
         { texte: t2("jeu.b.resp" + quandH, valeursH), titre: t2("jeu.b.resp" + quandH + ".titre", valeursH), genre: "resp", raison: peut("assigner", { ticket: id, par: "resp" }), action: () => agir("assigner", { ticket: id, par: "resp" }) }
       ]);
     });
@@ -1550,7 +1577,10 @@
     const chezArty = ticketsEnRoute().filter((tk) => tk.par === "arty" && tk.station === "prompt")
       .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
     const prets = ticketsAPrompt().filter((tk) => tk.prompt)
-      .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + (tk.visuel ? "arty" + (tk.ficheClaire ? ".claire" : "") : tk.ficheClaire ? "claire" : tk.prompt)), []));
+      .map((tk) => ligneTicket(tk, t("jeu.detail.promptEcrit." + (tk.visuel ? "arty" + (tk.ficheClaire ? ".claire" : "") : tk.ficheClaire ? "claire" : tk.prompt)),
+        // Retour 132 : tant qu'on est au Planning, un prompt choisi s'annule (ses heures reviennent) ; pas une fiche remplie.
+        Moteur.raison(etat, "annulerPrompt", { ticket: tk.id }) ? [] : [{ texte: t("jeu.b.annulerPrompt"), titre: t("jeu.b.annulerPrompt.titre"), genre: "garder",
+          action: () => agir("annulerPrompt", { ticket: tk.id }) }]));
     const arty = chezArty.length ? ".arty" : "";      // les textes citent ARTY seulement s'il a du travail
     // La charge de PIX se lit sur le plateau (sa réserve) et sur ses boutons : plus de pastille ici.
     const infos = infosEquipe().concat(infoVersionLongue());
@@ -1564,12 +1594,15 @@
     }
     const chezPix = etat.filePix.map((id) => etat.tickets[id])
       .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
+    const versTest = ticketsEnRoute().filter((tk) => tk.par === "test")
+      .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
     return {
       titre: t("jeu.panneau.titre.planning"), aide: t("jeu.panneau.aide.planning"), infos,
       sections: [{ titre: t("jeu.section.assigner"), vide: t("jeu.vide.assigner"), lignes: assigner }]
         .concat(chezPix.length ? [{ titre: t2("jeu.section.chezPix", { n: chezPix.length }), compacte: true, lignes: chezPix }] : [])
         .concat(chezArty.length ? [{ titre: t2("jeu.section.chezArty", { n: chezArty.length }), compacte: true, lignes: chezArty }] : [])
         .concat(chezDevs.length ? [{ titre: t2("jeu.section.chezDevs", { n: chezDevs.length }), compacte: true, lignes: chezDevs }] : [])
+        .concat(versTest.length ? [{ titre: t2("jeu.section.versTest", { n: versTest.length }), compacte: true, lignes: versTest }] : [])
     };
   }
 

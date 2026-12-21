@@ -183,6 +183,8 @@
       change = true;
     }
     if (!etat.fini && R.arty && etat.cycle >= R.arty.desLeCycle && !etat.arty) { accueillirArty(etat, []); change = true; }
+    // GDD 1.8 : une partie reprise au Brief, sauvegardée avant la règle, retrouve au Backlog ce qui n'était pas publié.
+    if (!etat.fini && etat.temps === "brief" && revenirAuBacklog(etat, [])) change = true;
     // GDD 0.75 : un visuel confié à ARTY avant que les prompts existent attend maintenant le sien.
     for (const t of Object.values(etat.tickets)) {
       if (t.par === "arty" && t.station === "build" && !t.prompt && !t.serie) { t.station = "prompt"; change = true; }
@@ -638,7 +640,10 @@
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
       if (!t || t.station !== "backlog") return "raison.pasAuBacklog";
-      if (!["pix", "resp", "arty"].includes(a.par)) return "raison.choixInconnu";
+      if (!["pix", "resp", "arty", "test"].includes(a.par)) return "raison.choixInconnu";
+      // GDD 1.8 : un ticket revenu au Backlog déjà codé n'a plus rien à coder : il retourne au Test (corriger, publier).
+      if (a.par === "test") return fini(t) && !t.visuel ? null : "raison.pasFini";
+      if (fini(t) && !t.visuel) return "raison.dejaCode";
       // GDD 0.73 : les visuels vont à ARTY, et ARTY ne fait que des visuels. Les tokens des tickets qu'il a déjà sont pris.
       if (!!t.visuel !== (a.par === "arty")) return t.visuel ? "raison.visuelPourArty" : "raison.artyVisuels";
       if (a.par === "arty") return etat.tokens < (artyEnAttente(etat).length + 1) * R.arty.tokensParVisuel ? "raison.pasAssezDeTokens" : null;
@@ -655,7 +660,9 @@
       etat.backlog.splice(etat.backlog.indexOf(t.id), 1);
       t.par = a.par;
       if (nouvelle(t)) etat.fonct[t.f].zone = "cycle";
-      if (a.par === "pix") {
+      if (a.par === "test") {
+        t.station = "test";
+      } else if (a.par === "pix") {
         t.station = "prompt";
         etat.filePix.push(t.id);
       } else {
@@ -673,13 +680,17 @@
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
       if (!t || !t.par || t.station === "backlog") return "raison.pasAssigne";
-      if (t.prompt || t.efforts.length) return "raison.dejaCommence";
+      // Retour 132 : pendant le Planning, on ajuste. Une assignation s'annule, avec le prompt choisi pour elle (ses
+      // heures reviennent). Seule une fiche de specs remplie avec PIX est vraiment écrite : elle ne s'annule pas.
+      const l = promptDuPlanning(etat, t);
+      if (l && l.niveau === "fiche") return "raison.ficheEcrite";
       if (annulable(t)) return null;            // GDD 0.96 : la commande à ARTY s'annule (hors Backlog)
       if (etat.backlog.length >= R.backlogPlaces) return "raison.backlogPlein";
       return null;
     },
     faire(etat, a, effets) {
       const t = etat.tickets[a.ticket];
+      if (promptDuPlanning(etat, t)) ACTIONS.annulerPrompt.faire(etat, { ticket: t.id }, effets);
       if (t.visuel) {
         delete etat.tickets[t.id];
         effets.push({ type: "visuelRetire", f: t.f });
@@ -745,6 +756,39 @@
       if (a.niveau === "fiche") t.ficheClaire = !a.floues.length;
       effets.push(Object.assign({ type: "prompt", ticket: t.id, niveau: a.niveau, role: a.role }, fiche));
       noter(etat, "prompt", Object.assign({ ticket: t.id, niveau: a.niveau, role: a.role }, fiche));
+    }
+  };
+
+  // Retour 132 : le prompt écrit à ce Planning (sa ligne du journal), ou null. Un prompt d'un cycle d'avant (le ticket
+  // est revenu au Backlog avec son travail, GDD 1.8) est payé : il ne s'annule pas.
+  function promptDuPlanning(etat, t) {
+    if (!t || !t.prompt || etat.temps !== "planning") return null;
+    for (let i = etat.journal.length - 1; i >= 0; i--) {
+      const l = etat.journal[i];
+      if (l.c !== etat.cycle) break;
+      if (l.a === "prompt" && l.ticket === t.id) return l;
+    }
+    return null;
+  }
+
+  // Retour 132 : au Planning, cliquer « Nora · 2 h » n'est qu'un choix : le prompt s'écrit quand l'équipe passe au
+  // Build. Tant qu'on est au Planning, ce choix s'annule (on hésite entre Nora et Sam, entre 1 et 2 heures) : ses heures
+  // reviennent, et sa ligne quitte le journal. Une fiche de specs, remplie avec PIX, est écrite : elle reste.
+  ACTIONS.annulerPrompt = {
+    temps: ["planning"],
+    verif(etat, a) {
+      const l = promptDuPlanning(etat, etat.tickets[a.ticket]);
+      return !l ? "raison.pasDePromptAAnnuler" : l.niveau === "fiche" ? "raison.ficheEcrite" : null;
+    },
+    faire(etat, a, effets) {
+      const t = etat.tickets[a.ticket], l = promptDuPlanning(etat, t), n = R.prompt[l.niveau];
+      etat.heures[l.role] += n;
+      const posees = etat.heuresPosees.prompt || [];
+      for (let k = 0; k < n; k++) { const i = posees.lastIndexOf(l.role); if (i >= 0) posees.splice(i, 1); }
+      t.prompt = null;
+      etat.journal.splice(etat.journal.indexOf(l), 1);
+      effets.push({ type: "annulerPrompt", ticket: t.id, role: l.role, n: n });
+      noter(etat, "annulerPrompt", { ticket: t.id, niveau: l.niveau, role: l.role });
     }
   };
 
@@ -1476,6 +1520,27 @@
     return (R.heuresParCycle && R.heuresParCycle[cycle]) || R.heures;
   }
 
+  // GDD 1.8 (retour 131) : comme à la fin d'un vrai sprint, rien ne reste en route d'un cycle à l'autre. Tout ticket
+  // pas publié (retenu sur Off au Test, à moitié codé, ou qui attendait son prompt) revient en tête du Backlog, avec
+  // son travail : ses efforts codés, ses cartes, son prompt. Ce qui est déjà codé d'abord. Il garde sa place même si
+  // le Backlog déborde : c'est le prix du travail pas fini. Les visuels d'ARTY (au dernier cycle) ne sont pas concernés.
+  function revenirAuBacklog(etat, effets) {
+    const ordre = { test: 0, build: 1, prompt: 2 };
+    const revenus = Object.values(etat.tickets).filter((t) => t.station !== "backlog" && !t.visuel)
+      .sort((a, b) => ordre[a.station] - ordre[b.station]);
+    if (!revenus.length) return false;
+    for (const t of revenus) {
+      t.par = null;
+      t.station = "backlog";
+      if (nouvelle(t)) etat.fonct[t.f].zone = "backlog";
+    }
+    etat.filePix = etat.filePix.filter((id) => etat.tickets[id].station !== "backlog");
+    etat.backlog = revenus.map((t) => t.id).concat(etat.backlog);
+    effets.push({ type: "retourBacklog", tickets: revenus.map((t) => t.id) });
+    noter(etat, "retourBacklog", { tickets: revenus.map((t) => t.id) });
+    return true;
+  }
+
   function nouveauCycle(etat, effets) {
     etat.cycle++;
     for (const r of ROLES) etat.heures[r] = heuresDuCycle(etat.cycle);
@@ -1486,6 +1551,7 @@
     etat.publiesDuCycle = [];
     const ev = R.evenements[etat.cycle];
     etat.evenement = ev ? ev.carte : null;
+    revenirAuBacklog(etat, effets);
     // GDD 0.54 : une nouvelle idée de l'équipe rejoint les Idées au début de son cycle (F19, l'intro, au cycle 2).
     for (const f in etat.fonct) {
       const fo = etat.fonct[f];

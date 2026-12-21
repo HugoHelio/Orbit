@@ -92,7 +92,7 @@
   // o.obligatoire : on ne continue qu'après avoir joué (le bouton « Continuer » n'apparaît qu'au retour du jeu) ;
   // o.retour : la clé du bouton qui ferme le jeu.
   function laBuild(o) {
-    const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles, manquantes: o.manquantes, plantees: o.plantees } : Object.assign({}, BUILDS[o.build]);
+    const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles, manquantes: o.manquantes, plantees: o.plantees, retenues: o.retenues } : Object.assign({}, BUILDS[o.build]);
     const cle = o.textes || "build." + o.build;
     b.tx = (k) => Object.entries(o.valeurs || {}).reduce((x, [n, v]) => x.split("{" + n + "}").join(v), t(cle + "." + k));
     b.version = b.tx("version");
@@ -127,6 +127,17 @@
       // Retour 100 : une fonctionnalité publiée avec un bug bloquant plante dans la build.
       else if ((b.plantees || []).includes(f)) { li.classList.add("plantee"); h("span", "build-afaire build-plantee", t("build.plante"), li); }
     });
+    // Retour 131 : sous la liste, ce qui n'est pas publié, et ce qu'il reste à faire (o.retenues : { f, nom, etat }).
+    if ((b.retenues || []).length) {
+      h("div", "build-liste-titre", t("build.retenues"), carte);
+      const ul = h("ul", "build-liste build-retenues", undefined, carte);
+      b.retenues.forEach((r) => {
+        const li = h("li", "", undefined, ul);
+        h("span", "build-liste-id", r.f, li);
+        h("span", "", r.nom, li);
+        h("span", "build-afaire", r.etat, li);
+      });
+    }
     // Les deux boutons côte à côte, dans la carte : « Jouer » d'abord, puis « Continuer ».
     const boutons = h("div", "build-boutons", undefined, carte);
     const jouer = h("button", "couche-bouton build-jouer", tx("jouer"), boutons);
