@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<!-- La page Crédits. Pour ajouter une ligne (polices, musique…) : un nom de plus dans « credits » du scénario,
-     et son texte « credits.<nom> » dans chaque langue (js/scenario-studio.js). -->
+<!-- La page Crédits. Pour ajouter une section : un nom de plus dans « credits » du scénario, son titre
+     « credits.<nom>.titre » (facultatif) et son texte « credits.<nom> » dans chaque langue (js/scenario-studio.js). -->
 <body class="page-credits">
   <main class="credits">
     <div id="credits-logo" aria-hidden="true"></div>
@@ -34,9 +34,18 @@
       document.getElementById("credits-logo").appendChild(logoOrbit("credits-logo"));
       document.getElementById("credits-titre").textContent = t("credits.titre");
       SCENARIO.credits.forEach((id) => {
+        const section = document.createElement("section");
+        section.className = "credits-section";
+        const titre = (textes[langue] || {})["credits." + id + ".titre"] || textes.fr["credits." + id + ".titre"];
+        if (titre) {
+          const h = document.createElement("h2");
+          h.textContent = titre;
+          section.appendChild(h);
+        }
         const p = document.createElement("p");
         p.textContent = t("credits." + id);
-        document.getElementById("credits-lignes").appendChild(p);
+        section.appendChild(p);
+        document.getElementById("credits-lignes").appendChild(section);
       });
       // Ouverte depuis le jeu, la page est un onglet à part : le bouton le ferme, la partie est toujours derrière.
       const retour = document.getElementById("credits-retour");

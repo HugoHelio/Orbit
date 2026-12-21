@@ -23,8 +23,9 @@ window.SCENARIO = {
     { id: "feedback-backlog", angle: 180, places: 6, principale: true }
   ],
 
-  // La page Crédits (credits.html) : une ligne par nom, son texte est « credits.<nom> ».
-  credits: ["ia", "hommage"],
+  // La page Crédits (credits.html) : une section par nom ; son titre est « credits.<nom>.titre » (s'il en a un), son texte
+  // « credits.<nom> » (« \n » pour aller à la ligne). Retour 141 : qui a fait quoi, et ce que le jeu emprunte.
+  credits: ["creation", "code", "visuels", "starSquadron", "polices", "sons", "merci", "hommage", "droits"],
 
   // Les visuels d'ARTY (GDD 0.75) : « {p} » est remplacé par la lettre de la palette (a, b, c), « {etape} » par « jet »
   // (son premier jet), « choix2 » (son deuxième choix, GDD 1.4) ou « retouche » (le même, retouché par le designer). La build joue ce que l'équipe a choisi.
@@ -1632,8 +1633,22 @@ window.SCENARIO = {
       "schema.review": "on analyse les résultats",
       "bouton.glossaire": "Glossaire",
       "credits.titre": "Crédits",
-      "credits.ia": "Certains éléments du jeu ont été créés avec l'aide de l'IA.",
+      "credits.creation.titre": "Conception et game design",
+      "credits.creation": "Hugues Ricour, fondateur d'Helioso",
+      "credits.code.titre": "Développement",
+      "credits.code": "Code écrit avec Claude (Anthropic), sous la direction d'Hugues Ricour",
+      "credits.visuels.titre": "Visuels",
+      "credits.visuels": "Personnages, vaisseaux, aliens et décors créés avec l'aide de l'IA, puis choisis et retouchés.\nK6, SpaceTron et les premiers dessins de Star Squadron viennent de SpacePlan, le premier jeu d'Helioso.",
+      "credits.starSquadron.titre": "Star Squadron",
+      "credits.starSquadron": "D'après SpacePlan (Helioso).\nSon moteur s'inspire des tutoriels « Space Invaders » en JavaScript de Chris Courses et de Coding With Adam.",
+      "credits.polices.titre": "Polices",
+      "credits.polices": "Inter, de Rasmus Andersson\nBricolage Grotesque, de Mathieu Triay\nSous licence SIL Open Font License, servies par Google Fonts",
+      "credits.sons.titre": "Sons",
+      "credits.sons": "Effets sonores synthétisés en direct par le navigateur.\nLa voix de K6 est la synthèse vocale de votre appareil.",
+      "credits.merci.titre": "Merci",
+      "credits.merci": "Aux 16 playtesteurs de SpacePlan : leurs retours sont devenus les cartes Feedback.\nAux premiers joueurs d'Orbit, pour leurs parties et leurs idées.",
       "credits.hommage": "Un clin d'œil aux classiques de la science-fiction et du retro gaming.",
+      "credits.droits": "© 2026 Helioso. Tous droits réservés. Jeu distribué sous la licence Helioso.",
       "credits.retour": "Retour au jeu",
       // La fiche de l'animateur (animateur.html). « **mot** » : en gras.
       "anim.titre": "Fiche de l'animateur",
@@ -2164,6 +2179,7 @@ window.SCENARIO = {
       "build.interrupteurs.absent": "Pas encore dans cette build",
       "build.pasfun": "Publiée avec son Pas fun",
       "build.bloquant": "Publiée avec un bug bloquant",
+      "build.mineur": "Publiée avec un bug mineur",
       "build.plante": "Plante",
       "build.plante.titre": "Le jeu a planté !",
       "build.plante.note": "{f} · {nom} : publiée avec un bug bloquant.",
@@ -3659,8 +3675,22 @@ window.SCENARIO = {
       "schema.review": "analyse the results",
       "bouton.glossaire": "Glossary",
       "credits.titre": "Credits",
-      "credits.ia": "Some elements of this game were created with the help of AI.",
+      "credits.creation.titre": "Concept and game design",
+      "credits.creation": "Hugues Ricour, founder of Helioso",
+      "credits.code.titre": "Development",
+      "credits.code": "Code written with Claude (Anthropic), directed by Hugues Ricour",
+      "credits.visuels.titre": "Art",
+      "credits.visuels": "Characters, ships, aliens and backgrounds created with the help of AI, then selected and retouched.\nK6, SpaceTron and the first Star Squadron drawings come from SpacePlan, Helioso's first game.",
+      "credits.starSquadron.titre": "Star Squadron",
+      "credits.starSquadron": "Based on SpacePlan (Helioso).\nIts engine draws on the JavaScript \"Space Invaders\" tutorials by Chris Courses and Coding With Adam.",
+      "credits.polices.titre": "Fonts",
+      "credits.polices": "Inter, by Rasmus Andersson\nBricolage Grotesque, by Mathieu Triay\nUnder the SIL Open Font License, served by Google Fonts",
+      "credits.sons.titre": "Sound",
+      "credits.sons": "Sound effects synthesized live by the browser.\nK6's voice is your device's speech synthesis.",
+      "credits.merci.titre": "Thanks",
+      "credits.merci": "To the 16 SpacePlan playtesters: their feedback became the Feedback cards.\nTo Orbit's first players, for their games and their ideas.",
       "credits.hommage": "A nod to the classics of science fiction and retro gaming.",
+      "credits.droits": "© 2026 Helioso. All rights reserved. Game distributed under the Helioso licence.",
       "credits.retour": "Back to the game",
       // The facilitator's guide (animateur.html). "**word**": bold.
       "anim.titre": "Facilitator's guide",
@@ -4191,6 +4221,7 @@ window.SCENARIO = {
       "build.interrupteurs.absent": "Not in this build yet",
       "build.pasfun": "Shipped with its Not fun",
       "build.bloquant": "Shipped with a blocking bug",
+      "build.mineur": "Shipped with a minor bug",
       "build.plante": "Crashes",
       "build.plante.titre": "The game crashed!",
       "build.plante.note": "{f} · {nom}: shipped with a blocking bug.",

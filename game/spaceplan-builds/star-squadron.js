@@ -34,7 +34,7 @@
 // F10, F12, F19) et les idées de gamers que les cartes Feedback révèlent (F08, F14, F15, F16, F17, F18).
 // Chacune a sa version « Pas fun », qui joue la phrase de sa carte (carte.phrase.pasfun.Fxx du scénario).
 // F20 (le combat de boss, GDD 1.12) : SpaceTron arrive seul à la vague 7, puis à la 14, la 21… (voir « F20 », plus bas).
-// Les bugs mineurs publiés ne changent pas encore la build ; le bug de F06 du MVP reste.
+// Les bugs mineurs publiés se jouent aussi (retour 140, ?mineur=) ; le bug de F06 du MVP reste, tant que FB02 n'est pas réglé.
 //
 // --- Les idées pas prévues (GDD 0.86, le panier) ---
 // F22 Bouton pause (P ; Pas fun : l'image se fige sans un mot), F23 Effets sonores (sons synthétisés, muets si le son
@@ -102,6 +102,19 @@
   const MUSTS = ["F02", "F06", "F07", "F09", "F13"];
   const crashs = new Set(liste("crash"));
   const plante = (f) => crashs.has(f) && (MUSTS.includes(f) || avec(f));
+  // Les bugs mineurs publiés (retour 140, index.html?mineur=F07,F14) : chaque fonctionnalité publiée avec un bug mineur
+  // le joue, comme le dit la phrase de sa carte (carte.phrase.mineur.Fxx). Il se voit en moins d'une minute, sans
+  // gâcher la partie. Un crash de la même fonctionnalité passe avant. Cherchez « mineur(" » pour les 23 cas.
+  // ?mineurConnu= : ceux que l'équipe connaissait ; le panneau ne nomme qu'eux (les autres, on les découvre en jouant).
+  const mineursPublies = new Set(liste("mineur")), mineursNommes = new Set(liste("mineurConnu"));
+  const vusMineurs = new Set();         // le banc d'essai : les bugs mineurs qui se sont montrés
+  // Le bug mineur de f se montre-t-il maintenant ? p : sa chance, pour un bug qui n'arrive que « parfois ».
+  function mineur(f, p) {
+    if (!mineursPublies.has(f) || plante(f) || !(MUSTS.includes(f) || avec(f))) return false;
+    if (p !== undefined && Math.random() >= p) return false;
+    vusMineurs.add(f);
+    return true;
+  }
   // Le direct du Nebulous Festival (GDD 0.88, index.html?auto=1) : la streameuse joue toute seule à la version de
   // l'équipe, avec ses Pas fun et ses bugs bloquants (voir « Le pilote automatique », plus bas). Pas de panneau
   // d'interrupteurs, pas de clavier, pas de son (la soirée a déjà les siens).
@@ -127,6 +140,11 @@
   function bruiter(quoi) {
     // F23 en bug bloquant : le jeu plante au premier son (le code plante, que le son soit coupé ou non).
     if (plante("F23")) { planter("F23"); return; }
+    // F23 en bug mineur : le son de l'explosion arrive une seconde trop tard.
+    if (quoi === "alien" && !bruiter.enRetard && mineur("F23")) {
+      setTimeout(() => { bruiter.enRetard = true; bruiter(quoi); bruiter.enRetard = false; }, 1000);
+      return;
+    }
     if (!avec("F23") || sonCoupe()) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -308,6 +326,8 @@
       }
       // F03 : touché, le vaisseau clignote le temps de son invulnérabilité.
       if (invulnerable > 0 && Math.floor(invulnerable / 6) % 2) c.globalAlpha = 0.25;
+      // F02 en bug mineur : le vaisseau clignote de temps en temps (toutes les 5 secondes, un instant).
+      if (images % 300 < 24 && Math.floor(images / 3) % 2 && mineur("F02")) c.globalAlpha = 0.1;
       const d = this.width / 2;
       if (prete(this.image)) {
         // Un vaisseau retouché a ses réacteurs allumés : la flamme dépasse sous la coque (le bas de l'image) et vacille.
@@ -357,8 +377,11 @@
       this.radius = boss ? 6 : 5;
       this.alien = !!alien;
       this.boss = !!boss;         // F20 : un missile de SpaceTron, une boule rose qui brille
+      this.terne = false;         // F15 en bug mineur : un missile d'alien qui a encore la couleur des nôtres
+      this.invisible = false;     // F24 en bug mineur : détruit, il a disparu… mais il touche encore
     }
     draw() {
+      if (this.invisible) return;
       if (this.boss) {
         c.save();
         c.shadowColor = ART.boss;
@@ -374,7 +397,7 @@
         c.restore();
         return;
       }
-      if (this.alien && fun("F15")) {
+      if (this.alien && fun("F15") && !this.terne) {
         c.fillStyle = ART.missileAlien;
         c.fillRect(this.position.x - 2, this.position.y - 9, 4, 18);
         return;
@@ -402,7 +425,7 @@
       }
       c.beginPath();
       c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
-      c.fillStyle = this.alien && avec("F15") ? ART.missileAlienTerne : ART.missile;
+      c.fillStyle = this.alien && avec("F15") && !this.terne ? ART.missileAlienTerne : ART.missile;
       c.fill();
     }
     update() {
@@ -418,6 +441,7 @@
     constructor({ position, points, dore, rayon, type, teinte }) {
       this.position = { x: position.x, y: position.y };
       this.dore = dore;                     // F04 : l'alien bonus
+      this.type = type; this.teinte = teinte;   // F21 (son bug mineur change le type en plein vol)
       this.radius = rayon;
       this.points = points;
       this.image = dessinAlien(type, dore ? 0 : teinte);      // le doré se peint sur la première couleur, la plus claire
@@ -449,12 +473,15 @@
       this.position.y += velocity.y;
     }
     shoot(invaderProjectiles) {
-      invaderProjectiles.push(new Projectile({
+      const p = new Projectile({
         position: { x: this.position.x, y: this.position.y + this.radius },
         // F06 Pas fun : les tirs des aliens filent si vite qu'on ne peut pas les éviter.
         velocity: { x: 0, y: (fun("F08") ? Math.min(montee().tirMax, 3 + niveau() * montee().tir) : 3) * (mustPasFun("F06") ? 2.6 : 1) },
         alien: true
-      }));
+      });
+      // F15 en bug mineur : certains missiles des aliens ont encore la couleur des nôtres.
+      if (fun("F15") || avec("F15")) p.terne = mineur("F15", 0.3);
+      invaderProjectiles.push(p);
     }
   }
 
@@ -499,6 +526,12 @@
       // qui change de type ; sans elles, dès la première grille, qui en a un par rangée.
       // (Le jeu plante quand la grille s'affiche : voir tick.)
       this.nouveauType = avec("F21") && (!avec("F12") || numero >= 2);
+      // F09 en bug mineur : un alien de la grille reste décalé des autres.
+      if (this.invaders.length > 1 && mineur("F09")) {
+        const a = this.invaders[1 + Math.floor(Math.random() * (this.invaders.length - 1))];
+        a.position.x -= 12;
+        a.position.y += 11;
+      }
     }
     // Les bords de la grille : ceux de ses aliens vivants (le correctif de FB05), ou sa largeur de départ (le MVP).
     bords() {
@@ -515,7 +548,7 @@
         this.velocity.x = -this.velocity.x;
         dx = -dx;
         // F10 : la grille descend d'un cran à chaque bord.
-        if (avec("F10")) dy = 26;
+        if (avec("F10")) dy = mineur("F10", 0.3) ? 52 : 26;      // F10 en bug mineur : parfois deux rangs d'un coup
         // Elle s'arrête au-dessus du vaisseau (sans F05, les aliens ne peuvent pas le toucher).
         const bas = Math.max(...this.invaders.map((i) => i.position.y + i.radius), 0);
         // F10 en bug bloquant : le jeu plante quand la grille arrive en bas, au niveau du vaisseau.
@@ -606,8 +639,17 @@
       const v = BOSS.vitesse * (this.enRage() ? 1.7 : 1);
       this.vx = Math.sign(this.vx) * v;
       const marge = this.width / 2 + 4;
-      if (this.position.x + this.vx > canvas.width - marge || this.position.x + this.vx < marge) this.vx = -this.vx;
-      this.position.x += this.vx;
+      if (this.coince > 0) {
+        // F20 en bug mineur : il reste coincé dans un coin, à trembler, trois secondes.
+        this.coince--;
+        this.position.x = this.coinX + (Math.random() - 0.5) * 3;
+      } else {
+        if (this.position.x + this.vx > canvas.width - marge || this.position.x + this.vx < marge) {
+          this.vx = -this.vx;
+          if (mineur("F20", 0.4)) { this.coince = 180; this.coinX = this.position.x; }
+        }
+        this.position.x += this.vx;
+      }
       if (fun("F20")) this.position.y = this.cibleY + Math.sin(this.age / 30) * 9;
       if (this.flash > 0) this.flash--;
       if (this.repit > 0) this.repit--;
@@ -805,6 +847,10 @@
   let eclats = [];             // F17 : les éclats des explosions
   let etoiles = [];            // F18 : le fond étoilé
   let boucliers = 0, boucliersMax = 0, invulnerable = 0;   // F03
+  let boucliersVus = 0;                    // F03 : ceux que montre le tableau de bord (son bug mineur ne les baisse pas toujours)
+  let fantomes = [];                       // F17 en bug mineur : les aliens touchés qui tardent à disparaître
+  let derive = 0;                          // F22 en bug mineur : après une pause, le vaisseau part à gauche
+  let scoreFige = null, scoreDecale = 0;   // F14 en bug mineur : le score affiché se fige, puis repart faux
   let bonus = 0;                           // F04 : les images qui restent au bonus (2 canons)
   let score = 0, gains = [];               // F14 : le score, et les « +30 » qui s'envolent
   let vague = 1, pause = 0, banniere = 0;  // F12 : la vague en cours, l'attente avant la suivante, son annonce
@@ -816,7 +862,11 @@
   const keys = { gauche: false, droite: false };
 
   // F08 : le niveau de difficulté monte avec les vagues (F12) et avec le temps (toutes les 25 secondes).
-  function niveau() { return (avec("F12") ? vague - 1 : 0) + Math.floor(images / (60 * 25)); }
+  // F08 en bug mineur : parfois, la difficulté ne monte pas (une montée sur deux, avec le temps, est perdue).
+  function niveau() {
+    const temps = Math.floor(images / (60 * 25));
+    return (avec("F12") ? vague - 1 : 0) + (temps && mineur("F08") ? Math.ceil(temps / 2) : temps);
+  }
 
   function retirer(liste, objet) {
     const k = liste.indexOf(objet);
@@ -845,6 +895,9 @@
            p.position.x <= player.position.x + player.width / 2;
   }
 
+  // F05 en bug mineur : un alien sur deux traverse le vaisseau sans rien lui faire, comme un fantôme.
+  const fantome = (i) => (i.fantome === undefined ? (i.fantome = mineur("F05", 0.5)) : i.fantome);
+
   // F05 : un alien touche le vaisseau (le rond de l'alien entre dans le rectangle du vaisseau).
   function alienTouche(invader) {
     const x = Math.max(player.position.x - player.width / 2, Math.min(invader.position.x, player.position.x + player.width / 2));
@@ -858,6 +911,7 @@
     if (boucliers > 0) {
       if (plante("F03")) { planter("F03"); return; }
       boucliers--;
+      if (!mineur("F03", 0.5)) boucliersVus = boucliers;      // F03 en bug mineur : le compteur ne baisse pas toujours
       invulnerable = 90;
       bruiter("touche");
       exploser(player, ART.bouclier);
@@ -883,8 +937,14 @@
       if (game !== partie || plantee) return;         // « Rejouer » a déjà relancé une partie, ou le jeu a planté
       game.active = false;
       bilan();
-      document.getElementById("build-perdu").hidden = false;
+      const boite = document.getElementById("build-perdu");
+      boite.hidden = false;
       document.getElementById("build-rejouer").focus();
+      // F13 en bug mineur : le message de game over s'affiche deux fois (il disparaît, puis revient).
+      if (mineur("F13")) {
+        setTimeout(() => { if (game === partie) boite.hidden = true; }, 500);
+        setTimeout(() => { if (game === partie) boite.hidden = false; }, 850);
+      }
     }, 700);
   }
 
@@ -946,6 +1006,12 @@
     v.querySelector(".build-victoire-titre").textContent = t("build.victoire.titre");
     v.querySelector(".build-victoire-texte").textContent = message;
     v.hidden = false;
+    // F16 en bug mineur : l'écran de victoire s'affiche deux fois de suite.
+    if (mineur("F16")) {
+      const partie = game;
+      setTimeout(() => { if (game === partie) v.hidden = true; }, 600);
+      setTimeout(() => { if (game === partie && !plantee) v.hidden = false; }, 950);
+    }
   }
 
   // F13 sans F12 ni F16 (GDD 0.84) : on a vidé la grille, on a gagné, la partie s'arrête. La même boîte que la défaite,
@@ -1030,7 +1096,8 @@
       if (tirs.length >= 4) { planter("F15"); return; }
     }
     if (bonus > 0) eclair = 4;
-    player.bouches().forEach((b) => projectiles.push(new Projectile({
+    // F04 en bug mineur : pendant le bonus, le deuxième canon ne tire pas toujours.
+    player.bouches().filter((b, i) => !(i === 1 && mineur("F04", 0.5))).forEach((b) => projectiles.push(new Projectile({
       position: { x: b.x, y: b.y - 7 },
       velocity: { x: 0, y: -4 }
     })));
@@ -1043,11 +1110,13 @@
     if (!avec("F24")) return;
     const portee = fun("F24") ? 12 : 3;
     [...projectiles].forEach((p) => {
-      const q = invaderProjectiles.find((a) => Math.hypot(a.position.x - p.position.x, a.position.y - p.position.y) < portee);
+      const q = invaderProjectiles.find((a) => !a.invisible && Math.hypot(a.position.x - p.position.x, a.position.y - p.position.y) < portee);
       if (!q) return;
       if (plante("F24")) { planter("F24"); return; }
       retirer(projectiles, p);
-      retirer(invaderProjectiles, q);
+      // F24 en bug mineur : parfois, le missile détruit disparaît… mais il continue sa route, et il touche.
+      if (mineur("F24", 0.4)) q.invisible = true;
+      else retirer(invaderProjectiles, q);
       for (let i = 0; i < 8; i++) {
         const angle = Math.random() * Math.PI * 2, v = 1 + Math.random() * 2.5;
         eclats.push(new Particle({
@@ -1112,13 +1181,23 @@
     c.restore();
   }
 
+  // F14 en bug mineur : toutes les 20 secondes, le score affiché se fige 4 secondes, puis repart n'importe comment
+  // (un écart qui reste). Le vrai score, lui, est juste (le bilan le dit).
+  function scoreAffiche() {
+    if (!mineur("F14")) return score;
+    const moment = images % 1200;
+    if (moment >= 600 && moment < 840) { if (scoreFige === null) scoreFige = score; return scoreFige; }
+    if (scoreFige !== null) { scoreFige = null; scoreDecale = Math.floor(Math.random() * 90) - 30 || 17; }
+    return Math.max(0, score + scoreDecale);
+  }
+
   // Le tableau de bord du jeu, dans le canvas : boucliers (F03), score (F14), vague (F12), bonus (F04).
   function hud() {
     c.save();
     c.font = "700 17px Inter, system-ui, sans-serif";
     c.textBaseline = "top";
     if (avec("F03")) {
-      for (let i = 0; i < boucliersMax; i++) dessinerBouclier(22 + i * 29, 22, i >= boucliers);
+      for (let i = 0; i < boucliersMax; i++) dessinerBouclier(22 + i * 29, 22, i >= boucliersVus);
     }
     if (avec("F14")) {
       // Pas fun (GDD 1.2) : minuscule et gris, on oublie de le regarder (et les points ne s'envolent pas).
@@ -1126,7 +1205,7 @@
       c.fillStyle = fun("F14") ? ART.hud : ART.hudDoux;
       if (!fun("F14")) { c.globalAlpha = 0.6; c.font = "500 8px Inter, system-ui, sans-serif"; }
       c.textAlign = "right";
-      c.fillText(t2("build.hud.score", { score }), canvas.width - 14, 12);
+      c.fillText(t2("build.hud.score", { score: scoreAffiche() }), canvas.width - 14, 12);
       c.restore();
     }
     if (avec("F12")) {
@@ -1232,6 +1311,11 @@
     // F20 : SpaceTron qui explose secoue l'écran.
     if (impacts.some((i) => i.vie > IMPACT - 5) || (boss && fun("F20") && boss.mort && boss.mort < 75)) c.translate((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
 
+    // F18 en bug mineur : le fond étoilé saute d'un coup, toutes les 8 secondes.
+    if (avec("F18") && images % 480 === 479 && mineur("F18")) {
+      etoiles.forEach((e) => (e.position.y = (e.position.y + 80) % canvas.height));
+      decorY = (decorY + 80) % canvas.height;
+    }
     // F18 : les étoiles défilent (Pas fun : elles scintillent aussi).
     etoiles.forEach((e) => {
       if (e.position.y - e.radius >= canvas.height) {
@@ -1280,19 +1364,29 @@
         const tireurs = [...grid.invaders].sort(() => Math.random() - 0.5).slice(0, salve);
         tireurs.forEach((alien) => alien.shoot(invaderProjectiles));
       }
+      // F21 en bug mineur : toutes les 5 secondes, un alien change de forme en plein vol.
+      if (images % 300 === 150 && grid.invaders.length && mineur("F21")) {
+        const a = grid.invaders[Math.floor(Math.random() * grid.invaders.length)];
+        if (!a.dore) a.image = dessinAlien((a.type + 1) % 3, a.teinte);
+      }
       [...grid.invaders].forEach((invader) => {
         invader.update({ velocity: grid.pas });
         const p = projectiles.find((q) => toucheAlien(q, invader));
         if (p) {
           if (plante("F06")) { planter("F06"); return; }
           if (invader.dore && plante("F04")) { planter("F04"); return; }
+          // F06 en bug mineur : parfois, un alien touché ne disparaît qu'au deuxième tir.
+          if (invader.coriace === undefined) invader.coriace = mineur("F06", 0.3);
+          if (invader.coriace) { invader.coriace = false; retirer(projectiles, p); return; }
           // F17 : deux explosions d'aliens à l'écran en même temps (un éclat vit 40 images).
           if (plante("F17")) {
             if (images - derniereExplosion < 40) { planter("F17"); return; }
             derniereExplosion = images;
           }
           bruiter("alien");
-          exploser(invader, invader.couleur);
+          // F17 en bug mineur : l'alien touché met une seconde à disparaître (il explose ensuite).
+          if (avec("F17") && mineur("F17", 0.5)) fantomes.push({ invader, vie: 60 });
+          else exploser(invader, invader.couleur);
           impacter(p.position.x, invader.position.y);
           if (invader.dore) bonus = dureeBonus();
           retirer(grid.invaders, invader);
@@ -1302,7 +1396,7 @@
             if (plante("F14") && score > 200) { planter("F14"); return; }
             if (fun("F14")) gains.push({ x: invader.position.x, y: invader.position.y - 10, points: invader.points, vie: 50 });
           }
-        } else if (avec("F05") && !game.over && alienTouche(invader)) {
+        } else if (avec("F05") && !game.over && alienTouche(invader) && !fantome(invader)) {
           if (plante("F05")) { planter("F05"); return; }
           // F05 : un alien percute le vaisseau comme un tir reçu. Pas fun (GDD 1.2) : le choc envoie le
           // vaisseau à l'autre bout de l'écran.
@@ -1333,6 +1427,8 @@
       });
     }
     if (annonceBoss > 0) annonceBoss--;
+    fantomes.forEach((f) => { f.invader.draw(); if (--f.vie === 0) exploser(f.invader, f.invader.couleur); });
+    fantomes = fantomes.filter((f) => f.vie > 0);
     dessinerImpacts();
     c.restore();
     gains.forEach((g) => { g.y -= 1; g.vie--; });
@@ -1340,8 +1436,12 @@
 
     piloter();
     // F07 : les flèches déplacent le vaisseau (F01 : à la vitesse du modèle choisi).
-    if (!game.over && !commandesMortes && keys.gauche && player.position.x >= 6) player.velocity.x = -player.vitesse;
+    // F22 en bug mineur : après une pause, le vaisseau repart tout seul vers la gauche, deux tiers de seconde.
+    if (derive > 0 && !game.over) { derive--; player.velocity.x = player.position.x >= 6 ? -player.vitesse : 0; }
+    else if (!game.over && !commandesMortes && keys.gauche && player.position.x >= 6) player.velocity.x = -player.vitesse;
     else if (!game.over && !commandesMortes && keys.droite && player.position.x + 5 <= canvas.width) player.velocity.x = player.vitesse;
+    // F07 en bug mineur : le vaisseau glisse encore un peu quand on lâche la touche.
+    else if (Math.abs(player.velocity.x) > 0.3 && player.position.x > 6 && player.position.x < canvas.width - 6 && mineur("F07")) player.velocity.x *= 0.9;
     else player.velocity.x = 0;
 
     // F20 sans vagues : la grille vidée fait venir SpaceTron (une fois). C'est lui qu'il faut abattre pour gagner.
@@ -1354,6 +1454,21 @@
       // F12 : une grille vidée, et la vague suivante arrive, sans fin. F16 : la victoire d'étape après la 7e vague ;
       // sans F12, la victoire dès la grille vidée, et la partie s'arrête.
       // F20 : SpaceTron est la vague 7 (puis 14, 21…) ; avec F16, chaque fois qu'on l'abat, la Terre est sauvée.
+      // F12 en bug mineur : la nouvelle vague arrive avant la fin de la précédente (il reste deux aliens, poussés vers
+      // le bas). Pas juste avant la victoire, ni avant SpaceTron.
+      const g0 = grids[0];
+      if (avec("F12") && !boss && !pause && !game.over && grids.length === 1 && g0.invaders.length === 2 && !g0.doublee
+          && !vagueDuBoss(vague + 1) && !(avec("F16") && vague === VAGUE_VICTOIRE)) {
+        g0.doublee = true;
+        if (mineur("F12", 0.6)) {
+          vague++;
+          const g = new Grid(vague), bas = player.position.y - player.height / 2 - 70;
+          const decale = g.invaders.reduce((m, i) => Math.max(m, i.position.y + i.radius), 0) + 20;
+          g0.invaders.forEach((i) => (i.position.y = Math.min(bas, i.position.y + decale)));
+          grids.push(g);
+          banniere = 90;
+        }
+      }
       if (vide && !game.over && !pause) {
         if (!avec("F12")) gagner();
         else if (avec("F16") && (avec("F20") ? vague % VAGUE_VICTOIRE === 0 : vague === VAGUE_VICTOIRE)) victoireEtape();
@@ -1485,6 +1600,7 @@
     h("p", "build-intro-titre", t("build.intro.titre"), ecranIntro);
     const longue = !fun("F19");
     ecranIntro.classList.toggle("longue", longue);
+    ecranIntro.classList.toggle("deborde", mineur("F19"));      // F19 en bug mineur : le texte déborde de l'écran
     (longue ? ["build.intro.long1", "build.intro.long2", "build.intro.long3"] : ["build.intro.texte"])
       .forEach((k) => h("p", "build-intro-texte", t(k), ecranIntro));
     ecranIntro.hidden = false;
@@ -1529,7 +1645,10 @@
     choisir = (m) => {
       // F01 en bug bloquant : le jeu plante quand on choisit le troisième vaisseau (le Croiseur).
       if (plante("F01") && m === "croiseur") { choisir = null; planter("F01"); return; }
-      modele = m; ecranChoix.hidden = true; choisir = null; ensuite();
+      modele = m;
+      // F01 en bug mineur : une fois sur deux, le vaisseau à l'écran n'est pas celui qu'on a choisi.
+      if (mineur("F01", 0.5)) { const autres = Object.keys(VAISSEAUX).filter((x) => x !== m); modele = autres[Math.floor(Math.random() * autres.length)]; }
+      ecranChoix.hidden = true; choisir = null; ensuite();
     };
     // Le direct : la streameuse choisit un vaisseau (le Croiseur si F01 plante : c'est lui qui fait planter le jeu).
     if (auto) {
@@ -1542,7 +1661,7 @@
   // F03 : les boucliers du vaisseau choisi ; chacun arrête un tir, et le tir suivant est le dernier.
   // Pas fun : leur S ressemble à un 5 (dessinerBouclier).
   function poserBoucliers() {
-    boucliers = boucliersMax = avec("F03") ? leModele().boucliers : 0;
+    boucliers = boucliersMax = boucliersVus = avec("F03") ? leModele().boucliers : 0;
   }
 
   // F13 : une nouvelle partie (au chargement, par « Rejouer », ou quand on bascule un interrupteur).
@@ -1553,6 +1672,7 @@
     choisir = null;
     [ecranIntro, ecranChoix, ecranVictoire, ecranPlante].forEach((v) => (v.hidden = true));
     plantee = null; derniereExplosion = -999; tirs = []; commandesMortes = false; lent = 0;
+    fantomes = []; derive = 0; scoreFige = null; scoreDecale = 0; vusMineurs.clear();
     document.getElementById("build-perdu").hidden = true;
     projectiles = [];
     invaderProjectiles = [];
@@ -1620,6 +1740,7 @@
       keys.gauche = keys.droite = false;
       // F22 en bug bloquant : le jeu plante quand on reprend après une pause.
       if (!enPause && plante("F22")) { planter("F22"); return; }
+      if (!enPause && mineur("F22")) derive = 40;
       bruiter("pause");
       if (enPause) dessinerPause();
       return;
@@ -1672,6 +1793,8 @@
       h("span", undefined, t("f." + f), txt);
       if (!SAIT.includes(f)) { h("em", "build-interrupteur-note", t("build.interrupteurs.absent"), txt); return; }
       if (crashs.has(f)) h("em", "build-interrupteur-plante", t("build.bloquant"), txt);
+      // Retour 140 : un bug mineur n'est nommé que si l'équipe le connaissait.
+      else if (mineursPublies.has(f) && mineursNommes.has(f)) h("em", "build-interrupteur-mineur", t("build.mineur"), txt);
       if (pasFun.has(f)) h("em", "build-interrupteur-pasfun", t("build.pasfun"), txt);
     };
     // Une ligne avec son interrupteur : basculer relance une partie avec la nouvelle version.
@@ -1720,6 +1843,15 @@
       const fin = !ecranPlante.hidden || !document.getElementById("build-perdu").hidden
         || (!ecranVictoire.hidden && !ecranVictoire.classList.contains("etape"));
       finie = fin ? finie + 1 : 0;
+      // Le banc d'essai des bugs mineurs (tests/banc-mineurs.html, ?mesure=mineurs) : ceux qui se sont montrés pendant
+      // les deux premières minutes de jeu (ou jusqu'à la fin de la partie).
+      if (banc && adresse.get("mesure") === "mineurs") {
+        if (fin || images >= 60 * 120) {
+          window.parent.postMessage({ orbitMineurs: { vus: [...vusMineurs], secondes: Math.round(images / 60) } }, "*");
+          finie = 0; nouvellePartie();
+        }
+        return;
+      }
       // Le banc d'essai du boss (tests/banc-boss.html, ?vague=7&mesure=boss) : l'issue du combat contre SpaceTron.
       // Un combat de plus de 3 minutes s'arrête là (perdu, faute de temps).
       if (banc && adresse.get("mesure") === "boss") {

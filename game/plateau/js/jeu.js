@@ -997,6 +997,12 @@
   function jouable() { return R.musts.every((f) => etat.fonct[f].zone === "live"); }
   // Les fonctionnalités en ligne avec un bug bloquant : elles plantent dans la build (?crash=).
   function plantees() { return live().filter((f) => etat.fonct[f].live && etat.fonct[f].live.bloquant); }
+  // Retour 140 : les fonctionnalités en ligne avec un bug mineur (sans crash) : la build le joue (?mineur=). Elle ne le
+  // nomme (?mineurConnu=) que si l'équipe le connaissait en publiant, ou si une carte Feedback l'a signalé depuis.
+  function bugueesMineur() { return live().filter((f) => etat.fonct[f].live && etat.fonct[f].live.mineur && !etat.fonct[f].live.bloquant); }
+  function mineursConnus() {
+    return bugueesMineur().filter((f) => etat.fonct[f].signale || (etat.fonct[f].live.defauts || []).some((d) => d.type === "mineur" && d.connu));
+  }
   // Les tickets pas publiés (pas les visuels d'ARTY) : { f, nom, etat }. Ils reviendront au Backlog au cycle suivant.
   function pasPubliees() {
     return ticketsEnRoute().filter((tk) => !tk.visuel)
@@ -1025,6 +1031,7 @@
         + "&neuf=" + extra.filter((f) => nouvelles.includes(f)).join(",")
         // Les bugs bloquants publiés, Must compris (retour 100) : la build plante comme le dit leur carte.
         + "&crash=" + plantees().join(",")
+        + "&mineur=" + bugueesMineur().join(",") + "&mineurConnu=" + mineursConnus().join(",")
         // Les cartes Feedback réglées par un correctif (FB03 : le tir continu, GDD 0.66).
         + "&regle=" + enLigne.flatMap((f) => etat.fonct[f].live.reglees || []).join(",")
         // Les finitions en ligne (GDD 0.74).

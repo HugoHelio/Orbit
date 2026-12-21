@@ -1207,6 +1207,9 @@
       const t = etat.tickets[id];
       // Les problèmes que l'équipe n'avait pas vus : ce sont les gamers qui les trouvent (GDD 0.78, le débrief).
       const surprises = t.efforts.concat(t.fun || []).filter((e) => e.carte && !e.connue && resultat(e.carte) !== "ok" && resultat(e.carte) !== "fun").length;
+      // Retour 140 : ce que l'équipe connaissait avant de publier (la build ne nomme que ces bugs-là ; les autres,
+      // elle les découvre en jouant, comme ses gamers).
+      const connusAvant = new Set(t.efforts.filter((e) => e.connue));
       // Les cartes encore cachées se retournent devant les gamers.
       t.efforts.forEach((e, i) => {
         if (e.carte && !e.connue) {
@@ -1238,7 +1241,7 @@
         fo.zone = "live";
         // GDD 0.51 : les cartes des défauts publiés restent avec la fonctionnalité ; la carte Feedback qui les signale
         // dira pourquoi (la phrase de ces cartes).
-        const defauts = bugs.map((e) => ({ carte: e.carte, type: resultat(e.carte) }))
+        const defauts = bugs.map((e) => ({ carte: e.carte, type: resultat(e.carte), connu: connusAvant.has(e) }))
           .concat(pasfun ? [{ carte: t.fun.carte, type: "pasfun" }] : []);
         fo.live = { bloquant: bloquant, mineur: mineur, pasfun: pasfun, publieAu: etat.cycle, defauts };
         livres = fo.feedbacks.splice(0);
@@ -1255,7 +1258,7 @@
         fo.live.bloquant = false;
         fo.live.mineur = mineur;
         fo.live.pasfun = false;
-        fo.live.defauts = bugs.map((e) => ({ carte: e.carte, type: resultat(e.carte) }));
+        fo.live.defauts = bugs.map((e) => ({ carte: e.carte, type: resultat(e.carte), connu: connusAvant.has(e) }));
         if (t.peaufine) fo.live.peaufinee = true;
         fo.live.publieAu = etat.cycle;
         fo.live.eteinte = false;

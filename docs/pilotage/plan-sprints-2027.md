@@ -114,7 +114,7 @@ Sur janvier – juin, on dispose d'environ **260 heures** au lieu de 500. On gar
 | Builds Mise à jour et MVP + README + page de lancement | S2 | Builds MVP et Mise à jour faites (5 déc.), jouables dans la démo et dans le jeu ; reste la page de lancement |
 | ~~Build Alpha à interrupteurs~~ | — | Remplacée : la build commune (`star-squadron.js`) joue 19 fonctionnalités sur 20, avec un interrupteur On / Off pour chacune |
 | ~~Build Beta à interrupteurs~~ | — | Remplacée de la même façon ; F20 codée aussi (21 déc., GDD 1.12) : les 20 fonctionnalités sont dans la build |
-| Bugs mineurs visibles dans la build (jouer une fonctionnalité publiée avec son bug) | Après S3 | Idée |
+| ~~Bugs mineurs visibles dans la build~~ (jouer une fonctionnalité publiée avec son bug) | — | Codé (21 déc., GDD 1.16) : les 23 bugs, nommés seulement si l'équipe les connaissait ; vérifiés au robot (`tests/banc-mineurs.html`) ; à valider en jouant |
 | ~~Trancher la fin de partie de Star Squadron~~ | — | Décidé et codé (13 déc., GDD 0.70) : vagues infinies, victoire d'étape à la 7e vague |
 | ~~Coder le combat de boss contre SpaceTron~~ (F20) dans le moteur des builds | — | Codé (21 déc., GDD 1.12) : SpaceTron à la vague 7, 14, 21…, réglé au banc d'essai (`tests/banc-boss.html`) ; à valider en jouant |
 | **Retouche des portraits en pixel art** (Vera, Max, Sam, Nora, et la réserve Bill) pour qu'ils soient uniques et issus de nos propres générations d'IA | Avant toute diffusion publique (S4, vidéo de démo) | À faire |

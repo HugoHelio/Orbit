@@ -1154,7 +1154,10 @@ html, body {
 .credits { width: min(680px, 92vw); box-sizing: border-box; margin: 24px; padding: 40px 32px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--ombre); text-align: center; }
 .credits svg { display: block; margin: 0 auto; width: 110px; height: auto; }
 .credits-titre { margin: 8px 0 20px; font-size: 34px; }
-.credits p { margin: 0 0 12px; font-size: 17px; line-height: 1.5; }
+/* Retour 141 : une section par rôle ; son titre en petites capitales, le texte dessous (« \n » va à la ligne). */
+.credits-section { margin: 0 0 18px; }
+.credits-section h2 { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.credits p { margin: 0; font-size: 16px; line-height: 1.5; white-space: pre-line; }
 .credits-retour { display: inline-block; margin-top: 18px; text-decoration: none; }
 
 /* Le schéma du cycle : un grand cercle au centre du plateau, les six temps s'y posent un à un. */
