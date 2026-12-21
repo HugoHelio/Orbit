@@ -22,6 +22,10 @@ Le jeu ne les écrit pas comme une morale ; il montre seulement, à l'écran 1, 
 
 **C'est vous qui faites sortir la leçon.** Pendant la partie, les étudiants découvrent surtout le développement et les choix. Partez de leurs trois cases d'heures : une équipe a surtout codé, une autre a surtout écrit des specs et vérifié ? Demandez-leur ce que cela a changé.
 
+## Si une équipe demande pourquoi PIX ne pose des questions que sur certaines fonctionnalités
+
+Un vrai agent en pose dès qu'une spec est floue. Dans le jeu, PIX ne le fait qu'une fois par cycle, sur la fiche de specs, pour ne pas allonger la partie : une ou deux fiches suffisent pour voir ce qu'une spec claire change. Retournez la question : « Et vos autres prompts, étaient-ils assez clairs ? »
+
 ## Pendant la partie : le mini débrief de chaque cycle
 
 À la fin de chaque cycle, l'écran rappelle l'enjeu du cycle (le MVP, la démo de Vera…), puis demande à l'équipe où le travail a coincé (avant le code, le code, après le code). Ensuite seulement, il montre les faits du cycle dans chaque case (⚠ sous tension, ✔ bien tenu), la case où ça a coincé, et compare avec l'avis de l'équipe. **Moins d'une minute : laissez faire.** Si vous passez à ce moment-là, une seule question suffit : « Vous êtes d'accord avec les faits ? Pourquoi ? »

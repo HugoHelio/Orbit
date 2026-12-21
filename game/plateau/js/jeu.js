@@ -1465,14 +1465,10 @@
         }]
       };
     }
-    // Retour 107 : réparer ce qui est en ligne passe avant d'ajouter du contenu, la section est tout en haut.
-    const reparer = sectionPeaufiner().filter((x) => x.reparer);
-    const sections = [...reparer, ...sectionADecider()];
-    // Le chef de projet n'a plus d'heure : les cartes qui restent attendent le prochain Brief.
-    if (n && !aTrier()) sections.push({ titre: t2("jeu.section.feedback", { n }), vide: peut("trier"), lignes: [] });
-    // Une ligne par ticket : on voit toutes les idées d'un coup. Un clic sur une idée l'envoie au Backlog.
-    sections.push({
-      titre: t2("jeu.section.backlog", { n: etat.backlog.length, max: R.backlogPlaces }),
+    // Retour 126 : le Backlog toujours en haut, dans un cadre, à la même place ; dessous, ce qu'on peut réparer
+    // (retour 107 : avant d'ajouter du contenu) ; puis les cartes à décider, et les idées.
+    const sections = [{
+      titre: t2("jeu.section.backlog", { n: etat.backlog.length, max: R.backlogPlaces }), classe: "jeu-section-backlog",
       // Au cycle 1, la phrase sous le titre dit déjà quoi faire : pas besoin de « Le Backlog est vide ».
       vide: etat.cycle === 1 ? undefined : t("jeu.vide.backlog"), compacte: true,
       note: etat.cycle === 1 ? t2("jeu.note.backlog.mvp", { n: R.backlogPlaces }) : undefined,
@@ -1480,7 +1476,11 @@
         { texte: "↑", titre: t("jeu.b.monter"), raison: i === 0 ? " " : null, action: () => agir("ordonner", { ticket: id, place: i - 1 }) },
         { texte: t("jeu.b.auxIdees"), titre: t("jeu.b.auxIdees.titre"), raison: peut("versIdees", { ticket: id }), action: () => agir("versIdees", { ticket: id }) }
       ] }))
-    });
+    }];
+    sections.push(...sectionPeaufiner().filter((x) => x.reparer), ...sectionADecider());
+    // Le chef de projet n'a plus d'heure : les cartes qui restent attendent le prochain Brief.
+    if (n && !aTrier()) sections.push({ titre: t2("jeu.section.feedback", { n }), vide: peut("trier"), lignes: [] });
+    // Une ligne par ticket : on voit toutes les idées d'un coup. Un clic sur une idée l'envoie au Backlog.
     sections.push({
       titre: t2("jeu.section.idees", { n: etat.idees.length }),
       vide: t("jeu.vide.idees"), compacte: true,
@@ -1529,13 +1529,15 @@
       // cycle prise, une grosse fonctionnalité qui en a une retrouve le choix entre 1 et 2 heures.
       const fiche = Moteur.ficheOuverte(etat, tk);
       const niveaux = fiche ? ["fiche"] : tk.total >= R.specsDetailleesDes ? ["simple", "detaille"] : ["simple"];
+      // Retour 127 : le même geste pour tous les tickets (qui écrit, combien d'heures) ; la fiche n'est qu'une réaction
+      // de l'agent, qui pose ses questions au clic. Rien ne la signale avant.
       niveaux.forEach((niveau) => ["chef", "designer"].forEach((role) => b.push(avecHeuresPrises({
         texte: t2("jeu.b.prompt." + niveau, { nom: NOM(role), h: R.prompt[niveau] }), genre: "prompt",
-        titre: t(tk.visuel ? "jeu.b.prompt.arty.titre" : "jeu.b.prompt." + niveau + ".titre"),
+        titre: t(tk.visuel ? "jeu.b.prompt.arty.titre" : "jeu.b.prompt." + (niveau === "fiche" ? "simple" : niveau) + ".titre"),
         raison: peut("prompt", { ticket: tk.id, niveau, role, floues: [] }),
         action: () => fiche ? remplirFiche(tk.id, role) : agir("prompt", { ticket: tk.id, niveau, role })
       }, role, R.prompt[niveau]))));
-      return ligneTicket(tk, t(fiche ? "jeu.detail.attendFiche" : tk.visuel ? "jeu.detail.attendPrompt.arty" : "jeu.detail.attendPrompt"), b);
+      return ligneTicket(tk, t(tk.visuel ? "jeu.detail.attendPrompt.arty" : "jeu.detail.attendPrompt"), b);
     });
     // Les tickets confiés aux développeurs ce Planning : on peut encore annuler (GDD 0.49).
     // Un ticket à moitié codé au cycle d'avant y est aussi (sans annulation possible) : il réserve des heures.
@@ -1575,7 +1577,10 @@
     occupe = true;
     PanneauJeu.verrouiller(true);
     let r = null;
-    try { r = await FicheSpecs.ouvrir({ f: etat.tickets[id].visuel || etat.tickets[id].f, role, nom: NOM(role), heures: R.prompt.fiche }); } catch (err) { console.warn("fiche", err); }
+    // Retour 127 : la première fois de la partie, K6 dit franchement pourquoi l'agent pose ses questions ici seulement.
+    const pourquoi = !etat.ecran.fichePourquoi;
+    try { r = await FicheSpecs.ouvrir({ f: etat.tickets[id].visuel || etat.tickets[id].f, role, nom: NOM(role), heures: R.prompt.fiche, pourquoi }); } catch (err) { console.warn("fiche", err); }
+    if (pourquoi) { etat.ecran.fichePourquoi = true; sauver(); }
     occupe = false;
     PanneauJeu.verrouiller(false);
     if (r) await agir("prompt", { ticket: id, niveau: "fiche", role, floues: r.floues });
@@ -2487,7 +2492,7 @@
     const pix = tk.map((x) => ({ x, e: x.efforts.find((e) => e.carte && e.qui === "pix") })).find((o) => o.e);
     const fun = tk.find((x) => x.fun);
     if (apercu === "test") ficheTest();
-    else if (S.fiches[apercu.slice(6)]) FicheSpecs.ouvrir({ f: apercu.slice(6), role: "chef", nom: NOM("chef"), heures: R.prompt.fiche });   // une fiche de specs (jeu.html?apercu=fiche-F13)
+    else if (S.fiches[apercu.slice(6)]) FicheSpecs.ouvrir({ f: apercu.slice(6), role: "chef", nom: NOM("chef"), heures: R.prompt.fiche, pourquoi: true });   // une fiche de specs (jeu.html?apercu=fiche-F13)
     else if (apercu === "qualite" && pix) expliquerCarte(pix.e.carte, pix.x.id, "jeu.ex.qualite.test");
     else if (apercu === "fun" && fun) expliquerCarte(fun.fun.carte, fun.id, "jeu.ex.fun");
     else if (/^FB\d+$/.test(apercu)) Pioches.montrerCarte({ id: apercu, retourner: true });   // une carte Feedback (jeu.html?apercu=FB01)

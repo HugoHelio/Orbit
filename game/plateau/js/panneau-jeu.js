@@ -111,7 +111,7 @@
 
     const corps = h("div", "jeu-corps", undefined, racine);
     (c.sections || []).forEach((s) => {
-      const sec = h("section", "jeu-section", undefined, corps);
+      const sec = h("section", "jeu-section" + (s.classe ? " " + s.classe : ""), undefined, corps);
       if (s.titre) h("h3", "jeu-section-titre", s.titre, sec);
       if (s.note) h("p", "jeu-section-note", s.note, sec);
       if (s.bouton) bouton(sec, s.bouton).classList.add("jeu-choix-section");

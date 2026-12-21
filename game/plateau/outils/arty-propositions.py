@@ -1,6 +1,6 @@
 # Écrit les dessins d'ARTY (GDD 0.95, retour 109) : trois propositions, en premier jet (arty/jet) et retouchées par Sam
 # (arty/retouche), à partir des dessins actuels, recolorés.
-#   a : « Sobre », du métal mat, des couleurs éteintes ;
+#   a : « Sobre », du métal mat, des couleurs posées (retour 126 : moins terne ; les vaisseaux, plus saturés, se voient) ;
 #   b : « Néon », flashy, en dégradé ;
 #   c : « Arcade », des couleurs franches ; son premier jet est RATÉ (l'IA a « halluciné » : une aile en trop, deux nez,
 #       une coque qui glisse, un alien de travers). Retouché par Sam, il retrouve la bonne forme.
@@ -28,9 +28,10 @@ SORTIE = Path(sys.argv[1]) if len(sys.argv) > 1 else RACINE / ARTY
 VAISSEAUX = {"eclaireur": ("b", 330), "chasseur": ("b", 260), "croiseur": ("c", 80)}
 ALIENS = {0: 90, 1: 90, 2: 90}   # modèle : alien-a-<type>-0, vert
 
-# Les palettes : par dessin, une teinte (ou deux, en dégradé du haut vers le bas), et des facteurs de saturation et de valeur.
+# Les palettes : par dessin, une teinte (ou deux, en dégradé du haut vers le bas), et des facteurs de saturation et de valeur
+# (ksv et kvv : ceux des vaisseaux, s'ils diffèrent de ceux des aliens).
 PALETTES = {
-    "a": dict(ks=0.38, kv=0.78, eclaireur=210, chasseur=355, croiseur=55, aliens=[85, 20, 250]),
+    "a": dict(ks=0.6, kv=0.95, ksv=0.9, kvv=1.0, eclaireur=210, chasseur=355, croiseur=55, aliens=[85, 20, 250]),
     "b": dict(ks=1.7, kv=1.2, eclaireur=(315, 190), chasseur=(55, -30), croiseur=(180, 280),
               aliens=[(100, 55), (310, 390), (180, 235)]),
     "c": dict(ks=1.15, kv=1.08, eclaireur=45, chasseur=135, croiseur=5, aliens=[0, 215, 50]),
@@ -165,6 +166,7 @@ DECORS = {
     "c": dict(fond=(4, 4, 10), neb=[(11, 12, 25), (17, 7, 14)], force=1, etoiles=(255, 255, 255), planete=(64, 46, 30)),
 }
 DECOR_TAILLE, PIXEL = (680, 600), 4   # dessiné en petit (170 × 150), puis agrandi : des pixels de 4
+ETOILE = 2                            # les étoiles, posées après l'agrandissement : des pixels de 2 (3 pour les plus brillantes)
 
 
 def melange(a, b, t):
@@ -193,16 +195,26 @@ def decor(p, etape):
                     t = round(t * 3) / 3 * 0.8                # le premier jet : trois aplats, plus pâles
                 c = melange(c, d["neb"][k], t)
             px[x, y] = c
-    # Les étoiles : plus nombreuses retouchées, et quelques-unes en croix.
-    for i in range(140 if retouche else 105 if choix2 else 70):
-        x, y = rng.randrange(w), rng.randrange(h)
-        px[x, y] = melange(d["fond"], d["etoiles"], rng.uniform(0.45, 1))
-        if retouche and i % 12 == 0:
-            for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                px[(x + ex) % w, (y + ey) % h] = melange(d["fond"], d["etoiles"], 0.5)
     if retouche or (p == "c" and not choix2):
         planete(img, d, rate=(p == "c" and not retouche))
-    return img.resize(DECOR_TAILLE, Image.NEAREST)
+    img = img.resize(DECOR_TAILLE, Image.NEAREST)
+    # Les étoiles : plus nombreuses retouchées, et quelques-unes en croix. Retour 127 : dessinées en grand, avec des
+    # pixels de 2 ou 3 (et non de 4, comme la nébuleuse) : à 4, elles étaient trop grosses et gênaient la lecture du jeu.
+    W, H = DECOR_TAILLE
+    grand = img.load()
+    def point(x, y, couleur, e):
+        for ex in range(e):
+            for ey in range(e):
+                grand[(x + ex) % W, (y + ey) % H] = couleur
+    for i in range(140 if retouche else 105 if choix2 else 70):
+        x, y = rng.randrange(w) * PIXEL, rng.randrange(h) * PIXEL
+        eclat = rng.uniform(0.45, 1)
+        e = ETOILE + (eclat > 0.85)                          # les plus brillantes, un pixel de plus
+        point(x, y, melange(d["fond"], d["etoiles"], eclat), e)
+        if retouche and i % 12 == 0:
+            for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                point(x + ex * e, y + ey * e, melange(d["fond"], d["etoiles"], 0.5), ETOILE)
+    return img
 
 
 def planete(img, d, rate):
@@ -227,7 +239,7 @@ def main():
         (SORTIE / etape).mkdir(parents=True, exist_ok=True)
         for p, pal in PALETTES.items():
             for nom, (modele, teinte) in VAISSEAUX.items():
-                img = recolorer(lire(f"{etape}/vaisseau-{modele}-{nom}.png"), teinte, pal[nom], pal["ks"], pal["kv"])
+                img = recolorer(lire(f"{etape}/vaisseau-{modele}-{nom}.png"), teinte, pal[nom], pal.get("ksv", pal["ks"]), pal.get("kvv", pal["kv"]))
                 if etape == "jet" and nom == "eclaireur":
                     img = cockpit(img)
                 if etape == "jet" and p == "c":
@@ -244,7 +256,9 @@ def main():
     (SORTIE / "choix2").mkdir(parents=True, exist_ok=True)
     for p, pal in PALETTES.items():
         def peindre(etape, fichier, teinte, cible):
-            return recolorer(lire(f"{etape}/{fichier}"), teinte, cible, pal["ks"], pal["kv"])
+            vaisseau = fichier.startswith("vaisseau")
+            return recolorer(lire(f"{etape}/{fichier}"), teinte, cible, pal.get("ksv", pal["ks"]) if vaisseau else pal["ks"],
+                             pal.get("kvv", pal["kv"]) if vaisseau else pal["kv"])
         for nom, (modele, teinte) in VAISSEAUX.items():
             img = mi_chemin(*(peindre(e, f"vaisseau-{modele}-{nom}.png", teinte, pal[nom]) for e in ("jet", "retouche")), flammes=True)
             (cockpit_bleu(img) if nom == "eclaireur" else img).save(SORTIE / "choix2" / f"vaisseau-{p}-{nom}.png")

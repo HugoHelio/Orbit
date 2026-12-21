@@ -151,7 +151,6 @@
     alien: "rgb(4, 236, 62)",
     alienDore: "#ffc21a",       // F04 : l'alien bonus
     alienDoreBord: "#fff3c4",
-    canon: "#fff3c4",           // F04 : les deux canons, le temps du bonus
     etoile: "white",
     missile: "orange",          // le missile du vaisseau (et, sans F15, celui des aliens aussi)
     missileAlien: "#b6ff3b",    // F15 : le trait vert des aliens
@@ -272,7 +271,9 @@
   // Pas fun (GDD 1.3) : il est minuscule, on le rate presque à chaque fois. La durée en images, à 60 par seconde.
   const TAILLE_DORE = 0.45;
   const dureeBonus = () => 8 * 60;
-  const ECART_CANONS = 14;      // assez serré pour que les deux missiles touchent l'alien visé
+  // Retour 126 : les canons au bout des ailes, en pixel art (canons.js), sur tous les vaisseaux.
+  const ECART_CANONS = 0.42;    // en largeur du vaisseau : au bout des ailes
+  let eclair = 0;               // les images qui restent à l'éclair du tir
 
   // --- Les objets du jeu ---
 
@@ -322,17 +323,21 @@
         c.closePath();
         c.fill();
       }
-      // F04 : pendant le bonus, les deux canons se voient.
-      if (bonus > 0) {
-        c.fillStyle = ART.canon;
-        this.bouches().forEach((b) => c.fillRect(b.x - 3, b.y, 6, 20));
+      // F04 : pendant le bonus, les deux canons se voient (canons.js).
+      if (bonus > 0 && window.Canons) {
+        this.bouches().forEach((b) => Canons.dessiner(c, { x: b.x, haut: b.haut, px: b.px, t: Math.floor(Date.now() / 16),
+          age: dureeBonus() - bonus, reste: bonus / dureeBonus(), eclair }));
+        if (eclair > 0) eclair--;
       }
       c.restore();
     }
-    // D'où partent les missiles : du nez ou, pendant le bonus (F04), des deux canons, de chaque côté du nez.
+    // D'où partent les missiles : du nez ou, pendant le bonus (F04), des deux canons, au bout des ailes.
     bouches() {
       const { x, y } = this.position, haut = y - this.height / 2;
-      return bonus > 0 ? [-ECART_CANONS, ECART_CANONS].map((dx) => ({ x: x + dx, y: haut + 8 })) : [{ x, y: haut }];
+      if (bonus <= 0) return [{ x, y: haut }];
+      const px = window.Canons ? Canons.pixel(this.width) : 2;
+      const hautCanon = window.Canons ? Canons.hautSur(haut, this.height, px) : haut + 8;
+      return [-1, 1].map((cote) => ({ x: x + cote * this.width * ECART_CANONS, y: hautCanon - px, haut: hautCanon, px }));
     }
     update() {
       this.penche += (Math.sign(this.velocity.x) - this.penche) * 0.16;      // il penche vite, et se redresse en douceur
@@ -829,6 +834,7 @@
       tirs = tirs.filter((x) => maintenant - x < 1000).concat(maintenant);
       if (tirs.length >= 4) { planter("F15"); return; }
     }
+    if (bonus > 0) eclair = 4;
     player.bouches().forEach((b) => projectiles.push(new Projectile({
       position: { x: b.x, y: b.y - 7 },
       velocity: { x: 0, y: -4 }

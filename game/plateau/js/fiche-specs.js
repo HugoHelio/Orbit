@@ -25,7 +25,7 @@
   }
 
   // La fiche d'ARTY (GDD 1.4) est la même ; « agent » dit qui la lit, et quelques phrases changent (« .arty »).
-  // o : { f (la clé dans SCENARIO.fiches), role, nom (celui qui écrit), heures }. Rend { floues: [les lignes corrigées] }, ou null (« Fermer pour l'instant », retour 122).
+  // o : { f (la clé dans SCENARIO.fiches), role, nom (celui qui écrit), heures, pourquoi (la phrase de K6, une fois) }. Rend { floues: [les lignes corrigées] }, ou null (« Fermer pour l'instant », retour 122).
   function ouvrir(o) {
     const F = S.fiches[o.f], cle = "jeu.fiche." + o.f + ".";
     const nomDe = (i) => t("jeu.fiche.nom." + F.specs[i].nom);
@@ -89,6 +89,13 @@
         s.setAttribute("aria-label", image);
         texte.appendChild(s);
       }
+    }
+    // Une phrase de K6 dans le fil, au milieu, comme une note du système.
+    function note(mots) {
+      const n = h("div", "fiche-note", undefined, fil), img = h("img", "pixel", undefined, n);
+      img.src = "../../assets/personnages/k6-visiere-tete.png";
+      img.alt = "K6";
+      h("span", "", mots, n);
     }
     // Ce que dit PIX, la scène qui le montre, et la consigne sous le fil.
     function dire(mots, scene, image, consigne, genre) {
@@ -161,7 +168,9 @@
       prompt.remove();
       suite();
     });
-    dire(t("jeu.fiche.attend"));
+    // Retour 127 : la fiche est une réaction de l'agent, au moment où l'équipe choisit qui écrit le prompt.
+    if (o.pourquoi) note(t("jeu.fiche.pourquoi"));
+    dire(t2(F.agent ? "jeu.fiche.attend." + F.agent : "jeu.fiche.attend", { n: F.specs.length }));
     dessiner();
     ajuster();
     requestAnimationFrame(() => fond.classList.add("visible"));

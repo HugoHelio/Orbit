@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Star Squadron · essai des canons du bonus</title>
+  <link rel="stylesheet" href="builds.css">
+  <style>
+    body { padding: 14px 18px; }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    p { margin: 0 0 12px; color: var(--build-texte-doux); font-size: 14px; }
+    table { border-collapse: separate; border-spacing: 8px; }
+    th { font-size: 13px; font-weight: 700; color: var(--build-texte-doux); text-align: center; }
+    th.ligne { text-align: right; padding-right: 6px; }
+    canvas { display: block; width: 220px; height: 200px; image-rendering: pixelated; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <!-- Une page de travail, pas une page du jeu : les canons du bonus (F04, retour 126) sur chaque vaisseau et chaque style. -->
+  <h1>Les canons du bonus (F04)</h1>
+  <p>Le bonus dure 8 secondes : les canons sortent de la coque, tirent, puis clignotent les deux dernières secondes. « Avant » : les rectangles d'avant le retour 126. Agrandi deux fois.</p>
+  <table id="grille"></table>
+  <script src="canons.js"></script>
+  <script>
+    const ART = "assets/img/arty/retouche/";
+    const STYLES = [
+      { nom: "Avant (MVP)", avant: true },
+      { nom: "MVP (triangle)" },
+      { nom: "ARTY · Sobre", p: "a" },
+      { nom: "ARTY · Néon", p: "b" },
+      { nom: "ARTY · Arcade", p: "c" }
+    ];
+    const VAISSEAUX = { eclaireur: 35, chasseur: 48, croiseur: 65 };
+    const NOMS = { eclaireur: "Éclaireur", chasseur: "Chasseur", croiseur: "Croiseur" };
+    const ROUGES = { eclaireur: "#ff5c5c", chasseur: "red", croiseur: "#b80000" };
+    const W = 110, H = 100, DUREE = 8 * 60;
+    const decors = {}, cases = [];
+    const grille = document.getElementById("grille");
+    const tete = grille.insertRow();
+    tete.appendChild(document.createElement("th"));
+    STYLES.forEach((s) => { const th = document.createElement("th"); th.textContent = s.nom; tete.appendChild(th); });
+    for (const [nom, largeur] of Object.entries(VAISSEAUX)) {
+      const tr = grille.insertRow();
+      const th = document.createElement("th");
+      th.className = "ligne"; th.textContent = NOMS[nom];
+      tr.appendChild(th);
+      STYLES.forEach((s) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        tr.insertCell().appendChild(canvas);
+        const img = s.p ? Object.assign(new Image(), { src: ART + "vaisseau-" + s.p + "-" + nom + ".png" }) : null;
+        if (s.p && !decors[s.p]) decors[s.p] = Object.assign(new Image(), { src: ART + "decor-" + s.p + ".png" });
+        cases.push({ c: canvas.getContext("2d"), s, nom, largeur, img, tirs: [], eclair: 0 });
+      });
+    }
+
+    let image = 0;
+    function dessiner() {
+      image++;
+      const bonus = DUREE - (image % (DUREE + 60));     // 8 secondes de bonus, puis 1 seconde sans
+      for (const k of cases) {
+        const { c, s, largeur, img } = k;
+        c.imageSmoothingEnabled = false;
+        c.fillStyle = "#0a1114";
+        c.fillRect(0, 0, W, H);
+        if (s.p && decors[s.p].complete) c.drawImage(decors[s.p], 0, 0, 680, 600, 0, 0, W * 3, H * 3);
+        const x = W / 2, haut = H - 14 - largeur, d = largeur / 2;
+        if (img && img.complete && img.naturalWidth) {
+          const l = img.naturalWidth;
+          c.drawImage(img, 0, 0, l, l, x - d, haut, largeur, largeur);
+          c.drawImage(img, 0, l, l, img.naturalHeight - l, x - d, haut + largeur, largeur, largeur * (img.naturalHeight - l) / l);
+        } else if (!s.p) {
+          c.fillStyle = ROUGES[k.nom];
+          c.beginPath(); c.moveTo(x - d, haut + largeur); c.lineTo(x + d, haut + largeur); c.lineTo(x, haut); c.closePath(); c.fill();
+        }
+        // Les canons, et leurs missiles.
+        let bouches = [{ x, y: haut }];
+        if (bonus > 0) {
+          if (s.avant) {
+            bouches = [-14, 14].map((dx) => ({ x: x + dx, y: haut + 8 }));
+            c.fillStyle = "#fff3c4";
+            bouches.forEach((b) => c.fillRect(b.x - 3, b.y, 6, 20));
+          } else {
+            const px = Canons.pixel(largeur), hautCanon = Canons.hautSur(haut, largeur, px);
+            bouches = [-1, 1].map((cote) => ({ x: x + cote * largeur * 0.42, y: hautCanon - px, haut: hautCanon, px }));
+            bouches.forEach((b) => Canons.dessiner(c, { x: b.x, haut: b.haut, px: b.px, t: image, age: DUREE - bonus, reste: bonus / DUREE, eclair: k.eclair }));
+          }
+        }
+        if (k.eclair > 0) k.eclair--;
+        if (image % 30 === 0) { bouches.forEach((b) => k.tirs.push({ x: b.x, y: b.y - 7 })); if (bonus > 0) k.eclair = 4; }
+        c.fillStyle = "#ff9a3c";
+        k.tirs = k.tirs.filter((t) => (t.y -= 4) > -6);
+        k.tirs.forEach((t) => { c.beginPath(); c.arc(t.x, t.y, 3, 0, Math.PI * 2); c.fill(); });
+      }
+      requestAnimationFrame(dessiner);
+    }
+    requestAnimationFrame(dessiner);
+  </script>
+</body>
+</html>
