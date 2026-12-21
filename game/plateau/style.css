@@ -1485,6 +1485,11 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
   border: 1px solid var(--text-muted); color: var(--text-muted);
 }
 .build-liste li.plantee::before { content: "✕"; color: var(--danger); }
+/* Retour 136 : ce qui n'est pas publié, sur une seule colonne ; un état trop long passe sous le nom, sans déborder. */
+.build-liste.build-retenues { grid-template-columns: 1fr; }
+.build-retenues li { flex-wrap: wrap; row-gap: 2px; }
+.build-retenues li::before { content: "↩"; color: var(--text-muted); }
+.build-retenues .build-afaire { white-space: normal; text-align: center; max-width: 100%; }
 .build-plantee { border-color: var(--danger); color: var(--danger); }
 /* La démo courte : le bouton « Jouer à Orbit » de la carte de fin (un lien vers le site). */
 .couche-bouton.annonce-appel { display: inline-block; margin: 22px 0 0; padding: 14px 30px; font-size: 18px; text-decoration: none; }

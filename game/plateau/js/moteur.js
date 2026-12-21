@@ -496,9 +496,18 @@
       return null;
     },
     faire(etat, a, effets) {
-      etat.fonct[a.f].zone = "backlog";
+      const fo = etat.fonct[a.f];
+      fo.zone = "backlog";
       etat.idees.splice(etat.idees.indexOf(a.f), 1);
-      const t = creerTicket(etat, a.f, false, "equipe");
+      // GDD 1.14 : une idée déjà commencée retrouve son ticket, avec tout son travail (voir versIdees).
+      let t = fo.travail;
+      if (t) {
+        delete fo.travail;
+        t.station = "backlog";
+        t.par = null;
+        etat.tickets[t.id] = t;
+        etat.backlog.push(t.id);
+      } else t = creerTicket(etat, a.f, false, "equipe");
       if (a.place !== undefined) ordonner(etat, t.id, a.place);
       effets.push({ type: "auBacklog", f: a.f });
       noter(etat, "versBacklog", { f: a.f });
@@ -535,6 +544,9 @@
         noter(etat, "peaufinerRetire", { f: t.f });
         return;
       }
+      // GDD 1.14 (retour 136) : un ticket déjà commencé (du code ou un prompt, par exemple revenu du cycle d'avant
+      // avec un Pas fun à corriger) garde son travail dans les Idées. Remis au Backlog, il le retrouve : rien ne se perd.
+      if (t.efforts.length || t.prompt) etat.fonct[t.f].travail = t;
       etat.fonct[t.f].zone = "idee";
       etat.idees.push(t.f);
       effets.push({ type: "auxIdees", f: t.f });

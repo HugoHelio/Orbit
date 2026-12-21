@@ -1333,6 +1333,25 @@ console.log("6 quinquies. Le panier : une idée pas prévue, aux Idées ou au pa
     for (const lg of ["fr", "en"]) vrai(S.textes[lg][k + f], `${k}${f} (${lg})`);
 }
 
+// 6 sexies. GDD 1.14 (retour 136) : un ticket déjà commencé, renvoyé aux Idées, garde son travail et le retrouve.
+console.log("6 sexies. Un ticket commencé, renvoyé aux Idées, garde son travail");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 7 });
+  faire(e, "versBacklog", { f: "F09" });              // le Brief du cycle 1 : l'idée F09 va au Backlog
+  faire(e, "passer");                                   // → Planning
+  faire(e, "assigner", { ticket: "F09", par: "pix" });
+  faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef", floues: [] });
+  const avant = JSON.stringify(e.tickets.F09.prompt);
+  // On revient au Brief d'un cycle suivant pour retirer le ticket, sans le coder.
+  e.tickets.F09.station = "backlog"; e.tickets.F09.par = null; e.temps = "brief";
+  if (!e.backlog.includes("F09")) e.backlog.unshift("F09");
+  faire(e, "versIdees", { ticket: "F09" });
+  vrai(!e.tickets.F09 && e.fonct.F09.zone === "idee" && e.fonct.F09.travail, "aux Idées, le travail est gardé à part");
+  faire(e, "versBacklog", { f: "F09" });
+  vrai(e.tickets.F09 && JSON.stringify(e.tickets.F09.prompt) === avant && !e.fonct.F09.travail, "remis au Backlog, il retrouve son prompt");
+  egal(e.tickets.F09.station, "backlog", "il attend au Backlog");
+}
+
 // 7. Chaque carte Feedback a son dessin : sans lui, la carte montrait un écran noir (retour du 12 déc. 2026).
 require(path.join(__dirname, "../js/schemas-feedback.js"));
 S.cartes.feedback.forEach((c) => vrai(window.SchemasFeedback.ids.includes(c.id), `la carte ${c.id} a son dessin`));

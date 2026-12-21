@@ -1131,6 +1131,8 @@
     // Les visuels d'ARTY (cycle 5) : K6 n'en parle que si l'équipe les a commandés.
     if (etat.temps === "planning" && ticketsEnRoute().some((tk) => tk.visuel && tk.station === "prompt" && !tk.prompt)) return "jeu.k6.arty.planning";
     if (etat.temps === "build" && visuelsAChoisir().length) return "jeu.k6.arty.build";
+    // Retour 136 : un ticket déjà codé, revenu du cycle d'avant, n'a qu'à repartir au Test (« Au Test → »).
+    if (etat.temps === "planning" && etat.backlog.some((id) => !etat.tickets[id].visuel && Moteur.fini(etat.tickets[id]))) return "jeu.k6.planning.auTest";
     // Au Test du cycle 2, K6 ne parle des cartes Qualité des développeurs que s'ils ont codé.
     const codeHumain = ticketsEnRoute().some((tk) => tk.efforts.some((x) => x.carte && x.qui !== "pix"));
     if (etat.cycle === 2 && etat.temps === "test" && !codeHumain) return "jeu.k6.test";
@@ -1238,7 +1240,8 @@
   }
 
   function ligneCompacte(id) {
-    const d = Plateau.def(id), tk = etat.tickets[id];
+    // GDD 1.14 : une idée déjà commencée montre où en est son travail, gardé pour elle.
+    const d = Plateau.def(id), tk = etat.tickets[id] || (etat.fonct[id] && etat.fonct[id].zone === "idee" && etat.fonct[id].travail) || undefined;
     return {
       etat: etatDuTicket(tk), faits: tk ? tk.efforts.length : 0,
       probleme: problemeDuCorrectif(id),
