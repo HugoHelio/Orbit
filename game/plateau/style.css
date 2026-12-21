@@ -1150,14 +1150,15 @@ html, body {
 .glossaire-credits { color: var(--accent-text); font-size: 14px; font-weight: 700; }
 
 /* La page Crédits (credits.html). */
-.page-credits { min-height: 100vh; margin: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--text); overflow: auto; }
-.credits { width: min(680px, 92vw); box-sizing: border-box; margin: 24px; padding: 40px 32px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--ombre); text-align: center; }
+/* Retour 143 : « margin: auto » sur la carte la centre sans couper le haut quand elle dépasse la fenêtre. */
+.page-credits { min-height: 100vh; margin: 0; padding: 24px 0; box-sizing: border-box; display: flex; background: var(--bg); color: var(--text); overflow: auto; }
+.credits { width: min(860px, 94vw); box-sizing: border-box; margin: auto; padding: 32px 36px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--ombre); text-align: center; }
 .credits svg { display: block; margin: 0 auto; width: 110px; height: auto; }
-.credits-titre { margin: 8px 0 20px; font-size: 34px; }
+.credits-titre { margin: 8px 0 18px; font-size: 30px; }
 /* Retour 141 : une section par rôle ; son titre en petites capitales, le texte dessous (« \n » va à la ligne). */
-.credits-section { margin: 0 0 18px; }
-.credits-section h2 { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
-.credits p { margin: 0; font-size: 16px; line-height: 1.5; white-space: pre-line; }
+.credits-section { margin: 0 0 14px; }
+.credits-section h2 { margin: 0 0 3px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.credits p { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-line; }
 .credits-retour { display: inline-block; margin-top: 18px; text-decoration: none; }
 
 /* Le schéma du cycle : un grand cercle au centre du plateau, les six temps s'y posent un à un. */

@@ -1,3 +1,6 @@
+/* Les polices du jeu, gardées dans le projet (hors ligne). */
+@import url("../plateau/polices/polices.css");
+
 /* La page commune des builds jouables de Star Squadron (MVP, Mise à jour…).
    C'est l'écran d'un jeu vidéo, pas l'interface d'Orbit : il reste sombre dans les deux thèmes.
    Toutes les couleurs passent par les variables ci-dessous. */

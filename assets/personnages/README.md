@@ -2,6 +2,7 @@
 
 | Fichier | Personnage | Origine |
 |---|---|---|
+| `Planche de portraits pixel art 16 bits.png` | Les quatre portraits retouchés (21 déc. 2026, retour 143) | Faite par Hugo avec ChatGPT à partir des portraits de SpacePlan ; découpée par `game/plateau/outils/decouper-portraits.py` en `vera-`, `nora-`, `sam-` et `max-portrait.png` (fond rendu transparent, 304 × 304) |
 | `vera-portrait.png` | Vera, éditrice chez Nebulous Publishing | Portrait « Kira » de SpacePlan (HLC), généré par IA |
 | `max-portrait.png` | Max, le programmeur d'Orbital Studio | Portrait « Ben » de SpacePlan, généré par IA |
 | `sam-portrait.png` | Sam, le designer d'Orbital Studio (depuis le 5 déc. 2026) | Portrait « Bill » de SpacePlan, généré par IA, retouché : le costume et la cravate remplacés par un t-shirt vert à col rond, puis recadré sur le visage (moins de t-shirt) |
@@ -14,5 +15,6 @@
 | `k6-maitre.png`, `k6-portrait.png` | K6, le maître de jeu (le guide d'Helioso Orbit) | Le robot K6, mascotte de SpacePlan, créé par Hugo (droits acquis) ; version « professeur » |
 | `k6-visiere.png`, `k6-visiere-tete.png` | **K6, le maître de jeu (choisi le 30 nov. 2026)** : le robot à visière (yeux souriants cyan sur l'écran, oreilles, réacteur bleu), affiché dans la démo | Image fournie par Hugo le 30 nov. 2026, générée par IA ; tête découpée |
 | `k6-classique-tete.png` | K6 classique (antenne, sans chapeau), pour comparer (`?k6=classique`) | `K6-robot_normal.png` de SpacePlan |
+
 
 **À faire avant diffusion :** une passe de retouche des portraits humains, pour qu'ils soient uniques et issus de nos propres générations (voir le backlog du plan de sprints).
