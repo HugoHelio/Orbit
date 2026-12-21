@@ -169,7 +169,7 @@ Les fonctionnalités qu'une équipe peut publier au cycle 2, et ce qu'elles font
 | F17 | Explosions | 16 éclats qui jaillissent | 10 éclats tout pareils aux tirs des aliens, qui tombent comme eux (la démo) |
 | F18 | Fond étoilé défilant | Étoiles qui descendent lentement | Elles filent et scintillent |
 | F19 | Intro : SpaceTron | Le portrait fuchsia de SpaceTron (celui de SpacePlan) et une phrase, au début de chaque partie ; elle attend Espace ou un clic | Trois paragraphes, 20 s, impossible à passer |
-| F20 | Combat de boss contre SpaceTron (GDD 1.12) | SpaceTron (le portrait de l'intro, 220 pixels de large) est la vague 7, 14, 21… avec F12 ; sans vagues, il vient quand la grille est vidée. « SpaceTron arrive ! », une barre de vie, 25 coups pour l'abattre ; il tire ses missiles roses deux par deux, qui se referment sur le vaisseau ; à mi-vie, il enrage. Il explose en plusieurs fois ; avec F16, la Terre est sauvée à chaque fois. Réglages : `BOSS` dans `star-squadron.js`, ou `?boss=largeur,vie,cadence,tir` ; `?vague=7` pour l'affronter tout de suite | Il se bat comme un alien ordinaire : là d'un coup, sans barre ni rage, un seul tir droit, il disparaît sans éclat |
+| F20 | Combat de boss contre SpaceTron (GDD 1.12) | SpaceTron (le portrait de l'intro, 220 pixels de large) est la vague 7, 14, 21… avec F12 ; sans vagues, il vient quand la grille est vidée. « SpaceTron arrive ! », une barre de vie fine tout en haut, 30 coups pour l'abattre ; il tire ses missiles roses deux par deux, tout droit, de ses deux côtés (retour 135 ; `?bossTir=oblique` : ils se referment sur le vaisseau, le premier réglage ; `?bossTir=alterne` : une salve sur deux, un seul missile au milieu) ; à mi-vie, il enrage. Il explose en plusieurs fois ; avec F16, la Terre est sauvée à chaque fois. Réglages : `BOSS` dans `star-squadron.js`, ou `?boss=largeur,vie,cadence,tir` ; `?vague=7` pour l'affronter tout de suite | Il se bat comme un alien ordinaire : là d'un coup, sans barre ni rage, un seul tir droit, il disparaît sans éclat |
 
 Les bugs mineurs publiés ne changent pas encore la build, et le bug de F06 du MVP reste.
 
@@ -214,6 +214,16 @@ Sans F08, avec F03 et F04 : la 14e, et 1 partie sur 3 au-delà de la 15e (le jeu
 | **220, 25, 90, 4 (retenu)** | 94 %, 29 s | 100 %, 29 s | 100 %, 33 s (1 bouclier perdu) | 100 % (2 perdus) | 0 à 13 % |
 | 220, 20, 90, 3,5 | 100 %, 26 s | 94 % | 100 %, 23 s | 100 % | — |
 | 260, 20, 90, 3,5 | 100 %, 22 s | 100 % | 100 %, 20 s | 100 % | — |
+
+**Retour 135 (21 déc. 2026) : 30 coups, et des tirs tout droit.** L'utilisateur a trouvé le combat un peu facile, et les deux missiles qui se rejoignent ne faisaient qu'une menace. Mesures avec 30 coups (220, 30, 90, 4), 16 combats par ligne, relancées une fois :
+
+| Tirs | Bon robot, sans boucliers | Bon robot, F08 | Robot moyen, F03 |
+|---|---|---|---|
+| Obliques (qui se referment) | 0 à 19 % (il meurt presque toujours à 1 coup de la fin : un défaut du robot, pas un vrai résultat) | 100 %, 38 s | 94 %, 33 s |
+| **Verticaux (retenus)** | 94 %, 41 s | 100 %, 41 s | 0 à 6 % (il le suit, et passe sous les missiles tirés juste avant) |
+| Alternés (une paire, puis un au milieu) | 94 %, 41 s | 94 %, 41 s | 0 à 6 % |
+
+Avec des tirs tout droit, qui esquive gagne presque toujours ; qui se contente de suivre SpaceTron perd, même avec ses boucliers. L'alternance n'apporte rien de plus : on garde le plus simple.
 
 À la vague 14, avec F08 (ses missiles vont plus vite), le bon robot sans boucliers gagne 25 % des combats, et 100 % avec F03. Le robot moyen n'esquive jamais : sans boucliers, le premier missile le détruit, contre SpaceTron comme contre les vagues. Un joueur esquive : il se situe entre les deux robots.
 

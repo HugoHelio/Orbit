@@ -531,16 +531,20 @@
   // --- F20 : le combat de boss contre SpaceTron (GDD 1.12, 21 déc. 2026) ---
   // SpaceTron, le gros alien rose de l'intro (F19), arrive seul : avec les vagues (F12), il est la vague 7, puis la 14,
   // la 21… ; sans elles, il vient quand la grille est vidée. Il descend du haut de l'écran (« SpaceTron arrive ! »),
-  // va et vient en flottant, et tire ses missiles deux par deux : ils partent de ses deux côtés et se referment là où
-  // est le vaisseau. Rester sur place, c'est les prendre tous les deux : il faut bouger. Une barre de vie en haut ;
+  // va et vient en flottant, et tire ses missiles deux par deux, tout droit, de ses deux côtés (retour 135 : deux
+  // menaces au lieu d'une ; comme il bouge, ses colonnes de missiles barrent le chemin de qui le suit). Il faut le
+  // toucher 30 fois. Une barre de vie fine, tout en haut ;
   // à mi-vie, il enrage (il rougeoie, va plus vite et tire plus souvent). Vaincu, il explose en plusieurs fois, et la
   // Terre est sauvée (F16) ; sans F16, la vague suivante arrive (ou, sans vagues, « Gagné ! Game over. »).
   // Pas fun (« SpaceTron se bat comme un alien ordinaire : aucun frisson. ») : il est là d'un coup, sans annonce ni
   // barre de vie ni rage ; il tire un seul missile tout droit, comme un alien, et disparaît sans un éclat.
   // F08 : ses missiles vont un peu plus vite à chaque niveau (la moitié de plus, au plus).
   // Réglé avec le banc d'essai (tests/banc-boss.html). Pour essayer d'autres réglages : ?boss=largeur,vie,cadence,tir
-  const BOSS = { largeur: 220, vie: 25, cadence: 90, tir: 4, vitesse: 1.6, rage: 0.5, repit: 4 };
+  const BOSS = { largeur: 220, vie: 30, cadence: 90, tir: 4, vitesse: 1.6, rage: 0.5, repit: 4, motif: "vertical" };
   (adresse.get("boss") || "").split(",").map(Number).forEach((v, k) => { if (v > 0) BOSS[["largeur", "vie", "cadence", "tir"][k]] = v; });
+  // Ses tirs (?bossTir=…) : « vertical », deux missiles tout droit ; « alterne », la même paire, puis un missile au
+  // milieu ; « oblique », deux missiles qui se referment sur le vaisseau (le premier réglage, GDD 1.12).
+  BOSS.motif = ["vertical", "alterne", "oblique"].includes(adresse.get("bossTir")) ? adresse.get("bossTir") : BOSS.motif;
   const VAGUE_BOSS = 7;
   const SPACETRON = { x: 34, y: 126, l: 560, h: 362 };       // le dessin dans son image (le reste est transparent)
   const imageBoss = dessin("brand/SpaceTron-v3-pink.png");
@@ -562,7 +566,7 @@
     constructor() {
       this.width = BOSS.largeur;
       this.height = this.width * SPACETRON.h / SPACETRON.l;
-      this.cibleY = 84 + this.height / 2;            // sous la barre de vie
+      this.cibleY = 66 + this.height / 2;            // sous la barre de vie
       this.position = { x: canvas.width / 2, y: fun("F20") ? -this.height / 2 : this.cibleY };
       this.vx = BOSS.vitesse;
       this.vie = this.vieMax = BOSS.vie;
@@ -570,6 +574,7 @@
       this.flash = 0;         // touché : blanc quelques images
       this.repit = 0;         // touché : il encaisse, le missile suivant ne compte qu'après ce répit (le tir continu)
       this.prochainTir = 60;
+      this.salves = 0;
       this.mort = 0;          // les images depuis sa défaite (0 : vivant)
       this.fini = false;      // son explosion est finie : la suite peut venir
     }
@@ -634,12 +639,16 @@
         invaderProjectiles.push(new Projectile({ position: { x: this.position.x, y: depart }, velocity: { x: 0, y: 3 }, alien: true }));
         return;
       }
-      // Deux missiles, de ses deux côtés, qui se referment là où est le vaisseau.
+      this.salves++;
+      const missile = (x, vx) => invaderProjectiles.push(new Projectile({ position: { x, y: depart }, velocity: { x: vx, y: v }, alien: true, boss: true }));
+      // « alterne » : une salve sur deux, un seul missile, de sa bouche, au milieu.
+      if (BOSS.motif === "alterne" && this.salves % 2 === 0) { missile(this.position.x, 0); return; }
+      // Deux missiles, de ses deux côtés : tout droit (« vertical », « alterne »), ou qui se referment là où est le
+      // vaisseau (« oblique »).
       const temps = Math.max(30, (player.position.y - depart) / v);
       [-1, 1].forEach((cote) => {
         const x = this.position.x + cote * this.width * 0.3;
-        const vx = Math.max(-2.5, Math.min(2.5, (player.position.x - x) / temps));
-        invaderProjectiles.push(new Projectile({ position: { x, y: depart }, velocity: { x: vx, y: v }, alien: true, boss: true }));
+        missile(x, BOSS.motif === "oblique" ? Math.max(-2.5, Math.min(2.5, (player.position.x - x) / temps)) : 0);
       });
     }
     // Un de nos missiles l'a touché.
@@ -1131,19 +1140,19 @@
     }
     // F20 : la barre de vie de SpaceTron, sous la vague (Pas fun : pas de barre).
     if (boss && boss.vivant && fun("F20")) {
-      const l = 260, x = (canvas.width - l) / 2, y = 56;
+      const l = 260, x = (canvas.width - l) / 2, y = 44;      // retour 135 : plus haute et plus fine
       c.fillStyle = ART.boss;
       c.textAlign = "center";
-      c.font = "800 13px Inter, system-ui, sans-serif";
-      c.fillText(t("build.boss.nom").toUpperCase(), canvas.width / 2, 36);
+      c.font = "800 11px Inter, system-ui, sans-serif";
+      c.fillText(t("build.boss.nom").toUpperCase(), canvas.width / 2, 30);
       c.globalAlpha = 0.25;
-      c.fillRect(x, y, l, 9);
+      c.fillRect(x, y, l, 4);
       c.globalAlpha = 1;
       c.fillStyle = boss.enRage() ? "#ff2a2a" : ART.boss;
-      c.fillRect(x, y, l * boss.vie / boss.vieMax, 9);
+      c.fillRect(x, y, l * boss.vie / boss.vieMax, 4);
       c.strokeStyle = ART.bossCoeur;
       c.lineWidth = 1;
-      c.strokeRect(x - 0.5, y - 0.5, l + 1, 10);
+      c.strokeRect(x - 0.5, y - 0.5, l + 1, 5);
     }
     // F20 : « SpaceTron arrive ! », puis « SpaceTron est vaincu ! ».
     const vaincu = boss && fun("F20") && boss.mort > 60 && !boss.fini;

@@ -32,6 +32,7 @@
     const vague = adresse.get("vague") || "7";
     const combinaisons = (adresse.get("f") === null ? "|F03|F08|F03,F08" : adresse.get("f")).split("|");
     const reglages = (adresse.get("reglages") || "").split("|");
+    const motif = adresse.get("bossTir") || "";
     const mediane = (l) => { if (!l.length) return "—"; const s = [...l].sort((a, b) => a - b); return s[Math.floor((s.length - 1) / 2)]; };
     const lignes = [];
     let restantes = combinaisons.length * reglages.length;
@@ -39,7 +40,7 @@
     combinaisons.forEach((combi) => reglages.forEach((reglage) => {
       const f = ["F12", "F14", "F16", "F20", ...combi.split(",").filter(Boolean)].join(",");
       const cadre = document.createElement("iframe");
-      cadre.src = "../2-update/index.html?auto=1&banc=" + robot + "&mesure=boss&vague=" + vague + "&regle=FB03&f=" + f + (reglage ? "&boss=" + reglage : "");
+      cadre.src = "../2-update/index.html?auto=1&banc=" + robot + "&mesure=boss&vague=" + vague + "&regle=FB03&f=" + f + (reglage ? "&boss=" + reglage : "") + (motif ? "&bossTir=" + motif : "");
       document.getElementById("ecrans").appendChild(cadre);
       const combats = [];
       addEventListener("message", (e) => {
@@ -55,7 +56,7 @@
         const tr = document.getElementById("table").insertRow();
         ligne.forEach((x) => (tr.insertCell().textContent = x));
         document.getElementById("resultats").textContent = lignes.join("\n");
-        if (--restantes === 0) document.getElementById("etat").textContent = "Fini (robot " + robot + ", vague " + vague + ", " + n + " combats par ligne).";
+        if (--restantes === 0) document.getElementById("etat").textContent = "Fini (robot " + robot + ", tirs " + (motif || "par défaut") + ", vague " + vague + ", " + n + " combats par ligne).";
       });
     }));
   </script>
