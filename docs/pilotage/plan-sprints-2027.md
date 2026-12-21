@@ -148,7 +148,7 @@ Détail des propositions : `docs/jeu/spec-jeu-n1.md`, section 6.
 | **P3** | Un moment pour chaque rôle, grâce aux choix de jugement | Avec les deux lignes P2 |
 | **P3** | Le débrief en 20 minutes au plus (15 aujourd'hui), avec une comparaison des équipes | Décidé, à concevoir |
 | **P3** | Aider l'animateur à faire sortir la leçon : enrichir sa fiche | La fiche est une page du jeu (`game/plateau/animateur.html`, 21 déc.) |
-| **P2** | En fin de partie, beaucoup de fonctionnalités demandent Sam (le designer), et Max (le programmeur) sert moins : Sam manque d'heures pour coder et corriger | Noté par l'utilisateur (21 déc., retour 131), à étudier au banc de tests : la charge de chaque rôle par cycle |
+| **P2** | En fin de partie, beaucoup de fonctionnalités demandent Sam (le designer), et Max (le programmeur) sert moins : Sam manque d'heures pour coder et corriger | Noté par l'utilisateur (21 déc., retour 131). **Fait (GDD 1.11, étude v51)** : F14 et F18 à Max, Max écrit les prompts de ses fonctionnalités ; à valider en jouant |
 | **P3** | La fiche de l'animateur : ajouter le lien du site de référence, et la mettre aussi sur le site, dans Helioso HLC Orbit | Demandé par l'utilisateur (21 déc.), avec la mise en ligne |
 
 ## Critères de décision, fin juin 2027

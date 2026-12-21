@@ -41,6 +41,10 @@ function sansIncontournables(etat, garder) {
 
 // ------------------------------------------------------------------ 1. la démo rejouée
 console.log("1. La démo rejouée");
+// GDD 1.11 : le fond étoilé (F18) passe au programmeur ; la démo animée garde son récit, où le designer le code
+// (js/script-demo.js) : on la rejoue avec la même répartition.
+const respF18 = S.fonctionnalites.F18.resp;
+S.fonctionnalites.F18.resp = "designer";
 {
   const e = Moteur.nouvellePartie(S, { graine: 1 });
   // GDD 0.40 : des cartes dès le cycle 1 (3 efforts de PIX, 5 cartes Fun), toutes bonnes dans la démo.
@@ -152,6 +156,7 @@ console.log("1. La démo rejouée");
   egal(Moteur.etoilesLive(e, "F17"), 3, "le correctif publié rend son étoile à F17");
   egal([e.gamers, e.note], [375, 3], "375 gamers, et la carte livrée fait monter la note");
 }
+S.fonctionnalites.F18.resp = respF18;
 
 // ------------------------------------------------------------------ 1 bis. une surprise sans défaut
 console.log("1 bis. Une carte surprise sans défaut à signaler");
@@ -604,7 +609,10 @@ console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0
   faire(e, "desassigner", { ticket: "F13" });
   egal([e.backlog[0], e.heures.designer, e.tickets.F13.prompt, e.journal.filter((l) => l.a === "prompt" && l.c === 1).length], ["F13", sam, null, 0],
        "l'assignation s'annule avec son prompt : l'heure de Sam revient, le prompt n'a jamais été écrit");
+  // GDD 1.11 : Max écrit aussi le prompt de ses propres fonctionnalités, pas celui des autres.
+  egal(Moteur.raison(e, "prompt", { ticket: "F05", niveau: "simple", role: "programmeur" }), null, "Max écrit le prompt de F05, son code");
   faire(e, "assigner", { ticket: "F13", par: "pix" });
+  egal(Moteur.raison(e, "prompt", { ticket: "F13", niveau: "simple", role: "programmeur" }), "raison.promptParChefOuDesigner", "pas celui de F13, au designer");
   // La fiche de specs, elle, est remplie avec PIX : elle est écrite, ni elle ni son assignation ne s'annulent.
   faire(e, "prompt", { ticket: "F13", niveau: "fiche", role: "chef", floues: [] });
   egal([Moteur.raison(e, "annulerPrompt", { ticket: "F13" }), Moteur.raison(e, "desassigner", { ticket: "F13" })],

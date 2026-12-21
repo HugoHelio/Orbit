@@ -394,3 +394,7 @@ window.DEMO_SCRIPT = {
     { faire: "annonce", cycle: 2, fin: true, lire: 32000 }
   ]
 };
+
+// GDD 1.11 : dans le jeu, le fond étoilé (F18) est au programmeur. La démo animée garde son récit, où le designer
+// le code au cycle 2 (le programmeur n'a plus d'heure pour lui) : ce fichier n'est chargé que par la démo (index.html).
+window.SCENARIO.fonctionnalites.F18 = Object.assign({}, window.SCENARIO.fonctionnalites.F18, { resp: "designer" });

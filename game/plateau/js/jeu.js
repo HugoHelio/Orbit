@@ -1569,7 +1569,7 @@
       const niveaux = fiche ? ["fiche"] : tk.total >= R.specsDetailleesDes ? ["simple", "detaille"] : ["simple"];
       // Retour 127 : le même geste pour tous les tickets (qui écrit, combien d'heures) ; la fiche n'est qu'une réaction
       // de l'agent, qui pose ses questions au clic. Rien ne la signale avant.
-      niveaux.forEach((niveau) => ["chef", "designer"].forEach((role) => b.push(avecHeuresPrises({
+      niveaux.forEach((niveau) => redacteurs(tk).forEach((role) => b.push(avecHeuresPrises({
         texte: t2("jeu.b.prompt." + niveau, { nom: NOM(role), h: R.prompt[niveau] }), genre: "prompt",
         titre: t(tk.visuel ? "jeu.b.prompt.arty.titre" : "jeu.b.prompt." + (niveau === "fiche" ? "simple" : niveau) + ".titre"),
         raison: peut("prompt", { ticket: tk.id, niveau, role, floues: [] }),
@@ -1596,7 +1596,7 @@
     // 1. Qui fait quoi ? (l'assignation, avec « Annuler ») ; 2. Specs et prompts (Nora et Sam écrivent pour PIX).
     if (auxPrompts()) {
       return {
-        titre: t("jeu.panneau.titre.prompts"), aide: t2("jeu.panneau.aide.prompts" + arty, { chef: NOM("chef"), designer: NOM("designer") }), infos,
+        titre: t("jeu.panneau.titre.prompts"), aide: t2("jeu.panneau.aide.prompts" + arty, { chef: NOM("chef"), designer: NOM("designer"), programmeur: NOM("programmeur") }), infos,
         sections: [{ titre: t("jeu.section.prompts" + arty), vide: t("jeu.vide.prompts"), lignes: prompts.concat(prets) }]
       };
     }
@@ -1651,7 +1651,7 @@
   // Pendant l'écriture des prompts, Nora et Sam ressortent au pilotage ; les autres s'estompent.
   function eclairerRedacteurs() {
     // Au Test, l'étape du fun est celle du designer ; au Brief, le tri est celle du chef de projet : même effet.
-    const roles = auxPrompts() ? ["chef", "designer"] : auFun() && funATester() ? ["designer"] : auTri() ? ["chef"] : [];
+    const roles = auxPrompts() ? [...new Set(ticketsAPrompt().flatMap(redacteurs))] : auFun() && funATester() ? ["designer"] : auTri() ? ["chef"] : [];
     const oui = roles.length > 0;
     const soleil = document.querySelector(".soleil");
     if (!soleil) return;
@@ -2033,7 +2033,11 @@
     if (!auxPrompts() || etat.fini) return false;
     if (etat.journal.some((j) => j.a === "prompt" && j.c === etat.cycle)) return false;
     return ticketsAPrompt().some((tk) => !tk.prompt &&
-      ["chef", "designer"].some((role) => !Moteur.raison(etat, "prompt", { ticket: tk.id, niveau: "simple", role })));
+      redacteurs(tk).some((role) => !Moteur.raison(etat, "prompt", { ticket: tk.id, niveau: "simple", role })));
+  }
+  // Qui peut écrire le prompt d'un ticket : Nora et Sam, et Max pour ses propres fonctionnalités (GDD 1.11).
+  function redacteurs(tk) {
+    return ["chef", "designer"].concat(!tk.visuel && respDe(tk.f) === "programmeur" ? ["programmeur"] : []);
   }
 
   // Retour du 11 déc. (cycle 1), étendu à tous les cycles par le retour 107 : au Test, « Passer à la Release » reste

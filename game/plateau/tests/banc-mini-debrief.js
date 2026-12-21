@@ -59,7 +59,9 @@ function equipe(e, o, r) {
       for (const id of e.filePix.slice()) {
         const t = e.tickets[id];
         if (t.prompt || r() < o.oubli) continue;
-        const role = e.heures.chef >= 1 ? "chef" : "designer";
+        // Qui écrit : Nora d'abord, puis le responsable s'il le peut (étude v51), puis Sam.
+        const resp = t.visuel ? "designer" : F[t.f].resp;
+        const role = e.heures.chef >= 1 ? "chef" : !Moteur.raison(e, "prompt", { ticket: id, niveau: "simple", role: resp }) ? resp : "designer";
         if (o.fiche && !ficheFaite && Moteur.aFiche(e, t)) {
           const n = S.fiches[t.visuel || t.f].specs.length, floues = [];
           for (let i = 0; i < n; i++) if (r() < o.floue) floues.push(i);
@@ -68,7 +70,7 @@ function equipe(e, o, r) {
         // o.detaille (étude v50) : des specs détaillées pour une grosse fonctionnalité, si Nora ou Sam a 2 heures.
         // « sansFiche » : seulement sur une fonctionnalité qui n'a pas de fiche (la règle d'avant la 1.6).
         if (o.detaille && t.total >= R.specsDetailleesDes && !(o.detaille === "sansFiche" && Moteur.aFiche(e, t)) && (agir("prompt", { ticket: id, niveau: "detaille", role: "chef" }) || agir("prompt", { ticket: id, niveau: "detaille", role: "designer" }))) continue;
-        agir("prompt", { ticket: id, niveau: "simple", role }) || agir("prompt", { ticket: id, niveau: "simple", role: "designer" });
+        agir("prompt", { ticket: id, niveau: "simple", role }) || agir("prompt", { ticket: id, niveau: "simple", role: "designer" }) || agir("prompt", { ticket: id, niveau: "simple", role: resp });
       }
     } else if (e.temps === "build") {
       for (const t of tickets()) while (t.par === "resp" && agir("coder", { ticket: t.id }));

@@ -725,13 +725,16 @@
       && etat.journal.filter((l) => l.a === "prompt" && l.niveau === "fiche" && l.c === etat.cycle).length < R.fichesParCycle;
   }
 
+  // Qui écrit un prompt : le chef de projet ou le designer, pour tous les tickets ; GDD 1.11 (retour 134) : le
+  // programmeur aussi, pour ses propres fonctionnalités (il connaît son code). Jamais pour ARTY (le visuel est au designer).
+  function peutEcrirePrompt(t, role) { return role === "chef" || role === "designer" || role === responsable(t); }
   ACTIONS.prompt = {
     temps: ["planning"],
     verif(etat, a) {
       const t = etat.tickets[a.ticket];
       if (!t || (t.par !== "pix" && t.par !== "arty")) return "raison.pasPourPix";
       if (t.prompt) return "raison.dejaUnPrompt";
-      if (a.role !== "chef" && a.role !== "designer") return "raison.promptParChefOuDesigner";
+      if (!peutEcrirePrompt(t, a.role)) return "raison.promptParChefOuDesigner";
       const cout = R.prompt[a.niveau];
       if (!cout) return "raison.choixInconnu";
       // GDD 1.0 : la fiche de specs (S.fiches). « floues » : les lignes que l'équipe a dû corriger après une question de PIX.

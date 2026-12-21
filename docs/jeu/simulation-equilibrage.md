@@ -320,6 +320,26 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v51 : la charge des rôles en fin de partie (21 décembre 2026, GDD 1.11)
+
+*Script : `game/plateau/tests/banc-charge-roles.js` (vrai moteur, équipes du banc du mini débrief), 300 à 500 parties par profil. Il relève, cycle par cycle et rôle par rôle, les heures par activité, les heures inutilisées et les problèmes connus laissés au Test. Relancer : `node game/plateau/tests/banc-charge-roles.js 500` ; la variable `RESP="F14:programmeur"` essaie une autre répartition.*
+
+**La question** (retour 134) : en fin de partie, Sam (le designer) est-il le goulot, et Max (le programmeur) a-t-il encore du travail ?
+
+**Avant (règles 1.10)**, équipe experte : les fonctionnalités lancées aux cycles 4 et 5 sont F14, F16, F17 et F18 (70 à 90 % des parties), toutes à Sam ; à Max, F05 et parfois le boss (13 %). Sam corrige ce qu'il a codé et teste le fun ; Max passe ses heures à relire le code de PIX et en laisse 1,5 au cycle 5.
+
+| Équipe experte | 1.10 | F14 et F18 à Max | + Max écrit ses prompts (1.11) |
+|---|---|---|---|
+| Problèmes laissés sur un ticket de Sam (cycles 4 / 5) | 0,58 / 0,48 | 0,36 / 0,22 | 0,35 / 0,20 |
+| dont Sam sans heure, Max libre (cycles 4 / 5) | 0,19 / 0,32 | 0,03 / 0,13 | 0,02 / 0,12 |
+| Fun pas testé au cycle 4 | 75 % | 56 % | 35 % |
+| Fonctionnalités en ligne (Sam / Max) | 9,1 / 6,7 | 7,4 / 8,7 | 7,4 / 8,7 |
+| Score · note | 3 812 · 4,52 | 3 780 · 4,38 | 3 765 · 4,38 |
+
+*(problèmes : par partie ; le fun « pas testé » : des cartes Fun encore cachées à la fin du Test)*
+
+**Résultats** : le goulot de Sam baisse nettement sans disparaître (il reste pris au cycle 5, test du fun et retouche d'ARTY) : les choix restent serrés. Les autres profils vont dans le même sens ; « trop ambitieuse » gagne en note 5 (17 → 22 %). Les scores baissent de 1 à 3 %, la note d'environ 0,1 (un peu moins de fonctionnalités en ligne en tout) ; les défauts en ligne ne changent pas. Écartés : F14 avec F17, F17 avec F18 (moins bien) ; « Nora ou le responsable » seulement pour les prompts (mêmes chiffres au banc, mais Sam perdrait le droit d'écrire pour Max).
+
 ## Étude v50 : les specs détaillées quand la fiche est prise (21 décembre 2026, GDD 1.6)
 
 *Script : `game/plateau/tests/banc-specs-detaillees.js` (vrai moteur, équipes du banc du mini débrief), 1 000 parties par profil et par variante, mêmes graines.*
