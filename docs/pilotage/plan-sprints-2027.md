@@ -147,7 +147,8 @@ Détail des propositions : `docs/jeu/spec-jeu-n1.md`, section 6.
 | **P3** | Les files d'attente plus visibles quand elles débordent, les textes du plateau plus lisibles, **sans rien ajouter** : le plateau est déjà chargé | Décidé, à dessiner |
 | **P3** | Un moment pour chaque rôle, grâce aux choix de jugement | Avec les deux lignes P2 |
 | **P3** | Le débrief en 20 minutes au plus (15 aujourd'hui), avec une comparaison des équipes | Décidé, à concevoir |
-| **P3** | Aider l'animateur à faire sortir la leçon : enrichir sa fiche | Commencé (19 déc.) |
+| **P3** | Aider l'animateur à faire sortir la leçon : enrichir sa fiche | La fiche est une page du jeu (`game/plateau/animateur.html`, 21 déc.) |
+| **P3** | La fiche de l'animateur : ajouter le lien du site de référence, et la mettre aussi sur le site, dans Helioso HLC Orbit | Demandé par l'utilisateur (21 déc.), avec la mise en ligne |
 
 ## Critères de décision, fin juin 2027
 

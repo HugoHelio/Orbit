@@ -1558,3 +1558,44 @@ g.projecteur { filter: drop-shadow(0 0 10px var(--accent)); }
 .plateau .carte-test.paquet-fun.cachee .carte-test-texte { fill: var(--fun-text); }
 .carte-test.paquet-fun.fun .carte-test-fond { fill: var(--fun); }
 .plateau .carte-test.paquet-fun.fun .carte-test-texte { fill: var(--sur-fun); }
+
+/* La fiche de l'animateur (animateur.html) : à lire à l'écran, à imprimer ou enregistrer en PDF. */
+.page-animateur { margin: 0; background: var(--bg); color: var(--text); font-family: "Inter", "Segoe UI", sans-serif; }
+.anim { width: min(860px, 94vw); box-sizing: border-box; margin: 28px auto; padding: 32px 40px 40px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--ombre); }
+.anim-entete { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; padding-bottom: 18px; border-bottom: 2px solid var(--line-soft); }
+.anim-entete svg { display: block; width: 72px; height: auto; }
+.anim-titre { margin: 0; font-size: 32px; line-height: 1.1; }
+.anim-sous { margin: 4px 0 0; color: var(--text-muted); font-size: 15px; font-weight: 600; }
+.anim-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.anim-actions .couche-bouton { font-size: 14px; padding: 9px 16px; }
+.anim-retour { color: var(--accent-text); font-size: 14px; font-weight: 700; text-decoration: none; }
+.anim-retour:hover { text-decoration: underline; }
+.anim-section { margin-top: 26px; break-inside: avoid-page; }
+.anim-h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 21px; }
+.anim-num { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--sur-accent); font-size: 15px; font-weight: 900; }
+.anim-h3 { margin: 18px 0 6px; font-size: 16px; }
+.anim p, .anim li, .anim td { font-size: 15px; line-height: 1.5; }
+.anim p { margin: 0 0 9px; }
+.anim-liste, .anim-etapes { margin: 0 0 10px; padding-left: 22px; }
+.anim-liste li, .anim-etapes li { margin-bottom: 6px; }
+.anim-liste li::marker, .anim-etapes li::marker { color: var(--accent-text); font-weight: 800; }
+.anim-table { width: 100%; border-collapse: collapse; margin: 4px 0 10px; }
+.anim-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 6px 10px; border-bottom: 2px solid var(--line-soft); }
+.anim-table td { vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line-soft); }
+.anim-table td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
+.anim-deroule .anim-table td:nth-child(2) { white-space: nowrap; }
+.anim-phrase { padding: 10px 14px; border-left: 4px solid var(--accent); background: var(--surface-2); border-radius: 0 10px 10px 0; font-weight: 700; }
+@media (max-width: 640px) { .anim { padding: 22px 18px; } .anim-entete { grid-template-columns: 1fr; } .anim-actions { align-items: flex-start; } .anim-deroule .anim-table td:nth-child(2) { white-space: normal; } }
+/* À l'impression : sans cadre ni boutons, sur fond blanc. */
+@media print {
+  @page { margin: 14mm; }
+  html, body.page-animateur { background: #fff !important; }
+  .anim { width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
+  .anim-actions { display: none; }
+  .anim-entete { grid-template-columns: auto 1fr; }
+  .anim p, .anim li, .anim td { font-size: 10pt; line-height: 1.4; }
+  .anim-section { margin-top: 16px; break-inside: auto; }
+  .anim-h2, .anim-h3 { break-after: avoid; }
+  .anim-table td { padding: 4px 8px; }
+  .anim-table tr, .anim li { break-inside: avoid; }
+}

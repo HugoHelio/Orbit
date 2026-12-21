@@ -903,6 +903,8 @@
 .intro-lien { padding: 10px 12px; border: 0; background: none; color: var(--text); font-size: 15px; font-weight: 600; }
 .intro-lien:hover { text-decoration: underline; text-underline-offset: 4px; }
 .intro-lien.invisible { visibility: hidden; }
+.intro-animateur { display: inline-block; margin-top: 3vh; color: var(--text-muted); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.intro-animateur:hover { color: var(--text); }
 
 /* 1. L'écran-titre : à gauche de la feuille. */
 .intro-page.intro-titre { margin: auto 0; padding-left: 7vw; width: 50vw; align-items: flex-start; }

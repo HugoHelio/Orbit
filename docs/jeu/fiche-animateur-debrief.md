@@ -1,5 +1,7 @@
 # Fiche de l'animateur : le débrief (15 minutes)
 
+*La fiche donnée aux animateurs est la page du jeu `game/plateau/animateur.html` (textes `anim.*` dans `js/scenario-studio.js`) : c'est elle qui fait foi. Ce fichier garde les notes de travail sur le débrief.*
+
 Chaque équipe fait son débrief sur son écran, juste après la soirée du Nebulous Festival. Vous réunissez ensuite la classe.
 
 | Temps | Les équipes | Vous |

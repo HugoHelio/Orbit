@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helioso Orbit · Fiche de l'animateur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- La fiche de l'animateur : une page à lire avant la séance, et à imprimer (ou enregistrer en PDF) pour l'avoir en main.
+     Tous les textes sont dans le scénario (clés « anim.* », js/scenario-studio.js) ; « **mot** » s'écrit en gras.
+     Ici, seulement l'ordre des sections et la forme de chaque bloc. -->
+<body class="page-animateur">
+  <main class="anim">
+    <header class="anim-entete">
+      <div id="anim-logo" aria-hidden="true"></div>
+      <div>
+        <h1 class="anim-titre titre-police" id="anim-titre"></h1>
+        <p class="anim-sous" id="anim-sous"></p>
+      </div>
+      <div class="anim-actions">
+        <button class="couche-bouton" id="anim-imprimer"></button>
+        <a class="anim-retour" id="anim-retour" href="jeu.html"></a>
+      </div>
+    </header>
+    <div id="anim-corps"></div>
+  </main>
+  <script src="js/scenario-studio.js"></script>
+  <script src="js/logo-orbit.js"></script>
+  <script>
+    (function () {
+      let prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem("helioso-orbit-plateau") || "{}"); } catch (e) {}
+      const langue = new URLSearchParams(location.search).get("langue") || prefs.langue || "fr";
+      const textes = SCENARIO.textes;
+      const t = (cle) => (textes[langue] || {})[cle] || textes.fr[cle] || cle;
+      document.documentElement.lang = langue;
+      if (prefs.theme) document.documentElement.dataset.theme = prefs.theme;
+
+      // Un élément, avec son texte : « **mot** » devient du gras (sans HTML dans les textes).
+      function el(tag, classe, cle, parent) {
+        const e = document.createElement(tag);
+        if (classe) e.className = classe;
+        if (cle) t(cle).split("**").forEach((morceau, i) => {
+          if (!morceau) return;
+          if (i % 2) { const b = document.createElement("strong"); b.textContent = morceau; e.appendChild(b); }
+          else e.appendChild(document.createTextNode(morceau));
+        });
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      const n = (prefixe, nombre) => Array.from({ length: nombre }, (_, i) => prefixe + (i + 1));
+
+      // Les sections, dans l'ordre. Un bloc : p (un paragraphe), liste, etapes (numérotée), table (lignes de clés).
+      const SECTIONS = [
+        { id: "bref", blocs: [["p", "anim.bref.objectif"], ["p", "anim.bref.histoire"], ["p", "anim.bref.format"]] },
+        { id: "regles", blocs: [["etapes", n("anim.regles.", 5)], ["p", "anim.regles.chrono"]] },
+        { id: "deroule", blocs: [["table", ["anim.deroule.col.heure", "anim.deroule.col.quoi", "anim.deroule.col.savoir"],
+          ["accueil", "c1", "c2", "c3", "pause", "c4", "c5", "festival", "debrief", "marge"].map((x) =>
+            ["anim.deroule." + x + ".heure", "anim.deroule." + x + ".quoi", "anim.deroule." + x + ".savoir"])],
+          ["p", "anim.deroule.note"]] },
+        { id: "avant", blocs: [["liste", n("anim.avant.", 4)]] },
+        { id: "pendant", blocs: [["liste", n("anim.pendant.", 6)]] },
+        { id: "debrief", blocs: [["p", "anim.debrief.intro"],
+          ["table", ["anim.debrief.col.temps", "anim.debrief.col.equipes", "anim.debrief.col.vous"],
+            [1, 2, 3].map((x) => ["anim.debrief." + x + ".temps", "anim.debrief." + x + ".equipes", "anim.debrief." + x + ".vous"])],
+          ["h3", "anim.debrief.lecons.titre"], ["p", "anim.debrief.lecons.intro"], ["etapes", n("anim.debrief.lecon.", 3)],
+          ["p", "anim.debrief.phrase", "anim-phrase"],
+          ["h3", "anim.debrief.relance.titre"], ["liste", n("anim.debrief.relance.", 3)],
+          ["h3", "anim.debrief.pix.titre"], ["p", "anim.debrief.pix"]] }
+      ];
+
+      document.title = `${t("jeu.titre")} · ${t("anim.titre")}`;
+      document.getElementById("anim-logo").appendChild(logoOrbit("anim-logo"));
+      document.getElementById("anim-titre").textContent = t("anim.titre");
+      document.getElementById("anim-sous").textContent = t("anim.sous");
+      const imprimer = document.getElementById("anim-imprimer");
+      imprimer.textContent = t("anim.imprimer");
+      imprimer.addEventListener("click", () => window.print());
+      // Sur papier, toujours le thème clair.
+      const theme = document.documentElement.dataset.theme;
+      addEventListener("beforeprint", () => { document.documentElement.dataset.theme = "clair"; });
+      addEventListener("afterprint", () => { document.documentElement.dataset.theme = theme; });
+      // Ouverte depuis le jeu, la page est un onglet à part : le lien le ferme, la partie est toujours derrière.
+      const retour = document.getElementById("anim-retour");
+      retour.textContent = t("credits.retour");
+      retour.addEventListener("click", (e) => { if (window.opener) { e.preventDefault(); window.close(); } });
+
+      const corps = document.getElementById("anim-corps");
+      SECTIONS.forEach((s, i) => {
+        const sec = el("section", "anim-section anim-" + s.id, null, corps);
+        const h = el("h2", "anim-h2", null, sec);
+        el("span", "anim-num", null, h).textContent = i + 1;
+        h.appendChild(document.createTextNode(t("anim." + s.id + ".titre")));
+        s.blocs.forEach(([type, a, b]) => {
+          if (type === "p") el("p", b || null, a, sec);
+          else if (type === "h3") el("h3", "anim-h3", a, sec);
+          else if (type === "liste" || type === "etapes") {
+            const l = el(type === "liste" ? "ul" : "ol", "anim-" + type, null, sec);
+            a.forEach((cle) => el("li", null, cle, l));
+          } else if (type === "table") {
+            const tab = el("table", "anim-table", null, sec);
+            const tr = el("tr", null, null, el("thead", null, null, tab));
+            a.forEach((cle) => el("th", null, cle, tr));
+            const tb = el("tbody", null, null, tab);
+            b.forEach((ligne) => { const r = el("tr", null, null, tb); ligne.forEach((cle) => el("td", null, cle, r)); });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

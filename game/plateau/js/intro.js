@@ -125,6 +125,11 @@
     } else {
       suite(actions, t("jeu.intro.commencer"), () => aller("vera"));
     }
+    // La fiche de l'animateur, dans un autre onglet (la partie reste en place).
+    const fiche = h("a", "intro-animateur", t("anim.lien"), page);
+    fiche.href = "animateur.html?langue=" + document.documentElement.lang;
+    fiche.target = "_blank";
+    fiche.rel = "opener";
   }
 
   // --- 2. L'invitation de Vera --------------------------------------------------------------------

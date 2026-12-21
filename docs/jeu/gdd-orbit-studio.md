@@ -462,19 +462,20 @@ Le score et son évolution se lisent dans le dashboard, les récompenses sont le
 
 ## 11. La session de 3 heures
 
+*Déroulé revu le 21 décembre 2026 (retour 129) : le jeu enseigne lui-même ses règles (l'intro et la visite du cycle 1), il n'y a plus de présentation des règles ; chaque créneau compte le chrono, puis environ 5 minutes pour jouer à la nouvelle version et répondre au mini débrief. C'est le déroulé de la fiche de l'animateur (`game/plateau/animateur.html`).*
+
 | Horaire | Séquence | Contenu |
 |---|---|---|
-| **0:00 – 0:15** | Accueil et récit | Message de Vera, objectif du Nebulous Festival, constitution des studios concurrents |
-| **0:15 – 0:30** | Règles et matériel | Rôles, plateau de l'orbite, cartes, exemple d'un tour |
-| **0:30 – 0:55** | **Acte 1 : cycle 1, le pitch** (25 min) | Message de Vera ; les équipes retrouvent les 5 *Must* parmi les 10 idées de départ, les produisent et font leur premier Test (allégé : cartes Qualité sous le code de PIX, cartes Fun). Sans événement ; PIX dépense déjà ses premiers tokens |
-| **0:55 – 1:15** | **Cycle 2, premiers retours et première mise à jour** (20 min) | Premiers gamers, premier feedback. Premier leaderboard |
-| **1:15 – 1:35** | **Cycle 3** (20 min) | Événement : mise à jour du modèle de PIX (6 efforts au lieu de 5, jusqu'à la fin) |
-| **1:35 – 1:45** | Pause | |
-| **1:45 – 2:05** | **Cycle 4, l'Alpha devant les investisseurs** (20 min) | Vera essaie le jeu : chaque bug en ligne revient en ticket correctif. Ses investisseurs veulent 11 fonctionnalités sans crash. Dernier cycle prévu pour ajouter du contenu |
-| **2:05 – 2:25** | **Acte 3 : cycle 5, la Beta au Nebulous Festival** (20 min) | Ajouter, ou finir le jeu ? Une streameuse célèbre joue en direct : un bug publié coûte le double, et chaque défaut encore en ligne fait baisser la note (GDD 0.93) |
-| **2:25 – 2:30** | **La soirée du Nebulous Festival** | Chaque équipe vit sa soirée à l'écran (verdict du jury, prix, diplômes, affiche), puis l'animateur annonce le Grand Prix : le studio en tête du leaderboard |
-| **2:30 – 2:45** | **Acte 4 : le débrief** (15 min) | Trois écrans par équipe, puis un tour de classe |
-| **2:45 – 3:00** | **Marge** (15 min) | Le premier cycle déborde facilement |
+| **0:00 – 0:15** | Accueil | Les équipes se forment, ouvrent le jeu ; l'intro en quatre écrans (Vera, les rôles, la première mission) |
+| **0:15 – 0:45** | **Cycle 1, le pitch** (25 min) | Le MVP. K6 guide pas à pas, l'écran se remplit petit à petit |
+| **0:45 – 1:10** | **Cycle 2, premiers retours et première mise à jour** (20 min) | Premiers gamers, premier feedback. À la fin, la licence débloque la suite |
+| **1:10 – 1:35** | **Cycle 3, PIX accélère** (20 min) | Événement : mise à jour du modèle de PIX (6 efforts au lieu de 5, jusqu'à la fin) |
+| **1:35 – 1:45** | Pause | L'animateur affiche les scores des studios |
+| **1:45 – 2:10** | **Cycle 4, l'Alpha devant les investisseurs** (20 min) | Vera essaie le jeu : chaque bug en ligne revient en ticket correctif. Ses investisseurs veulent 11 fonctionnalités sans crash |
+| **2:10 – 2:35** | **Cycle 5, la Beta au Nebulous Festival** (20 min) | Ajouter, ou finir le jeu ? Une streameuse joue en direct : un bug publié coûte le double, et chaque défaut encore en ligne fait baisser la note (GDD 0.93). ARTY arrive |
+| **2:35 – 2:40** | **La soirée du Nebulous Festival** | Chaque équipe vit sa soirée à l'écran, puis l'animateur annonce le Grand Prix : le studio en tête |
+| **2:40 – 2:55** | **Le débrief** (15 min) | Trois écrans par équipe, puis un tour de classe |
+| **2:55 – 3:00** | Fin | Peu de marge : c'est surtout le cycle 1 qui déborde |
 
 **Le rythme est voulu :** 25 minutes au cycle 1, où l'on apprend les règles, puis 20 minutes à chaque cycle, pendant que les événements se durcissent et que le feedback s'accumule.
 
@@ -737,6 +738,7 @@ Le dépôt est public, mais l'usage du jeu est sous **licence Helioso** (voir `L
 | 17 déc. 2026 | **GDD 0.93 : les efforts et l'intérêt revus, le prototype de Max, la note au quart** (passe de l'utilisateur sur toutes les fonctionnalités, dans un tableau de réglages ; « rendre la note 5 plus dure » ; « départager les équipes avec des quarts de point »). Choix : seule la grille d'aliens passe à 2 efforts (proposition G, le MVP reste possible au cycle 1), justifiée par le prototype de Max ; PIX reste à 3 efforts au cycle 1 ; la streameuse compte les défauts en ligne au festival (plutôt qu'un plafond de 4,5 sans défaut, qui regroupait 30 % des équipes à 4,5) ; un correctif reste à +0,5 (à +0,25, les notes s'effondraient). Étude v38. |
 | 19 déc. 2026 | **Cartes de choix : PIX montre sa maquette avant de coder, réécrire la spec coûte 1 heure** (question, puis accord de l'utilisateur ; règle à coder avec les cartes du cycle 1). Une erreur vue avant le code coûte 1 heure et aucun token ; validée quand même, elle devient un Pas fun. Gratuite, la réécriture pousserait à essayer les trois phrases sans réfléchir. |
 | 19 déc. 2026 | **GDD 0.99 : le mini débrief ; les choix avant le code ; les heures ne bougent pas** (retour 115 de l'utilisateur). Le mini débrief est validé et codé. Les deux choix de chaque cycle se placent au Planning, avant que PIX ne code : c'était l'intention de l'utilisateur, la proposition précédente en mettait un au Test. Heures de Max et Sam au cycle 1, simulées (5, 4 ou 3 heures) : à 4, peu d'effet sur le score, mais moins de vérification ; à 3 (pour les trois rôles), les élèves sérieux ne sont plus que 21 % à avoir leur MVP au cycle 1, au lieu de 58 %. Gardées à 5, à revoir après la prochaine partie test. |
+| 21 déc. 2026 | **La fiche de l'animateur devient une page du jeu** (retour 129 ; demande de l'utilisateur : la fiche n'était qu'un fichier du dépôt, qu'aucun animateur ne recevait). `game/plateau/animateur.html`, ouverte depuis l'écran-titre (« Vous animez la séance ? ») et le glossaire, en français et en anglais, à imprimer ou enregistrer en PDF (3 pages) : le jeu en bref, les règles en cinq points, le déroulé, avant la séance, les bons réflexes pendant la partie, le débrief. Le déroulé de la section 11 est revu (plus de présentation des règles, 5 minutes de Review par cycle) |
 | 21 déc. 2026 | **GDD 1.7 : l'interrupteur de la Release éteint la fonctionnalité, comme un vrai feature flag** (retour 128 ; au cycle 5, l'utilisateur avait mis les explosions sur Off, mais la ligne était le correctif d'une fonctionnalité en ligne depuis le cycle 4 : la réparation n'est pas partie, et la streameuse a trouvé le bug ; « dans un logiciel, les features ont un toggle on et off »). Off sur le correctif d'une fonctionnalité en ligne l'éteint (hors de la build, plus de gamers, plus de défaut compté) ; publier le correctif la rallume ; un Must ne s'éteint pas. Codé et testé (moteur : `allumee`, `enLigne`, `eteignable`, `publier` avec `eteindre`) |
 | 21 déc. 2026 | **Retour 127 : la fiche de specs devient une question de l'agent** (plan validé par l'utilisateur ; sans changement de règle). Au Planning, rien ne signale la fiche : l'équipe choisit qui écrit le prompt, comme pour tout ticket, et c'est PIX qui demande à préciser trois points ; sur les autres tickets, « PIX n'a pas de question ». La première fois, K6 dit franchement pourquoi : un vrai agent pose des questions dès qu'une spec est floue ; ici, une fois par cycle, pour ne pas allonger la partie. Même retour : canons du bonus remontés, étoiles des décors d'ARTY plus fines. |
 | 21 déc. 2026 | **Retour 126 : le Backlog en haut du Brief, un style Sobre moins terne, de vrais canons** (demande de l'utilisateur ; sans changement de règle). Au Brief, le Backlog reste en haut, encadré, puis « Réparer » et les idées. Le Sobre d'ARTY gagne un peu de couleur, surtout sur les vaisseaux, sans rejoindre le Néon. Les deux canons du bonus (F04) sont de petits canons en pixel art au bout des ailes, sur tous les vaisseaux : jamais un dessin provisoire. |

@@ -40,6 +40,10 @@
     credits.href = "credits.html?langue=" + document.documentElement.lang;
     credits.target = "_blank";
     credits.rel = "opener";
+    const fiche = h("a", "glossaire-credits", t("anim.titre"), actions);
+    fiche.href = "animateur.html?langue=" + document.documentElement.lang;
+    fiche.target = "_blank";
+    fiche.rel = "opener";
     const bouton = h("button", "bouton bouton-texte glossaire-fermer", t("glossaire.fermer"), actions);
     bouton.addEventListener("click", fermer);
 
