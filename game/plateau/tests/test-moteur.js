@@ -953,6 +953,9 @@ console.log("3 bis. Les fiches de specs (GDD 1.0)");
   egal(claire.heures.designer, R.heuresParCycle[1] - 1, "la fiche coûte une heure à celui qui l'écrit");
   egal(Moteur.raison(claire, "prompt", { ticket: "F13", niveau: "fiche", role: "chef", floues: [] }), "raison.pasDeFiche", "une seule fiche par cycle");
   egal(Moteur.raison(claire, "prompt", { ticket: "F13", niveau: "simple", role: "chef" }), null, "les autres tickets gardent leur prompt simple");
+  // GDD 1.6 : la fiche du cycle prise, une grosse fonctionnalité qui a une fiche retrouve ses specs détaillées.
+  egal(Moteur.raison(claire, "prompt", { ticket: "F09", niveau: "detaille", role: "chef" }), null, "F09 (2 efforts), fiche déjà prise : specs détaillées possibles");
+  egal(Moteur.raison(claire, "prompt", { ticket: "F13", niveau: "detaille", role: "chef" }), "raison.specsDetailleesPetit", "F13 (1 effort) : toujours pas de specs détaillées");
   egal(Moteur.heures(claire, 1).heuresSpecs, 1, "le débrief compte l'heure de la fiche");
   faire(claire, "passer");
   egal(Moteur.resultat(claire.tickets.F06.efforts[0].carte), "ok", "claire du premier coup : deux cartes, on garde la meilleure");

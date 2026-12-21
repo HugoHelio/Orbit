@@ -715,8 +715,9 @@
         const n = ficheDe(t).specs.length;
         if (!Array.isArray(a.floues) || !a.floues.every((i) => i >= 0 && i < n)) return "raison.choixInconnu";
       }
-      // Un ticket qui a une fiche n'a plus de specs détaillées : la fiche les remplace.
-      if (a.niveau === "detaille" && aFiche(etat, t)) return "raison.ficheRemplace";
+      // La fiche remplace les specs détaillées, quand elle est libre. GDD 1.6 (retour 125) : une fois la fiche du cycle
+      // prise, une grosse fonctionnalité qui en a une retrouve ses specs détaillées (2 heures).
+      if (a.niveau === "detaille" && ficheOuverte(etat, t)) return "raison.ficheRemplace";
       // GDD 0.38 : des specs détaillées (2 heures) seulement pour une grosse fonctionnalité (2 efforts ou plus).
       if (a.niveau === "detaille" && t.total < R.specsDetailleesDes) return "raison.specsDetailleesPetit";
       if (etat.heures[a.role] < cout) return "raison.plusDHeure." + a.role;

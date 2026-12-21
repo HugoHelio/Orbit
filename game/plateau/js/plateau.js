@@ -631,7 +631,9 @@
 
   // La réserve d'un agent pour ce cycle (PIX : 5 efforts) : des cases sous son nom, pleines quand elles sont prises.
   // pris : les efforts déjà faits ou prévus ; ce qui dépasse la réserve attend le cycle suivant (« +n »).
-  function reserveAgent(id, pris, cap, aide) {
+  // secours (retour 125, PIX au Test) : une case à part, après un écart, pour corriger un bug de son code :
+  // true, libre (vide) ; false, utilisée (pleine) ; undefined, cachée.
+  function reserveAgent(id, pris, cap, aide, secours) {
     const g = svg.querySelector(`.satellite[data-agent="${id}"]`);
     const p = G.places && G.places[id];
     if (!g || !p) return;
@@ -643,9 +645,15 @@
       for (let i = 0; i < cap; i++) {
         el("rect", { x: p.x - larg / 2 + i * (c + ecart), y: p.y + p.r + 60, width: c, height: c, rx: 3, class: "reserve-case", "data-index": i }, r);
       }
-      el("text", { x: p.x + larg / 2 + 8, y: p.y + p.r + 71, class: "reserve-plus" }, r);
+      el("rect", { x: p.x + larg / 2 + 11, y: p.y + p.r + 60, width: c, height: c, rx: 3, class: "reserve-case reserve-secours" }, r);
+      el("text", { x: p.x + larg / 2 + 8, y: p.y + p.r + 71, class: "reserve-plus", "data-x": p.x + larg / 2 + 8 }, r);
       el("title", {}, r);
     }
+    const sec = r.querySelector(".reserve-secours");
+    sec.style.display = secours === undefined ? "none" : "";
+    sec.classList.toggle("prise", secours === false);
+    const plus = r.querySelector(".reserve-plus");
+    plus.setAttribute("x", +plus.dataset.x + (secours === undefined ? 0 : 19));
     const avant = +(r.dataset.pris || 0);
     r.dataset.pris = pris;
     r.querySelectorAll(".reserve-case").forEach((c) => {

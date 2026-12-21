@@ -320,6 +320,25 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v50 : les specs détaillées quand la fiche est prise (21 décembre 2026, GDD 1.6)
+
+*Script : `game/plateau/tests/banc-specs-detaillees.js` (vrai moteur, équipes du banc du mini débrief), 1 000 parties par profil et par variante, mêmes graines.*
+
+**La règle** : une fois la fiche du cycle prise, une grosse fonctionnalité (2 efforts ou plus) qui a une fiche peut avoir des specs détaillées (2 heures, deux cartes Qualité, on garde la meilleure). Avant, la fiche les remplaçait pour de bon.
+
+| Profil | Jamais | Sur les fonctionnalités sans fiche (règle d'avant) | Partout (règle 1.6) |
+|---|---|---|---|
+| Experte | 3 901 · 0,21 crash | 3 893 · 0,21 crash · 0,5 specs | 3 709 · 0,09 crash · 3,8 specs |
+| IA à fond, fiches floues | 3 864 · 0,26 crash | 3 863 · 0,24 crash · 0,5 specs | 3 692 · 0,13 crash · 3,8 specs |
+| Trop ambitieuse | 3 716 · 0,12 crash | 3 679 · 0,12 crash · 0,7 specs | 3 362 · 0,11 crash · 4,5 specs |
+
+*(score moyen · crashs publiés par partie · specs détaillées écrites par partie)*
+
+**Résultats** :
+- **Avant, le choix n'existait presque plus** : une demi-specs détaillées par partie, faute de grosses fonctionnalités sans fiche (F08 et les idées des gamers).
+- **Maintenant, c'est un vrai choix** : partout, elles divisent les crashs publiés par deux, et ajoutent environ 4 heures avant le code, mais coûtent 5 % de score (9 % pour l'équipe trop ambitieuse) : ces heures manquent pour vérifier, corriger et livrer. Aucune stratégie dominante ; une équipe qui les écrit seulement sur ses fonctionnalités les plus risquées fera mieux que ces robots, qui les écrivent partout.
+- Le MVP au cycle 1 ne change pas (F09, seule grosse fonctionnalité du cycle 1, a sa fiche).
+
 ## Étude v49 : le banc d'essai du mini débrief, « où ça a coincé ? » (21 décembre 2026, retour 124)
 
 *Script : `game/plateau/tests/banc-mini-debrief.js`, avec le vrai moteur du jeu (pas le simulateur Python) ; 500 parties par profil. Relancer : `node game/plateau/tests/banc-mini-debrief.js 500`.*

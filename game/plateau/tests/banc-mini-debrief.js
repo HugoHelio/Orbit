@@ -65,6 +65,9 @@ function equipe(e, o, r) {
           for (let i = 0; i < n; i++) if (r() < o.floue) floues.push(i);
           if (agir("prompt", { ticket: id, niveau: "fiche", role, floues })) { ficheFaite = true; continue; }
         }
+        // o.detaille (étude v50) : des specs détaillées pour une grosse fonctionnalité, si Nora ou Sam a 2 heures.
+        // « sansFiche » : seulement sur une fonctionnalité qui n'a pas de fiche (la règle d'avant la 1.6).
+        if (o.detaille && t.total >= R.specsDetailleesDes && !(o.detaille === "sansFiche" && Moteur.aFiche(e, t)) && (agir("prompt", { ticket: id, niveau: "detaille", role: "chef" }) || agir("prompt", { ticket: id, niveau: "detaille", role: "designer" }))) continue;
         agir("prompt", { ticket: id, niveau: "simple", role }) || agir("prompt", { ticket: id, niveau: "simple", role: "designer" });
       }
     } else if (e.temps === "build") {
@@ -100,7 +103,10 @@ const PROFILS = {
   "trop ambitieuse":              { ia: 0.8, fiche: true, floue: 0.3, oubli: 0.1, verif: true, corrige: true, backlog: 9, surcharge: 3 }
 };
 
-let releves;
+let releves = [];
+module.exports = { equipe, PROFILS, generateur, vider: () => (releves = []) };
+if (require.main === module) principal();
+function principal() {
 const pc = (n, d) => (d ? Math.round((100 * n) / d) + " %" : "-");
 const total = { avant: 0, code: 0, apres: 0, rien: 0, n: 0 };
 const parCycle = {};
@@ -138,3 +144,4 @@ for (const c of Object.keys(parCycle)) {
   console.log(`  ${c}       ${pc(k.avant, k.n).padEnd(8)}${pc(k.code, k.n).padEnd(8)}${pc(k.apres, k.n).padEnd(8)}${pc(k.rien, k.n)}`);
 }
 console.log(`  total   ${pc(total.avant, total.n).padEnd(8)}${pc(total.code, total.n).padEnd(8)}${pc(total.apres, total.n).padEnd(8)}${pc(total.rien, total.n)}`);
+}

@@ -223,7 +223,10 @@
     Plateau.remplirFile("feedback-backlog", etat.fileFeedback.length);
     // La réserve de PIX pour ce cycle : ses efforts faits ou prévus.
     const capPix = evenementVu ? Moteur.regle(etat, "pixCapacite") : Moteur.regleAcquise(etat, "pixCapacite");
-    Plateau.reserveAgent("pix", Moteur.pixCharge(etat), capPix, t2("pix.reserve.aide", { cap: capPix }));
+    // Retour 125 : au Test, sa case de secours (GDD 0.76), vide tant qu'elle est libre, s'il a du code à vérifier.
+    const secoursPix = etat.temps === "test" && Object.values(etat.tickets).some((tk) => tk.efforts.some((e) => e.qui === "pix"))
+      ? Moteur.pixSecoursLibre(etat) > 0 : undefined;
+    Plateau.reserveAgent("pix", Moteur.pixCharge(etat), capPix, t2("pix.reserve.aide", { cap: capPix }), secoursPix);
     // La réserve de SCAN : ses tests faits ce cycle.
     const capScan = Moteur.regle(etat, "scanCapacite");
     Plateau.reserveAgent("scan", etat.scanFaits, capScan, t2("scan.reserve.aide", { cap: capScan }));
@@ -1522,9 +1525,10 @@
     const prompts = ticketsAPrompt().filter((tk) => !tk.prompt).map((tk) => {
       const b = [];
       // Des specs détaillées ne sont proposées que pour une grosse fonctionnalité (GDD 0.38).
-      // GDD 1.0 : la fiche de specs (une par cycle) les remplace sur les fonctionnalités qui en ont une.
+      // GDD 1.0 : la fiche de specs (une par cycle) les remplace quand elle est libre. GDD 1.6 : une fois la fiche du
+      // cycle prise, une grosse fonctionnalité qui en a une retrouve le choix entre 1 et 2 heures.
       const fiche = Moteur.ficheOuverte(etat, tk);
-      const niveaux = fiche ? ["fiche"] : tk.total >= R.specsDetailleesDes && !Moteur.aFiche(etat, tk) ? ["simple", "detaille"] : ["simple"];
+      const niveaux = fiche ? ["fiche"] : tk.total >= R.specsDetailleesDes ? ["simple", "detaille"] : ["simple"];
       niveaux.forEach((niveau) => ["chef", "designer"].forEach((role) => b.push(avecHeuresPrises({
         texte: t2("jeu.b.prompt." + niveau, { nom: NOM(role), h: R.prompt[niveau] }), genre: "prompt",
         titre: t(tk.visuel ? "jeu.b.prompt.arty.titre" : "jeu.b.prompt." + niveau + ".titre"),
@@ -1726,7 +1730,7 @@
   // Au Planning et au Build : une pastille rappelle que le test de la version prendra 2 heures.
   function infoVersionLongue() {
     const h = Moteur.heuresTestVersion(etat, true);
-    return h > R.testVersion.heures ? [{ texte: t2("jeu.info.versionLongue", { h }) }] : [];
+    return h > R.testVersion.heures ? [{ texte: t2("jeu.info.versionLongue", { h, nom: NOM("designer") }) }] : [];
   }
 
   function panneauTest() {

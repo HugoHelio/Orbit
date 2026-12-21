@@ -273,6 +273,9 @@ html, body {
 .reserve-case { fill: none; stroke: var(--agent); stroke-width: 2; transition: fill 0.3s; transform-box: fill-box; transform-origin: center; }
 .reserve-case.prise { fill: var(--agent); stroke: var(--ink); }
 [data-theme="sombre"] .reserve-case.prise { stroke: var(--agent); }
+/* La case de secours de PIX au Test (retour 125) : en pointillés, à part des efforts du cycle. */
+.reserve-case.reserve-secours { stroke-dasharray: 3 2; }
+.reserve-case.reserve-secours.prise { stroke-dasharray: none; }
 .reserve-case.arrive { animation: case-arrive 0.5s cubic-bezier(.3, 1.6, .5, 1); }
 .plateau .reserve-plus { font-size: 13px; font-weight: 800; fill: var(--queue); }
 .file-principale .file-fond { stroke: var(--queue); stroke-width: 2; }
