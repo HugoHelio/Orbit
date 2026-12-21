@@ -230,6 +230,7 @@
 }
 .jeu-interrupteur.allume { justify-content: flex-start; background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .jeu-interrupteur.allume .jeu-interrupteur-bouton { left: calc(100% - 16px); background: var(--surface); }
+.jeu-interrupteur.fige { cursor: not-allowed; opacity: 0.6; }   /* un Must : il ne s'éteint pas (GDD 1.7) */
 .jeu-interrupteur:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .jeu-marque {
   margin-left: auto; flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;

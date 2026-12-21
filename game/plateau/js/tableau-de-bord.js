@@ -177,7 +177,7 @@
   // Les fonctionnalités publiées de Star Squadron (leurs numéros).
   // signalees : { F06: "bug" } : une fonctionnalité live qui a un ticket correctif en route (la grande boucle).
   // gardees (le jeu) : les fonctionnalités finies que l'équipe n'a pas publiées (feature flag), en pointillés.
-  function afficherPubliees(liste, signalees, gardees, total) {
+  function afficherPubliees(liste, signalees, gardees, total, eteintes) {
     const l = document.getElementById("liste-publiees");
     l.innerHTML = "";
     liste.forEach((f) => {
@@ -186,8 +186,14 @@
       p.title = marque ? t("tableau.signale." + marque).replace("{f}", f + " · " + t("f." + f)) : t("f." + f);
       if (marque) h("span", "puce-marque", "!", p);
     });
+    // GDD 1.7 : une fonctionnalité éteinte (son correctif retenu sur Off) : en ligne, mais les gamers ne la voient plus.
+    (eteintes || []).forEach((f) => {
+      const p = h("span", "puce-publiee eteinte", f, l);
+      p.title = t("tableau.eteinte").replace("{f}", f + " · " + t("f." + f));
+    });
     (gardees || []).forEach((id) => {
       const f = id.split("-")[0];
+      if ((eteintes || []).includes(f)) return;   // déjà là, éteinte
       const p = h("span", "puce-publiee gardee", f, l);
       p.title = t("tableau.gardee").replace("{f}", f + " · " + t("f." + f));
     });

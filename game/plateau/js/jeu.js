@@ -109,7 +109,10 @@
     };
   }
 
-  function live() { return Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live"); }
+  // Les fonctionnalités que les gamers voient : en ligne et allumées (GDD 1.7 : une fonctionnalité dont on retient le
+  // correctif à la Release est éteinte).
+  function live() { return Moteur.enLigne(etat); }
+  function eteintes() { return Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live" && !Moteur.allumee(etat, f)); }
   function cachees() { return Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "cachee"); }
   function ticketsEnRoute() { return Object.values(etat.tickets).filter((tk) => tk.station !== "backlog"); }
 
@@ -278,7 +281,7 @@
     majAppelZoneAction();
     const signalees = {};
     live().forEach((f) => { if (etat.fonct[f].signale) signalees[f] = "bug"; });
-    TableauDeBord.afficherPubliees(live(), signalees, nonPubliees(), Moteur.nbFonctionnalites(etat));
+    TableauDeBord.afficherPubliees(live(), signalees, nonPubliees(), Moteur.nbFonctionnalites(etat), eteintes());
     TableauDeBord.afficherObjectif(Moteur.contenuDemo(etat));
     TableauDeBord.afficherBoucles(etat.historique.length, etat.fini ? null : etat.cycle);
 
@@ -1794,8 +1797,13 @@
   // désactivées (feature flag). GDD 0.44 : toute fonctionnalité finie peut l'être (pas vérifiée, problème connu,
   // ou simplement pas prête à montrer) ; elle attend la version suivante.
   function desactivees() {
-    return (etat.ecran.desactivees || []).filter((id) => pretsAPublier().some((tk) => tk.id === id));
+    return (etat.ecran.desactivees || []).filter((id) => pretsAPublier().some((tk) => tk.id === id && peutEtreOff(tk)));
   }
+  // GDD 1.7 : l'interrupteur est celui de la fonctionnalité. Off sur une nouvelle : elle attend la version suivante. Off sur
+  // le correctif d'une fonctionnalité en ligne : elle s'éteint dans le jeu en ligne. Un Must ne s'éteint pas.
+  function eteindrait(tk) { return Moteur.eteignable(etat, tk); }
+  function peutEtreOff(tk) { return !tk.correctif || tk.peaufine || tk.visuel || eteindrait(tk); }
+  function aEteindre() { return desactivees().filter((id) => eteindrait(etat.tickets[id])); }
 
   // Les fonctionnalités finies mais pas publiées : à la Release, celles qu'on désactive ; à la Review, celles
   // qui ont attendu (elles restent au Test et repartent dans la version suivante).
@@ -1817,7 +1825,7 @@
       tk.efforts.forEach((e) => { if (e.carte && !e.connue) { e.carte = null; risque = true; } });
       if (tk.fun && !tk.fun.connue) { tk.fun = null; risque = true; }
     });
-    const r = Moteur.agir(copie, "publier", { tickets: selection() });
+    const r = Moteur.agir(copie, "publier", { tickets: selection(), eteindre: aEteindre() });
     const d = r.ok && r.effets.find((e) => e.type === "demoVera");
     if (!d) return null;
     return t2("jeu.release.demo." + (d.cause || d.resultat), { n: d.n, vise: d.vise, liste: d.liste.join(", "), note: formaterNote(Math.abs(d.delta)) })
@@ -1840,13 +1848,15 @@
       const pb = Moteur.problemesConnus(tk);
       const eteinte = off.includes(tk.id);
       const cachees = tk.efforts.filter((e) => e.carte && !e.connue).length + (tk.fun && !tk.fun.connue ? 1 : 0);
-      const detail = eteinte ? t("jeu.detail.desactivee")
+      const fige = !peutEtreOff(tk);
+      const detail = eteinte ? t(eteindrait(tk) ? "jeu.detail.eteinte" : "jeu.detail.desactivee")
         : pb.length ? t2("jeu.detail.problemes", { liste: pb.map((p) => t2("jeu.detail.probleme", { resultat: t("jeu.resultat." + p.type).replace(/\s*!$/, ""), phrase: Pioches.phrase(p.carte, tk.id) })).join(" · ") })
         : cachees ? t("jeu.detail.nonVerifie") : tk.visuel ? detailVisuel(tk) : t2("jeu.detail.verifie", { nom: NOM("designer") });
       // Un petit interrupteur On / Off sur chaque fonctionnalité, dans sa ligne : l'équipe choisit ce qu'elle publie.
+      const genre = fige ? ".must" : eteindrait(tk) ? ".correctif" : "";
       const interrupteur = {
-        allume: !eteinte, on: t("jeu.interrupteur.on"), off: t("jeu.interrupteur.off"),
-        titre: t(eteinte ? "jeu.interrupteur.titre.off" : "jeu.interrupteur.titre.on"), action: () => basculer(tk.id)
+        allume: !eteinte, on: t("jeu.interrupteur.on"), off: t("jeu.interrupteur.off"), fige,
+        titre: t((eteinte ? "jeu.interrupteur.titre.off" : "jeu.interrupteur.titre.on") + genre), action: () => { if (!fige) basculer(tk.id); }
       };
       return Object.assign(ligneTicket(tk, detail, []), { marque: pb.length && !eteinte ? "!" : null, eteinte, interrupteur });
     });
@@ -2010,7 +2020,7 @@
   // Le bouton vit dans le panneau et se redessine avec lui ; tant qu'on ne joue pas, le voile du panneau le couvre.
 
   function suivant() {
-    if (etat.temps === "release") agir("publier", { tickets: selection() });
+    if (etat.temps === "release") agir("publier", { tickets: selection(), eteindre: aEteindre() });
     else if (etat.temps === "review" && !etat.fini) finirCycle();
     else agir("passer");
   }

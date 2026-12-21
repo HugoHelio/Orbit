@@ -22,7 +22,7 @@
 
   // Ce que l'équipe a publié décide des dessins : la forme du MVP (null), le design de Sam, ou les visuels d'ARTY.
   function dessins(etat) {
-    const live = (f) => (etat.fonct[f] && etat.fonct[f].zone === "live" ? etat.fonct[f].live : null);
+    const live = (f) => (Moteur.allumee(etat, f) ? etat.fonct[f].live : null);
     const A = S.regles.arty.visuels, V = S.visuels;
     // GDD 0.96 : la direction artistique habille tout le jeu (vaisseaux, aliens, décor) dans un même style.
     const v = Object.values(A).map((f) => (live(f) || {}).visuel).find(Boolean);

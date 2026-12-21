@@ -83,9 +83,10 @@
     } else if (l.raison && l.raison.trim()) ligne.title = l.raison;
   }
 
-  // Un interrupteur On / Off (la Release : publier ou retenir une fonctionnalité). i = { allume, on, off, titre, action }
+  // Un interrupteur On / Off (la Release : publier ou retenir une fonctionnalité). i = { allume, on, off, titre, action, fige }
   function interrupteur(parent, i) {
-    const b = h("button", "jeu-interrupteur" + (i.allume ? " allume" : ""), undefined, parent);
+    const b = h("button", "jeu-interrupteur" + (i.allume ? " allume" : "") + (i.fige ? " fige" : ""), undefined, parent);
+    if (i.fige) b.setAttribute("aria-disabled", "true");
     b.setAttribute("role", "switch");
     b.setAttribute("aria-checked", i.allume ? "true" : "false");
     b.title = i.titre;

@@ -95,7 +95,7 @@
   function commentaires() {
     const { etat, verdict } = ouvert, d = Souvenirs.dessins(etat);
     if (verdict.resultat === "essai") return ["essai", "essai.fin"];
-    const live = Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live");
+    const live = Moteur.enLigne(etat);
     const un = (champ) => live.some((f) => etat.fonct[f].live[champ]);
     const finies = S.regles.peaufiner.finitions.filter((f) => etat.fonct[f].live && etat.fonct[f].live.peaufinee);
     const forts = [

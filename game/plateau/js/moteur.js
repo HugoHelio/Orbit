@@ -262,7 +262,7 @@
     let meilleure = null;
     for (const f in etat.fonct) {
       const fo = etat.fonct[f];
-      if (fo.zone !== "live" || fo.signale || correctifEnRoute(etat, f)) continue;
+      if (!allumee(etat, f) || fo.signale || correctifEnRoute(etat, f)) continue;
       if (!(fo.live.bloquant || fo.live.mineur || fo.live.pasfun)) continue;
       if (!meilleure || fo.live.publieAu > etat.fonct[meilleure].live.publieAu) meilleure = f;
     }
@@ -277,10 +277,24 @@
     return Object.values(etat.tickets).find((t) => t.correctif && t.f === f) || null;
   }
 
+  // GDD 1.7 (retour 128) : l'interrupteur de la Release est celui de la fonctionnalité, comme un vrai feature flag.
+  // Une fonctionnalité en ligne dont on retient le correctif (Off) est éteinte : elle reste publiée (son code est là),
+  // mais les gamers ne la voient plus, ni elle ni ses défauts, et elle n'attire plus personne. Son correctif la rallume.
+  function allumee(etat, f) {
+    const fo = etat.fonct[f];
+    return !!fo && fo.zone === "live" && !(fo.live && fo.live.eteinte);
+  }
+  function enLigne(etat) { return Object.keys(etat.fonct).filter((f) => allumee(etat, f)); }
+  // Le ticket qu'on peut éteindre à la Release : le correctif d'une fonctionnalité en ligne (pas une finition, pas un
+  // visuel), hors Must (sans eux, il n'y a plus de jeu).
+  function eteignable(etat, t) {
+    return !!t && t.correctif && !t.peaufine && !t.visuel && !R.musts.includes(t.f) && etat.fonct[t.f].zone === "live";
+  }
+
   // Un bug, bloquant ou mineur, est en ligne sur cette fonctionnalité (un Pas fun n'est pas un bug).
   function bugEnLigne(etat, f) {
     const fo = etat.fonct[f];
-    return fo.zone === "live" && !!(fo.live.bloquant || fo.live.mineur);
+    return allumee(etat, f) && !!(fo.live.bloquant || fo.live.mineur);
   }
 
   // E3 (GDD 0.63) : au Brief, Vera essaie le jeu avant sa démo. Chaque bug en ligne renvoie un ticket correctif,
@@ -301,9 +315,9 @@
   function contenuDemo(etat, crashs) {
     const demo = regle(etat, "demo");
     if (!demo) return null;
-    const enLigne = Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live");
-    const enPanne = enLigne.filter((f) => etat.fonct[f].live.bloquant || (crashs || []).includes(f));
-    return { n: enLigne.length - enPanne.length, vise: demo.fonctionnalites, crashs: enPanne };
+    const visibles = enLigne(etat);
+    const enPanne = visibles.filter((f) => etat.fonct[f].live.bloquant || (crashs || []).includes(f));
+    return { n: visibles.length - enPanne.length, vise: demo.fonctionnalites, crashs: enPanne };
   }
 
   // La démo de Vera, à la Release : « decus » (un crash, pas de MVP ou pas assez de contenu), « convaincus » (il reste un
@@ -363,7 +377,7 @@
   function calculerGamers(etat) {
     if (!mvp(etat)) return 0;
     let etoiles = 0;
-    for (const f in etat.fonct) if (etat.fonct[f].zone === "live") etoiles += etoilesLive(etat, f);
+    for (const f of enLigne(etat)) etoiles += etoilesLive(etat, f);
     return etoiles * R.gamersParEtoile;
   }
 
@@ -1097,13 +1111,24 @@
   ACTIONS.publier = {
     temps: ["release"],
     verif(etat, a) {
-      for (const id of a.tickets || []) {
+      for (const id of (a.tickets || []).concat(a.eteindre || [])) {
         const t = etat.tickets[id];
         if (!t || t.station !== "test" || !fini(t)) return "raison.pasPret";
+      }
+      for (const id of a.eteindre || []) {
+        if ((a.tickets || []).includes(id) || !eteignable(etat, etat.tickets[id])) return "raison.pasEteignable";
       }
       return null;
     },
     faire(etat, a, effets) {
+      // GDD 1.7 : les correctifs retenus (Off) éteignent leur fonctionnalité en ligne ; ils restent au Test.
+      for (const id of a.eteindre || []) {
+        const t = etat.tickets[id], fo = etat.fonct[t.f];
+        if (fo.live.eteinte) continue;
+        fo.live.eteinte = true;
+        effets.push({ type: "eteindre", ticket: id, f: t.f });
+        noter(etat, "eteindre", { ticket: id, f: t.f });
+      }
       release(etat, a.tickets || [], effets);
       review(etat, effets);
     }
@@ -1174,12 +1199,15 @@
         fo.live.defauts = bugs.map((e) => ({ carte: e.carte, type: resultat(e.carte) }));
         if (t.peaufine) fo.live.peaufinee = true;
         fo.live.publieAu = etat.cycle;
+        fo.live.eteinte = false;
         fo.signale = false;
         livres = t.feedbacks.splice(0);
         // Les cartes Feedback réglées par un correctif : la build jouable le montre (FB03, le tir continu).
         fo.live.reglees = (fo.live.reglees || []).concat(livres);
       } else {
         // Le correctif lui-même a un bug bloquant : rien n'est réparé ; ses cartes Feedback attendent le suivant.
+        // L'équipe l'a mis sur On : la fonctionnalité se rallume, avec son crash.
+        fo.live.eteinte = false;
         fo.reporter = (fo.reporter || []).concat(t.feedbacks.splice(0));
       }
       for (const fb of livres) {
@@ -1247,7 +1275,7 @@
 
   // Les défauts en ligne, un par fonctionnalité, le plus grave : « bloquant », sinon « mineur », sinon « pasfun ».
   function defautsEnLigne(etat) {
-    return Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live").flatMap((f) => {
+    return enLigne(etat).flatMap((f) => {
       const l = etat.fonct[f].live;
       const d = [{ f: f, type: l.bloquant ? "bloquant" : l.mineur ? "mineur" : l.pasfun ? "pasfun" : null }];
       if (l.visuel && l.visuel.rate) d.push({ f: f, type: "visuel" });   // GDD 0.95 : un dessin raté d'ARTY
@@ -1279,7 +1307,7 @@
     const crashs = pub.filter((l) => l.bloquant).length;
     // Un crash publié à un cycle d'avant et toujours pas réparé : toujours en ligne, tous les gamers le voient.
     const publiesIci = pub.map((l) => l.f);
-    const crashsAnciens = Object.keys(etat.fonct).filter((x) => etat.fonct[x].zone === "live" && etat.fonct[x].live.bloquant && !publiesIci.includes(x)).length;
+    const crashsAnciens = Object.keys(etat.fonct).filter((x) => allumee(etat, x) && etat.fonct[x].live.bloquant && !publiesIci.includes(x)).length;
     const connus = Math.max(0, pub.reduce((n, l) => n + l.bugs + (l.pasfun ? 1 : 0), 0) - surprises);
     const probleme = (r) => r !== "ok" && r !== "fun";
     const trouves = J("scanner").concat(J("codeReview")).filter((l) => probleme(l.resultat)).length
@@ -1304,7 +1332,7 @@
       const d = J("demoVera")[0];
       if (d) Object.assign(enjeu, { n: d.n, vise: d.vise, resultat: d.resultat, cause: d.cause });
       else enjeu.cle = null;
-    } else if (enjeu.cle === "beta") enjeu.n = Object.keys(etat.fonct).filter((x) => etat.fonct[x].zone === "live").length;
+    } else if (enjeu.cle === "beta") enjeu.n = enLigne(etat).length;
     return Object.assign(f, { tension, coince, enjeu });
   }
   // Le point d'un cycle : celui du journal ; pour une partie commencée avant, calculé maintenant si l'on est à sa Review.
@@ -1342,7 +1370,7 @@
   // elle reste dans la pioche si cette idée est déjà en ligne, ou pas encore arrivée dans les Idées (F19 au cycle 1).
   function jouable(etat, id) {
     const c = CARTES[id];
-    return (c.requiert || []).every((f) => etat.fonct[f] && etat.fonct[f].zone === "live")
+    return (c.requiert || []).every((f) => allumee(etat, f))
       && (c.manque || []).every((f) => etat.fonct[f] && etat.fonct[f].zone !== "live" && etat.fonct[f].zone !== "plustard")
       && (etat.versions || 0) >= (c.versionsMin || 0)
       && etat.cycle >= (c.desLeCycle || 1);
@@ -1498,7 +1526,7 @@
       && etat.gamers >= (r.gamers || 0) && etat.note >= (r.note || 0)).id;
     const compter = (nom) => etat.journal.filter((l) => l.a === nom).length;
     const publies = etat.journal.filter((l) => l.a === "publier");
-    const live = Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live").map((f) => etat.fonct[f].live);
+    const live = enLigne(etat).map((f) => etat.fonct[f].live);
     const mesures = {
       visuels: live.filter((l) => l.visuel).length,
       feedbacks: publies.reduce((n, l) => n + (l.feedbacks || 0), 0),
@@ -1542,7 +1570,7 @@
     const publies = J("publier");
     const chiffres = Object.assign({
       gamers: etat.gamers, note: etat.note, score: etat.score,
-      fonctionnalites: Object.keys(etat.fonct).filter((f) => etat.fonct[f].zone === "live").length,
+      fonctionnalites: enLigne(etat).length,
       codeEquipe: J("coder").length,
       problemesEquipe: J("scanner").concat(J("codeReview")).filter((l) => probleme(l.resultat)).length
         + J("testVersion").reduce((n, l) => n + l.resultats.filter((r) => probleme(r.resultat)).length, 0),
@@ -1610,6 +1638,9 @@
     regleAcquise: (etat, nom) => regleAcquise(etat, nom),
     resultat: (id) => resultat(id),
     mvp: (etat) => mvp(etat),
+    allumee: allumee,
+    enLigne: enLigne,
+    eteignable: eteignable,
     contenuDemo: (etat) => contenuDemo(etat),
     festival: (etat) => festival(etat),
     debrief: (etat) => debrief(etat),

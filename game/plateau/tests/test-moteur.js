@@ -780,6 +780,27 @@ console.log("1 undecies. Le cycle 5 : la Beta, les finitions et les réparations
   egal(d.backlog, ["F07-c", "F07-p"], "le correctif et la finition, deux tickets");
   d.fonct.F02.live.bloquant = true;
   egal(Moteur.raison(d, "peaufiner", { f: "F06" }), "raison.peaufinerSansMvp", "d'abord le MVP");
+  // GDD 1.7 (retour 128) : l'interrupteur est celui de la fonctionnalité. Off sur le correctif de F17, en ligne avec un
+  // bug mineur : F17 s'éteint ; la streameuse ne voit plus ce bug, les gamers ne la voient plus ; le correctif reste au Test.
+  const eteinte = (off) => {
+    const g = beta(5);
+    g.temps = "release";
+    g.fonct.F17 = live({ mineur: true, defauts: [{ carte: "T20", type: "mineur" }] });
+    g.tickets["F17-c"] = { id: "F17-c", f: "F17", correctif: true, station: "test", par: "pix", total: 1, efforts: [{ qui: "pix", carte: "T18", connue: true }], feedbacks: [], entree: 5, boucles: 0 };
+    g.tickets["F09-c"] = { id: "F09-c", f: "F09", correctif: true, station: "test", par: "pix", total: 1, efforts: [{ qui: "pix", carte: "T18", connue: true }], feedbacks: [], entree: 5, boucles: 0 };
+    egal(Moteur.raison(g, "publier", { tickets: [], eteindre: ["F09-c"] }), "raison.pasEteignable", "un Must ne s'éteint pas");
+    faire(g, "publier", { tickets: ["F09-c"], eteindre: off ? ["F17-c"] : [] });
+    return g;
+  };
+  const avec = eteinte(false), sans = eteinte(true);
+  egal([sans.fonct.F17.zone, sans.fonct.F17.live.eteinte, Moteur.allumee(sans, "F17"), sans.tickets["F17-c"].station], ["live", true, false, "test"], "F17 éteinte, son correctif attend au Test");
+  egal(sans.note - avec.note, 0.25, "la streameuse ne compte plus le bug de F17");
+  egal(avec.gamers - sans.gamers, Moteur.etoilesLive(avec, "F17") * S.regles.gamersParEtoile, "F17 n'attire plus de gamers");
+  egal(Moteur.enLigne(sans).includes("F17"), false, "ni dans la build, ni au festival");
+  sans.temps = "release"; sans.fini = false;
+  faire(sans, "publier", { tickets: ["F17-c"] });
+  egal(sans.fonct.F17.live.eteinte, false, "son correctif publié la rallume");
+
   // Un bug mineur publié au festival coûte 0,5 (le double) ; puis la streameuse compte les défauts en ligne (GDD 0.93).
   const b = beta(5);
   b.temps = "release";

@@ -499,6 +499,7 @@ html, body {
 .objectif-demo.atteint { border-color: var(--accent); background: var(--accent); color: var(--sur-accent); }
 .objectif-crash { flex-basis: 100%; color: var(--danger); }
 /* Finie mais pas publiée (feature flag) : en pointillés. */
+.puce-publiee.eteinte { background: none; color: var(--text-muted); border: 1.5px solid var(--line-soft); padding: 1px 5px; text-decoration: line-through; }
 .puce-publiee.gardee { background: none; color: var(--text-muted); border: 1.5px dashed var(--text-muted); padding: 1px 5px; }
 
 /* --- Les pioches (sur le plateau) ----------------------------------------- */
