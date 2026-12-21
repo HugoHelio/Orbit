@@ -1,6 +1,8 @@
 // intro.js — l'entrée dans le jeu (GDD 0.79) : quatre écrans sur la table à dessin du studio, avant de voir le plateau.
 // 1. l'écran-titre ; 2. Vera invite l'équipe et montre ce que le jeu peut devenir ; 3. les trois rôles ; 4. la première mission.
 // Une partie déjà commencée n'a que l'écran-titre, avec « Reprendre la partie ».
+// Retour 133 : la fin de la partie revient sur la même table (Intro.ouvrir({ fin: true })), après le débrief : merci,
+// et de quoi rejouer, revoir le débrief ou découvrir Helioso.
 // Le décor est dans js/decor-table.js. L'intro ne change rien à la partie : js/jeu.js décide quand l'ouvrir et quoi faire ensuite.
 
 (function () {
@@ -32,6 +34,7 @@
 
   // o : { reprendre (une partie est en cours), finir (l'équipe entre dans le jeu),
   //       nouvelle (demande confirmation, recommence la partie, et répond oui ou non) }.
+  // Pour la fin : { fin: true, noms, panier, debrief (revoir le débrief), plateau (voir le plateau) } en plus.
   function ouvrir(o) {
     if (ouvert) fermer();
     const fond = h("div", "intro-fond", undefined, document.body);
@@ -42,7 +45,8 @@
     const boutons = h("div", "intro-reglages", undefined, fond);
     ouvert = Object.assign({ fond, page, boutons, decor: DecorTable.creer(toile) }, o);
     document.querySelector(".ecran").inert = true;
-    montrer("titre");
+    montrer(o.fin ? "fin" : "titre");
+    if (o.fin) Sons.jouer("vera");
   }
 
   function fermer() {
@@ -67,14 +71,14 @@
   function montrer(ecran) {
     tour++;
     ouvert.ecran = ecran;
-    ouvert.decor.titre(ecran === "titre");
+    ouvert.decor.titre(ecran === "titre" || ecran === "fin");
     ouvert.page.className = "intro-page intro-" + ecran;
     ouvert.page.replaceChildren();
-    ({ titre, vera, equipe, mission })[ecran](ouvert.page);
+    ({ titre, vera, equipe, mission, fin })[ecran](ouvert.page);
     reglages();
     const suite = ouvert.page.querySelector(".intro-suite");
     // Entrée passe à la suite ; pas sur l'écran-titre, où le bouton s'ouvrirait cerné de bleu.
-    if (suite && ecran !== "titre") suite.focus({ preventScroll: true });
+    if (suite && ecran !== "titre" && ecran !== "fin") suite.focus({ preventScroll: true });
     ouvert.fond.scrollTop = 0;
   }
   // La langue ou le son ont changé : l'écran en cours se redessine.
@@ -209,6 +213,35 @@
     h("p", undefined, t("jeu.intro.mission.texte"), texte);
     h("p", "intro-duree", t2("jeu.intro.mission.duree", { min: S.regles.chrono[1] }), texte);
     pied(page, t("jeu.intro.mission.suite"), entrer);
+  }
+
+  // --- La fin de la partie (retour 133) -----------------------------------------------------------------
+  // Le miroir de l'écran-titre : la même table, le même nom, et un merci. Puis rejouer, ou revoir.
+  function fin(page) {
+    const o = ouvert;
+    h("p", "intro-presente", t("jeu.epilogue.etiquette"), page);
+    const nom = h("h1", "intro-nom", undefined, page);
+    nom.appendChild(logoOrbit("intro-logo", ""));
+    h("span", undefined, t("jeu.intro.nom"), nom);
+    h("p", "intro-accroche", t("jeu.epilogue.merci"), page);
+    const mot = h("p", "intro-epilogue", undefined, page);
+    h("span", undefined, t2("jeu.epilogue.vera", { jeu: t("studio.projet"), studio: t("studio.nom") }), mot);
+    if (o.panier) h("span", undefined, " " + t2(o.panier > 1 ? "jeu.epilogue.panier" : "jeu.epilogue.panier.un", { n: o.panier }), mot);
+    // Les noms des joueurs (en mémoire seulement, jamais sauvegardés) : le générique de la partie.
+    if (o.noms && o.noms.length) h("p", "intro-generique", t2("jeu.epilogue.equipe", { noms: o.noms.join(" · ") }), page);
+    const actions = h("div", "intro-actions", undefined, page);
+    suite(actions, t("jeu.epilogue.rejouer"), () => {
+      if (o.nouvelle()) { o.reprendre = false; aller("vera"); }
+    });
+    const revoir = (action) => () => { fermer(); action(); };
+    h("button", "intro-lien", "← " + t("jeu.epilogue.debrief"), actions).addEventListener("click", revoir(o.debrief));
+    h("button", "intro-lien", t("jeu.fin.voir"), actions).addEventListener("click", revoir(o.plateau));
+    const liens = h("p", "intro-liens", undefined, page);
+    [["credits.html?langue=" + document.documentElement.lang, t("jeu.epilogue.credits")],
+     [t("jeu.epilogue.helioso.lien"), t("jeu.epilogue.helioso")]].forEach(([href, texte]) => {
+      const a = h("a", "intro-animateur", texte, liens);
+      a.href = href; a.target = "_blank"; a.rel = "noopener";
+    });
   }
 
   window.Intro = { init, ouvrir, rafraichir, estOuverte: () => !!ouvert };

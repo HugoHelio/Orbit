@@ -33,7 +33,7 @@
     if (ouvert) ouvert.fond.style.top = Math.round(document.querySelector(".barre-haut").getBoundingClientRect().bottom + 8) + "px";
   }
 
-  // o : { etat, sauver, jouer (absent sans MVP), souvenirs (les diplômes et l'affiche), finir (voir le plateau) }.
+  // o : { etat, sauver, jouer (absent sans MVP), souvenirs (les diplômes et l'affiche), terminer (le merci de la fin) }.
   function ouvrir(o) {
     fermer();
     const fond = h("div", "debrief-fond", undefined, document.body);
@@ -195,13 +195,14 @@
     const cases = h("div", "debrief-cases debrief-demain", undefined, corps);
     ["appris", "demain"].forEach((cle) => question(cases, cle));
     h("p", "debrief-aide", t("jeu.debrief.partage"), corps);
-    bouton(pied, "jeu.fin.voir", () => quitter(o.finir));
     bouton(pied, "jeu.fin.souvenirs", () => quitter(o.souvenirs));
     const b = bouton(pied, "jeu.debrief.telecharger", async () => {
       const { bilan, reponses } = ouvert;
       b.disabled = true;
       try { await Souvenirs.telechargerDebrief(bilan.chiffres, reponses, Festival.noms()); } finally { b.disabled = false; }
-    }, "bouton-continuer");
+    });
+    // Retour 133 : un dernier écran ferme la partie (js/intro.js, la même table que l'écran-titre).
+    bouton(pied, "jeu.debrief.terminer", () => quitter(o.terminer), "bouton-continuer");
   }
 
   window.Debrief = { init, ouvrir, fermer, rafraichir, estOuvert: () => !!ouvert };

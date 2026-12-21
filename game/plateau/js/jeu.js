@@ -1414,6 +1414,14 @@
     sauver();
     majPanneau();
     parlerDuTemps();
+    // Retour 133 : les tokens d'ARTY sont offerts par Vera, la commande est donc passée d'office, une seule fois
+    // par cycle (un clic de moins) ; « ↩ Annuler » la retire, et elle ne revient pas toute seule.
+    if (oui && etat.ecran.artyAuto !== etat.cycle) {
+      etat.ecran.artyAuto = etat.cycle;
+      const quoi = visuelsPossibles().find((q) => !peut("visuel", { quoi: q }));
+      if (quoi) agir("visuel", { quoi });
+      else sauver();
+    }
   }
 
   function suivantDuBrief(s) {
@@ -2329,7 +2337,20 @@
       etat, sauver,
       jouer: jouable() ? () => BuildJouable.jouer(optionsBuild()) : null,
       souvenirs: () => ouvrirFestival("souvenirs"),
-      finir: () => { etat.ecran.finVue = true; sauver(); majDepart(); }
+      terminer: ouvrirFin
+    });
+  }
+  // Retour 133 : la fin de la partie, sur la table du studio (js/intro.js) : merci, puis rejouer ou revoir.
+  function ouvrirFin() {
+    etat.ecran.finVue = true;
+    sauver();
+    majDepart();
+    Intro.ouvrir({
+      fin: true, reprendre: false, nouvelle: recommencer,
+      noms: Festival.noms(), panier: Moteur.debrief(etat).chiffres.panier || 0,
+      debrief: () => { etat.ecran.finVue = false; sauver(); majDepart(); },
+      plateau: () => { dessiner(); majDepart(); },
+      finir: () => { dessiner(); parlerDuTemps(); majChrono(); }
     });
   }
 
