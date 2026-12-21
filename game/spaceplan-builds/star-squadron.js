@@ -533,15 +533,16 @@
   // la 21… ; sans elles, il vient quand la grille est vidée. Il descend du haut de l'écran (« SpaceTron arrive ! »),
   // va et vient en flottant, et tire ses missiles deux par deux, tout droit, de ses deux côtés (retour 135 : deux
   // menaces au lieu d'une ; comme il bouge, ses colonnes de missiles barrent le chemin de qui le suit). Il faut le
-  // toucher 30 fois. Une barre de vie fine, tout en haut ;
-  // à mi-vie, il enrage (il rougeoie, va plus vite et tire plus souvent). Vaincu, il explose en plusieurs fois, et la
+  // toucher 32 fois (retour 137). Une barre de vie fine, tout en haut ;
+  // à mi-vie, il enrage (il rougeoie, va plus vite, tire plus souvent) ; au dernier quart, trois missiles à la fois
+  // (retours 137 et 138). Vaincu, il explose en plusieurs fois, et la
   // Terre est sauvée (F16) ; sans F16, la vague suivante arrive (ou, sans vagues, « Gagné ! Game over. »).
   // Pas fun (« SpaceTron se bat comme un alien ordinaire : aucun frisson. ») : il est là d'un coup, sans annonce ni
   // barre de vie ni rage ; il tire un seul missile tout droit, comme un alien, et disparaît sans un éclat.
   // F08 : ses missiles vont un peu plus vite à chaque niveau (la moitié de plus, au plus).
-  // Réglé avec le banc d'essai (tests/banc-boss.html). Pour essayer d'autres réglages : ?boss=largeur,vie,cadence,tir
-  const BOSS = { largeur: 220, vie: 30, cadence: 90, tir: 4, vitesse: 1.6, rage: 0.5, repit: 4, motif: "vertical" };
-  (adresse.get("boss") || "").split(",").map(Number).forEach((v, k) => { if (v > 0) BOSS[["largeur", "vie", "cadence", "tir"][k]] = v; });
+  // Réglé avec le banc d'essai (tests/banc-boss.html). Pour essayer d'autres réglages : ?boss=largeur,vie,cadence,tir,ecart
+  const BOSS = { largeur: 220, vie: 32, cadence: 90, tir: 4, vitesse: 1.6, rage: 0.5, triple: 0.25, repit: 4, motif: "vertical", ecart: 0.45 };
+  (adresse.get("boss") || "").split(",").map(Number).forEach((v, k) => { if (v > 0) BOSS[["largeur", "vie", "cadence", "tir", "ecart"][k]] = v; });
   // Ses tirs (?bossTir=…) : « vertical », deux missiles tout droit ; « alterne », la même paire, puis un missile au
   // milieu ; « oblique », deux missiles qui se referment sur le vaisseau (le premier réglage, GDD 1.12).
   BOSS.motif = ["vertical", "alterne", "oblique"].includes(adresse.get("bossTir")) ? adresse.get("bossTir") : BOSS.motif;
@@ -581,6 +582,7 @@
     get entre() { return this.position.y >= this.cibleY - 9; }
     get vivant() { return !this.mort; }
     enRage() { return fun("F20") && this.vie <= this.vieMax * BOSS.rage; }
+    enTriple() { return fun("F20") && this.vie <= this.vieMax * BOSS.triple; }
     update() {
       this.age++;
       if (this.mort) {
@@ -643,11 +645,15 @@
       const missile = (x, vx) => invaderProjectiles.push(new Projectile({ position: { x, y: depart }, velocity: { x: vx, y: v }, alien: true, boss: true }));
       // « alterne » : une salve sur deux, un seul missile, de sa bouche, au milieu.
       if (BOSS.motif === "alterne" && this.salves % 2 === 0) { missile(this.position.x, 0); return; }
+      // Retour 137 : au dernier quart de sa vie (retour 138), un troisième missile, tout droit, de sa bouche, au milieu.
+      const triple = this.enTriple() && BOSS.motif !== "oblique";
+      if (triple) missile(this.position.x, 0);
       // Deux missiles, de ses deux côtés : tout droit (« vertical », « alterne »), ou qui se referment là où est le
       // vaisseau (« oblique »).
       const temps = Math.max(30, (player.position.y - depart) / v);
       [-1, 1].forEach((cote) => {
-        const x = this.position.x + cote * this.width * 0.3;
+        // Avec trois missiles, ceux des côtés partent du bout de ses ailes : entre deux colonnes, un vaisseau passe encore.
+        const x = this.position.x + cote * this.width * (triple ? BOSS.ecart : 0.3);
         missile(x, BOSS.motif === "oblique" ? Math.max(-2.5, Math.min(2.5, (player.position.x - x) / temps)) : 0);
       });
     }
