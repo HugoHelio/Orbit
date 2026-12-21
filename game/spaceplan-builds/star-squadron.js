@@ -1134,15 +1134,28 @@
       c.textAlign = "center";
       c.fillText(t2("build.hud.vague", { n: vague }), canvas.width / 2, 12);
     }
-    // F04 : le temps qui reste au bonus, une jauge qui se vide.
+    // F04 : le temps qui reste au bonus, une jauge fine qui se consume, en bas à gauche, et son nom en petit au-dessus
+    // (retour 139 : discret, sans point d'exclamation). La jauge luit un peu ; elle s'éteint en douceur à la fin.
     if (bonus > 0) {
+      const l = 96, x = 14, y = canvas.height - 14, reste = bonus / dureeBonus();
+      c.save();
+      c.globalAlpha = Math.min(1, bonus / 30);
       c.fillStyle = ART.alienDore;
       c.textAlign = "left";
-      c.fillText(t("build.hud.bonus"), 14, canvas.height - 42);
-      c.globalAlpha = 0.3;
-      c.fillRect(14, canvas.height - 18, 130, 6);
-      c.globalAlpha = 1;
-      c.fillRect(14, canvas.height - 18, 130 * bonus / dureeBonus(), 6);
+      c.font = "700 10px Inter, system-ui, sans-serif";
+      if ("letterSpacing" in c) c.letterSpacing = "1.5px";
+      c.globalAlpha *= 0.85;
+      c.fillText(t("build.hud.bonus").toUpperCase(), x, y - 16);
+      c.lineCap = "round";
+      c.lineWidth = 3;
+      c.strokeStyle = ART.alienDore;
+      c.globalAlpha *= 0.25;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke();
+      c.globalAlpha /= 0.25;
+      c.shadowColor = ART.alienDore;
+      c.shadowBlur = 6;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.max(0.5, l * reste), y); c.stroke();
+      c.restore();
     }
     // F20 : la barre de vie de SpaceTron, sous la vague (Pas fun : pas de barre).
     if (boss && boss.vivant && fun("F20")) {
