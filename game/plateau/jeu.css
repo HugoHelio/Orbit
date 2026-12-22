@@ -344,6 +344,8 @@
 .carte-legende.legende-feedback { border-left-color: var(--feedback); }
 .carte-legende-titre { font: 800 18px "Bricolage Grotesque", "Inter", sans-serif; line-height: 1.2; }
 .carte-legende-texte { margin: 0; font-size: 14.5px; line-height: 1.45; }
+/* Retour 151 : un texte peut aller à la ligne et faire une liste à puces (« \n• … » dans le scénario). */
+.carte-legende-texte, .carte-legende-suite, .jeu-fiche-texte span, .jeu-fiche-pied, .jeu-fiche .aig-question { white-space: pre-line; }
 .carte-legende-suite {
   margin: 2px 0 0; padding: 9px 11px; border-radius: 10px; background: var(--surface-2);
   font-size: 14px; line-height: 1.45; font-weight: 600;

@@ -769,7 +769,7 @@
     await Pioches.montrerCarte({
       id: e.carte, f, depuis: Plateau.elementCarteTest(e.carte) || Plateau.elementTicket(e.ticket), retourner: true, genre: "probleme",
       titre: t2("jeu.ex.rechute.titre", { f, nom: e.qui === "pix" ? "PIX" : NOM(respDe(e.ticket)) }),
-      texte: t("jeu.ex.resultat.mineur"), suite: t2("jeu.ex.rechute.suite", { f })
+      texte: t2("jeu.ex.resultat.mineur", { n: formaterNote(Moteur.malus(etat, "mineur")) }), suite: t2("jeu.ex.rechute.suite", { f })
     });
   }
 
@@ -2337,8 +2337,9 @@
 
     const min = Math.round(dureeChrono(etat.cycle) / 60);
     const boite = element("div", "depart-carte");
-    element("div", "accueil-etiquette", t2("jeu.depart.cycle", { n: etat.cycle, titre: t("cycle." + etat.cycle + ".titre") }), boite);
-    element("h2", "accueil-titre", t2("jeu.depart.titre", { min }), boite);
+    // Retour 151 : le nom du cycle en titre ; les minutes dans l'étiquette et sur le bouton.
+    element("div", "accueil-etiquette", t2("jeu.depart.cycle", { n: etat.cycle, min }), boite);
+    element("h2", "accueil-titre", t("cycle." + etat.cycle + ".titre"), boite);
     blocVera(boite);
     // GDD 0.54 : une nouvelle idée de l'équipe arrive avec le cycle (F19 au cycle 2) ; la carte l'annonce.
     Object.keys(etat.fonct).filter((f) => etat.fonct[f].arrivee === etat.cycle).forEach((f) => {
