@@ -924,7 +924,9 @@
     } : {
       marque: "!", genre: "probleme",
       titre: t2("jeu.ex.gamers.trouve", { f: nomF(d.f), resultat: t(d.decouvert ? "jeu.ex.crash" : "jeu.resultat." + d.resultat).replace(/\s*!$/, "") }),
-      texte: [guillemets(Pioches.phrase(d.carte, d.f)), t2((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat, { n: formaterNote(Moteur.malus(etat, d.resultat)) })].filter(Boolean).join(" ")
+      texte: [guillemets(Pioches.phrase(d.carte, d.f)), t2((d.decouvert ? "jeu.ex.gamers.effet." : "jeu.ex.gamers.connu.") + d.resultat, { n: formaterNote(Moteur.malus(etat, d.resultat)) }),
+              // GDD 1.17 : un problème connu, publié quand même, se répare dès le Brief suivant.
+              !d.decouvert && !dernier && d.resultat !== "bloquant" ? t("jeu.ex.gamers.connu.reparer") : ""].filter(Boolean).join(" ")
     });
     const fBons = [...new Set(r.publies.filter((p) => !p.peaufine && !p.visuel).map((p) => Plateau.idBase(p.ticket)))].filter((f) => !problemes.some((d) => d.f === f));
     // « Ce que vous n'aviez pas vérifié était bon » : seulement si les gamers ont retourné des cartes.
@@ -1132,7 +1134,7 @@
       return Moteur.mvp(etat) ? "jeu.k6.review" : "jeu.k6.review.pasmvp";
     }
     if (etat.cycle === 1) return "jeu.k6.c1." + etat.temps;
-    // Retour 107 (GDD 0.94) : un problème en ligne se répare dès le cycle 4 ; K6 l'annonce la veille et le rappelle au Brief.
+    // Retour 107 (GDD 0.94) : un problème en ligne se répare dès le cycle 4 (dès le cycle 2 s'il était connu, GDD 1.17) ; K6 l'annonce la veille et le rappelle au Brief.
     if (auxArty()) return "jeu.k6.brief.arty";
     if (etat.temps === "brief" && !auTri() && reparables().length) return "jeu.k6.brief.reparer";
     if (etat.temps === "brief" && triDuCycle() && !auTri()) return "jeu.k6.brief.choix";

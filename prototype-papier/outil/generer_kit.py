@@ -86,7 +86,8 @@ def lire_incontournable(brut):
 
 
 feedbacks = [dict(id=l[0], type=l[1], cit=nettoie(l[2]), cible=lire_cible(l[3])[0], requiert=lire_cible(l[3])[1],
-                  manque=lire_manque(l[3]), incontournable=lire_incontournable(l[3]), des_le_cycle=lire_des_le_cycle(l[3]))
+                  manque=lire_manque(l[3]), incontournable=lire_incontournable(l[3]), des_le_cycle=lire_des_le_cycle(l[3]),
+                  si_pasfun="avec son Pas fun" in l[3])   # GDD 1.17 : la carte ne sort que si ce Pas fun est en ligne
              for l in tables_sous("cartes Feedback")]   # « ## 5. Les NN cartes Feedback » (le nombre change)
 events = [dict(id=l[0], type=l[1], cycle=l[2], texte=l[3], effet=l[4]) for l in tables_sous("cartes Événement")]
 veras = [dict(id=l[0], moment=l[1], msg=l[2]) for l in tables_sous("messages de Vera")]

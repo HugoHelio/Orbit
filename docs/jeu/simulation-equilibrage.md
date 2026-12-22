@@ -320,6 +320,21 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v52 : les cartes qui racontent un Pas fun, et réparer ce qu'on connaît (22 décembre 2026, GDD 1.17)
+
+Deux règles : une carte qui raconte le Pas fun précis de sa fonctionnalité (FB14, FB28 à FB31) ne sort que si ce Pas fun est en ligne (option `fb_si_pasfun`) ; un défaut que l'équipe connaissait en le publiant se répare dès le cycle 2 (option `reparer_connus_des`, au lieu du cycle 4 pour tous). 3 000 parties par profil, mêmes tirages, règles 1.16 puis 1.17 :
+
+| Profil | Score 1.16 | Score 1.17 | Écart | Note 5 (1.16 → 1.17) | Réparations par l'équipe |
+|---|---|---|---|---|---|
+| Les fonceurs | 1 674 | 1 684 | +0,6 % | 1 % → 1 % | 1,33 → 1,36 |
+| Les élèves sérieux | 4 283 | 4 320 | +0,9 % | 41 % → 39 % | 1,78 → 2,03 |
+| Les perfectionnistes | 4 361 | 4 409 | +1,1 % | 66 % → 66 % | 1,45 → 1,66 |
+| Le chef de projet débordé | 1 533 | 1 545 | +0,8 % | 1 % → 1 % | 1,33 → 1,44 |
+| Les artistes | 2 877 | 2 931 | +1,9 % | 9 % → 8 % | 1,44 → 1,58 |
+| L'équipe experte | 4 657 | 4 710 | +1,1 % | 54 % → 53 % | 1,94 → 2,15 |
+
+**Effet faible, classement inchangé.** Les équipes qui testent réparent un peu plus tôt (des gamers retrouvés plus vite) ; la note bouge à peine (les cartes qui racontaient un Pas fun absent donnaient un correctif inutile mais une note de plus : elles ne sortent plus). Les équipes qui ne testent pas ne gagnent presque rien : elles ne savent pas ce qu'elles publient.
+
 ## Étude v51 : la charge des rôles en fin de partie (21 décembre 2026, GDD 1.11)
 
 *Script : `game/plateau/tests/banc-charge-roles.js` (vrai moteur, équipes du banc du mini débrief), 300 à 500 parties par profil. Il relève, cycle par cycle et rôle par rôle, les heures par activité, les heures inutilisées et les problèmes connus laissés au Test. Relancer : `node game/plateau/tests/banc-charge-roles.js 500` ; la variable `RESP="F14:programmeur"` essaie une autre répartition.*

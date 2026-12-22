@@ -412,7 +412,9 @@
           res.surprise = true;
         }
         if (S.fonctionnalites[f] && etat.fonct[f].zone === "live"
-            && ((carte.manque || []).includes(f) || (etat.fonct[f].live.reglees || []).includes(id))) {
+            && ((carte.manque || []).includes(f) || (etat.fonct[f].live.reglees || []).includes(id)
+                || (carte.siPasFun && !etat.fonct[f].live.pasfun))) {
+          // GDD 1.17 : … ou le Pas fun qu'elle raconte a été réparé entre-temps.
           // GDD 1.0 : … ou le problème qu'elle signale est déjà réglé (une fiche de specs, la carte attendait au tri).
           // GDD 0.56 : la carte demandait une idée de l'équipe, publiée depuis (la carte a attendu au tri) :
           // il n'y a plus rien à faire, elle est écartée comme un compliment.
@@ -578,13 +580,19 @@
 
   // GDD 0.74 et 0.94 : dès le cycle 4 (R.reparer), l'équipe répare d'elle-même un problème en ligne (les chiffres le lui
   // ont montré), sans attendre qu'une carte Feedback le signale : un ticket correctif ordinaire, sans bonus.
+  // GDD 1.17 : un problème que l'équipe connaissait (trouvé au Test, publié quand même) se répare dès le cycle 2.
+  function problemeConnuEnLigne(fo) {
+    return (fo.live.defauts || []).some((d) => d.connu && (d.type === "pasfun" ? fo.live.pasfun : fo.live[d.type]));
+  }
+
   ACTIONS.reparer = {
     temps: ["brief"],
     verif(etat, a) {
       const fo = etat.fonct[a.f];
-      if (etat.cycle < R.reparer.desLeCycle) return "raison.reparerPlusTard";
       if (!fo || fo.zone !== "live") return "raison.pasEnLigne";
       if (!(fo.live.bloquant || fo.live.mineur || fo.live.pasfun)) return "raison.rienAReparer";
+      if (etat.cycle < R.reparer.desLeCycle && !(etat.cycle >= (R.reparer.connusDesLeCycle || R.reparer.desLeCycle) && problemeConnuEnLigne(fo)))
+        return "raison.reparerPlusTard";
       if (correctifEnRoute(etat, a.f)) return "raison.correctifEnRoute";
       if (etat.backlog.length >= R.backlogPlaces) return "raison.backlogPlein";
       return null;
@@ -1210,6 +1218,7 @@
       // Retour 140 : ce que l'équipe connaissait avant de publier (la build ne nomme que ces bugs-là ; les autres,
       // elle les découvre en jouant, comme ses gamers).
       const connusAvant = new Set(t.efforts.filter((e) => e.connue));
+      const funConnuAvant = !!(t.fun && t.fun.connue);   // GDD 1.17 : un Pas fun trouvé au Test et publié quand même
       // Les cartes encore cachées se retournent devant les gamers.
       t.efforts.forEach((e, i) => {
         if (e.carte && !e.connue) {
@@ -1242,7 +1251,7 @@
         // GDD 0.51 : les cartes des défauts publiés restent avec la fonctionnalité ; la carte Feedback qui les signale
         // dira pourquoi (la phrase de ces cartes).
         const defauts = bugs.map((e) => ({ carte: e.carte, type: resultat(e.carte), connu: connusAvant.has(e) }))
-          .concat(pasfun ? [{ carte: t.fun.carte, type: "pasfun" }] : []);
+          .concat(pasfun ? [{ carte: t.fun.carte, type: "pasfun", connu: funConnuAvant }] : []);
         fo.live = { bloquant: bloquant, mineur: mineur, pasfun: pasfun, publieAu: etat.cycle, defauts };
         livres = fo.feedbacks.splice(0);
         // GDD 1.0 : une fiche de specs règle d'avance des cartes Feedback (F06 : les bonnes zones de collision). Elles
@@ -1435,7 +1444,15 @@
     return (c.requiert || []).every((f) => allumee(etat, f))
       && (c.manque || []).every((f) => etat.fonct[f] && etat.fonct[f].zone !== "live" && etat.fonct[f].zone !== "plustard")
       && (etat.versions || 0) >= (c.versionsMin || 0)
-      && etat.cycle >= (c.desLeCycle || 1);
+      && etat.cycle >= (c.desLeCycle || 1)
+      && (!c.siPasFun || pasFunEnLigne(etat, c.cible));
+  }
+
+  // GDD 1.17 : une carte qui raconte le Pas fun précis de sa fonctionnalité (champ « siPasFun » : FB14, l'écu au S qu'on
+  // lit 5) ne sort que si ce Pas fun est dans la version en ligne. Les gamers ne parlent que de ce qu'ils ont vu.
+  function pasFunEnLigne(etat, f) {
+    const fo = etat.fonct[f];
+    return !!(fo && fo.zone === "live" && fo.live && fo.live.pasfun);
   }
 
   // GDD 0.66 : une carte incontournable (champ « incontournable » : un numéro de cycle) signale un défaut que les gamers

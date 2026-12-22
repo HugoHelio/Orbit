@@ -186,12 +186,45 @@ console.log("1 quater. Un Pas fun publié sans test : la carte Feedback qui le s
   faire(e, "passer");
   faire(e, "passer");
   faire(e, "publier", { tickets: ["F02", "F13", "F07", "F09", "F06"] });
-  egal(e.fonct.F13.live.defauts, [{ carte: "FN20", type: "pasfun" }], "F13 publiée avec son défaut");
+  egal(e.fonct.F13.live.defauts, [{ carte: "FN20", type: "pasfun", connu: false }], "F13 publiée avec son défaut (pas vu au Test)");
   vrai(!Object.keys(e.tickets).some((id) => id.startsWith("F13")), "pas de correctif tout seul pour un Pas fun");
   faire(e, "passer");                                   // cycle 2, Brief
+  // GDD 1.17 : une carte qui raconte un Pas fun précis ne sort que s'il est en ligne (FB31 : le game over de F13).
+  vrai(Moteur.jouable(e, "FB31"), "FB31 peut sortir : le Pas fun de F13 est en ligne");
+  vrai(!Moteur.jouable(e, "FB28"), "FB28 reste dans la pioche : F02 n'a pas son Pas fun");
+  // GDD 1.17 : un problème que l'équipe n'a pas vu au Test attend une carte des gamers (ou le cycle 4).
+  egal(Moteur.raison(e, "reparer", { f: "F13" }), "raison.reparerPlusTard", "un Pas fun pas vu au Test ne se répare pas au cycle 2");
   e.fileFeedback = ["FB25"];
   const tri = faire(e, "trier").effets.find((x) => x.type === "tri");
-  egal([tri.cible, tri.issue, tri.pourquoi], ["F13", "correctif", [{ carte: "FN20", type: "pasfun" }]], "la carte Feedback dit pourquoi");
+  egal([tri.cible, tri.issue, tri.pourquoi], ["F13", "correctif", [{ carte: "FN20", type: "pasfun", connu: false }]], "la carte Feedback dit pourquoi");
+  vrai(!Moteur.jouable(e, "FB31") || e.fonct.F13.live.pasfun, "FB31 suit le Pas fun en ligne");
+}
+
+// ------------------------------------------------------------------ 1 quater bis. réparer ce qu'on connaît (GDD 1.17)
+console.log("1 quater bis. Un Pas fun trouvé au Test et publié quand même se répare dès le cycle 2");
+{
+  const e = Moteur.nouvellePartie(S, { graine: 5 });
+  dessus(e, "pix", ["T01", "T02", "T03"]);
+  dessus(e, "fun", ["FN01", "FN20", "FN02", "FN03", "FN04"]);
+  for (const f of ["F02", "F13", "F07", "F09", "F06"]) faire(e, "versBacklog", { f });
+  faire(e, "passer");
+  faire(e, "assigner", { ticket: "F09", par: "pix" });
+  faire(e, "assigner", { ticket: "F13", par: "pix" });
+  for (const f of ["F07", "F02", "F06"]) faire(e, "assigner", { ticket: f, par: "resp" });
+  faire(e, "prompt", { ticket: "F09", niveau: "simple", role: "chef" });
+  faire(e, "prompt", { ticket: "F13", niveau: "simple", role: "chef" });
+  faire(e, "passer");
+  for (const f of ["F07", "F02", "F06"]) faire(e, "coder", { ticket: f });
+  faire(e, "passer");
+  e.tickets.F13.fun.connue = true;                      // le designer l'a vu au Test, sans heure pour le corriger
+  faire(e, "passer");
+  faire(e, "publier", { tickets: ["F02", "F13", "F07", "F09", "F06"] });
+  egal(e.fonct.F13.live.defauts, [{ carte: "FN20", type: "pasfun", connu: true }], "F13 publiée avec son Pas fun connu");
+  faire(e, "passer");                                   // cycle 2, Brief
+  egal(Moteur.raison(e, "reparer", { f: "F13" }), null, "au cycle 2, l'équipe répare ce qu'elle connaît");
+  egal(Moteur.raison(e, "reparer", { f: "F02" }), "raison.rienAReparer", "rien à réparer sur F02");
+  faire(e, "reparer", { f: "F13" });
+  vrai(e.backlog.includes("F13-c"), "le correctif de F13 entre au Backlog");
 }
 
 // ------------------------------------------------------------------ 1 quinquies. un seul Pas fun au cycle 1 (GDD 0.53)

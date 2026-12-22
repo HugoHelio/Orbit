@@ -17,7 +17,7 @@ import generer_kit as K  # noqa: E402
 FEATS = [dict(id=f["id"], blocs=f["blocs"], etoiles=f["etoiles"], must=f["prio"] == "Must",
               resp="P" if f["resp"] == "Prog" else "D") for f in K.feats]
 FB = [dict(id=f["id"], type=f["type"], cible=f["cible"] if f["cible"].startswith("F") else None, requiert=f["requiert"],
-           manque=f["manque"], incontournable=f["incontournable"], des_le_cycle=f["des_le_cycle"])
+           manque=f["manque"], incontournable=f["incontournable"], des_le_cycle=f["des_le_cycle"], si_pasfun=f["si_pasfun"])
       for f in K.feedbacks if f["type"] != "Surprise"]   # les surprises : REGLES["surprises"], pour pouvoir en changer le nombre
 # Ancienne règle (GDD 0.34 et avant) : le paquet PIX, 12 OK, 2 Bug bloquants, 3 Bug mineurs, 3 Pas fun. Depuis la 0.35 : REGLES["paquet_pix"] et REGLES["carte_fun"].
 DECK0 = ["none"] * 12 + ["bugB"] * 2 + ["bugM"] * 3 + ["pasfun"] * 3
@@ -110,6 +110,8 @@ REGLES = dict(
     # False = la 0.62 : 0,5 de plus par bug publié au cycle 4 sur un Must.
     demo_vera=True,
     reparer_des=4,        # GDD 0.94 : l'équipe répare d'elle-même un défaut en ligne dès ce cycle (5 avant)
+    reparer_connus_des=2, # GDD 1.17 : un défaut connu, publié quand même, se répare dès ce cycle (None : la 1.16)
+    fb_si_pasfun=True,    # GDD 1.17 : une carte qui raconte un Pas fun précis ne sort que s'il est en ligne (False : la 1.16)
     # GDD 0.71 (étude v27) : à la Release du cycle 4, les investisseurs veulent ce nombre de fonctionnalités en ligne,
     # sans crash. Raté (ou pas de MVP) : malus ; réussi sans aucun bug : bonus ; avec un bug mineur : rien.
     # None = la 0.63 : s'il reste un bug en ligne, −0,5.
@@ -250,7 +252,10 @@ class Partie:
                                                         and all(not self.f[x]["rel"] and (self.f[x]["visible"] or x in IDEES_GAMERS)
                                                                 for x in carte.get("manque", []))
                                                         and self.versions >= carte.get("versions_min", 0)
-                                                        and self.c >= carte.get("des_le_cycle", 1)):   # GDD 0.86
+                                                        and self.c >= carte.get("des_le_cycle", 1)   # GDD 0.86
+                                                        and not (self.R.get("fb_si_pasfun") and carte.get("si_pasfun")
+                                                                 and not (self.f[carte["cible"]]["rel"] and self.f[carte["cible"]].get("fun")
+                                                                          and self.f[carte["cible"]]["fun"]["c"] == "pasfun"))):
                 return self.fbdeck.pop(i)
         return None
 
@@ -302,7 +307,7 @@ class Partie:
                 self.disc.append(b["c"]); b["c"] = "none"
         if f.get("fun") and f["fun"]["c"] == "pasfun":
             f["fun"]["c"] = "fun"
-        f["reparer"] = False; f["signale"] = False
+        f["reparer"] = False; f["signale"] = False; f["connu_pub"] = False
         self.log["correctifs_publies"] += 1
 
     def bug_en_ligne(self, f):
@@ -471,10 +476,12 @@ class Partie:
             self.log["bug_debut_c4"] += any(self.bug_en_ligne(f) for f in self.f.values())
         # GDD 0.94 (étude v39) : dès le cycle 4, l'équipe répare d'elle-même un défaut en ligne pas encore signalé
         # (un ticket correctif, 1 effort, sans bonus) ; une équipe soigneuse le fait plus souvent (garder_bug).
-        if R.get("reparer_des") and c >= R["reparer_des"] and self.jouable():
+        # GDD 1.17 : dès le cycle 2, un défaut que l'équipe connaissait (publié quand même) se répare aussi.
+        if R.get("reparer_des") and self.jouable():
             for f in self.f.values():
                 casse = any(b["c"] in BUGS for b in f["blocks"]) or (f.get("fun") and f["fun"]["c"] == "pasfun")
-                if f["rel"] and casse and not f.get("signale") and not f["travail"] and self.r.random() < p["garder_bug"]:
+                permis = c >= R["reparer_des"] or (R.get("reparer_connus_des") and c >= R["reparer_connus_des"] and f.get("connu_pub"))
+                if permis and f["rel"] and casse and not f.get("signale") and not f["travail"] and self.r.random() < p["garder_bug"]:
                     f["travail"] += 1; f["reparer"] = True; f["signale"] = True; self.log["reparations_equipe"] += 1
         # 1. tri du feedback
         while self.file and pa["CP"] > (1 if len(self.file) <= 2 else 0) and self.r.random() < p["tri"]:
@@ -647,6 +654,8 @@ class Partie:
             if connus and self.r.random() < p["garder_bug"]:
                 continue
             f["rel"] = True; sortis += 1; f["publie_au"] = c
+            # GDD 1.17 : ce que l'équipe savait en publiant (un bug ou un Pas fun retourné avant la Release)
+            f["connu_pub"] = any(b["c"] in BUGS and b["k"] for b in f["blocks"]) or bool(f.get("fun") and f["fun"]["c"] == "pasfun" and f["fun"]["k"])
             if f.get("fiche"):
                 self.fbdeck = [x for x in self.fbdeck if x["id"] not in R["fiche_regle"].get(f["id"], ())]
             f["verifiee"] = all(b["s"] or b["k"] for b in f["blocks"]) and bool(f.get("fun") and f["fun"]["k"])

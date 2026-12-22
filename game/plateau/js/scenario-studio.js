@@ -131,7 +131,7 @@ window.SCENARIO = {
     // GDD 0.93 : chaque finition a sa valeur (etoiles, par Must) et fait monter la note de « chacune ».
     // GDD 0.94 (retour 107) : dès le cycle 4, l'équipe répare d'elle-même un problème en ligne, sans attendre une carte
     // Feedback (un ticket correctif, 1 effort du responsable, une place du Backlog, sans bonus). Au cycle 5 avant.
-    reparer: { desLeCycle: 4 },
+    reparer: { desLeCycle: 4, connusDesLeCycle: 2 },   // GDD 1.17 : ce que l'équipe a publié en le sachant, dès le cycle 2
     peaufiner: { desLeCycle: 5, etoiles: { F07: 1, F06: 2 }, finitions: ["F07", "F06"], chacune: 0.25 },
     // GDD 0.77, la soirée du Nebulous Festival, après la Beta. Le résultat : le premier dont les seuils sont atteints.
     // Les prix : les premiers mérités, deux au plus (du plus rare au plus courant) ; sinon, le prix de repli.
@@ -381,7 +381,8 @@ window.SCENARIO = {
       // GDD 0.86 : le panier. Une idée que le jeu ne prévoit pas : au tri, l'équipe choisit de la garder (« idee » : elle
       // entre dans les Idées, chère et peu rentable) ou de la mettre au panier, pour Star Squadron 2. Pas avant le cycle 3.
       { id: "FB13", type: "idee", cible: "panier", idee: "F22", desLeCycle: 3 },
-      { id: "FB14", type: "pasfun", cible: "F03", requiert: ["F03"] },   // l'icône du bouclier (GDD 0.39 : F20 « Visuels, univers et ton » supprimée)
+      // GDD 1.17 : siPasFun, la carte raconte le Pas fun précis de sa fonctionnalité : elle ne sort que s'il est en ligne.
+      { id: "FB14", type: "pasfun", cible: "F03", requiert: ["F03"], siPasFun: true },   // l'icône du bouclier (GDD 0.39 : F20 « Visuels, univers et ton » supprimée)
       { id: "FB16", type: "compliment", cible: "hors", desLeCycle: 3 },   // GDD 0.97 : aux cycles 1 et 2, les graphismes sont trop simples pour ce compliment
       { id: "FB17", type: "idee", cible: "F21" },     // GDD 0.73 : la carte révèle « Plusieurs types d'aliens » (hors liste avant)
       { id: "FB18", type: "pasfun", cible: "F17", incontournable: 3 },     // GDD 0.85 : les explosions, toujours demandées
@@ -394,10 +395,10 @@ window.SCENARIO = {
       { id: "FB23", type: "idee", cible: "panier", vera: true, requiert: ["F14"], desLeCycle: 3 },
       { id: "FB24", type: "idee", cible: "F20" },     // GDD 0.39 : la demande des gamers fait apparaître le combat de boss
       // GDD 0.52 : une carte par Must sans carte, avec des chiffres ; elle dit pourquoi le Must perd des gamers (GDD 0.51).
-      { id: "FB28", type: "pasfun", cible: "F02", requiert: ["F02"] },
-      { id: "FB29", type: "pasfun", cible: "F07", requiert: ["F07"] },
-      { id: "FB30", type: "pasfun", cible: "F09", requiert: ["F09"] },
-      { id: "FB31", type: "pasfun", cible: "F13", requiert: ["F13"] },
+      { id: "FB28", type: "pasfun", cible: "F02", requiert: ["F02"], siPasFun: true },
+      { id: "FB29", type: "pasfun", cible: "F07", requiert: ["F07"], siPasFun: true },
+      { id: "FB30", type: "pasfun", cible: "F09", requiert: ["F09"], siPasFun: true },
+      { id: "FB31", type: "pasfun", cible: "F13", requiert: ["F13"], siPasFun: true },
       // GDD 0.56 : la communauté demande aussi ce que l'équipe a prévu (deux cartes par idée de l'équipe qui n'est pas un Must).
       // manque : la carte ne réclame pas ce qui existe déjà ; elle reste dans la pioche si l'idée est en ligne (ou pas encore arrivée).
       { id: "FB32", type: "idee", cible: "F03", requiert: ["F13"], manque: ["F03"] },
@@ -1102,7 +1103,7 @@ window.SCENARIO = {
       "jeu.finition.F06": "Les tirs laissent une traînée lumineuse et font un impact.",
       "jeu.section.reparer": "Réparer un problème en ligne ({n})",
       "jeu.note.reparer": "1 effort et une place du Backlog. Au Test, c'était 1 heure.",
-      "raison.reparerPlusTard": "Réparer de vous-mêmes, c'est à partir du cycle 4. D'ici là, attendez que les gamers le signalent.",
+      "raison.reparerPlusTard": "Vous ne l'avez pas vu au Test : attendez que les gamers le signalent. Dès le cycle 4, vous pourrez le réparer de vous-mêmes.",
       "jeu.b.reparer.titre": "Mettre au Backlog un ticket correctif",
       "jeu.ex.finitions.toutes": "La streameuse aime vos finitions ({liste})",
       "jeu.ex.finitions.toutes.texte": "La note monte de {n}.",
@@ -1213,6 +1214,7 @@ window.SCENARIO = {
       "jeu.ex.gamers.connu.bloquant": "Vous le saviez et l'avez publiée quand même : elle plante, elle n'attire aucun gamer, et la note baisse de {n}.",
       "jeu.ex.gamers.connu.mineur": "Vous le saviez et l'avez publiée quand même : les gamers jouent, mais la note baisse de {n}.",
       "jeu.ex.gamers.connu.pasfun": "Vous le saviez et l'avez publiée quand même : elle intéresse moins les gamers.",
+      "jeu.ex.gamers.connu.reparer": "Vous pourrez la réparer au prochain Brief.",
       "jeu.detail.connu": "{resultat}, publié en connaissance de cause.",
       "jeu.detail.decouverte": "{resultat}, trouvé par les gamers.",
       "jeu.detail.correctifAuto": "Un ticket correctif part tout seul vers le Backlog.",
@@ -3145,7 +3147,7 @@ window.SCENARIO = {
       "jeu.finition.F06": "Shots leave a glowing trail and hit with an impact.",
       "jeu.section.reparer": "Fix a live problem ({n})",
       "jeu.note.reparer": "1 effort and a Backlog slot. At Test, it was 1 hour.",
-      "raison.reparerPlusTard": "Fixing on your own starts at cycle 4. Until then, wait for the gamers to report it.",
+      "raison.reparerPlusTard": "You didn't spot it at the Test: wait for the gamers to report it. From cycle 4, you can fix it on your own.",
       "jeu.b.reparer.titre": "Put a fix ticket in the Backlog",
       "jeu.ex.finitions.toutes": "The streamer loves your finishing touches ({liste})",
       "jeu.ex.finitions.toutes.texte": "The rating goes up by {n}.",
@@ -3256,6 +3258,7 @@ window.SCENARIO = {
       "jeu.ex.gamers.connu.bloquant": "You knew, and shipped it anyway: it crashes, attracts no gamers, and the rating drops by {n}.",
       "jeu.ex.gamers.connu.mineur": "You knew, and shipped it anyway: the gamers keep playing, but the rating drops by {n}.",
       "jeu.ex.gamers.connu.pasfun": "You knew, and shipped it anyway: it interests gamers less.",
+      "jeu.ex.gamers.connu.reparer": "You can fix it at the next Brief.",
       "jeu.detail.connu": "{resultat}, shipped knowingly.",
       "jeu.detail.decouverte": "{resultat}, found by the gamers.",
       "jeu.detail.correctifAuto": "A fix ticket goes to the Backlog on its own.",
