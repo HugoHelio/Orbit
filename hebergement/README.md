@@ -21,10 +21,17 @@ firebase deploy --only hosting:orbit
 sans les tests, les outils ni les pages de travail (`essais.html`). Les fichiers du jeu sont gardés 5 minutes en cache
 par les navigateurs, les images un jour : une correction est visible très vite.
 
-## hlc.helioso.com
+## hlc.helioso.com : l'archive de SpacePlan
 
-Le site par défaut du même projet (`helioso-virtual-center`, cible `hlc`) n'affiche plus l'ancien Helioso Learning Center
-(SpacePlan) : toutes ses adresses redirigent en 301 vers https://www.helioso.com/learning-center, et ses anciennes pages
-légales vers celles de helioso.com. `firebase deploy --only hosting:hlc` pour le republier.
-**Ne plus déployer l'hébergement depuis les dépôts HLC ou HLCv2.0** : cela remettrait l'ancien site en ligne.
-Le projet, sa base de données, ses comptes et ses fonctions sont gardés pour les licences et le multijoueur.
+Le site par défaut du même projet (`helioso-virtual-center`, cible `hlc`) garde **SpacePlan (2024), le premier jeu d'Helioso**,
+en archive jouable et gratuite (décision de l'utilisateur, 22 déc. 2026), exactement tel qu'il était en ligne le 16 févr. 2026
+(dépôt HLC, commit 92f037af ; comptes, crédits gagnés en jouant, codes de chapitre, achats cosmétiques par l'extension Stripe).
+
+- `hlc.helioso.com/` redirige (302) vers https://www.helioso.com/learning-center : la racine pourra redevenir l'espace client.
+- `hlc.helioso.com/spaceplan` ouvre l'accueil de SpacePlan (`/index.html`) ; les autres adresses de l'archive marchent comme avant.
+- Ses conditions et sa politique de confidentialité restent les siennes (`/TermsofUse`, `/PrivacyPolicy`).
+
+Publier : `node hebergement/preparer-hlc.js` (copie le dossier `public/` de ce commit dans `hebergement/hlc-archive/`,
+ignoré par git, sans toucher au dossier de travail du dépôt HLC), puis `firebase deploy --only hosting:hlc`.
+**Ne plus déployer l'hébergement depuis les dépôts HLC ou HLCv2.0** : leur `firebase.json` n'a pas ces redirections.
+Le projet, sa base de données, ses comptes et ses fonctions sont gardés pour les licences et le multijoueur d'Orbit.

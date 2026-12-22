@@ -29,3 +29,4 @@ __pycache__/
 # Le dossier mis en ligne sur orbit.helioso.com (généré par hebergement/preparer.js)
 hebergement/en-ligne/
 .firebase/
+hebergement/hlc-archive/
