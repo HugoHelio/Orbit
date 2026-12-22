@@ -34,4 +34,4 @@ Les données internes (contacts, contrats, prospection, scénarios de revenus) n
 - Dépôt : https://github.com/HugoHelio/Orbit
 - Whiteboard du plateau : https://claude.ai/artifact/6uS1vcS3rbC3wgpG6S7YHn
 - Planches de style : https://claude.ai/artifact/4BPUkjWkmBSnmjL38LyVxb
-- Le jeu en ligne (à venir) : https://orbit.helioso.com
+- Le jeu en ligne (bêta publique) : https://orbit.helioso.com (en attendant le domaine : https://helioso-orbit.web.app)

@@ -9,7 +9,8 @@
 - **Fait le 14 déc. :** la soirée du Nebulous Festival, la fin de la partie (GDD 0.77), avec un diplôme par joueur et l'affiche du jeu ; à valider en jouant.
 - **Fait aussi le 14 déc. :** le débrief en trois écrans (GDD 0.78) et la fiche de l'animateur ; à valider en jouant.
 - **Fait le 19 déc. :** une partie test avec deux personnes, l'analyse complète du jeu et sa priorité 1 (GDD 0.98). **Fait le 20 déc. :** les fiches de specs des cycles 1 à 5, ARTY compris (GDD 1.0 à 1.4). **Prochaine étape : les retours de l'utilisateur, après une partie complète.**
-- **Ensuite :** d'autres parties test (étape 4), le vrai code de licence (étape 5), la mise en ligne sur orbit.helioso.com et la page de présentation (étape 6).
+- **Fait le 22 déc. : la bêta publique est en ligne** (GDD 1.19), en avance sur S3 : https://helioso-orbit.web.app, bientôt **orbit.helioso.com** ; tout le jeu gratuit, un bouton d'avis vers contact@helioso.com ; bouton « Jouer » sur helioso.com ; hlc.helioso.com redirige vers helioso.com/learning-center. Étapes et suite : section « La bêta en ligne » du backlog. Publier une correction : `node hebergement/preparer.js`, puis `firebase deploy --only hosting:orbit` (`hebergement/README.md`).
+- **Ensuite :** d'autres parties test (étape 4), le vrai code de licence (étape 5, à la fin de la bêta).
 - **En parallèle :** montrer la démo à 3 ou 4 personnes.
 - **En avance sur le plan :** les cycles 3 à 5, prévus en S2, sont codés ; la build Alpha, prévue en S2, n'est plus nécessaire (la build commune joue déjà ses fonctionnalités).
 - **À surveiller :** les idées s'épuisent dès le cycle 4 ; la note touche souvent 5 sur 5 en fin de partie.
@@ -150,6 +151,22 @@ Détail des propositions : `docs/jeu/spec-jeu-n1.md`, section 6.
 | **P3** | Aider l'animateur à faire sortir la leçon : enrichir sa fiche | La fiche est une page du jeu (`game/plateau/animateur.html`, 21 déc.) |
 | **P2** | En fin de partie, beaucoup de fonctionnalités demandent Sam (le designer), et Max (le programmeur) sert moins : Sam manque d'heures pour coder et corriger | Noté par l'utilisateur (21 déc., retour 131). **Fait (GDD 1.11, étude v51)** : F14 et F18 à Max, Max écrit les prompts de ses fonctionnalités ; à valider en jouant |
 | **P3** | La fiche de l'animateur : ajouter le lien du site de référence, et la mettre aussi sur le site, dans Helioso HLC Orbit | Demandé par l'utilisateur (21 déc.), avec la mise en ligne |
+
+### La bêta en ligne (22 décembre 2026, GDD 1.19)
+
+| Priorité | Élément | Statut |
+|---|---|---|
+| **B1** | Un site Firebase pour le jeu, `helioso-orbit`, dans le projet `helioso-virtual-center` (celui du Helioso Learning Center : comptes, base de données, fonctions pour les licences et le multijoueur) ; `firebase.json` et `.firebaserc` à la racine, cible `orbit` | Fait (22 déc.) : https://helioso-orbit.web.app |
+| **B2** | Le dossier mis en ligne : `hebergement/preparer.js` copie `game/plateau`, `game/spaceplan-builds` et `assets` (même arborescence, sans les tests, les outils ni `essais.html`) dans `hebergement/en-ligne/` ; `/` mène au jeu, `/play` en anglais | Fait (22 déc.) |
+| **B3** | Le domaine **orbit.helioso.com** : domaine personnalisé du site `helioso-orbit` dans Firebase, puis l'enregistrement DNS chez GoDaddy | À faire par l'utilisateur, guidé par Claude Code ; Claude Code vérifie ensuite |
+| **B4** | La fin du chapitre gratuit : un seul bouton « Bêta · Continuer gratuitement » | Fait (GDD 1.19) |
+| **B5** | Le bouton « Donner mon avis sur la bêta » et son formulaire (Formspree → contact@helioso.com) | Fait (GDD 1.19) ; à vérifier : un premier avis reçu |
+| **B6** | hlc.helioso.com (l'ancien site SpacePlan) redirigé en 301 vers helioso.com/learning-center, ses anciennes pages légales vers les nouvelles (cible `hlc` du même `firebase.json`). Le projet, sa base de données et ses comptes sont gardés. **Ne plus déployer l'hébergement depuis les dépôts HLC et HLCv2.0** : cela remettrait l'ancien site | Fait (22 déc.) |
+| **B7** | Le bouton « Jouer à Orbit gratuitement » sur helioso.com (page Nos jeux et accueil, FR et EN) | Codé dans le dépôt du site ; en ligne dès que orbit.helioso.com répond |
+| **B8** | Lire les avis de la bêta et les compter dans la revue (GoatCounter du site : clics « orbit-jouer ») | À chaque revue |
+| **B9** | Sur téléphone : le jeu est fait pour un ordinateur ; un message clair sur petit écran | À décider |
+| **B10** | Fin de la bêta : le vrai code de licence (étape 5) et le retour du cadenas après le cycle 2 | Plus tard, avant les premières ventes |
+| **B11** | La fiche de l'animateur sur le site (P3 ci-dessus) | Avec la page Nos jeux |
 
 ## Critères de décision, fin juin 2027
 

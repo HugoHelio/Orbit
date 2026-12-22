@@ -234,6 +234,8 @@
     const revoir = (action) => () => { fermer(); action(); };
     h("button", "intro-lien", "← " + t("jeu.epilogue.debrief"), actions).addEventListener("click", revoir(o.debrief));
     h("button", "intro-lien", t("jeu.fin.voir"), actions).addEventListener("click", revoir(o.plateau));
+    // GDD 1.19 : pendant la bêta, l'avis des joueurs (js/avis-beta.js).
+    h("button", "intro-lien intro-avis", "✎ " + t("beta.avis.bouton"), actions).addEventListener("click", () => AvisBeta.ouvrir());
     const liens = h("p", "intro-liens", undefined, page);
     [["credits.html?langue=" + document.documentElement.lang, t("jeu.epilogue.credits")],
      [t("jeu.epilogue.helioso.lien"), t("jeu.epilogue.helioso")]].forEach(([href, texte]) => {

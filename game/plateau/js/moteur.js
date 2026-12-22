@@ -1524,7 +1524,7 @@
     apresFin: true,
     verif(etat, a) {
       if (!etat.fini || etat.cycle >= R.cyclesPrets) return "raison.rienADebloquer";
-      return a.par === "licence" || a.par === "ecole" ? null : "raison.choixInconnu";
+      return ["licence", "ecole", "beta"].includes(a.par) ? null : "raison.choixInconnu";   // GDD 1.19 : « beta », la bêta publique
     },
     faire(etat, a, effets) {
       etat.fini = false;

@@ -1059,3 +1059,25 @@ h2.intro-titre { margin: 0; font: 800 clamp(28px, 5.4vh, 56px)/1.08 var(--intro-
 .carte-choix .couche-bouton { margin: 0; padding: 11px 22px; font-size: 15px; border: 2.5px solid var(--ink); }
 .carte-choix .choix-idees { background: var(--sun); color: var(--ink); }
 .carte-choix .choix-panier { background: var(--surface); color: var(--text); }
+
+/* L'avis des joueurs pendant la bêta (GDD 1.19, js/avis-beta.js) : une boîte au-dessus de tout. */
+.avis-fond { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(13, 35, 41, 0.55); }
+.avis-boite { width: min(520px, 100%); max-height: calc(100vh - 40px); overflow: auto; display: grid; gap: 12px;
+  padding: 26px 28px; border-radius: 18px; background: var(--surface); color: var(--text); box-shadow: var(--ombre); }
+.avis-titre { margin: 0; font-size: 24px; }
+.avis-intro, .avis-mention { margin: 0; color: var(--text-muted); }
+.avis-mention { font-size: 13px; }
+.avis-note { display: flex; align-items: center; gap: 4px; }
+.avis-note .avis-libelle { margin-right: 10px; }
+.avis-etoile { border: 0; background: none; padding: 2px; font-size: 28px; line-height: 1; color: var(--line-soft); cursor: pointer; }
+.avis-etoile.allumee { color: var(--sun); }
+.avis-libelle { display: grid; gap: 6px; font-weight: 600; }
+.avis-champ { width: 100%; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 10px; font: inherit;
+  background: var(--bg); color: var(--text); }
+.avis-champ:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.avis-etat { margin: 0; color: var(--danger); font-weight: 600; }
+.avis-etat:empty { display: none; }
+.avis-pied { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.intro-avis { color: var(--accent-text); }
+.avis-boite .accueil-etiquette { justify-self: start; }

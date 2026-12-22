@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "helioso-virtual-center"
+  },
+  "targets": {
+    "helioso-virtual-center": {
+      "hosting": {
+        "orbit": ["helioso-orbit"],
+        "hlc": ["helioso-virtual-center"]
+      }
+    }
+  }
+}

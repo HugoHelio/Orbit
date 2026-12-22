@@ -1,0 +1,40 @@
+{
+  "hosting": [
+    {
+      "target": "orbit",
+      "public": "hebergement/en-ligne",
+      "cleanUrls": true,
+      "trailingSlash": false,
+      "ignore": ["**/.*"],
+      "redirects": [
+        { "source": "/", "destination": "/game/plateau/jeu", "type": 302 },
+        { "source": "/jouer", "destination": "/game/plateau/jeu", "type": 302 },
+        { "source": "/play", "destination": "/game/plateau/jeu?langue=en", "type": 302 }
+      ],
+      "headers": [
+        {
+          "source": "**",
+          "headers": [
+            { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" },
+            { "key": "X-Content-Type-Options", "value": "nosniff" },
+            { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+            { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+          ]
+        },
+        {
+          "source": "**/*.@(png|jpg|jpeg|webp|avif|gif|svg|woff|woff2|ttf|mp3|ogg|wav)",
+          "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+        }
+      ]
+    },
+    {
+      "target": "hlc",
+      "public": "hebergement/hlc",
+      "redirects": [
+        { "source": "/TermsofUse/**", "destination": "https://www.helioso.com/en/terms", "type": 301 },
+        { "source": "/PrivacyPolicy/**", "destination": "https://www.helioso.com/en/privacy", "type": 301 },
+        { "source": "**", "destination": "https://www.helioso.com/learning-center", "type": 301 }
+      ]
+    }
+  ]
+}

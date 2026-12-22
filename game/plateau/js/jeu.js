@@ -2381,7 +2381,8 @@
     });
   }
 
-  // La fin du chapitre gratuit : la même partie continue avec une licence. En phase de test, on la simule (aucun code).
+  // La fin du chapitre gratuit : la même partie continue avec une licence. Pendant la bêta publique (GDD 1.19),
+  // un seul bouton l'ouvre à tous, gratuitement (par : « beta »).
   function aDebloquer() { return etat.fini && etat.cycle < R.cyclesPrets; }
   async function debloquer(par) {
     if (occupe) return;
@@ -2418,10 +2419,11 @@
     });
     element("p", "depart-question", t("jeu.fin.suite"), boite);
     const choix = element("div", "depart-pied fin-licence", undefined, boite);
-    ["ecole", "licence"].forEach((par) => element("button", "couche-bouton annonce-appel", t("jeu.fin.licence." + par) + " →", choix)
-      .addEventListener("click", () => debloquer(par)));
-    element("p", "fin-licence-note", t("jeu.fin.licence.note"), boite);
+    element("button", "couche-bouton annonce-appel", t("jeu.fin.beta") + " →", choix)
+      .addEventListener("click", () => debloquer("beta"));
+    element("p", "fin-licence-note", t("jeu.fin.beta.note"), boite);
     const pied = element("div", "depart-pied", undefined, boite);
+    element("button", "couche-bouton depart-retour", t("beta.avis.bouton"), pied).addEventListener("click", () => AvisBeta.ouvrir());
     const voir = element("button", "couche-bouton depart-retour", t("jeu.fin.voir"), pied);
     // Retour du 11 déc. : après le bilan, on peut encore jouer à la version publiée.
     if (jouable()) {
@@ -2562,6 +2564,7 @@
   BuildJouable.init({ traduire: t, langue: () => prefs.langue });
   Festival.init({ scenario: S, traduire: t, langue: () => prefs.langue });
   Debrief.init({ scenario: S, traduire: t, langue: () => prefs.langue });
+  AvisBeta.init({ traduire: t, langue: () => prefs.langue, contexte: () => ({ cycle: etat.cycle, score: etat.score }) });
   MiniDebrief.init({ traduire: t, langue: () => prefs.langue });
   FicheSpecs.init({ scenario: S, traduire: t });
   Intro.init({ scenario: S, traduire: t });
@@ -2582,7 +2585,9 @@
     const tk = Object.values(etat.tickets).filter((x) => x.station === "test" || x.station === "build");
     const pix = tk.map((x) => ({ x, e: x.efforts.find((e) => e.carte && e.qui === "pix") })).find((o) => o.e);
     const fun = tk.find((x) => x.fun);
-    if (apercu === "test") ficheTest();
+    if (apercu === "avis") AvisBeta.ouvrir();
+    else if (apercu === "fin-chapitre") { const c = document.getElementById("jeu-depart"); c.hidden = false; c.replaceChildren(carteDeFin()); }   // la carte de fin du chapitre gratuit            // le formulaire d'avis de la bêta (jeu.html?apercu=avis)
+    else if (apercu === "test") ficheTest();
     else if (S.fiches[apercu.slice(6)]) FicheSpecs.ouvrir({ f: apercu.slice(6), role: "chef", nom: NOM("chef"), heures: R.prompt.fiche, pourquoi: true });   // une fiche de specs (jeu.html?apercu=fiche-F13)
     else if (apercu === "qualite" && pix) expliquerCarte(pix.e.carte, pix.x.id, "jeu.ex.qualite.test");
     else if (apercu === "fun" && fun) expliquerCarte(fun.fun.carte, fun.id, "jeu.ex.fun");
