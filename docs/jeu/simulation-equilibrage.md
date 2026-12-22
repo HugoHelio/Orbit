@@ -320,6 +320,32 @@ Une carte Feedback dont la phrase suppose une fonctionnalité pas encore publié
 
 **Effet faible, classement inchangé.** Les cartes qui sortent tôt parlent plus souvent de fonctionnalités en ligne ou à venir, donc rapportent un peu plus de note. Le moteur du jeu donne le même ordre de grandeur (équipe de test : 2 014 → 2 078). *Au passage, la lecture du document des cartes est corrigée : depuis le GDD 0.41, le tableau des phrases par fonctionnalité, rangé sous le paquet PIX, empêchait le simulateur de démarrer.*
 
+## Étude v53 : sans les vagues, un jeu trop court (22 décembre 2026, GDD 1.18)
+
+**La question** (retour 149) : sans les vagues (F12), la partie de Star Squadron s'arrête après une grille, et l'équipe peut quand même finir à 5 étoiles.
+
+**La durée dans la build** (`game/spaceplan-builds/2-update/index.html?auto=1&banc=…`, le pilote automatique de la streameuse, qui vise mieux qu'un humain ; 20 parties par version) :
+
+| Version jouée | Durée médiane | Gagnées |
+|---|---|---|
+| Les 5 Must, une grille (robot « bon ») | 11 s | 20 / 20 |
+| + boucliers, alien bonus, côtés, types de vaisseau, score (robot « moyen ») | 7 s | 20 / 20 |
+| + la difficulté, 20 aliens (robot « bon ») | 17 s | 20 / 20 |
+| Avec les vagues, le score et la victoire (robot « bon ») | 55 s (de 5 s à 3 min 35) | vague 1 à 10 |
+
+**La règle** : sans les vagues en ligne (avec un MVP), la démo de Vera coûte 0,25 de note et la streameuse compte un défaut de plus (0,25), chaque fois après le plafond de 5. Option `jeu_court` du simulateur. 3 000 parties par profil, mêmes tirages :
+
+| Profil | Fin sans les vagues | Score 1.17 | Score 1.18 | Écart | Note 5 | Notes 5 sans les vagues |
+|---|---|---|---|---|---|---|
+| Les fonceurs | 51 % | 1 684 | 1 585 | −5,9 % | 1 % → 1 % | 2 → 0 |
+| Les élèves sérieux | 10 % | 4 320 | 4 267 | −1,2 % | 39 % → 37 % | 47 → 0 |
+| Les perfectionnistes | 16 % | 4 409 | 4 349 | −1,4 % | 66 % → 55 % | 283 → 0 |
+| Le chef de projet débordé | 66 % | 1 545 | 1 423 | −7,9 % | 1 % → 1 % | 0 → 0 |
+| Les artistes | 26 % | 2 931 | 2 819 | −3,8 % | 8 % → 7 % | 15 → 0 |
+| L'équipe experte | 0 % | 4 710 | 4 705 | −0,1 % | 53 % → 53 % | 5 → 0 |
+
+**Ce qu'on en retient.** Plus aucune note 5 sans les vagues. Le classement ne change pas. Les profils du simulateur ne réagissent pas à l'avertissement de la carte E3 : en vrai, une équipe prévenue au cycle 4 peut encore coder les vagues, donc la baisse réelle sera plus faible.
+
 ## Étude v52 : les cartes qui racontent un Pas fun, et réparer ce qu'on connaît (22 décembre 2026, GDD 1.17)
 
 Deux règles : une carte qui raconte le Pas fun précis de sa fonctionnalité (FB14, FB28 à FB31) ne sort que si ce Pas fun est en ligne (option `fb_si_pasfun`) ; un défaut que l'équipe connaissait en le publiant se répare dès le cycle 2 (option `reparer_connus_des`, au lieu du cycle 4 pour tous). 3 000 parties par profil, mêmes tirages, règles 1.16 puis 1.17 :

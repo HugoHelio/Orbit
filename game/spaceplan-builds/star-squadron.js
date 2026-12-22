@@ -1862,7 +1862,7 @@
       // Le banc d'essai : la vague atteinte et la durée, aussitôt (une partie de plus de 15 minutes s'arrête là).
       const longue = banc && game.active && images >= 60 * 60 * 15;
       if (banc && (fin || longue)) {
-        window.parent.postMessage({ orbitBanc: { vague, secondes: Math.round(images / 60), plafond: longue } }, "*");
+        window.parent.postMessage({ orbitBanc: { vague, secondes: Math.round(images / 60), plafond: longue, gagne: !ecranVictoire.hidden || document.getElementById("build-perdu").querySelector("p").textContent === t("build.gagne") } }, "*");
         finie = 0; nouvellePartie(); return;
       }
       if (finie >= 8) { finie = 0; nouvellePartie(); }

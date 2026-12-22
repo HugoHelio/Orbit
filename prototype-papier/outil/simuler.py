@@ -111,7 +111,8 @@ REGLES = dict(
     demo_vera=True,
     reparer_des=4,        # GDD 0.94 : l'équipe répare d'elle-même un défaut en ligne dès ce cycle (5 avant)
     reparer_connus_des=2, # GDD 1.17 : un défaut connu, publié quand même, se répare dès ce cycle (None : la 1.16)
-    fb_si_pasfun=True,    # GDD 1.17 : une carte qui raconte un Pas fun précis ne sort que s'il est en ligne (False : la 1.16)
+    fb_si_pasfun=True,
+    jeu_court=0.25,       # GDD 1.18 : sans les vagues (F12), démo de Vera et direct trop courts : ce malus, après le plafond (None : la 1.17)    # GDD 1.17 : une carte qui raconte un Pas fun précis ne sort que s'il est en ligne (False : la 1.16)
     # GDD 0.71 (étude v27) : à la Release du cycle 4, les investisseurs veulent ce nombre de fonctionnalités en ligne,
     # sans crash. Raté (ou pas de MVP) : malus ; réussi sans aucun bug : bonus ; avec un bug mineur : rien.
     # None = la 0.63 : s'il reste un bug en ligne, −0,5.
@@ -714,6 +715,9 @@ class Partie:
         if R["file_simple"] and restantes > 4:
             self.note -= 0.5; self.log["communaute_ignoree"] += 1
         self.note = max(R["note_min"], min(R["note_max"], self.note))
+        court = R.get("jeu_court") and self.jouable() and not self.f["F12"]["rel"]
+        if c == 4 and R.get("demo_vera") and R.get("demo") and court:   # GDD 1.18 : la démo de Vera est trop courte
+            self.note = max(R["note_min"], self.note - R["jeu_court"]); self.log["demo_courte"] += 1
         st_ = R.get("streameuse")
         if c == R["cycles"] and st_ and self.jouable():   # GDD 0.93 : la streameuse compte les défauts en ligne
             for f in self.f.values():
@@ -725,6 +729,8 @@ class Partie:
                     self.note -= st_["defaut"]; self.log["defauts_festival"] += 1
                 if f.get("visuel_rate"):   # GDD 0.95 : un dessin raté d'ARTY
                     self.note -= st_["defaut"]; self.log["defauts_festival"] += 1
+            if court:   # GDD 1.18 : « Déjà fini ? »
+                self.note -= R["jeu_court"]; self.log["defauts_festival"] += 1
             self.note = max(R["note_min"], self.note)
         j = self.gamers()
         if c == 1:

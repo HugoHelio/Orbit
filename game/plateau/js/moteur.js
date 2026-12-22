@@ -332,7 +332,14 @@
     const cause = c.crashs.length ? "crash" : c.n < c.vise ? "contenu" : !mvp(etat) ? "mvp" : null;
     const resultat = cause ? "decus" : mineurs.length ? "convaincus" : "conquis";
     return { resultat: resultat, cause: cause, n: c.n, vise: c.vise, liste: cause === "crash" ? c.crashs : mineurs,
-             delta: cause ? -demo.malus : mineurs.length ? demo.mineur || 0 : demo.bonus };
+             delta: cause ? -demo.malus : mineurs.length ? demo.mineur || 0 : demo.bonus,
+             courte: demo.courte && jeuCourt(etat) ? -demo.courte : 0 };
+  }
+
+  // GDD 1.18 : un jeu trop court. Sans les vagues (R.jeuCourt.sans) en ligne, une partie s'arrête après une grille,
+  // en quelques secondes : trop court pour la démo de Vera et pour la streameuse. Seulement avec un MVP.
+  function jeuCourt(etat) {
+    return !!(R && R.jeuCourt && mvp(etat) && !allumee(etat, R.jeuCourt.sans));
   }
 
   function fini(t) { return t.efforts.length >= t.total; }
@@ -1330,11 +1337,18 @@
       effets.push({ type: "note", delta: -R.malusFile, raison: "communauteIgnoree" });
     }
     etat.note = Math.max(R.noteMin, Math.min(R.noteMax, etat.note));
+    // GDD 1.18 : une démo trop courte coûte de la note après le plafond (un jeu à 5 étoiles dure plus qu'une grille).
+    if (demo && demo.courte) {
+      etat.note = Math.max(R.noteMin, etat.note + demo.courte);
+      noter(etat, "demoCourte", { delta: demo.courte });
+    }
     // GDD 0.93 : la streameuse (E4) joue en direct à tout le jeu en ligne. Chaque défaut encore en ligne lui coûte de la
     // note, après le plafond : un jeu à 5 étoiles n'a aucun défaut en ligne le soir du festival.
     const st = regle(etat, "streameuse");
     if (st && mvp(etat)) {
       const liste = defautsEnLigne(etat).map((d) => Object.assign(d, { delta: -(d.type === "bloquant" ? st.bloquant : st.defaut) }));
+      // GDD 1.18 : sans les vagues, la partie est finie en quelques secondes : un défaut de plus (« Déjà fini ? »).
+      if (st.courte && jeuCourt(etat)) liste.push({ f: R.jeuCourt.sans, type: "courte", delta: -st.courte });
       const delta = liste.reduce((n, d) => n + d.delta, 0);
       etat.note = Math.max(R.noteMin, etat.note + delta);
       effets.push({ type: "streameuse", liste: liste, delta: delta });
@@ -1740,6 +1754,7 @@
     resultat: (id) => resultat(id),
     mvp: (etat) => mvp(etat),
     allumee: allumee,
+    jeuCourt: (etat) => jeuCourt(etat),
     enLigne: enLigne,
     eteignable: eteignable,
     contenuDemo: (etat) => contenuDemo(etat),

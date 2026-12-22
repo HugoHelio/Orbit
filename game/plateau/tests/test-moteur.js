@@ -40,6 +40,7 @@ function sansIncontournables(etat, garder) {
 }
 
 // ------------------------------------------------------------------ 1. la démo rejouée
+const JEU_COURT = S.regles.jeuCourt;
 console.log("1. La démo rejouée");
 // GDD 1.11 : le fond étoilé (F18) passe au programmeur ; la démo animée garde son récit, où le designer le code
 // (js/script-demo.js) : on la rejoue avec la même répartition.
@@ -462,6 +463,7 @@ console.log("1 nonies. PIX corrige au Test ; un seul problème par fonctionnalit
 
 // ------------------------------------------------------------------ 1 duodecies. F21 et ARTY (GDD 0.73 et 0.75)
 console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
+S.regles.jeuCourt = null;   // GDD 1.18 : ces essais ne portent pas sur les vagues (voir « 1 decies bis »)
 {
   // FB17 fait apparaître F21.
   const e = Moteur.nouvellePartie(S, { graine: 3 });
@@ -610,6 +612,8 @@ console.log("1 duodecies. Plusieurs types d'aliens (F21), et ARTY au cycle 5");
 }
 
 // ------------------------------------------------------------------ 2. le MVP cassé, puis réparé
+S.regles.jeuCourt = JEU_COURT;
+
 console.log("1 ter. PIX plein au cycle 1, et une assignation qui s'annule (GDD 0.49)");
 {
   const e = Moteur.nouvellePartie(S, { graine: 2 });
@@ -677,6 +681,7 @@ console.log("1 octies. Débloquer la suite, et PIX à 6 efforts au cycle 3 (GDD 
 }
 
 console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
+S.regles.jeuCourt = null;   // GDD 1.18 : ces essais ne portent pas sur les vagues (voir « 1 decies bis »)
 {
   // GDD 0.63. Le MVP est en ligne depuis le cycle 1 ; au cycle 3, F07 a un bug mineur (pas signalé), F09 un bug bloquant
   // dont le correctif est déjà en route, F13 un Pas fun (ce n'est pas un bug). On passe au cycle suivant.
@@ -767,7 +772,36 @@ console.log("1 decies. Le cycle 4 : la démo pour les investisseurs (E3)");
   egal(Moteur.prolonger(e), false, "rien à prolonger deux fois");
 }
 
+S.regles.jeuCourt = JEU_COURT;
+
+console.log("1 decies bis. Sans les vagues, la démo et le direct sont trop courts (GDD 1.18)");
+{
+  const live = (o) => ({ zone: "live", feedbacks: [], live: Object.assign({ bloquant: false, mineur: false, pasfun: false, publieAu: 1, defauts: [] }, o) });
+  const AUTRES = Object.keys(S.fonctionnalites).filter((f) => !S.regles.musts.includes(f) && f !== "F12");
+  const partie = (cycle, vagues) => {
+    const e = Moteur.nouvellePartie(S, { graine: 4 });
+    sansIncontournables(e);
+    while (e.cycle < cycle - 1 || e.temps !== "review") faire(e, "passer");
+    for (const f of S.regles.musts.concat(AUTRES.slice(0, 5), vagues ? ["F12"] : [AUTRES[5]])) e.fonct[f] = live({});
+    e.note = 5; e.gamers = 250; e.versions = 2;
+    faire(e, "passer");
+    e.tickets = {}; e.backlog = []; e.fileFeedback = [];
+    while (e.temps !== "release") faire(e, "passer");
+    return e;
+  };
+  for (const vagues of [true, false]) {
+    const e = partie(4, vagues);
+    vrai(Moteur.jeuCourt(e) === !vagues, "le jeu est court sans les vagues");
+    const d = faire(e, "publier", { tickets: [] }).effets.find((x) => x.type === "demoVera");
+    egal([d.resultat, d.courte, e.note], vagues ? ["conquis", 0, 5] : ["conquis", -0.25, 4.75], "démo de Vera à 5 étoiles, " + (vagues ? "avec" : "sans") + " les vagues");
+    const z = partie(5, vagues);
+    const st = faire(z, "publier", { tickets: [] }).effets.find((x) => x.type === "streameuse");
+    egal([st.liste.map((x) => x.type), z.note], vagues ? [[], 5] : [["courte"], 4.75], "la streameuse, " + (vagues ? "avec" : "sans") + " les vagues : " + (vagues ? "5" : "« Déjà fini ? »"));
+  }
+}
+
 console.log("1 undecies. Le cycle 5 : la Beta, les finitions et les réparations (GDD 0.74)");
+S.regles.jeuCourt = null;   // GDD 1.18 : ces essais ne portent pas sur les vagues (voir « 1 decies bis »)
 {
   const live = (x) => ({ zone: "live", feedbacks: [], live: Object.assign({ bloquant: false, mineur: false, pasfun: false, publieAu: 1, defauts: [] }, x) });
   const beta = (cycle) => {
@@ -886,6 +920,8 @@ console.log("1 undecies. Le cycle 5 : la Beta, les finitions et les réparations
     egal([z.note, fx.liste.length], [attendu, defaut ? 1 : 0], "la streameuse et la note 5 : " + (defaut || "aucun défaut"));
   }
 }
+
+S.regles.jeuCourt = JEU_COURT;
 
 console.log("2. Le MVP cassé, puis réparé");
 {

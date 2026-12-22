@@ -936,7 +936,7 @@
     if (r.streameuse && r.tableau.mvp) {
       const st = r.streameuse;
       lignes.push(st.liste.length
-        ? { marque: "!", genre: "probleme", titre: t2("jeu.ex.direct.bug", { liste: st.liste.map((d) => d.type === "visuel" ? t2("jeu.ex.direct.visuel", { f: d.f }) : d.f).join(", ") }), texte: t2("jeu.ex.direct.bug.texte", { n: formaterNote(-st.delta) }) }
+        ? { marque: "!", genre: "probleme", titre: t2("jeu.ex.direct.bug", { liste: st.liste.map((d) => d.type === "visuel" ? t2("jeu.ex.direct.visuel", { f: d.f }) : d.type === "courte" ? t("jeu.ex.direct.courte") : d.f).join(", ") }), texte: t2("jeu.ex.direct.bug.texte", { n: formaterNote(-st.delta) }) }
         : { marque: "✓", genre: "ok", titre: t("jeu.ex.direct.ok"), texte: t("jeu.ex.direct.ok.texte") });
     }
     const peaufinees = r.publies.filter((p) => p.peaufine).map((p) => Plateau.nomF(p.ticket));
@@ -973,7 +973,9 @@
         marque: d.cause ? "!" : "✓", genre: d.cause ? "probleme" : "ok",
         titre: t("jeu.ex.demo." + d.resultat + ".titre"),
         texte: t2(cle, { n: d.n, vise: d.vise, liste: d.liste.join(", "), note: formaterNote(Math.abs(d.delta)) })
-      }] });
+      }].concat(d.courte ? [{   // GDD 1.18 : sans les vagues, la démo est trop courte
+        marque: "!", genre: "probleme", titre: t("jeu.ex.demo.courte.titre"), texte: t2("jeu.ex.demo.courte", { note: formaterNote(-d.courte) })
+      }] : []) });
     }
     const sousBoucle = r.correctifs.length
       ? t2("jeu.ex.fb.correctif", { liste: r.correctifs.map((c) => c.f).join(", ") })
@@ -1868,6 +1870,12 @@
     return [];
   }
 
+  // GDD 1.18 : sur la carte E3 ou E4, si les vagues ne sont pas en ligne, l'avertissement : la partie sera trop courte.
+  function avertirJeuCourt(ev, regles) {
+    const malus = (regles.demo && regles.demo.courte) || (regles.streameuse && regles.streameuse.courte);
+    return malus && Moteur.jeuCourt(etat) ? t2("jeu.ev." + ev + ".courte", { note: formaterNote(malus) }) : null;
+  }
+
   // E3 (cycle 4) : à la Release, où en sera la démo de Vera avec les interrupteurs actuels (retour 93).
   // On publie sur une copie de la partie, sans les cartes encore cachées : la prévision ne dit que ce que l'équipe sait.
   function previsionDemo() {
@@ -1883,6 +1891,7 @@
     const d = r.ok && r.effets.find((e) => e.type === "demoVera");
     if (!d) return null;
     return t2("jeu.release.demo." + (d.cause || d.resultat), { n: d.n, vise: d.vise, liste: d.liste.join(", "), note: formaterNote(Math.abs(d.delta)) })
+      + (d.courte ? " " + t2("jeu.release.demo.courte", { note: formaterNote(-d.courte) }) : "")
       + (risque ? " " + t("jeu.release.demo.risque") : "");
   }
 
@@ -2141,7 +2150,7 @@
     try {
       await Pioches.montrerCarte({
         id: ev, retourner: true, depuis: Plateau.elementPioche("evenement"), vers: Plateau.elementPlanete("nebulous"),
-        titre: t("jeu.ev.titre"), texte: [t2(cle, contenu || {}), dejaVu("evenement.regle") ? null : t("jeu.ev.regle")]
+        titre: t("jeu.ev.titre"), texte: [t2(cle, contenu || {}), avertirJeuCourt(ev, regles), dejaVu("evenement.regle") ? null : t("jeu.ev.regle")]
       });
       await arriverFeedback(n);
       if (vera.length) {

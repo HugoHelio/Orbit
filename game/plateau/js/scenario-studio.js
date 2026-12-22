@@ -131,7 +131,10 @@ window.SCENARIO = {
     // GDD 0.93 : chaque finition a sa valeur (etoiles, par Must) et fait monter la note de « chacune ».
     // GDD 0.94 (retour 107) : dès le cycle 4, l'équipe répare d'elle-même un problème en ligne, sans attendre une carte
     // Feedback (un ticket correctif, 1 effort du responsable, une place du Backlog, sans bonus). Au cycle 5 avant.
-    reparer: { desLeCycle: 4, connusDesLeCycle: 2 },   // GDD 1.17 : ce que l'équipe a publié en le sachant, dès le cycle 2
+    reparer: { desLeCycle: 4, connusDesLeCycle: 2 },
+    // GDD 1.18 : sans cette fonctionnalité en ligne (les vagues), une partie s'arrête après une grille : un jeu trop court
+    // pour la démo de Vera (cycle 4) et pour la streameuse (cycle 5).
+    jeuCourt: { sans: "F12" },   // GDD 1.17 : ce que l'équipe a publié en le sachant, dès le cycle 2
     peaufiner: { desLeCycle: 5, etoiles: { F07: 1, F06: 2 }, finitions: ["F07", "F06"], chacune: 0.25 },
     // GDD 0.77, la soirée du Nebulous Festival, après la Beta. Le résultat : le premier dont les seuils sont atteints.
     // Les prix : les premiers mérités, deux au plus (du plus rare au plus courant) ; sinon, le prix de repli.
@@ -203,11 +206,13 @@ window.SCENARIO = {
       // Release, il faut ce nombre de fonctionnalités en ligne, sans crash. Raté : malus ; réussi sans aucun bug : bonus ;
       // réussi avec un bug mineur : rien. (Le nombre est aussi écrit dans vera.V4 et carte.E3.effet.)
       // GDD 0.93 : réussie avec un bug mineur, la démo rapporte « mineur » (au lieu de rien).
-      4: { carte: "E3", essaiDeVera: true, demo: { fonctionnalites: 11, bonus: 0.5, malus: 0.5, mineur: 0.25 } },
+      // GDD 1.18 : courte, sans les vagues (regles.jeuCourt), la démo est trop courte : de la note en moins, après le plafond.
+      4: { carte: "E3", essaiDeVera: true, demo: { fonctionnalites: 11, bonus: 0.5, malus: 0.5, mineur: 0.25, courte: 0.25 } },
       // enDirect : la fiche des gamers raconte le direct de la streameuse. GDD 0.93, streameuse : elle joue à tout le jeu en
       // ligne ; chaque défaut encore en ligne lui coûte de la note (un crash : bloquant ; un bug mineur ou un Pas fun : defaut),
       // après les autres effets : la note 5 n'est possible qu'avec un jeu sans défaut en ligne.
-      5: { carte: "E4", malusBug: 1, malusMineur: 0.5, enDirect: true, streameuse: { bloquant: 0.5, defaut: 0.25 } }
+      // GDD 1.18 : courte, sans les vagues, la streameuse compte un défaut de plus (« Déjà fini ? »).
+      5: { carte: "E4", malusBug: 1, malusMineur: 0.5, enDirect: true, streameuse: { bloquant: 0.5, defaut: 0.25, courte: 0.25 } }
     },
     // Les effets des cartes de rechange (E5, E6), pour varier les parties plus tard.
     rechange: {
@@ -542,6 +547,8 @@ window.SCENARIO = {
       "jeu.depart.nouvelleIdee": "Votre équipe a eu une nouvelle idée : « {nom} ». Elle vous attend dans les Idées.",
       "jeu.ev.titre": "L'événement du cycle",
       "jeu.ev.regle": "Un événement change une règle, le temps d'un cycle.",
+      "jeu.ev.E3.courte": "Attention : sans les vagues, une partie dure quelques secondes. Démo trop courte : −{note} de note, et la streameuse le verra aussi au festival.",
+      "jeu.ev.E4.courte": "Elle joue de longues parties : sans les vagues, c'est un défaut de plus (−{note} de note).",
       "jeu.ev.E1": "Ces 2 cartes vous attendent au Brief.",
       "jeu.ev.E1.sans": "Pas encore de gamers : rien ne change.",
       "jeu.ev.E2": "PIX code plus vite : plus de prompts à écrire, plus de cartes à vérifier.",
@@ -1163,6 +1170,7 @@ window.SCENARIO = {
       "jeu.ex.visuels.rate": "Un dessin raté est en ligne : {liste}",
       "jeu.ex.visuels.rate.texte": "ARTY s'était trompé, et personne ne l'a vu : moins d'intérêt pour les gamers.",
       "jeu.ex.direct.visuel": "{f}, dessin raté",
+      "jeu.ex.direct.courte": "pas de vagues",
       "jeu.festival.dit.rate.direction": "Euh… ils ont une drôle de forme, ce vaisseau et ces aliens, non ?",
       "jeu.k6.arty.planning": "Planning : ARTY attend son prompt, comme PIX.",
       "jeu.k6.arty.build": "Build : gardez un dessin d'ARTY, ou laissez Sam le retoucher.",
@@ -1188,7 +1196,8 @@ window.SCENARIO = {
       "carte.phrase.pasfun.F24": "Mes missiles traversent presque toujours ceux des aliens : il faut viser au pixel près.",
       "jeu.ex.demo.sous": "La démo de Vera",
       "jeu.release.demo.conquis": "Démo de Vera avec cette version : {n} / {vise}, aucun bug : +{note} de note.",
-      "jeu.release.demo.convaincus": "Démo de Vera avec cette version : {n} / {vise}, un bug en ligne ({liste}) : pas de bonus.",
+      "jeu.release.demo.convaincus": "Démo de Vera avec cette version : {n} / {vise}, un bug en ligne ({liste}) : +{note} de note.",
+      "jeu.release.demo.courte": "Sans les vagues, la démo est trop courte : −{note} de note.",
       "jeu.release.demo.crash": "Démo de Vera avec cette version : un crash ({liste}) : −{note} de note.",
       "jeu.release.demo.contenu": "Démo de Vera avec cette version : {n} / {vise} : −{note} de note.",
       "jeu.release.demo.mvp": "Démo de Vera avec cette version : pas de MVP : −{note} de note.",
@@ -1201,6 +1210,8 @@ window.SCENARIO = {
       "jeu.ex.demo.crash": "Le jeu a planté en pleine démo ({liste}) : −{note} de note.",
       "jeu.ex.demo.contenu": "{n} fonctionnalités sur les {vise} attendues : −{note} de note.",
       "jeu.ex.demo.mvp": "Sans MVP, le jeu n'est pas jouable : −{note} de note.",
+      "jeu.ex.demo.courte.titre": "La démo était trop courte",
+      "jeu.ex.demo.courte": "Une grille, et c'est fini : −{note} de note. Au festival, la streameuse jouera de longues parties.",
       "jeu.ex.note.monte": "La note monte",
       "jeu.ex.note.gain": "{f} : +{n} de note",
       "jeu.ex.note.monte.texte": "Vous avez livré ce que les gamers demandaient.",
@@ -1353,6 +1364,7 @@ window.SCENARIO = {
       "jeu.festival.dit.mineur": "Tiens, un petit bug. On continue !",
       "jeu.festival.dit.pasfun": "Ça marche, mais un passage m'amuse moins.",
       "jeu.festival.dit.zero": "Et pas un seul bug. Chapeau !",
+      "jeu.festival.dit.courte": "Déjà fini ? Une grille, et c'est terminé.",
       "jeu.festival.dit.fin.haute": "Mon coup de cœur de la soirée, c'est lui !",
       "jeu.festival.dit.fin.moyenne": "Un jeu à suivre de près !",
       "jeu.festival.dit.fin.basse": "Il y a de l'idée. Je reviendrai le voir !",
@@ -2436,9 +2448,9 @@ window.SCENARIO = {
       "carte.E2.titre": "Mise à jour du modèle IA de PIX. Plus rapide, toujours aussi sûr de lui.",
       "carte.E2.effet": "Désormais, PIX peut produire 6 efforts par cycle au lieu de 5.",
       "carte.E3.titre": "Vera veut une démo pour ses investisseurs.",
-      "carte.E3.effet": "À la Release : 11 fonctionnalités en ligne, sans crash. Réussi sans aucun bug : +0,5 de note ; avec un bug mineur : +0,25. Raté : −0,5.",
+      "carte.E3.effet": "À la Release : 11 fonctionnalités en ligne, sans crash. Réussi sans aucun bug : +0,5 de note ; avec un bug mineur : +0,25. Raté : −0,5. Sans les vagues, la démo est trop courte : −0,25.",
       "carte.E4.titre": "Une streameuse célèbre joue en direct au Nebulous Festival.",
-      "carte.E4.effet": "Ce cycle, un bug publié coûte deux fois plus. Et elle joue à tout le jeu : chaque défaut encore en ligne fait baisser la note.",
+      "carte.E4.effet": "Ce cycle, un bug publié coûte deux fois plus. Et elle joue à tout le jeu : chaque défaut encore en ligne fait baisser la note, et un jeu sans vagues aussi.",
       "carte.E5.titre": "SCAN est en maintenance.",
       "carte.E5.effet": "Ce cycle, SCAN ne peut faire aucun test.",
       "carte.E6.titre": "Les tokens IA augmentent.",
@@ -2587,6 +2599,8 @@ window.SCENARIO = {
       "jeu.depart.nouvelleIdee": "Your team came up with a new idea: \"{nom}\". It's waiting in the Ideas.",
       "jeu.ev.titre": "This cycle's event",
       "jeu.ev.regle": "An event changes one rule, for one cycle.",
+      "jeu.ev.E3.courte": "Careful: without waves, a game lasts a few seconds. Demo too short: −{note} rating, and the streamer will notice too at the festival.",
+      "jeu.ev.E4.courte": "She plays long games: without waves, that's one more flaw (−{note} rating).",
       "jeu.ev.E1": "These 2 cards are waiting for you at the Brief.",
       "jeu.ev.E1.sans": "No gamers yet: nothing changes.",
       "jeu.ev.E2": "PIX codes faster: more prompts to write, more cards to check.",
@@ -3207,6 +3221,7 @@ window.SCENARIO = {
       "jeu.ex.visuels.rate": "A botched drawing is live: {liste}",
       "jeu.ex.visuels.rate.texte": "ARTY got it wrong, and nobody noticed: less interest from gamers.",
       "jeu.ex.direct.visuel": "{f}, botched drawing",
+      "jeu.ex.direct.courte": "no waves",
       "jeu.festival.dit.rate.direction": "Er… this ship and these aliens have a funny shape, haven't they?",
       "jeu.k6.arty.planning": "Planning: ARTY is waiting for its prompt, like PIX.",
       "jeu.k6.arty.build": "Build: keep one of ARTY's drawings, or let Sam rework it.",
@@ -3232,7 +3247,8 @@ window.SCENARIO = {
       "carte.phrase.pasfun.F24": "My missiles almost always pass through the aliens' ones: you have to aim to the pixel.",
       "jeu.ex.demo.sous": "Vera's demo",
       "jeu.release.demo.conquis": "Vera's demo with this version: {n} / {vise}, no bugs: +{note} rating.",
-      "jeu.release.demo.convaincus": "Vera's demo with this version: {n} / {vise}, a live bug ({liste}): no bonus.",
+      "jeu.release.demo.convaincus": "Vera's demo with this version: {n} / {vise}, a live bug ({liste}): +{note} rating.",
+      "jeu.release.demo.courte": "Without waves, the demo is too short: −{note} rating.",
       "jeu.release.demo.crash": "Vera's demo with this version: a crash ({liste}): −{note} rating.",
       "jeu.release.demo.contenu": "Vera's demo with this version: {n} / {vise}: −{note} rating.",
       "jeu.release.demo.mvp": "Vera's demo with this version: no MVP: −{note} rating.",
@@ -3245,6 +3261,8 @@ window.SCENARIO = {
       "jeu.ex.demo.crash": "The game crashed during the demo ({liste}): −{note} rating.",
       "jeu.ex.demo.contenu": "{n} features out of the {vise} expected: −{note} rating.",
       "jeu.ex.demo.mvp": "Without an MVP, the game isn't playable: −{note} rating.",
+      "jeu.ex.demo.courte.titre": "The demo was too short",
+      "jeu.ex.demo.courte": "One grid and it's over: −{note} rating. At the festival, the streamer will play long games.",
       "jeu.ex.note.monte": "The rating goes up",
       "jeu.ex.note.gain": "{f}: +{n} rating",
       "jeu.ex.note.monte.texte": "You delivered what the gamers asked for.",
@@ -3396,6 +3414,7 @@ window.SCENARIO = {
       "jeu.festival.dit.mineur": "Oh, a small bug. Let's keep going!",
       "jeu.festival.dit.pasfun": "It works, but one part is less fun for me.",
       "jeu.festival.dit.zero": "And not a single bug. Hats off!",
+      "jeu.festival.dit.courte": "Over already? One grid and that's it.",
       "jeu.festival.dit.fin.haute": "This one is my favourite of the night!",
       "jeu.festival.dit.fin.moyenne": "A game to watch closely!",
       "jeu.festival.dit.fin.basse": "There's an idea in there. I'll be back to see it!",
@@ -4477,9 +4496,9 @@ window.SCENARIO = {
       "carte.E2.titre": "PIX's AI model gets an update. Faster, and just as sure of itself.",
       "carte.E2.effet": "From now on, PIX can make 6 efforts per cycle instead of 5.",
       "carte.E3.titre": "Vera wants a demo for her investors.",
-      "carte.E3.effet": "At the Release: 11 live features, with no crash. Done with no bugs at all: +0.5 rating; with a minor bug: +0.25. Missed: −0.5.",
+      "carte.E3.effet": "At the Release: 11 live features, with no crash. Done with no bugs at all: +0.5 rating; with a minor bug: +0.25. Missed: −0.5. Without waves, the demo is too short: −0.25.",
       "carte.E4.titre": "A famous streamer plays live at the Nebulous Festival.",
-      "carte.E4.effet": "This cycle, a shipped bug costs twice as much. And she plays the whole game: each flaw still live lowers the rating.",
+      "carte.E4.effet": "This cycle, a shipped bug costs twice as much. And she plays the whole game: each flaw still live lowers the rating, and so does a game without waves.",
       "carte.E5.titre": "SCAN is under maintenance.",
       "carte.E5.effet": "This cycle, SCAN can't run any test.",
       "carte.E6.titre": "AI tokens get more expensive.",

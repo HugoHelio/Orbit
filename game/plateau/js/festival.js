@@ -110,7 +110,8 @@
     // Les mêmes paliers de note que le jury.
     const paliers = S.regles.festival.resultats.filter((r) => r.note).map((r) => r.note);
     const fin = etat.note >= paliers[0] ? "haute" : etat.note >= paliers[1] ? "moyenne" : "basse";
-    return ["bonsoir", ...forts, defaut, "fin." + fin];
+    // GDD 1.18 : sans les vagues, la partie est vite finie : la streameuse le dit avant les bugs.
+    return ["bonsoir", ...forts, ...(Moteur.jeuCourt(etat) ? ["courte"] : []), defaut, "fin." + fin];
   }
 
   function scene(corps) {
