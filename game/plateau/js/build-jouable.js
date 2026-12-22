@@ -46,6 +46,8 @@
     // « Rejouer », toujours visible : toute build se relance, qu'on ait perdu, gagné, ou rien de tout cela.
     const rejouer = h("button", "bouton bouton-texte build-relancer", "↻ " + t("build.rejouer"), entete);
     const retour = h("button", "bouton bouton-texte build-retour", t(b.retour || "build.retour"), entete);
+    // Retour 152 : sans MVP, un bandeau bien visible au-dessus du jeu dit que ce n'est pas le jeu de l'équipe.
+    if (b.bandeau) h("div", "build-bandeau", t(b.bandeau), boite);
     const cadre = h("iframe", "build-cadre", undefined, boite);
     cadre.title = b.version;
     cadre.src = b.page + (b.page.includes("?") ? "&" : "?") + "lang=" + langue();
@@ -92,7 +94,7 @@
   // o.obligatoire : on ne continue qu'après avoir joué (le bouton « Continuer » n'apparaît qu'au retour du jeu) ;
   // o.retour : la clé du bouton qui ferme le jeu.
   function laBuild(o) {
-    const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles, manquantes: o.manquantes, plantees: o.plantees, retenues: o.retenues } : Object.assign({}, BUILDS[o.build]);
+    const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles, manquantes: o.manquantes, plantees: o.plantees, retenues: o.retenues, bandeau: o.bandeau } : Object.assign({}, BUILDS[o.build]);
     const cle = o.textes || "build." + o.build;
     b.tx = (k) => Object.entries(o.valeurs || {}).reduce((x, [n, v]) => x.split("{" + n + "}").join(v), t(cle + "." + k));
     b.version = b.tx("version");
@@ -115,6 +117,12 @@
     logo.appendChild(window.logoStarSquadron(t("jeu.video.ligne1"), t("jeu.video.ligne2")));
     h("div", "annonce-titre", tx("titre"), carte);
     h("p", "annonce-texte", tx("texte"), carte);
+    // Retour 152 : sans MVP, un encadré dit ce qu'est un MVP et ce qu'on va essayer.
+    if (o.encadre) {
+      const enc = h("div", "build-encadre", undefined, carte);
+      h("p", "", tx("encadre"), enc);
+      h("p", "", tx("encadre2"), enc);
+    }
     // Ce que contient la build : les fonctionnalités publiées (ou, sans MVP, celles à viser).
     if (o.liste) h("div", "build-liste-titre", tx("liste"), carte);
     const liste = h("ul", "build-liste", undefined, carte);

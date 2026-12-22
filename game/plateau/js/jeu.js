@@ -1019,7 +1019,9 @@
       return {
         page: "../spaceplan-builds/1-mvp/index.html", f: R.musts,
         manquantes: R.musts.filter((f) => etat.fonct[f].zone !== "live" || etat.fonct[f].live.bloquant),
-        textes: "jeu.build.viser", liste: true, retour: "jeu.build.retour", obligatoire: etat.cycle === 1
+        textes: "jeu.build.viser", liste: true, retour: "jeu.build.retour", obligatoire: etat.cycle === 1,
+        // Retour 152 : sans MVP, on dit bien ce qu'est un MVP, et que le jeu essayé n'est pas celui de l'équipe.
+        valeurs: { n: etat.cycle }, encadre: true, bandeau: "jeu.build.viser.bandeau"
       };
     }
     const enLigne = live();

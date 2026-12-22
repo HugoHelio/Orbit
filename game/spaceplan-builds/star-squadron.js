@@ -1407,6 +1407,11 @@
           if (!fun("F05") && libre && !plantee) player.position.x = player.position.x < canvas.width / 2 ? canvas.width - 40 : 40;
         }
       });
+      // Un alien sorti par le bas de l'écran (F10 avec F05 : la grille descend sans s'arrêter) disparaît, comme
+      // dans SpacePlan ; sinon la grille ne se vide jamais et la vague suivante n'arrive pas.
+      [...grid.invaders].forEach((invader) => {
+        if (invader.position.y - invader.radius > canvas.height) { retirer(grid.invaders, invader); grid.echappes = true; }
+      });
       // F21 en bug bloquant : la grille d'un nouveau type vient de s'afficher, le jeu plante.
       if (grid.nouveauType && plante("F21")) planter("F21");
     });
@@ -1445,7 +1450,13 @@
     else player.velocity.x = 0;
 
     // F20 sans vagues : la grille vidée fait venir SpaceTron (une fois). C'est lui qu'il faut abattre pour gagner.
-    const grilleVide = grids.length && grids.every((g) => !g.invaders.length);
+    let grilleVide = grids.length && grids.every((g) => !g.invaders.length);
+    // Sans vagues (F12), une grille qui s'est vidée parce que des aliens sont sortis par le bas n'est pas une
+    // victoire : une nouvelle grille arrive. (Avec F12, c'est simplement la vague suivante.)
+    if (grilleVide && !avec("F12") && grids.some((g) => g.echappes) && !game.over) {
+      grids = [new Grid(1)];
+      grilleVide = false;
+    }
     if (avec("F20") && !avec("F12") && grilleVide && !boss && !game.over && !plante("F09")) appelerBoss();
     const vide = boss ? boss.fini : grilleVide;
     if (plante("F09")) {
