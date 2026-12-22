@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposition : la fiche de specs en discussion avec PIX — Orbit : Studio</title>
+<!-- Outil interne (pas une page du jeu) : la maquette de la nouvelle fiche de specs (22 déc. 2026),
+     à valider par l'utilisateur avant de la coder dans le jeu (js/fiche-specs.js).
+     Les scènes animées viennent du jeu (js/scenes-choix.js) ; les nouveaux textes sont dans cette page (NOUVEAU). -->
+<link rel="stylesheet" href="../polices/polices.css">
+<link rel="stylesheet" href="../style.css">
+<script src="../js/scenario-studio.js"></script>
+<script src="../js/scenes-choix.js"></script>
+<style>
+  html, body { height: auto; }
+  body { margin: 0 auto; max-width: 1220px; padding: 22px 24px 90px; font-size: 15px; line-height: 1.45; }
+  h1 { font: 800 27px "Bricolage Grotesque", "Inter", sans-serif; margin: 0 0 6px; }
+  h2 { font: 800 21px "Bricolage Grotesque", "Inter", sans-serif; margin: 40px 0 8px; }
+  p { margin: 0 0 8px; }
+  .muet { color: var(--text-muted); }
+  button { font: inherit; cursor: pointer; }
+  .changements { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 14px 0 18px; padding: 0; list-style: none; counter-reset: n; }
+  .changements li { background: var(--surface); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; box-shadow: var(--ombre); }
+  .changements li::before { counter-increment: n; content: counter(n); display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: var(--sun); color: var(--ink); font-weight: 800; font-size: 12px; }
+  .changements b { display: inline; }
+  .barre { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 10px; }
+  .barre button { border: 2px solid var(--line-soft); background: var(--surface); color: var(--text); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+  .barre button[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .barre .droite { margin-left: auto; }
+
+  /* --- La scène : un faux écran du jeu, assombri, avec la fiche par-dessus --- */
+  .scene { position: relative; height: 680px; border-radius: 18px; overflow: hidden; background: var(--fond-plateau); box-shadow: var(--ombre); }
+  .scene::before { content: ""; position: absolute; inset: 0; background: rgba(13, 35, 41, 0.55); }
+  .fiche { position: absolute; inset: 20px; margin: auto; width: min(1120px, 96%); max-height: 640px; display: flex; flex-direction: column; gap: 10px;
+    padding: 14px 16px 16px; border-radius: 20px; background: var(--surface); box-shadow: 0 10px 40px rgba(0,0,0,0.35); }
+  .tete { display: flex; align-items: center; gap: 10px; }
+  .tete img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
+  .tete .titre { font: 800 19px "Bricolage Grotesque", "Inter", sans-serif; }
+  .tete .qui { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+  .tete .fermer { margin-left: auto; border: 0; background: var(--surface-2); color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; }
+
+  /* La zone : au début, la discussion seule (au centre) ; la fiche glisse à droite quand PIX pose ses questions. */
+  .zone { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) 0fr; gap: 0; transition: grid-template-columns 0.6s ease, gap 0.6s; }
+  .zone.ouverte { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 16px; }
+  .chat { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-radius: 16px; background: var(--surface-2); }
+  .zone:not(.ouverte) .chat { width: min(640px, 100%); justify-self: center; }
+  .chat-tete { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+  .chat-tete img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--surface); border: 2px solid var(--agent); }
+  .fil { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent 0, #000 40px); mask-image: linear-gradient(transparent 0, #000 40px); }
+  .bulle { flex: none; display: flex; align-items: flex-end; gap: 8px; animation: entree 0.3s ease-out; }
+  @keyframes entree { from { opacity: 0; transform: translateY(10px); } }
+  .bulle > img { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--surface); border: 2px solid var(--agent); }
+  .bulle .texte { min-width: 0; padding: 9px 13px; font-size: 15px; line-height: 1.4; font-weight: 600; }
+  .bulle.agent .texte { max-width: 92%; border-radius: 14px 14px 14px 4px; background: var(--surface); border: 1.5px solid var(--line-soft); }
+  .bulle.agent .texte:has(canvas) { flex: 1; }
+  .bulle canvas { display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 10px; }
+  .bulle.equipe { flex-direction: row-reverse; align-self: flex-end; max-width: 90%; }
+  .bulle.equipe > img { border-color: var(--accent); }
+  .bulle.equipe .texte { border-radius: 14px 14px 4px 14px; background: var(--accent); color: var(--sur-accent); font-size: 14px; }
+  .bulle.equipe.prompt .texte { font-size: 15.5px; font-weight: 500; line-height: 1.5; }
+  .bulle .qui-dit { display: block; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; margin-bottom: 2px; }
+  .intention { background: rgba(255,255,255,0.55); border-radius: 4px; padding: 0 3px; font-weight: 700; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .ecrit { display: inline-flex; gap: 4px; padding: 12px 14px !important; }
+  .ecrit i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); animation: point 1s infinite; }
+  .ecrit i:nth-child(2) { animation-delay: 0.15s; } .ecrit i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes point { 50% { opacity: 0.2; transform: translateY(-3px); } }
+  .note { flex: none; align-self: center; display: flex; align-items: center; gap: 8px; max-width: 94%; padding: 6px 12px; border-radius: 12px; border: 1.5px dashed var(--line-soft); font-size: 12.5px; font-weight: 600; color: var(--text-muted); animation: entree 0.3s; }
+  .note img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+
+  /* La barre d'envoi : au début, le prompt en grand, prêt à partir. */
+  .envoi { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--surface); border: 2px solid var(--line-soft); }
+  .envoi .auteur { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-text); }
+  .envoi .auteur img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--surface-2); border: 2px solid var(--accent); }
+  .envoi .prompt { margin: 0; font-size: 17px; line-height: 1.5; color: var(--text); }
+  .envoi .prompt .intention { background: var(--halo-soleil); }
+  .envoi .ligne { display: flex; align-items: center; gap: 10px; justify-content: flex-end; min-height: 46px; }
+  .envoi .compte { margin-right: auto; white-space: nowrap; font-size: 13.5px; font-weight: 700; color: var(--text-muted); }
+  .envoi .compte.plein { color: var(--accent-text); }
+  .bouton { white-space: nowrap; border: 2.5px solid var(--ink); border-radius: 999px; padding: 11px 22px; font: 800 15px "Inter", sans-serif; background: var(--sun); color: var(--ink);
+    box-shadow: 0 0 0 4px var(--surface), 0 0 0 8px var(--halo-soleil); animation: appel 1.8s ease-in-out 0.6s infinite; }
+  .bouton:disabled { opacity: 0.4; cursor: not-allowed; animation: none; box-shadow: none; }
+  @keyframes appel { 50% { box-shadow: 0 0 0 4px var(--surface), 0 0 0 14px var(--halo-soleil); transform: scale(1.04); } }
+
+  /* À droite, la fiche : les questions de PIX, et deux boutons par question. */
+  .questions { min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; opacity: 0; transform: translateX(30px); transition: opacity 0.4s 0.3s, transform 0.5s 0.3s; }
+  .zone.ouverte .questions { opacity: 1; transform: none; }
+  .q-haut { display: flex; flex-direction: column; gap: 2px; }
+  .q-haut h3 { margin: 0; font: 800 17px "Bricolage Grotesque", "Inter", sans-serif; }
+  .q-haut .rappel { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+  .q-haut .rappel b { color: var(--text); background: var(--halo-soleil); padding: 0 4px; border-radius: 4px; }
+  .q { position: relative; padding: 9px 10px 10px; border-radius: 14px; border: 2.5px solid var(--line-soft); transition: border-color 0.3s, background 0.3s, box-shadow 0.3s; }
+  .q-titre { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .q-num { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--text); color: var(--surface); font-size: 12.5px; font-weight: 800; transition: background 0.3s; }
+  .q-texte { font-size: 15.5px; font-weight: 700; }
+  .q-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+  .q-etat { margin-left: auto; flex: none; font-size: 12.5px; font-weight: 800; padding: 2px 10px; border-radius: 999px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt { position: relative; display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 10px 12px; border-radius: 12px;
+    border: 2px solid var(--line-soft); background: var(--surface); color: var(--text); font-size: 14px; line-height: 1.35; font-weight: 500;
+    box-shadow: 0 3px 0 var(--line-soft); transition: transform 0.12s, box-shadow 0.12s, border-color 0.2s, background 0.2s, opacity 0.2s; }
+  .opt .rond { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 2.5px solid var(--text-muted); display: grid; place-items: center; font-size: 12px; font-weight: 900; transition: all 0.2s; }
+  .opt .corps { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .opt canvas { display: block; width: auto; height: 58px; aspect-ratio: 240 / 92; object-fit: cover; border-radius: 8px; }
+  .opt:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--accent); border-color: var(--accent); }
+  .opt:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent); }
+  .opt:disabled { cursor: default; }
+  /* Une question sans réponse brille (comme le gros bouton du jeu) : on sait qu'on doit cliquer. */
+  .q.attend { border-color: var(--sun); box-shadow: 0 0 0 4px var(--halo-soleil); animation: attend 1.8s ease-in-out infinite; }
+  .q.attend .q-num { background: var(--sun); color: var(--ink); }
+  @keyframes attend { 50% { box-shadow: 0 0 0 8px var(--halo-soleil); } }
+  .q.repondue .opt:not(.choisie) { opacity: 0.6; }
+  .opt.choisie { border-color: var(--text); background: var(--surface-2); font-weight: 700; box-shadow: 0 3px 0 var(--text); }
+  .opt.choisie .rond { border-color: var(--text); background: var(--text); box-shadow: inset 0 0 0 3px var(--surface); }
+  /* PIX lit la ligne. */
+  .q.lue { border-color: var(--agent); box-shadow: 0 0 0 4px var(--halo-agent); }
+  .q.lue .q-etat { background: var(--halo-agent); color: var(--text); }
+  /* Claire : une coche verte. */
+  .q.ok { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+  .q.ok .q-num { background: var(--accent); color: var(--sur-accent); }
+  .q.ok .q-etat { background: var(--accent); color: var(--sur-accent); }
+  .q.ok .opt.choisie { border-color: var(--accent); box-shadow: 0 3px 0 var(--accent-text); }
+  .q.ok .opt.choisie .rond { border-color: var(--accent); background: var(--accent); box-shadow: none; color: var(--sur-accent); }
+  .q.ok .opt:not(.choisie) { opacity: 0.4; }
+  /* Pas claire : PIX a un doute ; le premier choix est barré, l'autre bouton appelle. */
+  .q.doute { border-color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 25%, transparent); }
+  .q.doute .q-num { background: var(--danger); color: var(--sur-danger); }
+  .q.doute .q-etat { background: var(--danger); color: var(--sur-danger); }
+  .opt.rejetee { border-color: var(--danger); border-style: dashed; background: var(--surface); box-shadow: none; opacity: 0.75; font-weight: 500; }
+  .opt.rejetee .rond { border-color: var(--danger); background: var(--danger); color: var(--sur-danger); box-shadow: none; }
+  .opt.rejetee .corps > span { text-decoration: line-through; text-decoration-color: var(--danger); }
+  .opt .marque { position: absolute; top: -10px; right: 8px; font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .opt.rejetee .marque { background: var(--danger); color: var(--sur-danger); }
+  .opt.appelle { border-color: var(--sun); box-shadow: 0 0 0 4px var(--halo-soleil), 0 3px 0 var(--sun); animation: attend 1.8s ease-in-out infinite; }
+  .opt.appelle .marque { background: var(--sun); color: var(--ink); }
+  .opt.choisie.ok-vert .marque { background: var(--accent); color: var(--sur-accent); }
+  .fin { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 14.5px; animation: entree 0.3s; }
+  .fin.bonus { background: var(--accent); color: var(--sur-accent); }
+  .fin.normal { background: var(--surface-2); }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+  /* --- La passe sur les textes --- */
+  .passe { background: var(--surface); border-radius: 16px; padding: 14px 18px; margin: 12px 0; box-shadow: var(--ombre); }
+  .passe h3 { margin: 0 0 4px; font-size: 17px; }
+  .passe .p-prompt { font-size: 13.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .passe .p-prompt b { color: var(--text); background: var(--halo-soleil); padding: 0 3px; border-radius: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 4px 8px; }
+  td { vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--line-soft); }
+  td.q-col { width: 24%; font-weight: 700; }
+  td.q-col small { display: block; font-weight: 600; color: var(--text-muted); }
+  .neuf { background: var(--halo-soleil); border-radius: 4px; padding: 0 3px; }
+  .avant { display: block; color: var(--text-muted); font-size: 12px; text-decoration: line-through; margin-top: 2px; }
+  .legende { font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Proposition : la fiche de specs, une vraie discussion avec PIX</h1>
+<p class="muet">Maquette à valider avant de la coder dans le jeu. Jouez une fiche ci-dessous, puis relisez la passe sur les textes.</p>
+
+<ul class="changements">
+  <li><b>On lit d'abord le prompt.</b> PIX demande « Que voulez-vous que je code ? ». Le prompt est en grand, l'intention surlignée.</li>
+  <li><b>La fiche arrive après.</b> PIX répond « J'ai besoin de plus d'informations » et ses 3 questions glissent à droite.</li>
+  <li><b>De vrais boutons.</b> Un rond à cocher, du relief, et la question sans réponse qui brille.</li>
+  <li><b>PIX lit ligne par ligne.</b> Une coche verte « Clair », ou « Pas clair » en rouge : le premier choix est barré, l'autre brille.</li>
+  <li><b>Des choix plus tranchés.</b> Chaque ligne est une question de PIX ; la mauvaise version dit ce qu'elle fait (« pour toute la partie »).</li>
+</ul>
+
+<div class="barre" id="choixFiche" aria-label="Choisir une fiche"></div>
+<div class="barre">
+  <button id="rejouer">↺ Rejouer cette fiche</button>
+  <button id="k6" aria-pressed="true">Phrase de K6 (1re fois)</button>
+  <button id="theme" class="droite">Thème sombre</button>
+</div>
+
+<div class="scene"><div class="fiche" id="fiche" role="dialog"></div></div>
+
+<h2>La passe sur les textes, fiche par fiche</h2>
+<p class="legende muet">Surligné : nouveau texte. Barré dessous : le texte actuel. Chaque ligne devient une question de PIX ; le prompt garde son intention, que PIX rappelle en haut de la fiche. Les scènes animées ne changent pas.</p>
+<div id="passe"></div>
+
+<script>
+// Les nouveaux textes. q : la question de PIX en tête de la ligne ; claire / floue : les deux boutons ;
+// doute : ce que dit PIX sur une version floue (la scène animée du jeu la montre). Un texte absent garde celui du jeu.
+const NOUVEAU = {
+  F13: { contexte: "PIX, on code la fin de partie de Star Squadron. Pour le moment, le jeu ne s'arrête jamais.",
+    intention: "Le joueur doit comprendre s'il a gagné ou perdu, et pouvoir rejouer aussitôt.",
+    lignes: [
+      { q: "Quand la partie s'arrête-t-elle ?", claire: "Quand le vaisseau est touché, ou quand la grille est vidée.", floue: "Seulement quand le vaisseau est touché." },
+      { q: "Que voit le joueur à la fin ?", claire: "Le jeu se fige, puis « Gagné ! » ou « Perdu ! » au centre.", floue: "Un feu d'artifice spectaculaire, sans aucun texte." },
+      { q: "Que remet « Rejouer » à zéro ?", claire: "Tout : le vaisseau, les aliens et les tirs.", floue: "Le vaisseau revient au centre, rien d'autre." }
+    ] },
+  F06: { contexte: "PIX, certains tirs traversent les aliens, et rien ne se passe alors qu'on touche clairement un alien.",
+    intention: "Il faut des collisions justes, que le joueur comprend d'un coup d'œil.",
+    lignes: [
+      { q: "Que détruit un tir ?", claire: "Un seul alien : le tir disparaît avec lui.", floue: "Tous les aliens sur sa route : le tir continue." },
+      { q: "Quelle taille pour les zones de collision ?", claire: "Généreuses : un peu plus grandes que l'alien, un peu plus petites que le vaisseau.", floue: "Strictes : un peu plus petites que l'alien, un peu plus grandes que le vaisseau." },
+      { q: "Quels tirs faut-il tester ?", claire: "Les tirs du joueur et les tirs des aliens.", floue: "Seulement les tirs du joueur." }
+    ] },
+  F09: { contexte: "PIX, il nous faut des aliens à abattre.",
+    intention: "Ils doivent bouger, menacer le joueur, avec un comportement facile à lire.",
+    lignes: [
+      { q: "Comment bougent les aliens ?", claire: "Ensemble, et ils font demi-tour au bord.", floue: "Ensemble, de gauche à droite, puis ils sortent de l'écran.", doute: "Ils sortent de l'écran, et après ? Le joueur n'a plus rien à viser." },
+      { q: "Combien d'aliens, et où ?", claire: "Trois rangées de cinq, en haut de l'écran.", floue: "Le plus possible, partout sur l'écran." },
+      { q: "Qui tire, et quand ?", claire: "De temps en temps, un alien tiré au hasard.", floue: "Tous les aliens, en même temps, sans arrêt.", doute: "Ils tirent tous en même temps. Le joueur n'a aucune chance." }
+    ] },
+  F03: { contexte: "PIX, une seule erreur, et la partie est finie : c'est trop dur. On donne des boucliers au vaisseau.",
+    intention: "Le joueur doit toujours savoir où il en est.",
+    lignes: [
+      { q: "Combien de boucliers ?", claire: "Deux. Touché, le vaisseau en perd un, et le jeu continue.", floue: "Beaucoup, pour que le joueur ne perde presque jamais." },
+      { q: "Comment le joueur voit ses boucliers ?", claire: "Leur nombre, en haut à gauche.", floue: "Un halo bleu autour du vaisseau, sans chiffre." },
+      { q: "Que se passe-t-il quand le vaisseau est touché ?", claire: "Il clignote : rien ne l'atteint pendant une seconde et demie.", floue: "Chaque tir retire un bouclier, même deux tirs au même instant." }
+    ] },
+  F10: { contexte: "PIX, la grille reste en haut : le joueur n'a jamais peur. Elle doit descendre vers lui.",
+    intention: "La tension doit monter.",
+    lignes: [
+      { q: "Quand la grille descend-elle ?", claire: "D'un cran, chaque fois qu'elle touche un bord.", floue: "Tout le temps, sans jamais s'arrêter." },
+      { q: "Comment le joueur voit le danger arriver ?", claire: "Par petits crans : il voit le danger approcher.", floue: "D'un seul coup, tout en bas, pour le surprendre." },
+      { q: "Au bord, qui fait demi-tour ?", claire: "Toute la grille, ensemble.", floue: "Seulement l'alien qui touche le bord." }
+    ] },
+  F05: { contexte: "PIX, si un alien arrive jusqu'au vaisseau, il le traverse comme un fantôme.",
+    intention: "Le joueur doit craindre ce choc, et comprendre ce qui lui arrive.",
+    lignes: [
+      { q: "Que coûte le choc au vaisseau ?", claire: "Comme un tir reçu : un bouclier, ou la partie.", floue: "Rien : l'alien disparaît, le vaisseau continue." },
+      { q: "Que voit-on au moment du choc ?", claire: "L'alien disparaît au point de contact : on voit lequel a touché.", floue: "Tout l'écran tremble et devient rouge." },
+      { q: "Quand y a-t-il choc ?", claire: "Quand le dessin de l'alien touche celui du vaisseau.", floue: "Quand un alien passe tout près, même sans toucher." }
+    ] },
+  F04: { contexte: "PIX, le vaisseau tire toujours pareil, et le joueur s'habitue. On ajoute un alien bonus.",
+    intention: "Il donne plus de puissance de feu, pour un court moment.",
+    lignes: [
+      { q: "Quels aliens donnent un bonus ?", claire: "Un seul par grille. Touché, il donne deux canons.", floue: "Tous : chaque alien touché ajoute un canon." },
+      { q: "À quoi ressemble l'alien bonus ?", claire: "Il est doré, au milieu de la grille.", floue: "Il ressemble aux autres : c'est une surprise." },
+      { q: "Combien de temps durent les deux canons ?", claire: "8 secondes, avec une jauge qui se vide.", floue: "Jusqu'à la fin de la partie.", doute: "Pour toute la partie ? Vous m'aviez dit « un court moment »." }
+    ] },
+  F12: { contexte: "PIX, une seule grille, et c'est fini : le joueur en veut plus. On ajoute des vagues d'aliens.",
+    intention: "La partie doit durer, et devenir plus dure.",
+    lignes: [
+      { q: "Quand arrive une nouvelle vague ?", claire: "Quand la grille est vidée, la suivante arrive.", floue: "Toutes les vagues arrivent dès le début.", doute: "Toutes en même temps ? L'écran est plein." },
+      { q: "Comment le joueur sait où il en est ?", claire: "Le numéro de la vague s'affiche à son arrivée.", floue: "Une arrivée épique, sans numéro." },
+      { q: "La vague suivante change-t-elle ?", claire: "Elle est plus grande, jusqu'à la cinquième.", floue: "Non : la même grille revient à chaque fois." }
+    ] },
+  F14: { contexte: "PIX, sans score, impossible de savoir qui de nous deux est le meilleur. On en ajoute un.",
+    intention: "Simple et lisible, il donne envie de viser et de passer le plus de vagues possible.",
+    lignes: [
+      { q: "Qu'est-ce qui rapporte des points ?", claire: "Un alien touché : 10, 20 ou 30 points, plus il est haut.", floue: "Chaque tir, touché ou raté : 10 points." },
+      { q: "Qu'affiche l'écran ?", claire: "Le score, et rien d'autre, en haut à droite.", floue: "Un tableau complet : pièces, chrono et boutique." },
+      { q: "Que devient le score entre deux parties ?", claire: "Il repart à zéro.", floue: "Il continue à la partie suivante." }
+    ] },
+  F17: { contexte: "PIX, un alien touché disparaît, et c'est tout : on ne sent rien.",
+    intention: "Il faut un impact, sans cacher le jeu.",
+    lignes: [
+      { q: "Qu'est-ce qui explose ?", claire: "Un alien touché, et le vaisseau touché.", floue: "Un peu partout, tout le temps, pour l'ambiance." },
+      { q: "Quelle taille pour une explosion ?", claire: "Des éclats vifs, un peu plus grands que l'alien.", floue: "Géante, comme au cinéma : tout l'écran." },
+      { q: "Combien de temps restent les éclats ?", claire: "Moins d'une seconde.", floue: "Toute la partie, pour faire plus vrai." }
+    ] },
+  F16: { contexte: "PIX, à la 7e vague, le joueur sauve la Terre.",
+    intention: "Il doit vivre un grand moment, puis pouvoir continuer.",
+    lignes: [
+      { q: "Quand la Terre est-elle sauvée ?", claire: "Quand la 7e vague est vidée.", floue: "Dès que la 7e vague arrive." },
+      { q: "Que voit le joueur ?", claire: "La Terre, des étoiles et des confettis, pendant 5 secondes.", floue: "Un simple message : « Gagné. »" },
+      { q: "Et après la fête ?", claire: "La 8e vague arrive.", floue: "« Merci d'avoir joué », et le jeu s'arrête." }
+    ] },
+  direction: { contexte: "ARTY, tu dessines la version finale de Star Squadron : les vaisseaux, les aliens et le décor. On le montre en direct au Nebulous Festival.",
+    intention: "Le jeu doit être beau, lisible, et rester le nôtre.",
+    lignes: [
+      { q: "Quel style ?", claire: "Du pixel art, un seul style, une palette élégante.", floue: "Beau, moderne et fort : je te laisse choisir." },
+      { q: "Quel décor ?", claire: "Sombre et calme : les aliens et les tirs ressortent.", floue: "Riche, plein de détails et de couleurs vives." },
+      { q: "D'où vient le style ?", claire: "Des dessins originaux, créés pour notre jeu.", floue: "Exactement le style de notre jeu d'arcade préféré." }
+    ] }
+};
+// Les phrases de la discussion (nouvelles).
+const MOTS = {
+  demande: "Que voulez-vous que je code ?",
+  demandeArty: "Que voulez-vous que je dessine ?",
+  questions: "J'ai besoin de plus d'informations. Voici mes {n} questions : choisissez selon votre intention.",
+  lit: "Je relis vos réponses…",
+  compris: "Compris !",
+  clair: "C'est clair. Voici ce que je vais coder :",
+  clairArty: "C'est clair. Je dessine !"
+};
+
+const S = window.SCENARIO, T = S.textes.fr, t = (c) => T[c] || "";
+const PORTRAIT = (n) => "../../../assets/personnages/" + n + "-portrait.png";
+const sansG = (m) => m.replace(/^\s*[«“]\s*/, "").replace(/\s*[»”]\s*$/, "");
+const nb = (s) => s.replace(/ ([»?!:;])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+const ordre = ["F13", "F06", "F09", "F03", "F10", "F05", "F04", "F12", "F14", "F17", "F16", "direction"];
+const cycleDe = { F13: 1, F06: 1, F09: 1, F03: 2, F10: 2, F05: 2, F04: 2, F12: 3, F14: 3, F17: 4, F16: 4, direction: 5 };
+function h(tag, classe, texte, parent) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texte !== undefined) e.textContent = nb(texte);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+ScenesChoix.init({ traduire: t });
+
+let courante = "F04", jeton = 0, k6 = true;
+
+function auteur(f) {
+  if (f === "direction") return { nom: "Sam", portrait: "sam" };
+  return S.fonctionnalites[f].resp === "programmeur" ? { nom: "Max", portrait: "max" } : { nom: "Nora", portrait: "nora" };
+}
+function texteLigne(f, i, k) { const n = NOUVEAU[f].lignes[i]; return n[k] || t("jeu.fiche." + f + "." + i + "." + k); }
+function doute(f, i) { return NOUVEAU[f].lignes[i].doute || sansG(t("jeu.fiche." + f + "." + i + ".question")); }
+
+// --- La fiche jouable -------------------------------------------------------------------------------
+function ouvrir(f) {
+  const moi = ++jeton, vivant = () => moi === jeton;
+  const F = S.fiches[f], N = NOUVEAU[f], arty = F.agent === "arty", agent = arty ? "arty" : "pix", Agent = arty ? "ARTY" : "PIX";
+  const qui = auteur(f), titreF = t("jeu.fiche." + f + ".titre");
+  const choix = F.specs.map(() => null), etat = F.specs.map(() => ""), floues = [];
+  let phase = "prompt";
+  const fiche = document.getElementById("fiche");
+  fiche.replaceChildren();
+
+  const tete = h("div", "tete", undefined, fiche);
+  h("img", "pixel", undefined, tete).src = PORTRAIT(qui.portrait);
+  const tt = h("div", "", undefined, tete);
+  h("div", "titre", "Fiche de specs : " + titreF, tt);
+  h("div", "qui", qui.nom + " écrit le prompt pour " + Agent + " · cycle " + cycleDe[f], tt);
+  h("button", "fermer", "Fermer pour l'instant", tete);
+
+  const zone = h("div", "zone", undefined, fiche);
+  const chat = h("div", "chat", undefined, zone);
+  const ct = h("div", "chat-tete", undefined, chat);
+  h("img", "pixel", undefined, ct).src = PORTRAIT(agent);
+  h("strong", "", Agent, ct);
+  const fil = h("div", "fil", undefined, chat);
+  fil.setAttribute("aria-live", "polite");
+  const envoi = h("div", "envoi", undefined, chat);
+
+  const droite = h("div", "questions", undefined, zone);
+  const qh = h("div", "q-haut", undefined, droite);
+  h("h3", "", "Les questions de " + Agent, qh);
+  const rappel = h("div", "rappel", undefined, qh);
+  rappel.append("\u{1F3AF} Votre intention : ");
+  h("b", "", N.intention, rappel);
+  const blocs = F.specs.map((s, i) => {
+    const q = h("div", "q", undefined, droite);
+    const ti = h("div", "q-titre", undefined, q);
+    h("span", "q-num", String(i + 1), ti);
+    const tx = h("div", "", undefined, ti);
+    h("div", "q-tag", t("jeu.fiche.nom." + s.nom), tx);
+    h("div", "q-texte", N.lignes[i].q, tx);
+    const et = h("span", "q-etat", undefined, ti);
+    const opts = h("div", "opts", undefined, q);
+    const boutons = {};
+    (s.premiere === "claire" ? ["claire", "floue"] : ["floue", "claire"]).forEach((k) => {
+      const b = h("button", "opt", undefined, opts);
+      h("span", "rond", undefined, b);
+      const c = h("span", "corps", undefined, b);
+      h("span", "", texteLigne(f, i, k), c);
+      if (s.schemas) c.appendChild(ScenesChoix.creer(s.schemas[k]));
+      b.addEventListener("click", () => cliquer(i, k));
+      boutons[k] = b;
+    });
+    return { q, et, boutons };
+  });
+
+  // Les bulles.
+  function bulle(cote, mots, o = {}) {
+    const b = h("div", "bulle " + cote + (o.classe ? " " + o.classe : ""), undefined, fil);
+    h("img", "pixel", undefined, b).src = PORTRAIT(cote === "agent" ? agent : qui.portrait);
+    const tx = h("div", "texte", undefined, b);
+    if (o.quiDit) h("span", "qui-dit", o.quiDit, tx);
+    if (o.html) o.html(tx); else tx.append(nb(mots));
+    if (o.scene) tx.appendChild(ScenesChoix.creer(o.scene, true));
+    if (cote === "agent") fil.querySelectorAll(".bulle canvas").forEach((c) => { if (!tx.contains(c)) c.remove(); });
+    return b;
+  }
+  async function agentDit(mots, o) {
+    const e = h("div", "bulle agent", undefined, fil);
+    h("img", "pixel", undefined, e).src = PORTRAIT(agent);
+    const d = h("div", "texte ecrit", undefined, e);
+    d.innerHTML = "<i></i><i></i><i></i>";
+    await attendre(900);
+    e.remove();
+    if (vivant()) bulle("agent", mots, o);
+  }
+  function note(mots) {
+    const n = h("div", "note", undefined, fil);
+    h("img", "pixel", undefined, n).src = "../../../assets/personnages/k6-visiere-tete.png";
+    h("span", "", mots, n);
+  }
+  function promptHtml(el) {
+    el.append(nb(N.contexte) + " ");
+    h("span", "intention", N.intention, el);
+  }
+
+  // Le pied du chat.
+  function piedPrompt() {
+    envoi.replaceChildren();
+    const a = h("div", "auteur", undefined, envoi);
+    h("img", "pixel", undefined, a).src = PORTRAIT(qui.portrait);
+    a.append("Le prompt de " + qui.nom);
+    promptHtml(h("p", "prompt", undefined, envoi));
+    const l = h("div", "ligne", undefined, envoi);
+    const b = h("button", "bouton", "Envoyer le prompt à " + Agent + " ➤", l);
+    b.addEventListener("click", envoyerPrompt);
+  }
+  let compte, donner;
+  function piedReponses() {
+    envoi.replaceChildren();
+    const l = h("div", "ligne", undefined, envoi);
+    compte = h("span", "compte", undefined, l);
+    donner = h("button", "bouton", "Envoyer à " + Agent + " · 1 h", l);
+    donner.addEventListener("click", relire);
+    majCompte();
+  }
+  function majCompte() {
+    const n = choix.filter(Boolean).length;
+    compte.textContent = nb(n + " / " + choix.length + " réponses");
+    compte.classList.toggle("plein", n === choix.length);
+    donner.disabled = n < choix.length;
+  }
+
+  function dessiner() {
+    blocs.forEach((b, i) => {
+      const e = etat[i];
+      b.q.className = "q" + (e ? " " + e : "") + (phase === "remplir" && !choix[i] && i === choix.indexOf(null) ? " attend" : "") + (choix[i] && !e ? " repondue" : "");
+      b.et.textContent = { ok: "✓ Clair", doute: "Pas clair", lue: Agent + " lit…" }[e] || "";
+      if (e === "ok" && floues.includes(i)) b.et.textContent = "✓ Corrigé";
+      Object.entries(b.boutons).forEach(([k, el]) => {
+        const pris = choix[i] === k;
+        el.classList.toggle("choisie", pris && e !== "doute");
+        el.classList.toggle("ok-vert", pris && e === "ok");
+        el.classList.toggle("rejetee", e === "doute" && k === "floue");
+        el.classList.toggle("appelle", e === "doute" && k === "claire");
+        el.querySelector(".rond").textContent = pris && e === "ok" ? "✓" : e === "doute" && k === "floue" ? "✕" : "";
+        el.querySelector(".marque")?.remove();
+        if (e === "doute" && k === "floue") h("span", "marque", "Votre choix : pas clair", el);
+        if (e === "doute" && k === "claire") h("span", "marque", "Choisir celle-ci", el);
+        if (pris && e === "ok") h("span", "marque", floues.includes(i) ? "✓ Corrigé" : "✓ Clair", el);
+        el.disabled = phase === "fin" || phase === "lecture" || (phase === "question" && !(e === "doute" && k === "claire"));
+        el.setAttribute("aria-pressed", String(pris));
+      });
+    });
+  }
+
+  function cliquer(i, k) {
+    if (phase === "remplir") { choix[i] = k; dessiner(); majCompte(); return; }
+    if (phase === "question" && etat[i] === "doute" && k === "claire") {
+      choix[i] = "claire";
+      bulle("equipe", texteLigne(f, i, "claire"), { quiDit: t("jeu.fiche.nom." + F.specs[i].nom) });
+      etat[i] = "ok"; phase = "lecture"; dessiner();
+      agentDit(MOTS.compris).then(() => attendre(500)).then(() => vivant() && lireDepuis(i + 1));
+    }
+  }
+
+  async function envoyerPrompt() {
+    envoi.replaceChildren();
+    envoi.style.display = "none";
+    bulle("equipe", "", { classe: "prompt", quiDit: qui.nom, html: promptHtml });
+    await attendre(400);
+    if (k6 && !arty) note(sansG(t("jeu.fiche.pourquoi")).replace(/^K6 : (.)/, (m, c) => c.toUpperCase()));
+    await agentDit(MOTS.questions.replace("{n}", F.specs.length));
+    if (!vivant()) return;
+    phase = "remplir";
+    zone.classList.add("ouverte");
+    envoi.style.display = "";
+    piedReponses();
+    dessiner();
+  }
+
+  async function relire() {
+    envoi.replaceChildren();
+    envoi.style.display = "none";
+    const resume = F.specs.map((s, i) => t("jeu.fiche.nom." + s.nom) + " : " + texteLigne(f, i, choix[i]));
+    bulle("equipe", "", { quiDit: "Réponses", html: (el) => resume.forEach((r, j) => { if (j) el.append(document.createElement("br")); el.append(nb(r)); }) });
+    phase = "lecture"; dessiner();
+    await agentDit(MOTS.lit);
+    lireDepuis(0);
+  }
+  // PIX lit les lignes une à une : coche verte, ou il s'arrête et pose sa question.
+  async function lireDepuis(i) {
+    for (; i < F.specs.length; i++) {
+      if (!vivant()) return;
+      if (etat[i] === "ok") continue;
+      etat[i] = "lue"; dessiner();
+      await attendre(700);
+      if (!vivant()) return;
+      if (choix[i] === "claire") { etat[i] = "ok"; dessiner(); await attendre(250); continue; }
+      etat[i] = "doute"; floues.push(i); phase = "question"; dessiner();
+      agentDit(doute(f, i), { scene: F.specs[i].scene });
+      return;
+    }
+    phase = "fin"; dessiner();
+    await agentDit(arty ? MOTS.clairArty : MOTS.clair, { scene: F.fin });
+    if (!vivant()) return;
+    envoi.style.display = "";
+    envoi.replaceChildren();
+    const premier = floues.length === 0;
+    h("div", "fin " + (premier ? "bonus" : "normal"), sansG(t(premier ? (arty ? "jeu.fiche.bonus.arty" : "jeu.fiche.bonus") : (arty ? "jeu.fiche.normal.arty" : "jeu.fiche.normal"))), envoi);
+    const l = h("div", "ligne", undefined, envoi);
+    h("button", "bouton", "Continuer", l).addEventListener("click", () => ouvrir(f));
+  }
+
+  // Le début : PIX demande ce qu'on veut coder, et le prompt attend en bas, en grand.
+  agentDit(arty ? MOTS.demandeArty : MOTS.demande).then(() => vivant() && piedPrompt());
+}
+
+// --- Les boutons de la page ---------------------------------------------------------------------------
+const barre = document.getElementById("choixFiche");
+ordre.forEach((f) => {
+  const b = h("button", "", (f === "direction" ? "ARTY" : f) + " · " + t("jeu.fiche." + f + ".titre"), barre);
+  b.addEventListener("click", () => { courante = f; marquer(); ouvrir(f); });
+  b.dataset.f = f;
+});
+function marquer() { barre.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === courante))); }
+document.getElementById("rejouer").addEventListener("click", () => ouvrir(courante));
+document.getElementById("k6").addEventListener("click", (e) => { k6 = !k6; e.target.setAttribute("aria-pressed", String(k6)); ouvrir(courante); });
+document.getElementById("theme").addEventListener("click", (e) => {
+  const sombre = document.documentElement.dataset.theme !== "sombre";
+  document.documentElement.dataset.theme = sombre ? "sombre" : "clair";
+  e.target.textContent = sombre ? "Thème clair" : "Thème sombre";
+});
+marquer();
+ouvrir(courante);
+
+// --- La passe sur les textes ----------------------------------------------------------------------------
+const passe = document.getElementById("passe");
+ordre.forEach((f) => {
+  const F = S.fiches[f], N = NOUVEAU[f];
+  const d = h("div", "passe", undefined, passe);
+  h("h3", "", (f === "direction" ? "ARTY" : f) + " · " + t("jeu.fiche." + f + ".titre") + " (cycle " + cycleDe[f] + ")", d);
+  const p = h("div", "p-prompt", undefined, d);
+  p.append("Prompt : " + nb(N.contexte) + " ");
+  h("b", "", N.intention, p);
+  const tab = h("table", "", undefined, d);
+  const tr0 = h("tr", "", undefined, tab);
+  ["Question de PIX", "Version claire", "Version floue", "Ce que dit PIX"].forEach((x) => h("th", "", x, tr0));
+  F.specs.forEach((s, i) => {
+    const tr = h("tr", "", undefined, tab);
+    const q = h("td", "q-col", undefined, tr);
+    h("small", "", t("jeu.fiche.nom." + s.nom), q);
+    q.append(nb(N.lignes[i].q));
+    const cellule = (neuf, vieux) => {
+      const td = h("td", "", undefined, tr);
+      if (neuf === vieux) { td.append(nb(neuf)); return; }
+      h("span", "neuf", neuf, td);
+      h("span", "avant", vieux, td);
+    };
+    cellule(texteLigne(f, i, "claire"), t("jeu.fiche." + f + "." + i + ".claire"));
+    cellule(texteLigne(f, i, "floue"), t("jeu.fiche." + f + "." + i + ".floue"));
+    cellule(doute(f, i), sansG(t("jeu.fiche." + f + "." + i + ".question")));
+  });
+});
+</script>
+</body>
+</html>

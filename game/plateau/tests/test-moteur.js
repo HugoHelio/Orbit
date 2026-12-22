@@ -1046,7 +1046,7 @@ console.log("3 bis. Les fiches de specs (GDD 1.0)");
   const R = S.regles;
   for (const f in S.fiches) {
     for (const l of ["fr", "en"]) {
-      const cles = ["titre", "prompt"].concat(...S.fiches[f].specs.map((s, i) => [i + ".claire", i + ".floue", i + ".question"]));
+      const cles = ["titre", "contexte", "intention"].concat(...S.fiches[f].specs.map((s, i) => [i + ".q", i + ".claire", i + ".floue", i + ".question"]));
       for (const c of cles) vrai(S.textes[l]["jeu.fiche." + f + "." + c], `texte ${l} de la fiche ${f} : ${c}`);
     }
     if (S.fiches[f].agent === "arty") { vrai(S.regles.arty.visuels[f] && Moteur.aFiche(null, { f: S.regles.arty.visuels[f], visuel: f }), `la fiche « ${f} » est une commande à ARTY`); continue; }
