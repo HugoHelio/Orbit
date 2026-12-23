@@ -352,10 +352,17 @@
       o.vaisseau(x); if (s > 1) o.texte(120, 100, mot("canonsEncore"), 12, "boite");
     }],
     bonusBon: [6, (o, s) => {
-      for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) { const dore = i === 2 && j === 1; if (!dore) o.alien(80 + i * 20, 24 + j * 20, 7); else if (s < 1) o.rond(120, 44, 8, "tir"); }
+      // Retour 153 : les deux tirs partent du vaisseau et montent jusqu'en haut ; la première paire touche l'alien
+      // au-dessus de l'alien bonus, qui explose, puis les tirs continuent (avant, ils s'arrêtaient sous lui).
+      const touche = 1.4 + (116 - 31) / 90;          // la première paire atteint l'alien (120, 24)
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) {
+        const dore = i === 2 && j === 1, cible = i === 2 && j === 0;
+        if (dore) { if (s < 1) o.rond(120, 44, 8, "tir"); } else if (!cible || s < touche) o.alien(80 + i * 20, 24 + j * 20, 7);
+      }
       if (s < 1) o.tir(120, va(s, 0.2, 1, 116, 52)); o.boum(120, 44, 18, (s - 1) / 0.5); o.vaisseau(120);
+      o.boum(120, 24, 18, (s - touche) / 0.5);
       if (entre(s, 1.4, 5)) {
-        for (let j = 0; j < 3; j++) { const y = 116 - ((s - 1.4) * 90 + j * 26) % 78; o.tir(112, y); o.tir(128, y); }
+        for (let k = 0; 1.4 + k * 0.29 <= s; k++) { const y = 116 - (s - 1.4 - k * 0.29) * 90; if (y > -6) { o.tir(115, y); o.tir(125, y); } }
         o.texte(10, 130, mot("canons"), 11, "texte", "left"); o.pave(10, 136, va(s, 1.4, 5, 60, 0), 5, "tir");
       }
     }],

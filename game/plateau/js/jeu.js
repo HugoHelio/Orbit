@@ -1145,8 +1145,8 @@
     // Les visuels d'ARTY (cycle 5) : K6 n'en parle que si l'équipe les a commandés.
     if (etat.temps === "planning" && ticketsEnRoute().some((tk) => tk.visuel && tk.station === "prompt" && !tk.prompt)) return "jeu.k6.arty.planning";
     if (etat.temps === "build" && visuelsAChoisir().length) return "jeu.k6.arty.build";
-    // Retour 136 : un ticket déjà codé, revenu du cycle d'avant, n'a qu'à repartir au Test (« Au Test → »).
-    if (etat.temps === "planning" && etat.backlog.some((id) => !etat.tickets[id].visuel && Moteur.fini(etat.tickets[id]))) return "jeu.k6.planning.auTest";
+    // Retour 136, GDD 1.20 : un ticket déjà codé, revenu du cycle d'avant, est parti tout seul au Test ; K6 le dit.
+    if (etat.temps === "planning" && !auxPrompts() && ticketsEnRoute().some((tk) => tk.par === "test")) return "jeu.k6.planning.auTest";
     // Au Test du cycle 2, K6 ne parle des cartes Qualité des développeurs que s'ils ont codé.
     const codeHumain = ticketsEnRoute().some((tk) => tk.efforts.some((x) => x.carte && x.qui !== "pix"));
     if (etat.cycle === 2 && etat.temps === "test" && !codeHumain) return "jeu.k6.test";
@@ -1558,9 +1558,10 @@
       // PIX fait {cap} efforts par cycle : au-delà, le ticket attend le cycle suivant (le bouton le dit).
       // Au cycle 1 (GDD 0.49), un ticket qui n'entre pas en entier chez PIX ne peut pas lui être confié : le bouton
       // se grise et dit pourquoi (« confiez-le à un développeur »).
-      // GDD 1.8 : déjà codé (retenu à la Release d'avant), il n'a plus qu'à retourner au Test.
-      if (Moteur.fini(tk)) return ligneTicket(tk, etatDuTicket(tk), [
-        { texte: t("jeu.b.auTest"), titre: t("jeu.b.auTest.titre"), genre: "resp", raison: peut("assigner", { ticket: id, par: "test" }), action: () => agir("assigner", { ticket: id, par: "test" }) }
+      // GDD 1.20 : déjà codé, il part tout seul au Test en entrant au Planning. Le bouton ne sert plus qu'à une partie
+      // sauvegardée en plein Planning avant cette règle.
+      if (Moteur.fini(tk)) return ligneTicket(tk, t("jeu.detail.versTest"), [
+        { texte: t("jeu.b.auTest"), genre: "resp", raison: peut("assigner", { ticket: id, par: "test" }), action: () => agir("assigner", { ticket: id, par: "test" }) }
       ]);
       const reste = tk.total - tk.efforts.length;
       const raisonPix = peut("assigner", { ticket: id, par: "pix" });
@@ -1619,8 +1620,8 @@
     }
     const chezPix = etat.filePix.map((id) => etat.tickets[id])
       .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
-    const versTest = ticketsEnRoute().filter((tk) => tk.par === "test")
-      .map((tk) => Object.assign(ligneCompacte(tk.id), { boutons: [boutonAnnuler(tk)] }));
+    // GDD 1.20 (retour 153) : ce qui est déjà codé part tout seul au Test en entrant au Planning ; la ligne dit pourquoi.
+    const versTest = ticketsEnRoute().filter((tk) => tk.par === "test").map((tk) => ligneTicket(tk, t("jeu.detail.versTest"), []));
     return {
       titre: t("jeu.panneau.titre.planning"), aide: t("jeu.panneau.aide.planning"), infos,
       sections: [{ titre: t("jeu.section.assigner"), vide: t("jeu.vide.assigner"), lignes: assigner }]

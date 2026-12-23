@@ -714,6 +714,17 @@ S.regles.jeuCourt = null;   // GDD 1.18 : ces essais ne portent pas sur les vagu
   };
   const { e, r } = partie(4, true);
   egal(e.evenement, "E3", "E3 tombe au cycle 4");
+  {
+    // GDD 1.20 (retour 153) : en entrant au Planning, ce qui est déjà codé part tout seul au Test.
+    const p = JSON.parse(JSON.stringify(e));
+    p.tickets["F09-c"].station = "backlog"; p.tickets["F09-c"].par = null; p.backlog.unshift("F09-c");
+    p.aDecider = []; p.temps = "brief";
+    const rp = faire(p, "passer");
+    egal([p.temps, p.tickets["F09-c"].station, p.tickets["F09-c"].par, p.backlog.includes("F09-c")], ["planning", "test", "test", false],
+      "GDD 1.20 : le correctif déjà codé part tout seul au Test au début du Planning");
+    vrai(rp.effets.some((x) => x.type === "assigner" && x.ticket === "F09-c" && x.par === "test"), "GDD 1.20 : l'écran le voit partir");
+    egal(p.tickets["F07-c"].station, "backlog", "GDD 1.20 : un ticket pas encore codé reste au Backlog");
+  }
   egal(Moteur.regle(e, "pixCapacite"), 6, "GDD 0.88 : la mise à jour de E2 reste, PIX garde 6 efforts au cycle 4");
   egal(Moteur.regleAcquise(Object.assign({}, e, { cycle: 2 }), "pixCapacite"), 5, "avant le cycle 3, PIX a 5 efforts");
   egal(r.effets.filter((x) => x.type === "correctifVera").map((x) => [x.ticket, x.nouveau]).sort(), [["F07-c", true], ["F09-c", false]], "un ticket par bug en ligne, sauf s'il est déjà en route");

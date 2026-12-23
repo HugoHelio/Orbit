@@ -1558,9 +1558,19 @@
   function entrer(etat, temps, effets) {
     etat.temps = temps;
     effets.push({ type: "temps", temps: temps, cycle: etat.cycle });
+    if (temps === "planning") partirAuTest(etat, effets);
     if (temps === "build") {
       artyTravaille(etat, effets);
       pixTravaille(etat, effets);
+    }
+  }
+
+  // GDD 1.20 (retour 153) : un ticket déjà codé, revenu au Backlog (GDD 1.8), part tout seul au Test en entrant au
+  // Planning : il n'a plus rien à coder, seulement à être vérifié, corrigé et publié. Avant, il fallait cliquer
+  // « Au Test → », et des équipes le laissaient au Backlog cycle après cycle sans le savoir.
+  function partirAuTest(etat, effets) {
+    for (const id of etat.backlog.slice()) {
+      if (!ACTIONS.assigner.verif(etat, { ticket: id, par: "test" })) ACTIONS.assigner.faire(etat, { ticket: id, par: "test" }, effets);
     }
   }
 
