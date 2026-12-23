@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- En ligne, l'adresse doit finir par « / » : sinon les chemins « ../ » partent un dossier trop haut et la build reste blanche. -->
+  <script>if (location.protocol !== "file:" && !/(\/|\.html)$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);</script>
   <title>Star Squadron · MVP</title>
   <link rel="stylesheet" href="../builds.css">
 </head>
