@@ -71,6 +71,26 @@
           "type": 302
         },
         {
+          "source": "/Pricing",
+          "destination": "https://www.helioso.com/learning-center",
+          "type": 301
+        },
+        {
+          "source": "/Pricing/**",
+          "destination": "https://www.helioso.com/learning-center",
+          "type": 301
+        },
+        {
+          "source": "/pricing",
+          "destination": "https://www.helioso.com/learning-center",
+          "type": 301
+        },
+        {
+          "source": "/pricing/**",
+          "destination": "https://www.helioso.com/learning-center",
+          "type": 301
+        },
+        {
           "source": "/spaceplan",
           "destination": "/index.html",
           "type": 302

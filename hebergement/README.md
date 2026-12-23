@@ -30,12 +30,15 @@ Ne pas remettre `"trailingSlash": false` dans `firebase.json`.
 ## hlc.helioso.com : l'archive de SpacePlan
 
 Le site par défaut du même projet (`helioso-virtual-center`, cible `hlc`) garde **SpacePlan (2024), le premier jeu d'Helioso**,
-en archive jouable et gratuite (décision de l'utilisateur, 22 déc. 2026), exactement tel qu'il était en ligne le 16 févr. 2026
-(dépôt HLC, commit 92f037af ; comptes, crédits gagnés en jouant, codes de chapitre, achats cosmétiques par l'extension Stripe).
+en archive jouable et gratuite (décision de l'utilisateur, 22 déc. 2026), tel qu'il était en ligne le 16 févr. 2026
+(dépôt HLC, commit 92f037af ; comptes, crédits gagnés en jouant, codes de chapitre, sans paiement depuis la correction B12).
 
 - `hlc.helioso.com/` redirige (302) vers https://www.helioso.com/learning-center : la racine pourra redevenir l'espace client.
 - `hlc.helioso.com/spaceplan` ouvre l'accueil de SpacePlan (`/index.html`) ; les autres adresses de l'archive marchent comme avant.
-- Ses conditions et sa politique de confidentialité restent les siennes (`/TermsofUse`, `/PrivacyPolicy`).
+- Ses conditions et sa politique de confidentialité restent les siennes (`/TermsofUse`, `/PrivacyPolicy`), réécrites en français et en
+  anglais : les textes sont dans `hebergement/hlc-corrections/`, leur date dans `corriger-hlc.js`.
+- `corriger-hlc.js` corrige l'archive après chaque copie (B12) : pages légales, contact, tarifs retirés (redirigés vers Nos jeux), packs de
+  crédits payants remplacés par des crédits offerts dans la boutique, Google Analytics retiré, liens de pied de page. Il s'arrête s'il ne trouve pas ce qu'il attend.
 
 Publier : `node hebergement/preparer-hlc.js` (copie le dossier `public/` de ce commit dans `hebergement/hlc-archive/`,
 ignoré par git, sans toucher au dossier de travail du dépôt HLC), puis `firebase deploy --only hosting:hlc`.

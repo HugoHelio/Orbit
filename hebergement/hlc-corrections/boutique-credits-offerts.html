@@ -1,0 +1,36 @@
+<!-- Crédits offerts (remplace les packs payants) -->
+<div class="containerK6Top">
+  <div class="buttonK6" style="margin-left: 12px; cursor: default;">
+    <span style="margin-left: 45px; font-weight: 545;" data-en="FREE CREDITS" data-fr="CRÉDITS OFFERTS">FREE CREDITS</span>
+  </div>
+</div>
+<div class="containerK6" style="margin-bottom: 40px;">
+  <div class="card-body">
+    <div class="containerShop">
+      <div class="shop-pack normal" style="margin-left: auto; margin-right: auto;">
+        <div class="shop-header explorer">
+          <strong data-en="GIFT" data-fr="CADEAU">GIFT</strong><br/>
+          <img src="../../assets/img/shop/Credits.png" alt="" class="credit-icon">
+          <span class="credit-amount" data-en="1,000 Credits" data-fr="1 000 crédits">1,000 Credits</span>
+        </div>
+        <button type="button" class="shop-button" id="creditsOffertsBtn" style="margin-top: 14px;">
+          <strong data-en="Get them for free" data-fr="Recevoir gratuitement">Get them for free</strong> &raquo;
+        </button>
+      </div>
+    </div>
+    <p style="margin-top: 14px;" data-en="SpacePlan is free: take as many credits as you need to unlock chapters and customize your game."
+      data-fr="SpacePlan est gratuit : prenez autant de crédits que vous voulez pour débloquer les chapitres et personnaliser votre jeu.">SpacePlan is free: take as many credits as you need to unlock chapters and customize your game.</p>
+  </div>
+</div>
+<script>
+  // Même réglage de langue que le jeu : #fr ou #en dans l'adresse, sinon « lang » (0 anglais, 1 français).
+  (function () {
+    function traduire() {
+      const fr = location.hash === '#fr' || (location.hash !== '#en' && localStorage.getItem('lang') === '1');
+      document.querySelectorAll('[data-fr]').forEach(e => { e.textContent = fr ? e.dataset.fr : e.dataset.en; });
+    }
+    traduire();
+    window.addEventListener('hashchange', traduire);
+  })();
+</script>
+
