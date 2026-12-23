@@ -80,13 +80,13 @@
         _subject: "Orbit bêta : avis d'un joueur" + (note ? " (" + note + "/5)" : ""),
         note: note ? note + " / 5" : "—",
         message: message.value.trim(),
-        email: email.value.trim() || "—",
         langue: langue(),
         cycle: c.cycle ?? "—",
         score: c.score ?? "—",
         page: location.href
       };
-      if (email.value.trim()) donnees._replyto = email.value.trim();
+      // Formspree refuse tout l'envoi si le champ « email » n'est pas une adresse : on ne l'envoie que s'il est rempli.
+      if (email.value.trim()) { donnees.email = email.value.trim(); donnees._replyto = email.value.trim(); }
       try {
         const r = await fetch(ADRESSE, {
           method: "POST",

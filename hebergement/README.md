@@ -21,6 +21,12 @@ firebase deploy --only hosting:orbit
 sans les tests, les outils ni les pages de travail (`essais.html`). Les fichiers du jeu sont gardés 5 minutes en cache
 par les navigateurs, les images un jour : une correction est visible très vite.
 
+**Les builds, et toute page rangée dans un dossier (`…/1-mvp/index.html`)** : en ligne, `cleanUrls` redirige
+`…/1-mvp/index.html` vers `…/1-mvp`, sans « / » final ; les chemins relatifs (`../builds.css`, `../../plateau/js/…`)
+partent alors un dossier trop haut et la page reste blanche (bug du 23 déc. 2026). Chaque build commence donc par une
+ligne qui la recharge avec le « / » (voir `game/spaceplan-builds/1-mvp/index.html`) : **une nouvelle build doit la reprendre**.
+Ne pas remettre `"trailingSlash": false` dans `firebase.json`.
+
 ## hlc.helioso.com : l'archive de SpacePlan
 
 Le site par défaut du même projet (`helioso-virtual-center`, cible `hlc`) garde **SpacePlan (2024), le premier jeu d'Helioso**,
