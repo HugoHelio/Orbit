@@ -52,22 +52,32 @@ module.exports = function corriger(archive) {
   remplacer('dist/bundle.js', 'getAnalytics(firebaseApp); ', '/* Google Analytics retire */ ');
   remplacer('index.html', 'https://www.youtube.com/embed/', 'https://www.youtube-nocookie.com/embed/');
 
-  // 5. Achats : plus de paiement Stripe possible, packs cachés dans la boutique. Les étoiles se convertissent toujours.
-  remplacer('dist/bundle.js', '\\nasync function executeStripeRedirect(priceId) {', '\\nasync function executeStripeRedirect(priceId) { return;');
+  // 5. Achats : plus de paiement Stripe possible. Dans la boutique, un bouton offre des crédits à la place des packs.
+  // 1 000 par clic : les règles de la base
+  // refusent un ajout de plus de 1 200 crédits à la fois. Les anciens packs restent cachés, le jeu écrit dedans.
+  // Le code ajouté reprend les noms du code compilé (src_db, runTransaction), sans apostrophe : il est dans un eval('…').
+  const cadeau = 'function offrirCredits() { const user = getAuth().currentUser; if (!user) return; '
+    + 'runTransaction(ref(src_db, "users/" + user.uid), (u) => { if (u) u.Credits = (u.Credits || 0) + 1000; return u; })'
+    + '.catch((e) => console.error("Credits offerts :", e)); } '
+    + 'document.getElementById("creditsOffertsBtn")?.addEventListener("click", offrirCredits);';
+  remplacer('dist/bundle.js', '\\nasync function executeStripeRedirect(priceId) {',
+    `\\n${cadeau}\\nasync function executeStripeRedirect(priceId) { return;`);
   const boutique = 'SpacePlan/SP-5-Shop/index.html';
   let html = fs.readFileSync(fichier(boutique), 'utf8');
+  const offre = fs.readFileSync(path.join(CORRECTIONS, 'boutique-credits-offerts.html'), 'utf8');
   for (const bloc of ['<div class="containerK6Top">', '<div class="containerK6">']) {
     const place = html.indexOf(bloc);
     if (place < 0 || place > html.indexOf('buyCreditsPack8btn')) throw new Error(`${boutique} : packs introuvables`);
-    html = html.slice(0, place) + bloc.replace('>', ' style="display: none">') + html.slice(place + bloc.length);
+    const ajout = bloc.includes('Top') ? offre : '';
+    html = html.slice(0, place) + ajout + bloc.replace('>', ' style="display: none">') + html.slice(place + bloc.length);
   }
   fs.writeFileSync(fichier(boutique), html);
-  remplacer(boutique, 'Please play more chapters or buy credits', 'Please play more chapters to earn stars');
+  remplacer(boutique, 'Please play more chapters or buy credits', 'Play more chapters to earn stars, or take free credits above');
   remplacer(boutique, 'style="--clr:#ff6200; font-size: 18px; text-decoration: none;"><span><span id="string9">',
     'style="display: none"><span><span id="string9">');
   const traductions = 'js/SpacePlan/SP-5-Shop/main.js';
-  remplacer(traductions, 'Please play more chapters or buy credits', 'Please play more chapters to earn stars');
-  remplacer(traductions, 'Veuillez jouer à plus de chapitres ou acheter des crédits.', 'Jouez d\'autres chapitres pour gagner des étoiles.');
+  remplacer(traductions, 'Please play more chapters or buy credits', 'Play more chapters to earn stars, or take free credits above');
+  remplacer(traductions, 'Veuillez jouer à plus de chapitres ou acheter des crédits.', 'Jouez d\'autres chapitres pour gagner des étoiles, ou prenez des crédits offerts ci-dessus.');
 
   // 6. Pieds de page : des liens légaux qui marchent (« ../public/ » n'existe pas en ligne) et les mentions légales.
   let pages = 0;

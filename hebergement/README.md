@@ -38,7 +38,7 @@ en archive jouable et gratuite (décision de l'utilisateur, 22 déc. 2026), tel 
 - Ses conditions et sa politique de confidentialité restent les siennes (`/TermsofUse`, `/PrivacyPolicy`), réécrites en français et en
   anglais : les textes sont dans `hebergement/hlc-corrections/`, leur date dans `corriger-hlc.js`.
 - `corriger-hlc.js` corrige l'archive après chaque copie (B12) : pages légales, contact, tarifs retirés (redirigés vers Nos jeux), packs de
-  crédits et Google Analytics retirés, liens de pied de page. Il s'arrête s'il ne trouve pas ce qu'il attend.
+  crédits payants remplacés par des crédits offerts dans la boutique, Google Analytics retiré, liens de pied de page. Il s'arrête s'il ne trouve pas ce qu'il attend.
 
 Publier : `node hebergement/preparer-hlc.js` (copie le dossier `public/` de ce commit dans `hebergement/hlc-archive/`,
 ignoré par git, sans toucher au dossier de travail du dépôt HLC), puis `firebase deploy --only hosting:hlc`.
