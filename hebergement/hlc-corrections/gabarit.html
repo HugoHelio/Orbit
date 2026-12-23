@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITRE}}</title>
+  <link rel="icon" href="../assets/img/brand/fav.png">
+  <style>
+    body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d2628; background: #f4f6f6; }
+    header { background: #212529; }
+    .barre, main { max-width: 760px; margin: 0 auto; padding: 14px 20px; }
+    .barre { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+    .barre a, .barre button { color: #fff; font: inherit; text-decoration: none; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+    .barre a:hover, .barre button:hover { text-decoration: underline; }
+    .barre [aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
+    .langues { margin-left: auto; display: flex; gap: 14px; }
+    main { padding-bottom: 60px; }
+    h1 { font-size: 30px; line-height: 1.25; margin: 26px 0 4px; }
+    h2 { font-size: 20px; margin: 30px 0 6px; }
+    .date { color: #56646a; margin-top: 0; }
+    main a { color: #0b6b78; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="barre">
+    <a href="../index.html">SpacePlan</a>
+    <a href="../TermsofUse/index.html" data-fr="Conditions" data-en="Terms">Conditions</a>
+    <a href="../PrivacyPolicy/index.html" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a>
+    <span class="langues">
+      <button type="button" id="FRA" lang="fr">Français</button>
+      <button type="button" id="ENG" lang="en">English</button>
+    </span>
+  </div>
+</header>
+<main>
+{{CONTENU}}
+</main>
+<script>
+  // Même réglage que le jeu : « lang » vaut 0 (anglais) ou 1 (français) ; #fr et #en dans l'adresse passent devant.
+  function choisir(langue) {
+    document.documentElement.lang = langue;
+    document.querySelectorAll('article').forEach(a => { a.hidden = a.lang !== langue; });
+    document.querySelectorAll('[data-fr]').forEach(a => { a.textContent = a.dataset[langue]; });
+    document.getElementById('FRA').setAttribute('aria-pressed', langue === 'fr');
+    document.getElementById('ENG').setAttribute('aria-pressed', langue === 'en');
+  }
+  function garder(langue) {
+    localStorage.setItem('lang', langue === 'fr' ? 1 : 0);
+    history.replaceState(null, '', '#' + langue);
+    choisir(langue);
+  }
+  document.getElementById('FRA').addEventListener('click', () => garder('fr'));
+  document.getElementById('ENG').addEventListener('click', () => garder('en'));
+  const adresse = location.hash.slice(1);
+  const garde = localStorage.getItem('lang');
+  if (adresse === 'fr' || adresse === 'en') choisir(adresse);
+  else if (garde !== null) choisir(garde === '1' ? 'fr' : 'en');
+  else choisir((navigator.language || '').startsWith('fr') ? 'fr' : 'en');
+</script>
+</body>
+</html>
