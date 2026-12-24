@@ -9,19 +9,19 @@
   <link rel="stylesheet" href="organisateurs.css">
 </head>
 <body data-vue="site">
-  <!-- Le site que construit l'équipe, et la ville où l'on s'en sert. Réglages dans l'adresse, comme les builds de Star Squadron (voir site.js). -->
-  <!-- En haut, le profil ; au milieu, le site et la ville ; en dessous, la demande de l'habitant. -->
-  <div class="profil" id="profil"></div>
-  <div class="onglets"><button data-onglet="site">Le site</button><button data-onglet="ville">Le plan</button></div>
-  <div class="navigateur">
-    <div class="adresse"><i></i><i></i><i></i><span id="url"></span></div>
-    <div class="page" id="page" tabindex="-1"></div>
+  <!-- La page entière est le site que construit l'équipe. Réglages dans l'adresse, comme les builds de Star Squadron (voir site.js). -->
+  <!-- Une seule carte : celle du site, où l'on joue aussi. En bas, la demande de l'habitant. -->
+  <div class="adresse"><i></i><i></i><i></i><span id="url"></span></div>
+  <div class="site" id="site">
+    <div id="entete"></div>
+    <div id="filtres"></div>
+    <div class="onglets"><button data-onglet="site">Liste</button><button data-onglet="ville">Carte</button></div>
+    <div class="colonnes">
+      <div class="page" id="page" tabindex="-1"></div>
+      <div class="ville" id="plan"><div id="autour"></div><div class="secrets" id="secrets"></div><div class="annonce" id="annonce"></div><div class="carton" id="carton" role="status" hidden></div></div>
+    </div>
   </div>
-  <div class="ville">
-    <div class="cadre-ville" id="plan"><div class="secrets" id="secrets"></div><div class="voile" id="voile" hidden></div><div class="annonce" id="annonce"></div><div class="carton" id="carton" role="status" hidden></div></div>
-    <aside class="panneau" id="panneau"></aside>
-  </div>
-  <div class="quete"><div class="mission" id="mission" aria-live="polite"></div><div class="aide" id="aide" aria-live="polite"></div></div>
+  <div class="quete"><div class="bulle" id="bulle" role="status" hidden></div><div class="mission" id="mission" aria-live="polite"></div><div class="aide" id="aide" aria-live="polite"></div><button class="m-b" id="version" aria-expanded="false" hidden></button><aside class="panneau" id="panneau" hidden></aside></div>
   <script src="../js/cartes-media.js"></script>
   <script src="donnees.js"></script>
   <script src="organisateurs.js"></script>

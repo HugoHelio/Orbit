@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.8, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
+| **Version** | 0.9, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
 | **Jouable** | Les 5 cycles, la soirée et le débrief (`game/media-local/jeu.html`) ; raccourcis par cycle dans `game/media-local/essais.html` |
 | **Maquette** | Le site et ses 5 versions (`game/media-local/index.html`) |
 | **La suite** | [`plan.md`](plan.md) |
@@ -48,9 +48,9 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 
 ## 4. Le mini-jeu : aider les habitants
 
-À chaque Release, l'équipe joue avec **sa vraie version, bugs compris**. À gauche, son site ; à droite, le plan de la ville, **fermé tant que l'événement n'est pas choisi**.
+À chaque Release, l'équipe joue avec **sa vraie version, bugs compris**. **La page entière est le site de l'équipe**, à l'adresse `live.orbelle` : l'en-tête avec le niveau (la place du futur profil), la ligne de recherche et de filtres quand l'équipe les publie, la liste à gauche, **une seule carte** à droite. Le mini-jeu se joue sur cette carte ; seule la demande de l'habitant est en dessous.
 
-**Le but, affiché au départ :** aider les habitants à trouver leur événement. Un seul habitant à la fois, une phrase, et toujours les deux mêmes étapes, dans un bandeau **sous le site et la carte** :
+**Le but, affiché au départ :** aider les habitants à trouver leur événement. Un seul habitant à la fois, une phrase, et toujours les deux mêmes étapes, dans un bandeau **sous le site** :
 
 1. **Trouver son événement sur le site**, puis « J'y vais avec Madeleine ! ».
 2. **Trouver le lieu sur le plan**, qui s'ouvre alors. L'habitant y va tout seul, par le pont s'il change de rive, et le résultat s'affiche aussitôt.
@@ -66,7 +66,7 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 |---|---|
 | **Les habitants** | 3 au MVP, puis de plus en plus avec le nombre de fonctionnalités, jusqu'à 8 |
 | **Les sites des organisateurs** | 16 faux sites, un par organisateur, derrière le lien de chaque fiche. **Leur date est toujours la bonne** : c'est là qu'on repère une erreur de l'agenda. |
-| **Les fonctionnalités** | **La Carte (F10) se voit** : avant, un plan de rues gris ; après, la belle carte illustrée, le nombre d'événements de chaque lieu et une épingle. « Autour de moi » (F05) donne la distance. |
+| **Les fonctionnalités** | **La Carte (F10) se voit** : avant, un plan provisoire griffonné par Max, qui ne montre aucun événement ; après, la belle carte illustrée, le nombre d'événements de chaque lieu et une épingle. Un clic sur un lieu ne garde que ses événements dans la liste, et les filtres agissent aussi sur la carte. « Autour de moi » (F05) donne la distance. |
 | **Les oies** | Un clic, un morceau de pain, « KRONK ! ». Au cinquième, l'oie devient Gontran, et se met à voler le fromage, le ballon et le goûter des habitants. |
 | **Les 10 secrets** | Des surprises à trouver dans la ville, **de nouvelles à chaque cycle**. Cycle 1 : nourrir une oie, pêcher, attraper le papillon. Cycle 2 : aider Gontran à voler le fromage, le ballon, le goûter. Cycle 3, avec la belle carte (F10) : l'arbre du chat, les voisins. Cycle 4 : la taupe. Cycle 5, la nuit : l'étoile filante. 10 XP chacun, 50 de plus pour les 10. **Jamais obligatoires.** Le carnet se garde d'une version à l'autre. |
 | **La pêche** | Au-dessus de la rivière, la main devient une canne à pêche ; un poisson saute de temps en temps. |
@@ -100,7 +100,7 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 | F03 | **Filtre « Ce week-end »** | Boucliers (vies) | 2 | Programmeur | Choisir « Ce week-end » fait planter la page. | « Ce week-end » oublie le dimanche. | Il faut taper la date à la main, au format AAAA-MM-JJ. |
 | F04 | **Pages des commerçants** | Alien bonus : puissance de feu | 2 | Designer | La page des commerçants ne s'ouvre pas. | La boulangerie est affichée ouverte un jour de fermeture. | Ni adresse ni horaires : juste un slogan par commerce. |
 | F05 | **Autour de moi** | Collision alien / vaisseau | 3 | Programmeur | Le site se fige quand on accepte d'être localisé. | Une distance sur deux est en miles. | Le site demande votre position dès l'arrivée, sans dire pourquoi. |
-| F10 | **Carte des événements** | Grille qui descend | 2 | Programmeur | La carte reste grise : aucun point ne s'affiche. | Un événement est tombé dans la rivière. | Tous les points sont empilés sur la même place. |
+| F10 | **Carte des événements** | Grille qui descend | 2 | Programmeur | La vraie carte ne s'affiche pas : il ne reste que le plan provisoire. | Un événement est tombé dans la rivière. | Tous les points sont empilés sur la même place. |
 | F19 | **Page « Qui sommes-nous ? »** | Intro : SpaceTron, le boss alien | 1 | Designer | La page « Qui sommes-nous ? » ne s'ouvre pas. | Un faux texte est resté : « Lorem ipsum ». | Un long discours, et pas un nom : on ne sait pas qui fait le site. |
 
 ### Les idées des visiteurs
@@ -219,3 +219,4 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | **0.6**, *demandé :* des choses amusantes à faire sur la carte, dans l'esprit des jeux de petites bêtises et de vie de village. *Proposé :* 8 secrets facultatifs et une promenade libre après le bilan. Rien n'est repris de ces jeux (ni noms, ni images, ni personnages). |
 | 24 déc. 2026 | **0.7**, *demandé :* montrer qu'on peut pêcher, pouvoir rester sur la carte après chaque habitant, et garder des surprises pour chaque cycle : 10 secrets au lieu de 8 (3, 6, 8, 9, puis 10). |
 | 24 déc. 2026 | **0.8**, *demandé :* le site d'abord. Orbelle Live et sa carte passent en premier ; la demande de l'habitant et les deux étapes sont en dessous, toujours visibles sans défiler ; en haut, un fin bandeau de profil (niveau, XP, habitants aidés). Les filtres gardent leur place, entre le bandeau bleu et les prochains événements. |
+| 24 déc. 2026 | **0.9**, *demandé :* le site n'est plus dans une application. La page entière est Orbelle Live, avec une seule carte, où se joue le mini-jeu ; la quête reste en bas ; le niveau passe en haut à droite du site ; l'adresse devient `live.orbelle`. Le plan du MVP est un croquis provisoire, et la carte FB33 demande une vraie carte. « J'y vais » ne s'affiche que s'il y a un habitant à aider. *Proposé :* un clic sur un lieu de la vraie carte filtre la liste ; les interrupteurs de la version sont derrière un bouton « Dans cette version ». |

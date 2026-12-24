@@ -22,7 +22,7 @@ window.MEDIA = { fr: {
     F03: { nom: "Filtre « Ce week-end »", b: "Choisir « Ce week-end » fait planter la page.", m: "« Ce week-end » oublie le dimanche.", c: "Il faut taper la date à la main, au format AAAA-MM-JJ." },
     F04: { nom: "Pages des commerçants", b: "La page des commerçants ne s'ouvre pas.", m: "La boulangerie est affichée ouverte un jour de fermeture.", c: "Ni adresse ni horaires : juste un slogan par commerce." },
     F05: { nom: "Autour de moi", b: "Le site se fige quand on accepte d'être localisé.", m: "Une distance sur deux est en miles.", c: "Le site demande votre position dès l'arrivée, sans dire pourquoi." },
-    F10: { nom: "Carte des événements", b: "La carte reste grise : aucun point ne s'affiche.", m: "Un événement est tombé dans la rivière.", c: "Tous les points sont empilés sur la même place." },
+    F10: { nom: "Carte des événements", b: "La vraie carte ne s'affiche pas : il ne reste que le plan provisoire.", m: "Un événement est tombé dans la rivière.", c: "Tous les points sont empilés sur la même place." },
     F19: { nom: "Page « Qui sommes-nous ? »", b: "La page « Qui sommes-nous ? » ne s'ouvre pas.", m: "Un faux texte est resté : « Lorem ipsum ».", c: "Un long discours, et pas un nom : on ne sait pas qui fait le site." },
 
     F08: { nom: "Vérification par l'IA", b: "L'IA écrit « Vérifié » partout, même sur un concert annulé.", m: "Une fiche est vérifiée… le 31 juin.", c: "Un petit ✓ gris, sans un mot : personne ne sait ce qu'il veut dire." },
@@ -73,7 +73,7 @@ window.MEDIA = { fr: {
     FB30: "10 événements dans le désordre : j'ai tout lu 2 fois.",
     FB31: "5 minutes pour trouver comment vous écrire. C'est gris sur gris !",
     FB32: "Je veux juste savoir quoi faire ce week-end !",
-    FB33: "C'est où, la salle des Tanneurs ? Une carte, ce serait bien.",
+    FB33: "Ce plan griffonné, c'est provisoire ? Il me faut une vraie carte, avec les événements dessus.",
     FB34: "Elle est belle, cette carte. Mais moi, je suis où ?",
     FB35: "Et les boutiques ? Je cherche qui est ouvert près du marché.",
     FB36: "Le sport ne m'intéresse pas. Je peux l'enlever ?",
@@ -136,7 +136,7 @@ window.MEDIA = { fr: {
     },
     F10: {
       titre: "Carte des événements",
-      contexte: "PIX, une adresse ne suffit pas : il faut voir où ça se passe.",
+      contexte: "PIX, notre plan est un brouillon. Il faut une vraie carte, avec les événements dessus.",
       intention: "On doit savoir en un coup d'œil si c'est près de chez soi.",
       lignes: [
         ["Comment place-t-on un événement ?", "Avec son adresse complète, transformée en point sur la carte.", "PIX devine avec le nom du lieu.", "« Il y a une place du Marché dans 900 villes. J'ai pris la première. »"],

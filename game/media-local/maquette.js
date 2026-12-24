@@ -5,7 +5,7 @@
   const VERSIONS = [
     { nom: "MVP", neuf: [], texte: "Les 5 indispensables : l'accueil, la liste, la fiche, le lien et les mentions légales. Trois habitants l'essaient. Il manque le prix : Karim peut se tromper." },
     { nom: "Mise à jour", neuf: ["F01", "F03"], regle: "FB03", texte: "Deux filtres, et le prix sur la fiche : une visiteuse l'avait réclamé." },
-    { nom: "PIX accélère", neuf: ["F10", "F12", "F14"], regle: "FB03,FB05", texte: "La carte, la recherche par IA, et un robot qui remplit l'agenda depuis plusieurs sources. Essayez son bug mineur : bonjour les doublons !" },
+    { nom: "PIX accélère", neuf: ["F10", "F12", "F14"], regle: "FB03,FB05", texte: "La vraie carte, la recherche par IA, et un robot qui remplit l'agenda depuis plusieurs sources. Essayez son bug mineur : bonjour les doublons !" },
     { nom: "Démo au conseil municipal", neuf: ["F08", "F15", "F18"], regle: "FB03,FB05", texte: "L'IA vérifie les fiches, avec les couleurs et les images : le site inspire confiance." },
     { nom: "Nuit des Entrepreneurs", neuf: ["F16", "F17", "F20"], regle: "FB01,FB02,FB03,FB05", fin: "F06,F07", art: "direction:b", texte: "Le programme de la Nuit, la lettre, le formulaire et le style d'ARTY. Après les habitants, la nuit tombe : on allume les 4 lieux du programme, dans l'ordre." }
   ];

@@ -1,4 +1,4 @@
-// Le plan d'Orbelle : gris et simple, puis illustré, avec les événements, quand la Carte (F10) est en ligne. neuf lieux cliquables, et un habitant qui y va à pied. Tout est dessiné ici, sans image.
+// La carte du site, la seule : un plan griffonné, puis illustré, avec les événements, quand la Carte (F10) est en ligne. Neuf lieux cliquables, et un habitant qui y va à pied. Tout est dessiné ici, sans image.
 // site.js tient les règles ; ce fichier ne fait que montrer la ville et dire quel lieu on a cliqué.
 //   const carte = CarteJeu.creer(element, { on, B, C, m, auto, clic(lieu) });
 //   carte.habitant(couleurs) ; await carte.aller(lieu) ; carte.retour() ; carte.fiche(evenement) ; carte.viser(oui) ; carte.allumer(lieu)
@@ -34,11 +34,12 @@
   }
   const oie = `<path d="M-9-3q0-7 8-7h4v-8q0-4 4-4t4 4l4 1-4 2v9q0 6-7 6h-6q-7 0-7-3z" fill="#fff" stroke="${K.encre}" stroke-width="1"/><path d="M11-18l5 1.5-5 1.5z" fill="#f28a1c"/><circle cx="8" cy="-18" r="1" fill="${K.encre}"/>`;
 
-  // Le plan de rues, sans charme : des blocs, des rues blanches, un trait bleu.
+  // Avant la Carte (F10) : un plan provisoire, griffonné au crayon. Il dit où sont les lieux, et rien d'autre.
   function planBrut(routes) {
-    const petites = "M-300 60H860M-300 190H290M340 190H860M20 -200V320M190 -200V300M380 -200V250M520 -200V210M-300 270H200M40 455H860M150 440V700M440 340V700M250 470V700M100 60V300M280 60V210M460 60V240";
-    const blocs = []; for (let y = -20; y < 470; y += 32) for (let x = -160; x < 720; x += 44) if ((x * 7 + y * 13) % 5 !== 0) blocs.push(R(x + 7, y + 6, 24 + ((x * x + y) % 11), 14 + ((x + y * y) % 7), "#ddd5cd"));
-    return R(-600, -600, 1800, 1700, "#efebe4") + blocs.join("") + R(392, 104, 100, 58, "#cfe6c4") + trait(petites, "#cfc8bf", 8) + trait(petites, "#ffffff", 6) + trait(fleuve, "#a9cfdd", 50) + trait(routes, "#c4b9a8", 13) + trait(routes, "#fdf3c8", 10);
+    const petites = "M20 60H540M150 30V440M430 60V250M30 260H150M250 380V460M430 300V460";
+    return `<filter id="cj-main" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter>`
+      + R(-600, -600, 1800, 1700, "#f4f2ec") + `<g filter="url(#cj-main)">${trait(petites, "#d3d0c8", 2)}${trait(fleuve, "#bcd3de", 46)}${trait(fleuve, "#f4f2ec", 41)}${trait(fleuve, "#bcd3de", 2)}${trait(routes, "#8d8a84", 2.5)}</g>`
+      + `<text x="548" y="30" text-anchor="end" class="cj-note">${window.VILLE.fr.t.planNote}</text>`;
   }
 
   const chat = P("M-7 0v-7q0-4 5-4h4q5 0 5 4v7z", "#e39a32") + P("M-7-9v-7l4 3h4l4-3v7z", "#e39a32") + O(-3, -11, 1, K.encre) + O(2, -11, 1, K.encre) + trait("M7-1q7 0 5-8", "#e39a32", 2.5);
@@ -66,7 +67,7 @@
     for (const l in LIEUX) {
       const [x, y] = LIEUX[l], g = G[l] = el("g", { class: "cj-lieu", transform: `translate(${x} ${y})`, "data-lieu": l, role: "button", tabindex: o.auto ? -1 : 0, "aria-label": NOMS[l].nom }, lieux), n = NOMS[l].nom, w = n.length * 7.1 + 18, bas = l === "pont" ? 0 : 8;
       el("ellipse", { cx: 0, cy: l === "pont" ? -8 : -14, rx: 54, ry: l === "pont" ? 40 : 34, class: "cj-halo" }, g);
-      const d = el("g", { class: "cj-dessin" }, g); d.innerHTML = `<g class="cj-belle">${DESSINS[l]}</g><g class="cj-rues">${l === "pont" ? "" : R(-15, -16, 30, 18, "#d3c5bb", 1)}${O(0, l === "pont" ? -8 : -7, 5, "#7a6f86")}</g>`;
+      const d = el("g", { class: "cj-dessin" }, g); d.innerHTML = `<g class="cj-belle">${DESSINS[l]}</g><g class="cj-rues">${l === "pont" ? trait("M-9-30v44M9-30v44", "#5c5a56", 2.5) : trait("M-8-17l16 15M8-18l-15 17", "#5c5a56", 3.5)}</g>`;
       el("rect", { x: -w / 2, y: bas, width: w, height: 20, rx: 10, class: "cj-plaque" }, g); el("text", { x: 0, y: bas + 14.5, class: "cj-nom" }, g, n);
       const aller = () => o.auto || o.clic(l);
       g.addEventListener("click", aller); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aller(); } });
@@ -80,7 +81,7 @@
     const cote = (l) => (l && SUD.includes(l) ? RIVE : MAISON), but = (l) => (l === "pont" ? [318, 292] : [LIEUX[l][0], LIEUX[l][1] + 4]);
     const route = (l, de = null) => (l === "pont" ? [cote(de), but(l)] : de === "pont" ? [cote(l), but(l)] : cote(de) === cote(l) ? [cote(l), but(l)] : [cote(de), cote(l), but(l)]);
     const carteOk = () => o.on("F10") && !o.B("F10");
-    // Avant la Carte (F10) : un plan de rues, gris. Après : la belle carte, et le nombre d'événements de chaque lieu.
+    // Avant la Carte (F10) : le plan provisoire. Après : la belle carte, et le nombre d'événements de chaque lieu.
     function habiller() {
       s.classList.toggle("brut", !carteOk()); badges.innerHTML = ""; if (!carteOk()) return;
       const n = {}; o.evenements().forEach((e) => { const l = o.C("F10") ? "place" : e.lieu; if (!(o.m("F10") && e.id === "contes")) n[l] = (n[l] || 0) + 1; });
