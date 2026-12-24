@@ -17,7 +17,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100vh; overflow: hidden; }
 body.vignette { grid-template: "s" minmax(0, 1fr) / minmax(0, 1fr); padding: 0; }
-body { display: grid; grid-template: "q q" auto "s v" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px; background: var(--orbit); color: var(--encre); font: 15px/1.45 "Inter", system-ui, sans-serif; }
+body { display: grid; grid-template: "p p" auto "s v" minmax(0, 1fr) "q q" auto / minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px; background: var(--orbit); color: var(--encre); font: 15px/1.45 "Inter", system-ui, sans-serif; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
 :focus-visible { outline: 3px solid var(--orbit-soleil); outline-offset: 2px; }
@@ -25,20 +25,21 @@ button { cursor: pointer; border: 0; background: none; padding: 0; text-align: i
 h1, h2, .marque b { font-family: "Bricolage Grotesque", "Inter", sans-serif; font-weight: 800; line-height: 1.1; margin: 0; text-wrap: balance; }
 
 /* Autour du site : Orbit (la quête en haut, la ville à gauche, le site de l'équipe à droite) */
-.mission { grid-area: q; display: flex; align-items: center; gap: 14px; color: var(--orbit-texte); min-height: 66px; padding: 2px 4px; }
+.profil { grid-area: p; display: flex; align-items: center; gap: 10px; color: var(--orbit-doux); font-size: 13px; font-weight: 600; padding: 0 4px; } .profil > b, .profil > span { color: var(--orbit-soleil); font-weight: 700; } .profil .tetes { margin-left: auto; } .profil small { font-size: 12.5px; margin-right: 5px; }
+.jauge { width: 130px; height: 7px; border-radius: 7px; background: #29434b; overflow: hidden; } .jauge i { display: block; height: 100%; background: var(--orbit-soleil); transition: width .4s; }
+.quete { grid-area: q; display: flex; align-items: center; gap: 18px; background: #17333b; border-radius: 10px; padding: 8px 14px; min-height: 74px; }
+.mission { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; color: var(--orbit-texte); }
 .portrait { flex: none; width: 50px; height: 50px; border-radius: 50%; border: 3px solid var(--orbit-soleil); background: linear-gradient(var(--c) 30%, var(--p) 30% 70%, var(--h) 70%); position: relative; }
 .portrait i::before, .portrait i::after { content: ""; position: absolute; top: 20px; left: 14px; width: 4px; height: 7px; background: var(--orbit); } .portrait i::after { left: 26px; }
 .m-texte { flex: 1; min-width: 0; } .m-texte small { display: block; color: var(--orbit-soleil); font-weight: 700; font-size: 13px; } .m-texte strong { font-size: 19px; display: block; line-height: 1.25; text-wrap: balance; }
-.etapes { flex: none; list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; width: min(37%, 440px); }
-.etapes li { display: flex; align-items: center; gap: 9px; border-radius: 30px; padding: 3px 12px 3px 4px; font-weight: 600; font-size: 14px; color: var(--orbit-doux); background: #17333b; line-height: 1.2; }
+.etapes { flex: none; list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; width: min(46%, 390px); }
+.etapes li { display: flex; align-items: center; gap: 9px; border-radius: 30px; padding: 3px 12px 3px 4px; font-weight: 600; font-size: 14px; color: var(--orbit-doux); background: #0d2329; line-height: 1.2; }
 .etapes b { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #41565e; color: #fff; font-size: 13.5px; }
 .etapes .ici { background: var(--orbit-soleil); color: var(--orbit); font-weight: 800; } .etapes .ici b { background: var(--orbit); color: var(--orbit-soleil); } .etapes .fait b { background: var(--orbit-accent); color: var(--orbit); }
-.tetes { display: flex; justify-content: flex-end; gap: 3px; margin-bottom: 3px; }
+.tetes { display: flex; align-items: center; gap: 3px; }
 .point-h { width: 17px; height: 17px; border-radius: 50%; background: #29434b; color: var(--orbit-doux); font: 800 10px/17px "Inter", sans-serif; text-align: center; } .point-h.ici { background: var(--orbit-soleil); color: var(--orbit); } .point-h.ok { background: var(--orbit-accent); color: var(--orbit); } .point-h.non { background: var(--mal-clair); color: var(--orbit); }
 .m-b { flex: none; border: 1.5px solid var(--orbit-doux); border-radius: 30px; padding: 7px 14px; font-weight: 700; font-size: 13.5px; }
 .m-b.fort { background: var(--orbit-soleil); border-color: var(--orbit-soleil); color: var(--orbit); }
-.xp { flex: none; width: 160px; text-align: right; } .xp b { color: var(--orbit-soleil); font-size: 15px; } .xp small { font-size: 11.5px; color: var(--orbit-doux); font-weight: 600; }
-.xp .jauge { height: 7px; border-radius: 7px; background: #29434b; overflow: hidden; margin: 2px 0; } .xp .jauge i { display: block; height: 100%; background: var(--orbit-soleil); transition: width .4s; }
 .ville { grid-area: v; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .cadre-ville { position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; background: #a5d47c; }
 .cadre-ville, .navigateur { outline: 3px solid transparent; outline-offset: 0; transition: outline-color .2s; }
@@ -70,7 +71,7 @@ h1, h2, .marque b { font-family: "Bricolage Grotesque", "Inter", sans-serif; fon
 .carton.ok { border-color: var(--orbit-accent); } .carton.ok strong { color: var(--bien-clair); } .carton.non { border-color: var(--mal-clair); } .carton.non strong { color: var(--mal-clair); }
 .carton ol, .carton ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; text-align: left; } .carton li { font-size: 15.5px; font-weight: 600; } .carton ol li { display: flex; gap: 10px; align-items: center; } .carton ol b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--orbit-soleil); color: var(--orbit); } .carton ul b { color: var(--mal-clair); }
 .carton .m-b { font-size: 16px; padding: 10px 22px; }
-.aide { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; color: var(--orbit-texte); font-size: 14.5px; font-weight: 600; padding: 0 4px; } .aide .alerte { color: var(--mal-clair); font-weight: 700; }
+.aide:empty { display: none; } .aide { flex: none; max-width: 30%; display: flex; align-items: center; gap: 12px; color: var(--orbit-texte); font-size: 14.5px; font-weight: 600; padding: 0 4px; } .aide .alerte { color: var(--mal-clair); font-weight: 700; }
 .panneau { flex: none; max-height: 132px; overflow: auto; color: var(--orbit-texte); font-size: 12.5px; padding: 0 4px; }
 .panneau h3 { margin: 4px 0 2px; font-size: 12.5px; color: var(--orbit-accent); }
 .panneau ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 14px; }
@@ -81,7 +82,7 @@ h1, h2, .marque b { font-family: "Bricolage Grotesque", "Inter", sans-serif; fon
 .panneau [role="switch"]::after { content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #fff; left: 3px; top: 3px; transition: left .15s; }
 .panneau [aria-checked="true"] { background: var(--orbit-accent); } .panneau [aria-checked="true"]::after { left: 17px; }
 .onglets { display: none; }
-.vignette .mission, .vignette .ville, .auto .panneau, .auto .aide, .auto .xp { display: none; }
+.vignette .profil, .vignette .quete, .vignette .ville, .auto .panneau, .auto .aide, .auto .profil { display: none; }
 .bavarde { background: var(--papier); border: 1.5px dashed var(--trait); border-radius: var(--rayon); padding: 14px; font-style: italic; }
 .ets .src { background: none; border: 1px solid var(--trait); color: var(--doux); }
 
@@ -163,16 +164,17 @@ nav { display: flex; flex-wrap: wrap; gap: 4px 16px; flex: 1; }
 }
 /* Sur un téléphone : le site ou la ville, avec deux onglets. */
 @media (max-width: 700px) {
-  body:not(.vignette) { grid-template: "q" auto "o" auto "s" minmax(0, 1fr) / minmax(0, 1fr); }
+  body:not(.vignette) { grid-template: "p" auto "o" auto "s" minmax(0, 1fr) "q" auto / minmax(0, 1fr); }
   .onglets { grid-area: o; display: flex; gap: 6px; } .onglets button { flex: 1; text-align: center; color: var(--orbit-texte); font-weight: 700; padding: 6px; border-radius: 8px; background: #29434b; }
   [data-vue="site"] [data-onglet="site"], [data-vue="ville"] [data-onglet="ville"] { background: var(--orbit-accent); color: var(--orbit); }
   .ville { grid-area: s; } [data-vue="site"] .ville, [data-vue="ville"] .navigateur { display: none; }
-  .mission { flex-wrap: wrap; gap: 6px 10px; } .portrait { width: 38px; height: 38px; } .portrait i::before, .portrait i::after { top: 14px; left: 9px; } .portrait i::after { left: 19px; } .m-texte { flex-basis: 60%; } .m-texte strong { font-size: 15px; } .etapes { width: 100%; } .etapes li { font-size: 13px; } .xp { display: none; } .vignette .mission { display: none; }
+  .quete { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; } .mission { flex-wrap: wrap; gap: 6px 10px; } .portrait { width: 38px; height: 38px; } .portrait i::before, .portrait i::after { top: 14px; left: 9px; } .portrait i::after { left: 19px; } .m-texte { flex-basis: 60%; } .m-texte strong { font-size: 15px; } .aide { max-width: none; justify-content: space-between; font-size: 13.5px; }
+  .etapes { width: 100%; } .etapes li { font-size: 13px; } .etapes li:not(.ici) { display: none; } .profil .jauge { width: 60px; } .profil small { display: none; } .vignette .quete, .vignette .profil { display: none; }
 }
 /* Scarlett en direct : la ville et le site côte à côte, même dans un petit cadre, et rien à cliquer. */
-body.auto { grid-template: "q q" auto "s v" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.5fr); }
+body.auto { grid-template: "s v" minmax(0, 1fr) "q q" auto / minmax(0, 1fr) minmax(0, 1.5fr); }
 .auto .onglets, .auto .m-b { display: none; } .auto .etapes { display: none; } .auto .carton { width: 86%; padding: 8px 12px; } .auto .carton strong { font-size: 17px; } .auto .carton p { font-size: 14px; margin-bottom: 0; } .auto .ville { grid-area: v; display: flex !important; } .auto .navigateur { display: flex !important; }
-.auto .mission { flex-wrap: nowrap; min-height: 58px; } .auto .m-texte { order: 0; } .auto .m-texte strong { font-size: 14.5px; }
+.auto .quete { padding: 5px 12px; min-height: 0; } .auto .portrait { width: 42px; height: 42px; } .auto .portrait i::before, .auto .portrait i::after { top: 16px; left: 11px; } .auto .portrait i::after { left: 22px; } .auto .mission { flex-wrap: nowrap; } .auto .m-texte { order: 0; } .auto .m-texte strong { font-size: 14.5px; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 4s !important; transition: none !important; } }
 .adresse span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .auto nav, .auto .retour, .auto .langue, .auto .haut-page { display: none; }

@@ -12,7 +12,7 @@ html, body.maquette { height: auto; min-height: 100%; }
 .maquette nav [aria-pressed="true"] { background: var(--sun); border-color: var(--ink); color: var(--ink); } .maquette nav [aria-pressed="true"] small { color: var(--ink); }
 .maquette :focus-visible { outline: 3px solid var(--agent); outline-offset: 2px; }
 .corps-maquette { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 24px; }
-#cadre { width: 100%; height: clamp(560px, 76vh, 860px); border: 0; border-radius: 14px; background: var(--ink); }
+#cadre { width: 100%; height: clamp(480px, calc(100vh - 250px), 860px); border: 0; border-radius: 14px; background: var(--ink); }
 .maquette h2 { font: 800 20px/1.15 "Bricolage Grotesque", "Inter", sans-serif; margin: 6px 0; } .maquette aside p { margin: 0 0 26px; }
 .maquette aside label { font-size: 14px; color: var(--text-muted); }
 .maquette select { width: 100%; font: inherit; padding: 10px; border-radius: 10px; border: 2px solid var(--line-soft); background: var(--surface); color: var(--text); margin: 4px 0 10px; }

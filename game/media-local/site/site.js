@@ -289,9 +289,9 @@
     $("mission").innerHTML = `<div class="portrait" style="--p:${c.peau};--c:${c.cheveux};--h:${c.haut}"><i></i></div>
       <div class="m-texte"><small>${nuit ? T.nuitTitre : auto ? tr("demandeDe", { x: x.qui }) + ", " + x.age : x.qui + ", " + x.age + " · " + tr("habitantN", { n: Math.min(n + 1, quetes.length), total: quetes.length })}</small><strong>${nuit ? T.nuitBut : x.veut}</strong></div>
       <ol class="etapes">${nuit ? pastille(1, T.nuitEtape1, etape === "feu" ? "fait" : "ici") + pastille(2, tr("nuitEtape2", { n: pas, total: V.fete.length }), etape === "feu" ? "fait" : "ici")
-        : pastille(1, T.etape1, un ? "ici" : "fait") + pastille(2, T.etape2, un ? "" : ["resultat", "fin", "explore"].includes(etape) ? "fait" : "ici")}</ol>
-      <div class="xp"><div class="tetes">${tetes}</div><b>${tr("xp", { n: v.total })}</b><div class="jauge"><i style="width:${Math.round(v.part * 100)}%"></i></div><small>${v.nom}</small></div>`;
-    $("aide").innerHTML = joue || nuit ? `<span class="${aide && !un ? "alerte" : ""}">${(!un && aide) || (etape === "feu" ? T.nuitFini : nuit ? T.nuitAide : un ? T.aide1 : choix ? tr("aide2", { titre: choix.titre }) : "")}</span>${etape === "cherche" ? b("abandon", T.abandon, "m-b") : ""}` : libre ? `<span>${T.libre}</span>${b("suivant", apres, "m-b fort")}` : etape === "explore" ? `<span>${T.libre}</span>${b("refaire", T.refaire, "m-b")}` : "";
+        : pastille(1, T.etape1, un ? "ici" : "fait") + pastille(2, T.etape2, un ? "" : ["resultat", "fin", "explore"].includes(etape) ? "fait" : "ici")}</ol>`;
+    $("profil").innerHTML = `<b>${tr("niveau", { n: v.k + 1, nom: v.nom })}</b><div class="jauge"><i style="width:${Math.round(v.part * 100)}%"></i></div><span>${tr("xp", { n: v.total })}</span><div class="tetes"><small>${T.habitants}</small>${tetes}</div>`;
+    $("aide").innerHTML = joue || nuit ? `<span class="${aide && !un ? "alerte" : ""}">${(!un && aide) || (etape === "feu" ? T.nuitFini : nuit ? T.nuitAide : un ? "" : choix ? tr("aide2", { titre: choix.titre }) : "")}</span>${etape === "cherche" ? b("abandon", T.abandon, "m-b") : ""}` : libre ? `<span>${T.libre}</span>${b("suivant", apres, "m-b fort")}` : etape === "explore" ? `<span>${T.libre}</span>${b("refaire", T.refaire, "m-b")}` : "";
     // Le plan reste fermé tant que l'événement n'est pas choisi.
     $("voile").hidden = auto || !un; $("voile").innerHTML = etape === "cherche" ? `<p class="${aide ? "alerte" : ""}">${aide || T.planFerme}</p>` : "";
     ville.viser(etape === "ou" || etape === "nuit");
@@ -390,7 +390,8 @@
     if (nuitPossible()) { nuitFinie = true; etape = "nuit"; pas = 0; ville.nuit(true); ville.fiche(null); ACTIONS.vue("fete"); document.body.dataset.vue = "site"; barre(); return; }
     bilan();
   }
-  document.querySelector(".ville").addEventListener("click", (ev) => {
+  document.body.addEventListener("click", (ev) => {
+    if (!ev.target.closest(".ville, .quete")) return;
     const x = ev.target.closest("[data-a]"); if (!x) return;
     const a = x.dataset.a;
     if (a === "commencer") { fermerCarton(); etape = "cherche"; document.body.dataset.vue = "site"; barre(); }

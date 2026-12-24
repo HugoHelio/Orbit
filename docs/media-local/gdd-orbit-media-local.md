@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.7, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
+| **Version** | 0.8, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
 | **Jouable** | Les 5 cycles, la soirée et le débrief (`game/media-local/jeu.html`) ; raccourcis par cycle dans `game/media-local/essais.html` |
 | **Maquette** | Le site et ses 5 versions (`game/media-local/index.html`) |
 | **La suite** | [`plan.md`](plan.md) |
@@ -218,3 +218,4 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | **0.5**, *demandé :* un plan rudimentaire au départ, pour que la fonctionnalité Carte (F10) apporte vraiment quelque chose : la belle carte. |
 | 24 déc. 2026 | **0.6**, *demandé :* des choses amusantes à faire sur la carte, dans l'esprit des jeux de petites bêtises et de vie de village. *Proposé :* 8 secrets facultatifs et une promenade libre après le bilan. Rien n'est repris de ces jeux (ni noms, ni images, ni personnages). |
 | 24 déc. 2026 | **0.7**, *demandé :* montrer qu'on peut pêcher, pouvoir rester sur la carte après chaque habitant, et garder des surprises pour chaque cycle : 10 secrets au lieu de 8 (3, 6, 8, 9, puis 10). |
+| 24 déc. 2026 | **0.8**, *demandé :* le site d'abord. Orbelle Live et sa carte passent en premier ; la demande de l'habitant et les deux étapes sont en dessous, toujours visibles sans défiler ; en haut, un fin bandeau de profil (niveau, XP, habitants aidés). Les filtres gardent leur place, entre le bandeau bleu et les prochains événements. |
