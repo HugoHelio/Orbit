@@ -171,6 +171,39 @@
     }
   };
 
+  // L'intro, écran 4 : le brouillon de Max, dessiné à la main sur l'écran de son ordinateur.
+  // Il montre les cinq parties du MVP : l'accueil, la liste, la fiche, le lien et les mentions légales.
+  function laptop() {
+    const s = el("svg", { viewBox: "0 0 340 226", class: "laptop", role: "img", "aria-label": T["media.brouillon.alt"] });
+    el("rect", { x: 24, y: 4, width: 292, height: 194, rx: 12, class: "lp-coque" }, s);
+    el("rect", { x: 33, y: 13, width: 274, height: 176, rx: 4, class: "lp-ecran" }, s);
+    el("path", { d: "M4 200h332l-9 14q-3 6-10 6H23q-7 0-10-6z", class: "lp-clavier" }, s);
+    el("path", { d: "M140 200h60q-2 7-9 7h-42q-7 0-9-7z", class: "lp-encoche" }, s);
+    const main = (d, c = "") => el("path", { d, class: "lp-main " + c }, s), mot = (x, y, cle, c = "", taille = 11) => el("text", { x, y, "font-size": taille, class: "lp-mot " + c }, s, T["media.brouillon." + cle]);
+    mot(45, 37, "titre", "lp-bleu", 17); main("M45 43q60-3 126 1t52-1", "lp-bleu");
+    ["1", "2", "3"].forEach((k, i) => { const y = 54 + i * 34; main(`M45 ${y}q62-2 125 1q1 13-1 26q-63 2-124 0q-2-13 0-27z`, i === 1 ? "lp-choisi" : ""); mot(52, y + 18, "liste." + k); });
+    main("M174 101q9 1 15-9m-8 1l8-2l2 8", "lp-rouge");
+    main("M196 54q50-2 100 1q2 48 0 96q-50 2-101 0q-1-48 1-97z"); mot(204, 73, "fiche.titre", "lp-bleu", 14); mot(204, 92, "fiche.quand"); mot(204, 107, "fiche.ou");
+    main("M204 119q42-2 84 1q1 11-1 22q-42 2-83 0q-1-11 0-23z", "lp-bouton"); mot(211, 135, "lien");
+    main("M45 164q120-3 251 1"); mot(92, 181, "pied");
+    return s;
+  }
+  // Le Brief : une idée indispensable au MVP brille tant qu'elle n'est pas au Backlog ; quand les 5 y sont, le jeu le dit.
+  const T = SCENARIO.textes.fr, MUSTS = SCENARIO.regles.musts;
+  function habiller() {
+    const e = document.querySelector(".intro-proto-ecran:not(.lp-pose)");
+    if (e) { e.classList.add("lp-pose"); e.replaceChildren(laptop()); }
+    document.querySelectorAll(".jeu-compacte:not([data-vu])").forEach((l) => {
+      l.dataset.vu = "1";
+      if (l.querySelector(".jeu-choix-backlog") && MUSTS.includes(l.querySelector(".jeu-compacte-id")?.textContent)) { l.classList.add("indispensable"); l.title = T["media.indispensable"]; }
+    });
+    const b = document.querySelector(".jeu-section-backlog"), ids = b ? [...b.querySelectorAll(".jeu-compacte-id")].map((x) => x.textContent) : [];
+    if (b && MUSTS.every((m) => ids.includes(m)) && ids.length === MUSTS.length && !b.querySelector(".mvp-complet")) {
+      const p = document.createElement("p"); p.className = "mvp-complet"; p.textContent = T["media.mvpComplet"]; b.append(p);
+    }
+  }
+  new MutationObserver(habiller).observe(document.documentElement, { childList: true, subtree: true });
+
   // Pas d'avis de la bêta ici : ce prototype n'est pas en ligne, et ses retours se donnent de vive voix.
   const motAvis = SCENARIO.textes.fr["beta.avis.bouton"];
   new MutationObserver(() => document.querySelectorAll("button").forEach((b) => { if (b.textContent.includes(motAvis)) b.remove(); }))

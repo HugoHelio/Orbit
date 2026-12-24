@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.2, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
+| **Version** | 0.3, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
 | **Jouable** | Les 5 cycles, la soirée et le débrief (`game/media-local/jeu.html`) ; raccourcis par cycle dans `game/media-local/essais.html` |
 | **Maquette** | Le site et ses 5 versions (`game/media-local/index.html`) |
 | **La suite** | [`plan.md`](plan.md) |
@@ -196,3 +196,5 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | **0.2**, *demandé :* un mini-jeu pour découvrir la ville, avec quêtes et XP, et une soirée où l'on voit Scarlett se servir du site. |
 | 24 déc. 2026 | **0.2**, *demandé :* infos vagues, mauvaises dates, mauvais horaires, doublons entre sources, et des fonctionnalités techniques (robot, API, IA). |
 | 24 déc. 2026 | *Proposé :* les oies, le carnet de tampons, Gontran et les 5 lampions ; l'XP reste hors du score. |
+| 24 déc. 2026 | **0.3**, *premiers retours en jouant :* écran « Tous les grands médias commencent petit » rééquilibré ; le brouillon de Max est une page dessinée à la main sur un laptop, avec les 5 parties du MVP. |
+| 24 déc. 2026 | **0.3**, *demandé :* au Brief, les 5 idées indispensables brillent tant qu'elles ne sont pas au Backlog, puis « Votre MVP est complet ! ». |

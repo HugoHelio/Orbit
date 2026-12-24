@@ -13,11 +13,23 @@
 .apercu-site { position: absolute; inset: 0; width: 160%; height: 160%; transform: scale(.625); transform-origin: 0 0; border: 0; pointer-events: none; }
 .intro-dalle .logo-orbelle { display: none; }
 img[src$="builds/mvp.png"] { content: url("apercu-mvp.png"); }
-.intro-proto-ecran { background: #fff !important; }
-.intro-proto-ecran span { animation: none !important; transform: none !important; clip-path: none !important; border: 0 !important; border-radius: 3px !important; position: absolute !important; left: 12% !important; bottom: auto !important; right: auto !important; height: 9% !important; background: var(--mi-gris) !important; margin: 0 !important; }
-.intro-proto-ecran .intro-proto-carre { top: 16% !important; width: 62% !important; height: 15% !important; background: var(--site) !important; }
-.intro-proto-ecran .intro-proto-missile { top: 46% !important; width: 74% !important; }
-.intro-proto-ecran .intro-proto-triangle { top: 66% !important; width: 50% !important; }
+/* Écran 4 : une petite image du MVP, et la place au texte et au laptop de Max. */
+.intro-mission-feuille { width: min(1080px, 100%); grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(24px, 3.4vw, 48px); }
+.intro-mission-feuille figure > img[src$="builds/mvp.png"] { width: 100%; height: auto; aspect-ratio: 5 / 6; object-fit: cover; object-position: 0 0; box-shadow: 0 6px 18px rgba(3, 18, 20, .25); }
+.intro-proto { gap: 26px; }
+.intro-proto-photo { padding: 0; background: none; box-shadow: none; rotate: -2deg; }
+.intro-proto-ecran { width: clamp(230px, 38vh, 320px); aspect-ratio: auto; background: none; overflow: visible; }
+.laptop { display: block; width: 100%; filter: drop-shadow(0 8px 12px rgba(3, 18, 20, .3)); }
+.lp-coque { fill: #26343d; } .lp-ecran { fill: #fffdf6; } .lp-clavier { fill: #aebbc3; } .lp-encoche { fill: #7f8f99; }
+.lp-main { fill: none; stroke: #37474f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .lp-main.lp-bleu { stroke: var(--site); stroke-width: 2.4; } .lp-main.lp-rouge { stroke: var(--mi-rouge); stroke-width: 2.4; } .lp-main.lp-choisi { fill: #fff0b8; } .lp-main.lp-bouton { fill: var(--site-vif); }
+.lp-mot { fill: #2b3a43; font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive; font-weight: 700; } .lp-mot.lp-bleu { fill: var(--site); }
+@media (max-width: 900px) { .intro-mission-feuille { grid-template-columns: minmax(0, 1fr); } .intro-mission-feuille figure > img[src$="builds/mvp.png"] { width: 200px; } .intro-proto { flex-wrap: wrap; justify-content: center; } }
+
+/* Le Brief : les idées indispensables au MVP brillent. */
+.jeu-compacte.indispensable { outline: 2px solid var(--sun); animation: indispensable 1.8s ease-in-out infinite; }
+.mvp-complet { margin: 8px 0 0; font-weight: 800; color: var(--accent-text); }
+@keyframes indispensable { 0%, 100% { box-shadow: 0 0 3px 0 color-mix(in srgb, var(--sun) 50%, transparent); } 50% { box-shadow: 0 0 13px 3px color-mix(in srgb, var(--sun) 75%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .jeu-compacte.indispensable { animation: none; } }
 
 /* Le site a besoin de largeur, même au MVP. */
 .build-boite, .build-boite.large { aspect-ratio: auto; width: min(1180px, 96vw); height: min(92vh, 860px); }
