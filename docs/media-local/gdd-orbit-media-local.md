@@ -50,7 +50,7 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 
 À chaque Release, l'équipe joue avec **sa vraie version, bugs compris**. À gauche, son site ; à droite, le plan de la ville, **fermé tant que l'événement n'est pas choisi**.
 
-**Le but, affiché au départ :** aider les habitants à trouver leur événement. Un seul habitant à la fois, une phrase, et toujours les deux mêmes étapes en haut de l'écran :
+**Le but, affiché au départ :** aider les habitants à trouver leur événement. Un seul habitant à la fois, une phrase, et toujours les deux mêmes étapes, dans un bandeau **sous le site et la carte** :
 
 1. **Trouver son événement sur le site**, puis « J'y vais avec Madeleine ! ».
 2. **Trouver le lieu sur le plan**, qui s'ouvre alors. L'habitant y va tout seul, par le pont s'il change de rive, et le résultat s'affiche aussitôt.
