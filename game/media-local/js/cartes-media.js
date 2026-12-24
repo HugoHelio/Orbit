@@ -27,7 +27,7 @@ window.MEDIA = { fr: {
 
     F08: { nom: "Vérification par l'IA", b: "L'IA écrit « Vérifié » partout, même sur un concert annulé.", m: "Une fiche est vérifiée… le 31 juin.", c: "Un petit ✓ gris, sans un mot : personne ne sait ce qu'il veut dire." },
     F12: { nom: "Robot de collecte", b: "Le robot a vidé l'agenda : plus aucun événement.", m: "Trois sources, trois doublons : le même concert, sous trois titres.", c: "Le robot prend tout : une réunion de copropriété s'affiche entre deux concerts." },
-    F14: { nom: "Recherche intelligente", b: "Chercher un mot fait planter le site.", m: "« marche » ne trouve pas « marché ».", c: "L'IA répond par un long discours, sans une seule sortie." },
+    F14: { nom: "Recherche intelligente", b: "Chercher un mot fait planter le site.", m: "« marche » ne trouve pas « marché ».", c: "L'IA répond par un long discours, sans un seul événement." },
     F15: { nom: "Couleurs et icônes par catégorie", b: "Avec les icônes, la liste ne s'affiche plus.", m: "Le marché porte l'icône d'un concert.", c: "Cinq nuances du même vert : on ne distingue rien." },
     F16: { nom: "Formulaire « Proposer un événement »", b: "Le bouton « Envoyer » efface tout ce qu'on a écrit.", m: "Le formulaire accepte une date déjà passée.", c: "Vingt-deux champs obligatoires pour annoncer un loto." },
     F17: { nom: "Lettre du jeudi", b: "L'inscription à la lettre fait planter le site.", m: "La lettre commence par « Bonjour {prénom} ».", c: "La case est déjà cochée : on s'inscrit sans le savoir." },
@@ -47,7 +47,7 @@ window.MEDIA = { fr: {
     FB03: "La fiche ne dit pas le prix ! Je suis arrivée sans monnaie : c'était 8 €.",
     FB04: "Toujours la même liste que la semaine dernière. Personne ne met le site à jour ?",
     FB05: "Les événements déjà passés sont en haut de la liste. Et ce soir, alors ?",
-    FB06: "Je voudrais garder mes sorties préférées dans un coin.",
+    FB06: "Je voudrais garder mes événements préférés dans un coin.",
     FB07: "Pas de recherche ? J'ai juste envie de danser samedi, moi.",
     FB08: "Je choisis « Musique », et j'ai des concerts pour tout le mois. Et ce week-end ?",
     FB09: "Tout marche, même sur mon vieux téléphone. Bravo.",
@@ -59,7 +59,7 @@ window.MEDIA = { fr: {
     FB16: "C'est joli, et on s'y retrouve. Continuez !",
     FB17: "Avec trois enfants, je cherche surtout du gratuit.",
     FB18: "J'oublie toujours de revenir voir. Vous pourriez m'écrire, le jeudi ?",
-    FB19: "Que du texte… On ne voit pas à quoi ressemblent les sorties.",
+    FB19: "Que du texte… On ne voit pas à quoi ressemblent les événements.",
     FB20: "Mes beaux-parents anglais arrivent en juin. Une version en anglais ?",
     FB21: "J'ai découvert une libraire à deux rues de chez moi. Merci !",
     FB22: "Depuis que le robot remplit l'agenda, il y a de tout. Qui vérifie ?",
@@ -115,7 +115,7 @@ window.MEDIA = { fr: {
     F09: {
       titre: "Liste des événements",
       contexte: "PIX, il nous faut la liste de ce qui se passe à Orbelle.",
-      intention: "En dix secondes, on doit trouver une sortie.",
+      intention: "En dix secondes, on doit trouver un événement.",
       lignes: [
         ["Dans quel ordre ?", "Par date : le plus proche en premier.", "En vrac, comme on les ajoute.", "« Le concert de ce soir est en 9e position. On le voit quand ? »"],
         ["Que lit-on sur chaque ligne ?", "Le nom, le jour, l'heure et le lieu.", "Toute la description, même très longue.", "« Trois événements remplissent l'écran. Et les autres ? »"],
@@ -130,7 +130,7 @@ window.MEDIA = { fr: {
       lignes: [
         ["Quels jours compte-t-on ?", "Du vendredi soir au dimanche soir.", "Les prochains jours, à peu près.", "« Les prochains jours, c'est 3 ou 10 ? J'ai mis 10. »"],
         ["Que fait le visiteur ?", "Il touche un bouton : « Ce week-end ».", "Il tape deux dates, dans l'ordre qu'il veut.", "« 05/06, c'est le 5 juin, ou le 6 mai ? »"],
-        ["Et s'il n'y a rien ce week-end ?", "On montre la prochaine sortie, avec sa date.", "Rien : la page reste vide.", "« Pas un mot ? Le visiteur croira que le site est cassé. »"]
+        ["Et s'il n'y a rien ce week-end ?", "On montre le prochain événement, avec sa date.", "Rien : la page reste vide.", "« Pas un mot ? Le visiteur croira que le site est cassé. »"]
       ],
       scenes: ["dixJours", "deuxDates", "pageVide"], fin: "weekendBon"
     },
@@ -151,7 +151,7 @@ window.MEDIA = { fr: {
       intention: "Il doit savoir où aller, à pied, tout de suite.",
       lignes: [
         ["Jusqu'où cherche-t-on ?", "Quinze minutes à pied, pas plus.", "« Pas trop loin » : PIX verra bien.", "« Pas trop loin, c'est 500 mètres ou 50 kilomètres ? »"],
-        ["Que voit le visiteur ?", "La distance, écrite sur chaque sortie.", "La liste change d'ordre, sans explication.", "« La liste a bougé, et personne ne sait pourquoi. C'est grave ? »"],
+        ["Que voit le visiteur ?", "La distance, écrite sur chaque événement.", "La liste change d'ordre, sans explication.", "« La liste a bougé, et personne ne sait pourquoi. C'est grave ? »"],
         ["Que fait-on de sa position ?", "Elle reste dans son téléphone : on ne la garde pas.", "On la garde, sans le dire : ça peut servir.", "« Servir à quoi ? La loi demande une raison, et son accord. »"]
       ],
       scenes: ["tropLoin", "ordreBizarre", "suivi"], fin: "autourBon"
@@ -162,7 +162,7 @@ window.MEDIA = { fr: {
       intention: "On sort, puis on trouve où aller à côté.",
       lignes: [
         ["Quels commerces ?", "Tous ceux de la ville, gratuitement.", "Seulement ceux que Max connaît.", "« Max ne mange que des pizzas. J'ai cinq pizzerias. C'est tout ? »"],
-        ["Comment les trouve-t-on ?", "Depuis chaque sortie : « Tout près ».", "Par un menu « Partenaires ».", "« « Partenaires » ? On dirait de la publicité. Personne ne clique. »"],
+        ["Comment les trouve-t-on ?", "Depuis chaque événement : « Tout près ».", "Par un menu « Partenaires ».", "« « Partenaires » ? On dirait de la publicité. Personne ne clique. »"],
         ["Qui met la page à jour ?", "Le commerçant, avec un lien envoyé par la mairie.", "Personne : ça ne change jamais.", "« La crêperie a fermé en mars. On y envoie encore des gens ? »"]
       ],
       scenes: ["cinqPizzas", "partenaires", "ferme"], fin: "commerceBon"
@@ -181,11 +181,11 @@ window.MEDIA = { fr: {
     F14: {
       titre: "Recherche intelligente",
       contexte: "PIX, les gens ne cherchent pas un titre. Ils ont une envie.",
-      intention: "On écrit son envie, on trouve une vraie sortie.",
+      intention: "On écrit son envie, on trouve un vrai événement.",
       lignes: [
         ["Où cherche-t-elle ?", "Seulement dans notre agenda.", "Dans tout ce que l'IA sait, même vieux, même ailleurs.", "« Je propose un concert à Paris, en 2019. On garde ? »"],
         ["Que comprend-elle ?", "Une envie, avec ses mots : « danser samedi ».", "Seulement le nom exact de l'événement.", "« Il faut déjà connaître le nom ? Alors, pourquoi chercher ? »"],
-        ["Et si rien ne correspond ?", "On le dit, et on montre la prochaine sortie.", "L'IA invente une sortie qui plairait.", "« Un bal de licornes, samedi à 21 h. Ça lui plairait, non ? »"]
+        ["Et si rien ne correspond ?", "On le dit, et on montre le prochain événement.", "L'IA invente un événement qui plairait.", "« Un bal de licornes, samedi à 21 h. Ça lui plairait, non ? »"]
       ],
       scenes: ["paris2019", "nomExact", "licornes"], fin: "rechercheBonne"
     },
@@ -195,7 +195,7 @@ window.MEDIA = { fr: {
       intention: "Une lettre courte, qu'on est content de recevoir.",
       lignes: [
         ["Quand part-elle ?", "Le jeudi à 18 h, toute seule.", "À chaque nouveauté, même plusieurs fois par jour.", "« Il trouve du nouveau 14 fois par jour. J'envoie 14 lettres ? »"],
-        ["Que contient-elle ?", "Cinq sorties du week-end, pas plus.", "Tout l'agenda, sur des pages et des pages.", "« 62 événements : la lettre fait 9 pages. Qui la lit ? »"],
+        ["Que contient-elle ?", "Cinq événements du week-end, pas plus.", "Tout l'agenda, sur des pages et des pages.", "« 62 événements : la lettre fait 9 pages. Qui la lit ? »"],
         ["Comment se désinscrit-on ?", "Un lien, en bas de chaque lettre.", "En nous écrivant, avec une bonne raison.", "« Partir doit être aussi simple qu'entrer. C'est la loi. »"]
       ],
       scenes: ["quatorze", "neufPages", "raison"], fin: "lettreBonne"
@@ -203,7 +203,7 @@ window.MEDIA = { fr: {
     F16: {
       titre: "Formulaire « Proposer un événement »",
       contexte: "PIX, le robot ne voit pas tout. Le loto du club n'a même pas de site.",
-      intention: "Un organisateur annonce sa sortie en deux minutes.",
+      intention: "Un organisateur annonce son événement en deux minutes.",
       si: "F12",
       lignes: [
         ["Que devient sa proposition ?", "Nora la relit, puis elle est publiée.", "En ligne tout de suite, sans relecture.", "« « Vends canapé, bon état », samedi à 20 h. C'est en ligne ! »"],
@@ -228,7 +228,7 @@ window.MEDIA = { fr: {
 
   // --- Le récit ---------------------------------------------------------------------------------------
   vera: {
-    V1: "À Orbelle, il se passe mille choses, et personne n'est au courant ! La mairie vous commande un agenda en ligne des sorties. Rendez-vous à la Nuit des Entrepreneurs (★).",
+    V1: "À Orbelle, il se passe mille choses, et personne n'est au courant ! La mairie vous commande un agenda en ligne des événements. Rendez-vous à la Nuit des Entrepreneurs (★).",
     V2: "Les premiers habitants donnent leur avis. Écoutez-les, mais avec des pincettes : tous les retours ne se valent pas.",
     V3: "PIX a été mis à jour. Plus vite, ce n'est pas forcément mieux.",
     V4: "Je présente le site au conseil municipal : il veut voir un vrai média, bien rempli. Un détail, ça passe ; une fausse information, non !",

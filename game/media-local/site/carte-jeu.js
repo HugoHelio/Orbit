@@ -1,4 +1,4 @@
-// Le plan d'Orbelle, illustré : neuf lieux cliquables, et un habitant qui y va à pied. Tout est dessiné ici, sans image.
+// Le plan d'Orbelle : gris et simple, puis illustré, avec les événements, quand la Carte (F10) est en ligne. neuf lieux cliquables, et un habitant qui y va à pied. Tout est dessiné ici, sans image.
 // site.js tient les règles ; ce fichier ne fait que montrer la ville et dire quel lieu on a cliqué.
 //   const carte = CarteJeu.creer(element, { on, B, C, m, auto, clic(lieu) });
 //   carte.habitant(couleurs) ; await carte.aller(lieu) ; carte.retour() ; carte.fiche(evenement) ; carte.viser(oui) ; carte.allumer(lieu)
@@ -34,26 +34,35 @@
   }
   const oie = `<path d="M-9-3q0-7 8-7h4v-8q0-4 4-4t4 4l4 1-4 2v9q0 6-7 6h-6q-7 0-7-3z" fill="#fff" stroke="${K.encre}" stroke-width="1"/><path d="M11-18l5 1.5-5 1.5z" fill="#f28a1c"/><circle cx="8" cy="-18" r="1" fill="${K.encre}"/>`;
 
+  // Le plan de rues, sans charme : des blocs, des rues blanches, un trait bleu.
+  function planBrut(routes) {
+    const petites = "M-300 60H860M-300 190H290M340 190H860M20 -200V320M190 -200V300M380 -200V250M520 -200V210M-300 270H200M40 455H860M150 440V700M440 340V700M250 470V700M100 60V300M280 60V210M460 60V240";
+    const blocs = []; for (let y = -20; y < 470; y += 32) for (let x = -160; x < 720; x += 44) if ((x * 7 + y * 13) % 5 !== 0) blocs.push(R(x + 7, y + 6, 24 + ((x * x + y) % 11), 14 + ((x + y * y) % 7), "#ddd5cd"));
+    return R(-600, -600, 1800, 1700, "#efebe4") + blocs.join("") + R(392, 104, 100, 58, "#cfe6c4") + trait(petites, "#cfc8bf", 8) + trait(petites, "#ffffff", 6) + trait(fleuve, "#a9cfdd", 50) + trait(routes, "#c4b9a8", 13) + trait(routes, "#fdf3c8", 10);
+  }
+
   function creer(boite, o) {
     boite.querySelector("svg")?.remove();
     const NOMS = window.VILLE.fr.lieux, s = el("svg", { viewBox: `0 0 ${L} ${H}`, class: "plan-ville", role: "group", "aria-label": window.VILLE.fr.t.planVille });
     boite.prepend(s);
     const routes = Object.entries(LIEUX).map(([l, [x, y]]) => (l === "pont" ? "" : `M${(SUD.includes(l) ? RIVE : MAISON).join(" ")}L${x} ${y + 4}`)).join("") + `M${MAISON.join(" ")}V${RIVE[1]}`;
-    const fond = el("g", {}, s);
+    const rues = el("g", { class: "cj-rues" }, s), fond = el("g", { class: "cj-belle" }, s);
+    rues.innerHTML = planBrut(routes);
     fond.innerHTML = R(-600, -600, 1800, 1700, K.herbe) + [[60, 40], [330, 60], [520, 60], [30, 200], [390, 220], [280, 440], [120, 455], [450, 450], [180, 60], [540, 270]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="42" ry="12" fill="${K.herbe2}"/>`).join("")
       + trait(fleuve, "#4a9fcc", 56) + trait(fleuve, K.eau, 50) + `<path class="cj-eau" d="${fleuve}" fill="none" stroke="${K.eau2}" stroke-width="3" stroke-dasharray="16 46" stroke-linecap="round"/>`
       + trait(routes, K.bord, 17) + trait(routes, K.chemin, 13)
       + R(303, 262, 30, 66, "#8f5f36", 3) + [0, 1, 2, 3, 4, 5, 6].map((i) => R(306, 265 + i * 9, 24, 7, K.bois)).join("") + R(301, 258, 5, 74, K.gris, 2) + R(330, 258, 5, 74, K.gris, 2)
       + [[34, 70], [176, 78], [330, 118], [372, 74], [528, 92], [510, 196], [30, 170], [208, 262], [28, 262], [118, 312], [258, 446], [290, 398], [428, 372], [440, 448], [546, 300], [130, 448], [60, 452]].map(([x, y], i) => arbre(x, y, 0.8 + (i % 3) * 0.15)).join("")
       + [[300, 74, 1], [368, 176, 2], [496, 246 - 40, 0], [44, 122, 3], [176, 190 + 90, 1], [252, 92, 0], [432, 418, 2], [540, 440, 3], [150, 160, 2]].map(([x, y, t]) => `<g transform="translate(${x} ${y})">${maison(24, 13, [K.rouge, K.bleu, "#e39a32", K.rose][t], R(-3, -9, 6, 9, K.tronc) + R(5, -10, 5, 5, K.vitre))}</g>`).join("");
-    const nuitee = el("rect", { x: -600, y: -600, width: 1800, height: 1700, class: "cj-nuit" }, s), trajet = el("path", { class: "cj-trajet" }, s), bestioles = el("g", {}, s), lieux = el("g", {}, s), piste = el("g", {}, s), dessus = el("g", {}, s);
-    // Les oies du fleuve : un clic, et elles râlent.
-    [[110, 398], [440, 268]].forEach(([x, y], i) => { const g = el("g", { transform: `translate(${x} ${y})`, class: "cj-oie" }, bestioles); g.innerHTML = `<g class="cj-flotte" style="animation-delay:-${i}s">${oie}</g>`; g.addEventListener("click", () => parole(x, y - 26, window.VILLE.fr.t.kronk)); });
+    const nuitee = el("rect", { x: -600, y: -600, width: 1800, height: 1700, class: "cj-nuit" }, s), trajet = el("path", { class: "cj-trajet" }, s), bestioles = el("g", {}, s), lieux = el("g", {}, s), piste = el("g", {}, s), dessus = el("g", {}, s), badges = el("g", { class: "cj-badges" }, dessus);
+    // Les oies du fleuve : un clic, un morceau de pain. À force de manger, l'une d'elles devient Gontran.
+    const OIES = [];
+    [[110, 398], [440, 268]].forEach(([x, y], i) => { const g = el("g", { transform: `translate(${x} ${y})`, class: "cj-oie" }, bestioles); g.innerHTML = `<g class="cj-flotte" style="animation-delay:-${i}s"><circle cy="-8" r="26" fill="transparent"/><g class="cj-taille">${oie}</g></g>`; OIES.push({ x, y, g, pains: 0 }); g.addEventListener("click", () => o.auto || nourrir(OIES[i])); });
     const G = {};
     for (const l in LIEUX) {
       const [x, y] = LIEUX[l], g = G[l] = el("g", { class: "cj-lieu", transform: `translate(${x} ${y})`, "data-lieu": l, role: "button", tabindex: o.auto ? -1 : 0, "aria-label": NOMS[l].nom }, lieux), n = NOMS[l].nom, w = n.length * 7.1 + 18, bas = l === "pont" ? 0 : 8;
       el("ellipse", { cx: 0, cy: l === "pont" ? -8 : -14, rx: 54, ry: l === "pont" ? 40 : 34, class: "cj-halo" }, g);
-      const d = el("g", { class: "cj-dessin" }, g); d.innerHTML = DESSINS[l];
+      const d = el("g", { class: "cj-dessin" }, g); d.innerHTML = `<g class="cj-belle">${DESSINS[l]}</g><g class="cj-rues">${l === "pont" ? "" : R(-15, -16, 30, 18, "#d3c5bb", 1)}${O(0, l === "pont" ? -8 : -7, 5, "#7a6f86")}</g>`;
       el("rect", { x: -w / 2, y: bas, width: w, height: 20, rx: 10, class: "cj-plaque" }, g); el("text", { x: 0, y: bas + 14.5, class: "cj-nom" }, g, n);
       const aller = () => o.auto || o.clic(l);
       g.addEventListener("click", aller); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aller(); } });
@@ -62,9 +71,28 @@
     const metres = el("g", {}, dessus), moi = el("g", { class: "cj-moi" }, piste);
     let pos = MAISON.slice(), fini = false, course = 0;
     const placer = () => moi.setAttribute("transform", `translate(${pos[0]} ${pos[1]}) scale(2.1)`);
-    const route = (l) => [MAISON].concat(l === "pont" ? [[318, 292]] : SUD.includes(l) ? [RIVE] : [], l === "pont" ? [] : [[LIEUX[l][0], LIEUX[l][1] + 4]]);
+    let ou = null, faim = false;
+    // De la maison (null) ou d'un lieu à un autre : on change de rive par le pont, jamais par la rivière.
+    const cote = (l) => (l && SUD.includes(l) ? RIVE : MAISON), but = (l) => (l === "pont" ? [318, 292] : [LIEUX[l][0], LIEUX[l][1] + 4]);
+    const route = (l, de = null) => (l === "pont" ? [cote(de), but(l)] : de === "pont" ? [cote(l), but(l)] : cote(de) === cote(l) ? [cote(l), but(l)] : [cote(de), cote(l), but(l)]);
+    const carteOk = () => o.on("F10") && !o.B("F10");
+    // Avant la Carte (F10) : un plan de rues, gris. Après : la belle carte, et le nombre d'événements de chaque lieu.
+    function habiller() {
+      s.classList.toggle("brut", !carteOk()); badges.innerHTML = ""; if (!carteOk()) return;
+      const n = {}; o.evenements().forEach((e) => { const l = o.C("F10") ? "place" : e.lieu; if (!(o.m("F10") && e.id === "contes")) n[l] = (n[l] || 0) + 1; });
+      badges.innerHTML = Object.entries(n).map(([l, k]) => [LIEUX[l][0] + 36, LIEUX[l][1] - (l === "pont" ? 24 : 38), k]).concat(o.m("F10") ? [[420, 262, 1]] : []).map(([x, y, k]) => `<g transform="translate(${x} ${y})">${O(0, 0, 10, K.rouge)}<text y="4.5" class="cj-nom">${k}</text></g>`).join("");
+    }
+    function nourrir(q) {
+      const grosse = q.pains >= 5; q.pains = Math.min(6, q.pains + 1);
+      const c = el("g", {}, dessus); c.innerHTML = R(-5, -4, 10, 7, "#c98a3d", 2);
+      c.animate([{ transform: `translate(${q.x + 40}px, ${q.y - 70}px)` }, { transform: `translate(${q.x + 12}px, ${q.y - 12}px)` }], { duration: calme ? 1 : 320, easing: "ease-in" }).onfinish = () => {
+        c.remove(); if (fini) return; dessus.querySelectorAll(".cj-parole").forEach((z) => z.remove()); q.g.querySelector(".cj-taille").setAttribute("transform", `scale(${1 + q.pains * 0.25})`);
+        if (q.pains === 5 && !grosse && !OIES.some((z) => z.gontran)) { q.gontran = true; q.g.querySelector(".cj-taille").insertAdjacentHTML("beforeend", P("M2-22l2-7 3 4 3-4 2 7z", K.or)); parole(q.x, q.y - 62, window.VILLE.fr.t.gontranNe, 2800); fete(q.x, q.y - 30, 24); o.oie(); }
+        else parole(q.x, q.y - 28 - q.pains * 6, window.VILLE.fr.t.kronk);
+      };
+    }
     function parole(x, y, texte, ms = 1500) {
-      const w = texte.length * 7.6 + 20, a = Math.max(w / 2 + 4, Math.min(L - w / 2 - 4, x)), g = el("g", { class: "cj-parole", transform: `translate(${a} ${Math.max(26, y)})` }, dessus);
+      const w = texte.length * 7.6 + 20, a = Math.max(w / 2 + 4, Math.min(L - w / 2 - 4, x)), g = el("g", { class: "cj-parole", "data-parole": "", transform: `translate(${a} ${Math.max(26, y)})` }, dessus);
       el("rect", { x: -w / 2, y: -24, width: w, height: 24, rx: 12 }, g); el("text", { x: 0, y: -7 }, g, texte); setTimeout(() => g.remove(), ms);
     }
     function fete(x, y, n = 26, ciel) {
@@ -87,20 +115,22 @@
         }, 16);
       });
     }
+    habiller();
     return {
-      habitant(c) { course++; moi.innerHTML = personne(c); pos = MAISON.slice(); placer(); fete(pos[0], pos[1] - 18, 10); },
-      aller: (l) => marcher(route(l).slice(1), 230),
-      retour() { course++; pos = MAISON.slice(); placer(); },
+      habitant(c) { course++; ou = null; moi.innerHTML = personne(c); pos = MAISON.slice(); placer(); fete(pos[0], pos[1] - 18, 10); },
+      aller: (l) => { if (ou === l) return marcher([but(l)], 280); const r = route(l, ou); ou = l; return marcher(r, 280); },
+      habiller,
+      retour() { course++; ou = null; pos = MAISON.slice(); placer(); },
       // La fiche ouverte sur le site aide dans la ville : la carte (F10) plante une épingle, « Autour de moi » (F05) dit la distance.
       fiche(e) {
         metres.innerHTML = ""; trajet.setAttribute("d", ""); let p = null;
-        if (e && o.on("F10") && !o.B("F10")) p = o.C("F10") ? LIEUX.place : o.m("F10") && e.id === "contes" ? [420, 290] : LIEUX[e.lieu];
+        if (e && carteOk()) p = o.C("F10") ? LIEUX.place : o.m("F10") && e.id === "contes" ? [420, 290] : LIEUX[e.lieu];
         epingle.setAttribute("visibility", p ? "visible" : "hidden"); if (p) epingle.setAttribute("transform", `translate(${p[0]} ${p[1] - 34})`);
         if (!e) return;
         if (o.on("F05") && !o.B("F05")) { const d = Math.round(route(e.lieu).reduce((t, q, i, r) => t + (i ? Math.hypot(q[0] - r[i - 1][0], q[1] - r[i - 1][1]) : 0), 0) * 0.3) * 10, t = o.m("F05") ? (d / 1609).toFixed(2) + " mi" : d + " m"; metres.innerHTML = `<g transform="translate(${MAISON[0] + 52} ${MAISON[1] - 8})"><rect x="-31" y="-15" width="62" height="21" rx="10" fill="#1273ea"/><text y="0" class="cj-nom">${t}</text></g>`; }
         if (o.itineraire) trajet.setAttribute("d", "M" + route(e.lieu).map((q) => q.join(" ")).join("L"));
       },
-      viser(oui) { s.classList.toggle("vise", oui); },
+      viser(oui) { s.classList.toggle("vise", oui); if (oui && !faim && !o.auto) { faim = true; setTimeout(() => !fini && parole(OIES[0].x, OIES[0].y - 28, window.VILLE.fr.t.faim, 2600), 900); } },
       parole: (t) => parole(pos[0], pos[1] - 44, t), fete: () => fete(pos[0], pos[1] - 20),
       nuit(oui) { s.classList.toggle("nuit", oui); },
       allumer(l) { G[l].classList.add("allume"); fete(LIEUX[l][0], LIEUX[l][1] - 30, 22); },

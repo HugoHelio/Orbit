@@ -17,7 +17,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100vh; overflow: hidden; }
 body.vignette { grid-template: "s" minmax(0, 1fr) / minmax(0, 1fr); padding: 0; }
-body { display: grid; grid-template: "q q" auto "v s" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px; background: var(--orbit); color: var(--encre); font: 15px/1.45 "Inter", system-ui, sans-serif; }
+body { display: grid; grid-template: "q q" auto "s v" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px; background: var(--orbit); color: var(--encre); font: 15px/1.45 "Inter", system-ui, sans-serif; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
 :focus-visible { outline: 3px solid var(--orbit-soleil); outline-offset: 2px; }
@@ -43,7 +43,8 @@ h1, h2, .marque b { font-family: "Bricolage Grotesque", "Inter", sans-serif; fon
 .cadre-ville { position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; background: #a5d47c; }
 .cadre-ville, .navigateur { outline: 3px solid transparent; outline-offset: 0; transition: outline-color .2s; }
 [data-etape="cherche"] .navigateur, [data-etape="ou"] .cadre-ville, [data-etape="nuit"] .cadre-ville { outline-color: var(--orbit-soleil); }
-.secoue .navigateur { animation: secoue .4s; } @keyframes secoue { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.voile { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; text-align: center; padding: 20px; background: #0d2329e0; color: var(--orbit-texte); } .voile p { margin: 0; font: 800 23px/1.35 "Bricolage Grotesque", "Inter", sans-serif; max-width: 400px; } .voile .alerte { color: var(--mal-clair); }
+.brut .cj-belle, .plan-ville:not(.brut) .cj-rues { display: none; } .brut .cj-plaque { fill: none; } .brut .cj-nom { fill: #4a4a4a; font-weight: 600; font-size: 11.5px; paint-order: stroke; stroke: #fff; stroke-width: 3px; } .brut .cj-lieu:hover .cj-nom, .brut .cj-lieu:focus-visible .cj-nom { stroke: #ffc531; } .cj-badges { pointer-events: none; } .cj-taille { transition: transform .3s; }
 .plan-ville { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cj-lieu { cursor: pointer; outline: none; } .auto .cj-lieu { cursor: default; } .cj-plaque { fill: #0d2329; } .cj-nom { fill: #fff; font: 700 12.5px "Inter", sans-serif; text-anchor: middle; }
 .cj-dessin { transition: transform .15s; transform-origin: 0 0; } .cj-lieu:hover .cj-dessin, .cj-lieu:focus-visible .cj-dessin { transform: scale(1.12); }
@@ -148,7 +149,6 @@ nav { display: flex; flex-wrap: wrap; gap: 4px 16px; flex: 1; }
 .demande { position: absolute; top: 12px; left: 12px; width: 280px; background: #fff; color: #222; border-radius: 10px; box-shadow: 0 8px 30px #0005; padding: 14px; z-index: 6; display: flex; flex-wrap: wrap; gap: 8px; } .demande p { margin: 0; width: 100%; } .demande button { padding: 6px 14px; }
 
 .vignette .navigateur { border-radius: 0; } .vignette .adresse { display: none; }
-.auto { grid-template: "q q" auto "v s" minmax(0, 1fr) / minmax(0, 1.7fr) minmax(0, 1fr); }
 .page { container-type: inline-size; }
 @container (max-width: 700px) {
   .deux { grid-template-columns: minmax(0, 1fr); } .carte { position: relative; top: 0; order: -1; } .hero h1 { font-size: 30px; } .hero { padding-top: 16px; padding-bottom: 16px; }
@@ -163,7 +163,7 @@ nav { display: flex; flex-wrap: wrap; gap: 4px 16px; flex: 1; }
   .mission { flex-wrap: wrap; gap: 6px 10px; } .portrait { width: 38px; height: 38px; } .portrait i::before, .portrait i::after { top: 14px; left: 9px; } .portrait i::after { left: 19px; } .m-texte { flex-basis: 60%; } .m-texte strong { font-size: 15px; } .etapes { width: 100%; } .etapes li { font-size: 13px; } .xp { display: none; } .vignette .mission { display: none; }
 }
 /* Scarlett en direct : la ville et le site côte à côte, même dans un petit cadre, et rien à cliquer. */
-body.auto { grid-template: "q q" auto "v s" minmax(0, 1fr) / minmax(0, 1.5fr) minmax(0, 1fr); }
+body.auto { grid-template: "q q" auto "s v" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.5fr); }
 .auto .onglets, .auto .m-b { display: none; } .auto .etapes { display: none; } .auto .carton { width: 86%; padding: 8px 12px; } .auto .carton strong { font-size: 17px; } .auto .carton p { font-size: 14px; margin-bottom: 0; } .auto .ville { grid-area: v; display: flex !important; } .auto .navigateur { display: flex !important; }
 .auto .mission { flex-wrap: nowrap; min-height: 58px; } .auto .m-texte { order: 0; } .auto .m-texte strong { font-size: 14.5px; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 4s !important; transition: none !important; } }

@@ -6,7 +6,7 @@
 //   &regle=FB03,FB05  les demandes réglées par un correctif                &fin=F07    les finitions
 //   &art=direction:b  le style d'ARTY (a, b, c)                            &vignette=1 le site seul, pour une image
 //   &auto=1           Scarlett se promène toute seule (la soirée finale)   &partie=42  la partie, pour garder l'XP d'une version à l'autre
-// « Jouer », ici, c'est aider les habitants, un par un : trouver leur sortie sur le site de l'équipe, puis cliquer le bon
+// « Jouer », ici, c'est aider les habitants, un par un : trouver leur événement sur le site de l'équipe, puis le bon
 // lieu sur le plan de la ville (carte-jeu.js). Une erreur du site, et l'habitant trouve porte close.
 (function () {
   const V = window.VILLE.fr, T = V.t, M = window.MEDIA.fr, FN = M.fonctionnalites;
@@ -165,7 +165,7 @@
     const orga = C("F06") ? "Cliquez ici" : `Voir le site : ${e.org}`;
     return `<article class="fiche">${b("vue:agenda", T.retour, "retour")}${photo(e, true)}<h1>${e.titre} ${on("F24") ? b("favori:" + e.id, favoris.has(e.id) ? "♥" : "♡", "coeur", 'aria-label="' + FN.F24.nom + '"') : ""}</h1>${badge(e)}
       <p class="texte">${e.texte || ""}</p>${`<dl><div><dt>${T.quand}</dt><dd>${cachee ? T.vagueQuand : jour + ", " + heureDe(e)}</dd></div><div><dt>${T.ou}</dt><dd>${cachee ? T.vagueOu : V.lieux[e.lieu].nom}</dd></div>${prix ? `<div><dt>${T.prix}</dt><dd>${prix}</dd></div>` : ""}</dl>`}
-      <div class="actions">${b("jyvais:" + e.id, T.jyvais, "plein")}${b("orga:" + e.id, orga + " ↗", "vide-b")}${on("F22") ? b("agendaperso", C("F22") ? "▦" : T.ajouter, "vide-b") : ""}${fin.includes("F07") ? b("info:Lien copié !", T.partager, "vide-b") : ""}${fin.includes("F06") ? b("info:12 minutes à pied depuis le Pont Vieux.", T.itineraire, "vide-b") : ""}</div>
+      <div class="actions">${b("jyvais:" + e.id, vignette || auto || !quetes[n] || !["cherche", "ou"].includes(etape) ? T.jyvais : tr("jyvaisAvec", { x: quetes[n].qui }), "plein")}${b("orga:" + e.id, orga + " ↗", "vide-b")}${on("F22") ? b("agendaperso", C("F22") ? "▦" : T.ajouter, "vide-b") : ""}${fin.includes("F07") ? b("info:Lien copié !", T.partager, "vide-b") : ""}${fin.includes("F06") ? b("info:12 minutes à pied depuis le Pont Vieux.", T.itineraire, "vide-b") : ""}</div>
       ${message && message !== "lettre" ? `<p class="message">${ech(message)}</p>` : ""}</article>`;
   }
 
@@ -190,7 +190,7 @@
   function dessiner(haut) {
     const page = $("page"), focus = document.activeElement && document.activeElement.id, y = page.scrollTop;
     const e = fiche && evenement(fiche);
-    $("url").textContent = "orbelle-live.example" + (e ? "/sortie/" + e.id : vue === "agenda" ? "" : "/" + vue);
+    $("url").textContent = "orbelle-live.example" + (e ? "/evenement/" + e.id : vue === "agenda" ? "" : "/" + vue);
     page.classList.remove("chez-orga");
     page.innerHTML = entete() + `<main>${anglais && B("F23") ? "" : e ? laFiche(e) : (vue === "agenda" ? "" : `<p class="haut-page">${b("vue:agenda", T.retour, "retour")}</p>`) + autrePage()}</main>` + pied()
       + (demande ? `<div class="demande"><p>${T.position}</p>${b("position", T.accepter, "plein")}${b("refuser", T.refuser, "vide-b")}</div>` : "");
@@ -258,7 +258,7 @@
   });
 
   // --- Le mini-jeu : aider les habitants, un par un ------------------------------------------------------------------
-  // Deux étapes, toujours affichées en haut : 1. trouver la sortie sur le site ; 2. cliquer le bon lieu sur la carte de la ville.
+  // Deux étapes, toujours affichées en haut : 1. trouver l'événement sur le site ; 2. trouver son lieu sur le plan de la ville, qui s'ouvre alors.
   // Une erreur du joueur se rejoue. Une erreur du site, non : l'habitant trouve porte close, et on dit pourquoi.
   const quetes = V.missions.slice(0, Math.min(V.missions.length, 3 + Math.floor(extra.length / 2))).map((x) => { const a = Object.keys(x.avec || {}).find((f) => extra.includes(f) && !crash.includes(f)); return a ? Object.assign({}, x, x.avec[a]) : x; });
   let n = 0, etape = "but", xp = 0, choix = null, resultats = [], essais = 0, aide = "", nuitFinie = false, pas = 0, prevenu = false, verifies = new Set(), avant = 0;
@@ -275,7 +275,7 @@
   }
   function annoncer(mot, ms = 2600) { const a = $("annonce"); a.textContent = mot; a.classList.add("la"); clearTimeout(annoncer.t); annoncer.t = setTimeout(() => a.classList.remove("la"), ms); }
   const evenement = (id) => V.evenements.concat(V.copro).find((x) => x.id === id);
-  // La sortie cherchée est-elle vraiment sur le site ?
+  // L'événement cherchée est-elle vraiment sur le site ?
   function enLigne(id) { const e = evenement(id); return (e.base || on("F12")) && !["F09", "F12", "F15", "F18"].some(B) && !(regle.includes("FB05") && e.jour < 0); }
 
   function barre() {
@@ -289,7 +289,9 @@
       <ol class="etapes">${nuit ? pastille(1, T.nuitEtape1, etape === "feu" ? "fait" : "ici") + pastille(2, tr("nuitEtape2", { n: pas, total: V.fete.length }), etape === "feu" ? "fait" : "ici")
         : pastille(1, T.etape1, un ? "ici" : "fait") + pastille(2, T.etape2, un ? "" : etape === "resultat" || etape === "fin" ? "fait" : "ici")}</ol>
       <div class="xp"><div class="tetes">${tetes}</div><b>${tr("xp", { n: v.total })}</b><div class="jauge"><i style="width:${Math.round(v.part * 100)}%"></i></div><small>${v.nom}</small></div>`;
-    $("aide").innerHTML = joue || nuit ? `<span class="${aide ? "alerte" : ""}">${aide || (etape === "feu" ? T.nuitFini : nuit ? T.nuitAide : un ? T.aide1 : T.aide2)}</span>${etape === "cherche" ? b("abandon", T.abandon, "m-b") : ""}` : "";
+    $("aide").innerHTML = joue || nuit ? `<span class="${aide && !un ? "alerte" : ""}">${(!un && aide) || (etape === "feu" ? T.nuitFini : nuit ? T.nuitAide : un ? T.aide1 : choix ? tr("aide2", { titre: choix.titre }) : "")}</span>${etape === "cherche" ? b("abandon", T.abandon, "m-b") : ""}` : "";
+    // Le plan reste fermé tant que l'événement n'est pas choisi.
+    $("voile").hidden = auto || !un; $("voile").innerHTML = etape === "cherche" ? `<p class="${aide ? "alerte" : ""}">${aide || T.planFerme}</p>` : "";
     ville.viser(etape === "ou" || etape === "nuit");
   }
   // Le carton, au milieu de la ville : le but au départ, le résultat de chaque habitant, le bilan.
@@ -310,10 +312,9 @@
   // Étape 2 : un clic sur un lieu de la carte.
   async function clicLieu(l) {
     if (etape === "nuit") return clicNuit(l);
-    if (etape !== "cherche" && etape !== "ou") return;
-    const e = choix || (fiche && evenement(fiche));
-    if (!e) { aide = T.dabord; barre(); document.body.classList.remove("secoue"); void document.body.offsetWidth; document.body.classList.add("secoue"); return; }
-    choix = e; etape = "marche"; aide = ""; barre();
+    if (etape !== "ou" || !choix) return;
+    const e = choix;
+    etape = "marche"; aide = ""; barre();
     if (!(await ville.aller(l))) return;
     if (l === e.lieu) return arrive(e);
     essais++; etape = "ou"; aide = C("F07") ? T.rienFlou : tr("rienIci", { ou: V.lieux[l].nom }); ville.parole("…"); barre();
@@ -322,7 +323,7 @@
     const x = quetes[n], verifie = verifies.has(e.id), gain = Math.max(10, 50 - essais * 20);
     if (e.id !== x.cible) {
       if (e.annule) return finir(false, (x.rates || {})[e.id] || T.annuleAussi, 0, T.causeAnnule);
-      // Le joueur s'est trompé de sortie : on dit pourquoi, et il recommence.
+      // Le joueur s'est trompé d'événement : on dit pourquoi, et il recommence.
       if (auto) return finir(false, x.rate, 0);
       essais++; choix = null; etape = "cherche"; aide = ((x.rates || {})[e.id] || x.rate) + " " + T.encore; ville.retour(); ACTIONS.vue("agenda"); document.body.dataset.vue = "site"; barre(); return;
     }
@@ -342,7 +343,7 @@
   function montrerFiche() { ville.fiche(fiche ? evenement(fiche) : choix); }
   function abandon() {
     const x = quetes[n];
-    // La sortie est bien en ligne : on le dit une fois, avant de laisser partir l'habitant.
+    // L'événement est bien en ligne : on le dit une fois, avant de laisser partir l'habitant.
     if (enLigne(x.cible) && !prevenu) { prevenu = true; aide = T.elleYEst; barre(); return; }
     const la = enLigne(x.cible); finir(false, tr(la ? "pasTrouve" : "absente", { qui: x.qui }), la ? 0 : 10, la ? "" : T.causeAbsente);
   }
@@ -381,7 +382,7 @@
     n = 0; xp = 0; resultats = []; etape = auto ? "cherche" : "but"; nuitFinie = false; essais = 0; aide = ""; choix = null; prevenu = false; verifies = new Set();
     const c = carnet(); avant = Object.entries(c.xp).reduce((s, [k, x]) => s + (k === VERSION ? 0 : x), 0);
     document.body.dataset.vue = "ville";
-    ville = CarteJeu.creer($("plan"), { on, B, C, m, auto, itineraire: fin.includes("F06"), clic: clicLieu });
+    ville = CarteJeu.creer($("plan"), { on, B, C, m, auto, itineraire: fin.includes("F06"), clic: clicLieu, evenements: () => V.evenements.filter((e) => (e.base || on("F12")) && !e.annule), oie: () => gagner(20) });
     if (auto && on("F20") && !B("F20")) ville.nuit(true);
     ville.habitant(auto ? V.scarlett : quetes[0].coul);
     ACTIONS.recharger(); barre(); fermerCarton();
@@ -421,7 +422,7 @@
   $("panneau").addEventListener("click", (ev) => {
     const f = ev.target.dataset.f; if (!f) return;
     eteintes.has(f) ? eteintes.delete(f) : eteintes.add(f);
-    panneau(); dessiner();
+    panneau(); dessiner(); ville.habiller();
   });
 
   // Le plateau pilote la page : « Rejouer » recommence, Échap ferme.
