@@ -261,7 +261,7 @@
   // Deux étapes, toujours affichées en haut : 1. trouver l'événement sur le site ; 2. trouver son lieu sur le plan de la ville, qui s'ouvre alors.
   // Une erreur du joueur se rejoue. Une erreur du site, non : l'habitant trouve porte close, et on dit pourquoi.
   const quetes = V.missions.slice(0, Math.min(V.missions.length, 3 + Math.floor(extra.length / 2))).map((x) => { const a = Object.keys(x.avec || {}).find((f) => extra.includes(f) && !crash.includes(f)); return a ? Object.assign({}, x, x.avec[a]) : x; });
-  let n = 0, etape = "but", xp = 0, choix = null, resultats = [], essais = 0, aide = "", nuitFinie = false, pas = 0, prevenu = false, verifies = new Set(), avant = 0;
+  let n = 0, etape = "but", xp = 0, choix = null, resultats = [], essais = 0, aide = "", nuitFinie = false, pas = 0, prevenu = false, verifies = new Set(), trouves = new Set(), avant = 0;
   let ville = null;
   // L'XP suit l'équipe d'une version à l'autre : la meilleure visite de chaque version compte.
   const PARTIE = adresse.get("partie") || "maquette", CLE = "media-local.quete", VERSION = extra.slice().sort().join("") || "mvp";
@@ -282,14 +282,14 @@
     const v = niveau(), x = quetes[Math.min(n, quetes.length - 1)], c = auto ? V.scarlett : x.coul;
     const nuit = etape === "nuit" || etape === "feu", joue = etape === "cherche" || etape === "ou" || etape === "marche", un = etape === "cherche" || etape === "but";
     const pastille = (k, texte, etat) => `<li class="${etat}"><b>${etat === "fait" ? "✓" : k}</b><span>${texte}</span></li>`;
-    const tetes = quetes.map((q, i) => { const r = resultats[i]; return `<i class="point-h${r ? (r.ok ? " ok" : " non") : i === n && etape !== "fin" ? " ici" : ""}" title="${q.qui}">${r ? (r.ok ? "✓" : "✗") : i + 1}</i>`; }).join("");
+    const tetes = quetes.map((q, i) => { const r = resultats[i]; return `<i class="point-h${r ? (r.ok ? " ok" : " non") : i === n && etape !== "fin" && etape !== "explore" ? " ici" : ""}" title="${q.qui}">${r ? (r.ok ? "✓" : "✗") : i + 1}</i>`; }).join("");
     document.body.dataset.etape = etape;
     $("mission").innerHTML = `<div class="portrait" style="--p:${c.peau};--c:${c.cheveux};--h:${c.haut}"><i></i></div>
       <div class="m-texte"><small>${nuit ? T.nuitTitre : auto ? tr("demandeDe", { x: x.qui }) + ", " + x.age : x.qui + ", " + x.age + " · " + tr("habitantN", { n: Math.min(n + 1, quetes.length), total: quetes.length })}</small><strong>${nuit ? T.nuitBut : x.veut}</strong></div>
       <ol class="etapes">${nuit ? pastille(1, T.nuitEtape1, etape === "feu" ? "fait" : "ici") + pastille(2, tr("nuitEtape2", { n: pas, total: V.fete.length }), etape === "feu" ? "fait" : "ici")
-        : pastille(1, T.etape1, un ? "ici" : "fait") + pastille(2, T.etape2, un ? "" : etape === "resultat" || etape === "fin" ? "fait" : "ici")}</ol>
+        : pastille(1, T.etape1, un ? "ici" : "fait") + pastille(2, T.etape2, un ? "" : ["resultat", "fin", "explore"].includes(etape) ? "fait" : "ici")}</ol>
       <div class="xp"><div class="tetes">${tetes}</div><b>${tr("xp", { n: v.total })}</b><div class="jauge"><i style="width:${Math.round(v.part * 100)}%"></i></div><small>${v.nom}</small></div>`;
-    $("aide").innerHTML = joue || nuit ? `<span class="${aide && !un ? "alerte" : ""}">${(!un && aide) || (etape === "feu" ? T.nuitFini : nuit ? T.nuitAide : un ? T.aide1 : choix ? tr("aide2", { titre: choix.titre }) : "")}</span>${etape === "cherche" ? b("abandon", T.abandon, "m-b") : ""}` : "";
+    $("aide").innerHTML = joue || nuit ? `<span class="${aide && !un ? "alerte" : ""}">${(!un && aide) || (etape === "feu" ? T.nuitFini : nuit ? T.nuitAide : un ? T.aide1 : choix ? tr("aide2", { titre: choix.titre }) : "")}</span>${etape === "cherche" ? b("abandon", T.abandon, "m-b") : ""}` : etape === "explore" ? `<span>${T.libre}</span>${b("refaire", T.refaire, "m-b")}` : "";
     // Le plan reste fermé tant que l'événement n'est pas choisi.
     $("voile").hidden = auto || !un; $("voile").innerHTML = etape === "cherche" ? `<p class="${aide ? "alerte" : ""}">${aide || T.planFerme}</p>` : "";
     ville.viser(etape === "ou" || etape === "nuit");
@@ -304,7 +304,7 @@
 
   // Étape 1 : « J'y vais ! » sur une fiche.
   function partir(id) {
-    if (vignette || ["fin", "nuit", "feu"].includes(etape)) { message = T.bonneSortie; dessiner(); return; }
+    if (vignette || ["fin", "nuit", "feu", "explore"].includes(etape)) { message = T.bonneSortie; dessiner(); return; }
     if (etape !== "cherche" && etape !== "ou") return;
     choix = evenement(id); etape = "ou"; aide = ""; message = T.cliquezLieu; dessiner(); montrerFiche();
     document.body.dataset.vue = "ville"; barre();
@@ -312,6 +312,7 @@
   // Étape 2 : un clic sur un lieu de la carte.
   async function clicLieu(l) {
     if (etape === "nuit") return clicNuit(l);
+    if (etape === "explore") { if (await ville.aller(l)) ville.parole(V.secrets.lieux[l], 2600); return; }
     if (etape !== "ou" || !choix) return;
     const e = choix;
     etape = "marche"; aide = ""; barre();
@@ -359,9 +360,21 @@
   function bilan() {
     const bons = resultats.filter((r) => r.ok).length, site = resultats.filter((r) => r.site);
     etape = "fin"; barre();
-    carton("bilan", tr("bilan", { n: bons, total: quetes.length }), site.length ? T.bilanSite : bons === quetes.length ? T.bilanBien : T.bilanMoyen, ["refaire", T.refaire],
-      (site.length ? `<ul>${site.map((r) => `<li><b>${r.qui}</b> : ${r.cause}</li>`).join("")}</ul>` : "") + `<em>+${xp} XP</em>`);
+    carton("bilan", tr(bons < 2 ? "bilanUn" : "bilan", { n: bons, total: quetes.length }), site.length ? T.bilanSite : bons === quetes.length ? T.bilanBien : T.bilanMoyen, ["refaire", T.refaire],
+      (site.length ? `<ul>${site.map((r) => `<li><b>${r.qui}</b> : ${r.cause}</li>`).join("")}</ul>` : "") + `<em>+${xp} XP</em>` + b("explorer", T.explorer, "m-b"));
   }
+  // Les secrets de la ville : un carnet facultatif, gardé d'une version à l'autre.
+  function secret(id) {
+    const c = carnet(), S = V.secrets.liste; c.secrets = [...new Set([...(c.secrets || []), id])];
+    try { localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* idem */ }
+    trouves.add(id); const tous = trouves.size === S.length; gagner(tous ? 60 : 10); annoncer(tous ? T.secretsTous : T.secretTrouve); if (tous) ville.bouquet(true); lesSecrets();
+  }
+  function lesSecrets(ouvrir) {
+    const S = V.secrets.liste, belle = on("F10") && !B("F10"), l = $("secrets"); if (ouvrir !== undefined) l.classList.toggle("ouvert", ouvrir);
+    l.innerHTML = (l.classList.contains("ouvert") ? `<div><strong>${T.secretsTitre}</strong><ul>${S.map(([k, t, carte]) => `<li class="${trouves.has(k) ? "oui" : ""}">${carte && !belle && !trouves.has(k) ? `<i>${T.secretsCarte}</i>` : t}</li>`).join("")}</ul><small>${T.secretsPied}</small></div>` : "")
+      + b("secrets", tr("secretsBouton", { n: trouves.size, total: S.length }), "");
+  }
+
   function suivant() {
     fermerCarton(); essais = 0; choix = null; aide = ""; prevenu = false; fiche = null;
     if (n < quetes.length - 1) { n++; etape = "cherche"; document.body.dataset.vue = "site"; ville.habitant(auto ? V.scarlett : quetes[n].coul); ACTIONS.recharger(); barre(); return; }
@@ -375,17 +388,19 @@
     if (a === "abandon") abandon();
     if (a === "suivant") suivant();
     if (a === "refaire") recommencer();
+    if (a === "secrets") lesSecrets(!$("secrets").classList.contains("ouvert"));
+    if (a === "explorer") { fermerCarton(); etape = "explore"; barre(); }
   });
   function recommencer() {
     if (vignette) { ACTIONS.recharger(); return; }
     if (ville) ville.arreter();
     n = 0; xp = 0; resultats = []; etape = auto ? "cherche" : "but"; nuitFinie = false; essais = 0; aide = ""; choix = null; prevenu = false; verifies = new Set();
-    const c = carnet(); avant = Object.entries(c.xp).reduce((s, [k, x]) => s + (k === VERSION ? 0 : x), 0);
+    const c = carnet(); trouves = new Set(c.secrets || []); avant = Object.entries(c.xp).reduce((s, [k, x]) => s + (k === VERSION ? 0 : x), 0);
     document.body.dataset.vue = "ville";
-    ville = CarteJeu.creer($("plan"), { on, B, C, m, auto, itineraire: fin.includes("F06"), clic: clicLieu, evenements: () => V.evenements.filter((e) => (e.base || on("F12")) && !e.annule), oie: () => gagner(20) });
+    ville = CarteJeu.creer($("plan"), { on, B, C, m, auto, itineraire: fin.includes("F06"), clic: clicLieu, evenements: () => V.evenements.filter((e) => (e.base || on("F12")) && !e.annule), secrets: auto ? [] : carnet().secrets, secret });
     if (auto && on("F20") && !B("F20")) ville.nuit(true);
     ville.habitant(auto ? V.scarlett : quetes[0].coul);
-    ACTIONS.recharger(); barre(); fermerCarton();
+    ACTIONS.recharger(); barre(); fermerCarton(); lesSecrets(false);
     if (auto) promener(); else carton("but", T.butTitre, tr("butTexte", { n: quetes.length }), ["commencer", T.commencer], `<ol><li><b>1</b>${T.etape1}</li><li><b>2</b>${T.etape2}</li></ol>`);
   }
   // La soirée finale : Scarlett joue seule avec le site de l'équipe, et tombe sur ses vrais défauts.
@@ -422,7 +437,7 @@
   $("panneau").addEventListener("click", (ev) => {
     const f = ev.target.dataset.f; if (!f) return;
     eteintes.has(f) ? eteintes.delete(f) : eteintes.add(f);
-    panneau(); dessiner(); ville.habiller();
+    panneau(); dessiner(); ville.habiller(); lesSecrets();
   });
 
   // Le plateau pilote la page : « Rejouer » recommence, Échap ferme.

@@ -68,6 +68,15 @@ window.VILLE = { fr: {
     { qui: "Achille", age: "81 ans", veut: "« Je veux encourager des coureurs ! »", cible: "course", ok: "Achille crie si fort que tout le monde accélère.", rate: "Achille encourage un pigeon.", coul: { cheveux: "#ffffff", haut: "#2c7a45", bas: "#7b5230", peau: "#f2c9a0", chapeau: "#7b5230" },
       avec: { F12: { veut: "« Un film dehors, sous les étoiles. »", cible: "cine", ok: "Achille a apporté deux plaids. Quel seigneur.", rate: "Achille regarde un mur. Ce n'est pas un film." } } }
   ],
+  // Les secrets de la ville (carte-jeu.js), dans l'ordre du carnet. carte : visibles seulement avec la belle carte (F10).
+  secrets: {
+    liste: [["pain", "Nourrir une oie, jusqu'à ce qu'elle se présente"], ["fromage", "Faire voler un fromage"], ["ballon", "Interrompre un match"], ["gouter", "Priver un habitant de son goûter"], ["peche", "Pêcher autre chose qu'une botte"], ["papillon", "Attraper le papillon"], ["chat", "Trouver l'arbre du chat", 1], ["voisins", "Réveiller trois voisins", 1]],
+    gontran: "KRONK ! Appelez-moi Gontran.", plan: "KRONK… (Il a un plan.)", vol: { fromage: "Hé ! Mon fromage !", ballon: "Arbitre ! L'oie !", gouter: "Mon goûter !" },
+    peche: ["Une botte.", "L'autre botte. La paire !", "Un poisson ! Il s'appelle Bernard.", "Un téléphone. Il sonne.", "Une bouteille : « Au secours, je suis stagiaire. »", "Rien. Comme un lundi.", "Encore Bernard."],
+    arbres: ["Une pomme !", "Une feuille. Merci.", "Un cerf-volant de 1998.", "L'arbre proteste.", "Trois noisettes et un écureuil vexé."], chat: "Miaou ? (Il dormait.)",
+    voisins: ["C'est ouvert ! Ah non.", "Je n'ai rien commandé.", "Chut, le bébé !", "Vous venez pour la fuite ?", "Encore cette oie ?", "J'arrive ! Dans une heure."], papillon: "Attrapé ! Allez, file.",
+    lieux: { quai: "La fanfare répète. Elle en a besoin.", halle: "Ça sent le fromage et la bonne affaire.", place: "Trois courgettes pour le prix de quatre.", parc: "Le saule pleure. On lui a dit que ça irait.", tanneurs: "Le rideau est tombé. On le recoud.", stade: "Zéro à zéro. Personne ne joue.", mediatheque: "Chut !", musee: "Une péniche. Une autre péniche. Oh, une péniche.", pont: "Il est vieux, mais il porte bien son nom." }
+  },
   scarlett: { cheveux: "#c23b6a", haut: "#24313d", bas: "#e0432f", peau: "#f2c9a0", chapeau: "#c23b6a" },
   // L'XP gagnée à chaque version s'ajoute, d'un cycle à l'autre.
   niveaux: [[0, "Nouveau venu"], [150, "Voisin curieux"], [400, "Habitué des quais"], [800, "Guide de la ville"], [1300, "Ambassadeur"], [1900, "Légende d'Orbelle"]],
@@ -88,8 +97,8 @@ demandeDe: "Scarlett cherche pour {x}", habitantN: "habitant {n} sur {total}",
     trouve: "Trouvé !", rate: "Raté", fauteSite: "La faute du site !", fauxJour: "Porte close : la fiche annonçait le mauvais jour.", fauxHeure: "La fiche disait {faux}, c'était à {vrai}. Tout est fini.", annuleAussi: "C'est annulé, et le site ne le disait pas.",
     verifieAvant: "La fiche était fausse, mais vous aviez vérifié chez l'organisateur.",
     suivant: "Habitant suivant →", versBilan: "Voir le bilan →", versNuit: "La Nuit commence →", refaire: "Rejouer",
-    bilan: "{n} habitants sur {total} ont trouvé leur événement", bilanSite: "Déçus par une erreur du site :", causeJour: "mauvais jour", causeHeure: "mauvaise heure", causeAnnule: "événement annulé", causeAbsente: "événement absent du site", bilanBien: "Votre site a aidé tout le monde.", bilanMoyen: "Le site disait vrai : à vous de mieux chercher.",
-    xp: "{n} XP", niveau: "Niveau {n} · {nom}", kronk: "KRONK !", faim: "J'ai faim !", gontranNe: "KRONK ! Appelez-moi Gontran. +20 XP", planVille: "Le plan d'Orbelle : cliquez un lieu",
+    bilan: "{n} habitants sur {total} ont trouvé leur événement", bilanUn: "{n} habitant sur {total} a trouvé son événement", bilanSite: "Déçus par une erreur du site :", causeJour: "mauvais jour", causeHeure: "mauvaise heure", causeAnnule: "événement annulé", causeAbsente: "événement absent du site", bilanBien: "Votre site a aidé tout le monde.", bilanMoyen: "Le site disait vrai : à vous de mieux chercher.",
+    xp: "{n} XP", niveau: "Niveau {n} · {nom}", kronk: "KRONK !", faim: "J'ai faim !", secretsBouton: "Secrets : {n} sur {total}", secretsTitre: "Les secrets d'Orbelle", secretsPied: "Rien d'obligatoire. Mais bon.", secretsCarte: "Avec la Carte des événements", secretTrouve: "Secret trouvé ! +10 XP", secretsTous: "Tous les secrets ! Orbelle vous adore. +50 XP", explorer: "Se promener en ville", libre: "Ville en liberté : cliquez partout !", planVille: "Le plan d'Orbelle : cliquez un lieu",
     nuitTitre: "La Nuit des Entrepreneurs", nuitBut: "Ouvrez la Nuit : allumez ses 4 lieux, dans l'ordre du programme.", nuitEtape1: "Lisez le programme sur le site", nuitEtape2: "Cliquez les lieux dans l'ordre : {n} sur {total}",
     nuitAide: "Le programme est sur le site, page « Nuit des Entrepreneurs ».", nuitPasEncore: "Pas encore ! Relisez les heures du programme.", nuitFini: "Les 4 lieux brillent : la Nuit peut commencer !", nuitDeja: "Celui-là brille déjà.", gontran: "KRONK ! Gontran, l'oie géante, ouvre la Nuit.",
     vagueQuand: "Bientôt, en soirée", vagueOu: "Centre-ville", source: "source : {x}", iaBavarde: "« Quelle merveilleuse question ! La notion d'événement traverse l'histoire de l'humanité. Dans cette réponse, nous verrons d'abord… »",
