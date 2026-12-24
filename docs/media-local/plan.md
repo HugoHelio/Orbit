@@ -2,32 +2,33 @@
 
 *24 décembre 2026. Le jeu est décrit dans [`gdd-orbit-media-local.md`](gdd-orbit-media-local.md).*
 
-## Où on en est
+## Où on en est (version 0.2)
 
 | Partie | État |
 |---|---|
 | Histoire, 23 fonctionnalités, 69 défauts, 42 cartes Feedback | **Écrits**, à relire |
-| Le site : 5 versions, chaque défaut visible, 3 visiteurs | **Fait**, à essayer |
-| Le plateau, cycles 1 et 2 | **Jouable**, à essayer |
-| Fiches de specs | **3 sur 12** |
-| Cycles 3 à 5, fête, débrief | Règles prêtes (celles de Studio), textes et images à adapter |
-| Anglais, fiche de l'animateur | À faire |
+| 12 fiches de specs sur 12 | **Écrites**, à relire |
+| Le site et le mini-jeu dans la ville | **Faits**, à essayer |
+| Le plateau, cycles 1 à 5 | **Jouable**, à essayer |
+| La Nuit des Entrepreneurs, l'affiche, les diplômes, le débrief | **Faits**, à essayer |
+| Équilibrage | Celui de Studio, vérifié par un test : mêmes efforts, mêmes règles |
+| Anglais, fiche de l'animateur, choix du scénario à l'écran-titre | À faire |
+
+**Ce qui est vérifié :** un robot a joué chaque cycle, et le cycle 5 jusqu'à la fin, sans erreur. **Ce qui ne l'est pas :** aucune personne n'a encore joué une partie complète.
 
 ## Les étapes
 
 | Étape | Ce qu'on fait | C'est fini quand… |
 |---|---|---|
-| **1. Valider l'idée** | Tu essaies la maquette, puis les cycles 1 et 2. | Les noms et « Clair / Pas clair » sont choisis. |
-| **2. Finir le cycle 2** | Les fiches F03, F04, F05 et F10, et tes retours. | Les cycles 1 et 2 se jouent sans rien qui rappelle Studio. |
-| **3. Cycles 3 à 5** | Les fiches F12, F14, F16 et F17, les textes, la démo à la mairie. | Une partie va jusqu'à la Fête du Fleuve. |
-| **4. La fête et le débrief** | ARTY et sa fiche, Scarlett, le diplôme, l'affiche, le débrief. | On repart avec son PDF. |
-| **5. Partie test** | 2 ou 3 personnes qui ne jouent pas aux jeux vidéo. | Elles expliquent le jeu sans aide. |
-| **6. Mise en ligne** | Le choix du scénario à l'écran-titre, la fiche de l'animateur. | Seulement avec ton accord. |
+| **1. Tes retours** | Tu joues les 5 cycles, comme pour Studio. | Tu as joué une partie entière. |
+| **2. Partie test** | 2 ou 3 personnes qui ne jouent pas aux jeux vidéo. | Elles expliquent le jeu sans aide. |
+| **3. Finitions** | Le choix du scénario à l'écran-titre, la fiche de l'animateur, l'anglais. | Un animateur peut lancer Média local seul. |
+| **4. Mise en ligne** | À côté de Studio, sur le même site. | Seulement avec ton accord. |
 
 ## Quand
 
 Le plan de sprints prévoit ce scénario pour **l'été 2027**, ou plus tôt si le pilote du printemps se fait en GEA, TC ou MMI.
-**Proposition :** faire l'étape 1 maintenant, puis attendre de connaître le pilote (sprint S6, fin mars) pour les étapes 2 à 6. Studio, en bêta, garde la priorité.
+**Proposition :** faire les étapes 1 et 2 quand tu veux, puis attendre de connaître le pilote (sprint S6, fin mars) pour les étapes 3 et 4. Studio, en bêta, garde la priorité.
 
 ## Comment c'est construit
 
@@ -36,7 +37,8 @@ Le dossier `game/media-local/` ne copie pas le jeu : il **habille** celui de `ga
 | Fichier | Son rôle |
 |---|---|
 | `js/cartes-media.js` | **Tous les textes du scénario**, à modifier en premier |
-| `site/` | Le faux site |
+| `site/` | Le faux site et la ville (`ville-jeu.js`) |
+| `essais.html` | Des raccourcis pour commencer à n'importe quel cycle |
 | `jeu.html`, `js/scenario-media.js`, `js/adaptation.js` | Le plateau habillé en média local |
 | `tests/test-media.js` | Vérifie que les règles restent celles de Studio |
 

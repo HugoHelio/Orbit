@@ -13,8 +13,8 @@ window.MEDIA = { fr: {
   // b : bug bloquant ; m : bug mineur ; c : « Pas clair » (le Pas fun de Studio).
   fonctionnalites: {
     F02: { nom: "Page d'accueil", b: "La page d'accueil reste blanche.", m: "Le nom de la ville est mal écrit : « Orbele ».", c: "« Portail territorial innovant » : on ne comprend pas à quoi sert le site." },
-    F09: { nom: "Liste des événements", b: "La liste est vide : aucun événement ne s'affiche.", m: "Un événement apparaît deux fois dans la liste.", c: "Les événements sont dans le désordre : il faut tout lire." },
-    F07: { nom: "Fiche d'un événement", b: "Fausse information : la fiche annonce le mauvais jour.", m: "L'heure s'affiche mal : « 20h0 ».", c: "La date est écrite tout en bas, en tout petit." },
+    F09: { nom: "Liste des événements", b: "La liste est vide : aucun événement ne s'affiche.", m: "Doublon : le même événement apparaît deux fois.", c: "Les événements sont dans le désordre : il faut tout lire." },
+    F07: { nom: "Fiche d'un événement", b: "Mauvaise date : la fiche annonce le mauvais jour.", m: "Mauvais horaire : 8 h du matin devient 20 h.", c: "« Bientôt, en soirée, centre-ville » : ni jour, ni heure, ni adresse." },
     F06: { nom: "Lien vers l'organisateur", b: "Le lien mène à une page qui n'existe pas.", m: "Le lien s'ouvre deux fois.", c: "« Cliquez ici » : on ne sait pas où mène le lien." },
     F13: { nom: "Mentions légales et contact", b: "La page des mentions légales est vide : le site n'est pas en règle.", m: "L'adresse de contact a une faute : le message revient.", c: "Le contact est écrit gris sur gris : on ne le trouve pas." },
 
@@ -25,14 +25,14 @@ window.MEDIA = { fr: {
     F10: { nom: "Carte des événements", b: "La carte reste grise : aucun point ne s'affiche.", m: "Un événement est tombé dans la rivière.", c: "Tous les points sont empilés sur la même place." },
     F19: { nom: "Page « Qui sommes-nous ? »", b: "La page « Qui sommes-nous ? » ne s'ouvre pas.", m: "Un faux texte est resté : « Lorem ipsum ».", c: "Un long discours, et pas un nom : on ne sait pas qui fait le site." },
 
-    F08: { nom: "Badge « Vérifié le… »", b: "Toutes les fiches disent « Vérifié », même celle d'un concert annulé.", m: "Une fiche est vérifiée… le 31 juin.", c: "Un petit ✓ gris, sans un mot : personne ne sait ce qu'il veut dire." },
-    F12: { nom: "Mise à jour automatique de l'agenda", b: "La collecte a vidé l'agenda : plus aucun événement.", m: "Un concert annulé est toujours affiché.", c: "Une réunion de copropriété s'affiche entre deux concerts." },
-    F14: { nom: "Recherche", b: "Chercher un mot fait planter le site.", m: "« marche » ne trouve pas « marché ».", c: "Rien trouvé ? La page reste vide, sans un mot." },
+    F08: { nom: "Vérification par l'IA", b: "L'IA écrit « Vérifié » partout, même sur un concert annulé.", m: "Une fiche est vérifiée… le 31 juin.", c: "Un petit ✓ gris, sans un mot : personne ne sait ce qu'il veut dire." },
+    F12: { nom: "Robot de collecte", b: "Le robot a vidé l'agenda : plus aucun événement.", m: "Trois sources, trois doublons : le même concert, sous trois titres.", c: "Le robot prend tout : une réunion de copropriété s'affiche entre deux concerts." },
+    F14: { nom: "Recherche intelligente", b: "Chercher un mot fait planter le site.", m: "« marche » ne trouve pas « marché ».", c: "L'IA répond par un long discours, sans une seule sortie." },
     F15: { nom: "Couleurs et icônes par catégorie", b: "Avec les icônes, la liste ne s'affiche plus.", m: "Le marché porte l'icône d'un concert.", c: "Cinq nuances du même vert : on ne distingue rien." },
     F16: { nom: "Formulaire « Proposer un événement »", b: "Le bouton « Envoyer » efface tout ce qu'on a écrit.", m: "Le formulaire accepte une date déjà passée.", c: "Vingt-deux champs obligatoires pour annoncer un loto." },
     F17: { nom: "Lettre du jeudi", b: "L'inscription à la lettre fait planter le site.", m: "La lettre commence par « Bonjour {prénom} ».", c: "La case est déjà cochée : on s'inscrit sans le savoir." },
     F18: { nom: "Photos des événements", b: "Les photos n'en finissent pas de charger : la liste ne vient jamais.", m: "Une photo est toute étirée.", c: "La même photo de la mairie partout." },
-    F20: { nom: "Page spéciale Fête du Fleuve", b: "Ouvrir le programme de la fête fait planter le site.", m: "Le compte à rebours annonce « J − (−1) ».", c: "Le programme est une image minuscule, illisible sur un téléphone." },
+    F20: { nom: "Page « Nuit des Entrepreneurs »", b: "Ouvrir le programme de la Nuit fait planter le site.", m: "Le compte à rebours annonce « J − (−1) ».", c: "Le programme est une image minuscule, illisible sur un téléphone." },
     F21: { nom: "Étiquettes « Gratuit » et « En famille »", b: "Cocher « Gratuit » fait planter la page.", m: "Un spectacle à 8 € est marqué « Gratuit ».", c: "« G », « F » : personne ne comprend les étiquettes." },
 
     F22: { nom: "Bouton « Ajouter à mon agenda »", b: "Ajouter à l'agenda fait planter le site.", m: "L'événement s'ajoute une heure trop tard.", c: "Le bouton ne dit rien : on clique cinq fois." },
@@ -45,10 +45,10 @@ window.MEDIA = { fr: {
     FB01: "Le lien m'envoie sur la page d'accueil de l'organisateur. À moi de chercher !",
     FB02: "Je clique sur le lien, et je perds votre site.",
     FB03: "La fiche ne dit pas le prix ! Je suis arrivée sans monnaie : c'était 8 €.",
-    FB04: "Toujours la même liste que la semaine dernière. Rien de neuf à Orbelle ?",
+    FB04: "Toujours la même liste que la semaine dernière. Personne ne met le site à jour ?",
     FB05: "Les événements déjà passés sont en haut de la liste. Et ce soir, alors ?",
     FB06: "Je voudrais garder mes sorties préférées dans un coin.",
-    FB07: "Pas de recherche ? J'ai dû tout lire pour trouver une brocante.",
+    FB07: "Pas de recherche ? J'ai juste envie de danser samedi, moi.",
     FB08: "Je choisis « Musique », et j'ai des concerts pour tout le mois. Et ce week-end ?",
     FB09: "Tout marche, même sur mon vieux téléphone. Bravo.",
     FB10: "Qui me dit que ces horaires sont encore bons ?",
@@ -62,14 +62,14 @@ window.MEDIA = { fr: {
     FB19: "Que du texte… On ne voit pas à quoi ressemblent les sorties.",
     FB20: "Mes beaux-parents anglais arrivent en juin. Une version en anglais ?",
     FB21: "J'ai découvert une libraire à deux rues de chez moi. Merci !",
-    FB22: "Depuis que l'agenda se remplit tout seul, il y a de tout. Qui vérifie ?",
+    FB22: "Depuis que le robot remplit l'agenda, il y a de tout. Qui vérifie ?",
     FB23: "Ouvrez les commentaires sous chaque événement, on va s'amuser !",
-    FB24: "Et la Fête du Fleuve ? Il lui faudrait une page rien que pour elle !",
+    FB24: "Et la Nuit des Entrepreneurs ? Il lui faudrait une page rien que pour elle !",
     FB25: "Depuis la dernière mise à jour, il y a un truc qui cloche…",
     FB26: "J'ai trouvé un problème dans la nouvelle version. Vous l'aviez vu ?",
     FB27: "C'était mieux avant, non ? Quelque chose ne va pas dans cette version.",
     FB28: "« Portail territorial innovant »… J'ai mis 2 minutes à comprendre que c'était un agenda.",
-    FB29: "La date est tout en bas, en minuscule. Je l'ai cherchée 3 fois.",
+    FB29: "« Bientôt, en soirée »… C'est quel jour ? À quelle heure ?",
     FB30: "10 événements dans le désordre : j'ai tout lu 2 fois.",
     FB31: "5 minutes pour trouver comment vous écrire. C'est gris sur gris !",
     FB32: "Je veux juste savoir quoi faire ce week-end !",
@@ -86,7 +86,7 @@ window.MEDIA = { fr: {
     FB43: "Dites-nous qui vous êtes, ça donnerait confiance."
   },
 
-  // --- Les fiches de specs du cycle 1 (GDD de Studio, 1.0) ------------------------------------------------
+  // --- Les fiches de specs (GDD de Studio, 1.0 à 1.4) : une par cycle, au choix de l'équipe -----------------------
   // lignes : [question, version claire, version floue, ce que PIX demande si on choisit la floue].
   // scenes : une petite image par ligne floue, puis l'image de fin (js/adaptation.js).
   fiches: {
@@ -97,7 +97,7 @@ window.MEDIA = { fr: {
       lignes: [
         ["Que doit-on lire dans les mentions légales ?", "Qui publie le site, qui en est responsable et qui l'héberge.", "Un texte juridique comme sur les autres sites.", "« J'ai copié celui d'un marchand de chaussures. On garde ? »"],
         ["Où trouve-t-on la page ?", "Un lien en bas de toutes les pages.", "Quelque part sur le site.", "« Je l'ai mise dans un sous-menu du sous-menu. Quelqu'un la trouvera ? »"],
-        ["Comment nous écrire ?", "Une adresse de l'association, lue chaque jour.", "L'adresse personnelle de Max, c'est plus rapide.", "« Tout Orbelle va écrire à Max, jour et nuit. C'est voulu ? »"]
+        ["Comment nous écrire ?", "Une adresse de la mairie, lue chaque jour.", "L'adresse personnelle de Max, c'est plus rapide.", "« Tout Orbelle va écrire à Max, jour et nuit. C'est voulu ? »"]
       ],
       scenes: ["copie", "cachee", "perso"], fin: "legalBonne"
     },
@@ -119,27 +119,128 @@ window.MEDIA = { fr: {
       lignes: [
         ["Dans quel ordre ?", "Par date : le plus proche en premier.", "Dans l'ordre où on les ajoute.", "« Le concert de ce soir est en 9e position. On le voit quand ? »"],
         ["Que lit-on sur chaque ligne ?", "Le nom, le jour, l'heure et le lieu.", "Toute la description, pour être complet.", "« Trois événements remplissent l'écran. Et les autres ? »"],
-        ["D'où viennent les informations ?", "Du site de chaque organisateur, relu par Nora.", "PIX complète ce qui manque.", "« Il manquait l'heure du marché : j'ai mis 14 h, ça sonnait bien. On garde ? »"]
+        ["D'où viennent les informations ?", "Du site de chaque organisateur, relues par Nora.", "PIX complète ce qui manque.", "« Il manquait l'heure du marché : j'ai mis 14 h, ça sonnait bien. On garde ? »"]
       ],
       scenes: ["desordre", "pave", "invente"], fin: "listeBonne"
+    },
+    F03: {
+      titre: "Filtre « Ce week-end »",
+      contexte: "PIX, le vendredi, tout le monde cherche la même chose : quoi faire ce week-end.",
+      intention: "Un seul geste, et on a ses idées.",
+      lignes: [
+        ["Quels jours compte-t-on ?", "Du vendredi soir au dimanche soir.", "Les prochains jours.", "« Les prochains jours, c'est 3 ou 10 ? J'ai mis 10. »"],
+        ["Que fait le visiteur ?", "Il touche un bouton : « Ce week-end ».", "Il écrit deux dates, comme il veut.", "« 05/06, c'est le 5 juin, ou le 6 mai ? »"],
+        ["Et s'il n'y a rien ce week-end ?", "On montre la prochaine sortie, avec sa date.", "Rien : la page reste vide.", "« Pas un mot ? Le visiteur croira que le site est cassé. »"]
+      ],
+      scenes: ["dixJours", "deuxDates", "pageVide"], fin: "weekendBon"
+    },
+    F10: {
+      titre: "Carte des événements",
+      contexte: "PIX, une adresse ne suffit pas : il faut voir où ça se passe.",
+      intention: "On doit savoir en un coup d'œil si c'est près de chez soi.",
+      lignes: [
+        ["Comment place-t-on un événement ?", "Avec son adresse complète, transformée en point sur la carte.", "PIX devine avec le nom du lieu.", "« Il y a une place du Marché dans 900 villes. J'ai pris la première. »"],
+        ["Que montre un point ?", "Au clic : le nom, le jour et l'heure.", "Juste un point.", "« Douze points rouges. Lequel est le concert ? »"],
+        ["Et sur un téléphone ?", "La carte prend tout l'écran, on zoome à deux doigts.", "La même, en plus petit.", "« Toute la ville sur un timbre-poste. On lit quoi ? »"]
+      ],
+      scenes: ["autreVille", "pointsMuets", "timbre"], fin: "carteBonne"
+    },
+    F05: {
+      titre: "Autour de moi",
+      contexte: "PIX, le visiteur a son téléphone en main. Montrons-lui ce qui est tout près.",
+      intention: "Il doit savoir où aller, à pied, tout de suite.",
+      lignes: [
+        ["Jusqu'où cherche-t-on ?", "Quinze minutes à pied.", "Pas trop loin.", "« Pas trop loin, c'est 500 mètres ou 50 kilomètres ? »"],
+        ["Que voit le visiteur ?", "La distance, sur chaque sortie.", "La liste, dans un autre ordre.", "« La liste a bougé, et personne ne sait pourquoi. C'est grave ? »"],
+        ["Que fait-on de sa position ?", "Elle reste dans son téléphone : on ne la garde pas.", "On la garde, ça peut servir.", "« Servir à quoi ? La loi demande une raison, et son accord. »"]
+      ],
+      scenes: ["tropLoin", "ordreBizarre", "suivi"], fin: "autourBon"
+    },
+    F04: {
+      titre: "Pages des commerçants",
+      contexte: "PIX, après le concert, on a faim. Les commerces d'Orbelle doivent être sur le site.",
+      intention: "On sort, puis on trouve où aller à côté.",
+      lignes: [
+        ["Quels commerces ?", "Tous ceux de la ville, gratuitement.", "Ceux que Max connaît.", "« Max ne mange que des pizzas. J'ai cinq pizzerias. C'est tout ? »"],
+        ["Comment les trouve-t-on ?", "Depuis chaque sortie : « Tout près ».", "Par un menu « Partenaires ».", "« « Partenaires » ? On dirait de la publicité. Personne ne clique. »"],
+        ["Qui met la page à jour ?", "Le commerçant, avec un lien envoyé par la mairie.", "Personne : ça ne change jamais.", "« La crêperie a fermé en mars. On y envoie encore des gens ? »"]
+      ],
+      scenes: ["cinqPizzas", "partenaires", "ferme"], fin: "commerceBon"
+    },
+    F12: {
+      titre: "Robot de collecte",
+      contexte: "PIX, on ne peut pas tout recopier à la main. Un robot ira chercher les événements chaque nuit.",
+      intention: "L'agenda doit rester à jour, sans raconter n'importe quoi.",
+      lignes: [
+        ["Où cherche le robot ?", "L'API de la mairie, et les sites qui sont d'accord.", "Partout sur Internet.", "« J'ai trouvé un concert à Orbelle, au Canada. Je l'ajoute ? »"],
+        ["Trois sources annoncent le même concert ?", "Même jour, même lieu : une seule fiche.", "On garde tout, c'est plus riche.", "« Le même concert, 3 fois, sous 3 titres. On garde les 3 ? »"],
+        ["Et si une information manque ?", "Pas de date, d'heure ou de lieu : pas de publication.", "L'IA complète, pour gagner du temps.", "« Le site disait « en soirée ». J'ai écrit 20 h. On publie ? »"]
+      ],
+      scenes: ["canada", "triplet", "enSoiree"], fin: "robotBon"
+    },
+    F14: {
+      titre: "Recherche intelligente",
+      contexte: "PIX, les gens ne cherchent pas un titre. Ils ont une envie.",
+      intention: "On écrit son envie, on trouve une vraie sortie.",
+      lignes: [
+        ["Où cherche-t-elle ?", "Seulement dans notre agenda.", "Dans tout ce que l'IA sait.", "« Je propose un concert à Paris, en 2019. On garde ? »"],
+        ["Que comprend-elle ?", "Une envie : « danser samedi ».", "Le nom exact de l'événement.", "« Il faut déjà connaître le nom ? Alors, pourquoi chercher ? »"],
+        ["Et si rien ne correspond ?", "On le dit, et on montre la prochaine sortie.", "L'IA imagine une sortie qui plairait.", "« Un bal de licornes, samedi à 21 h. Ça lui plairait, non ? »"]
+      ],
+      scenes: ["paris2019", "nomExact", "licornes"], fin: "rechercheBonne"
+    },
+    F17: {
+      titre: "Lettre du jeudi",
+      contexte: "PIX, les gens oublient de revenir sur le site. On va leur écrire.",
+      intention: "Une lettre courte, qu'on est content de recevoir.",
+      lignes: [
+        ["Quand part-elle ?", "Le jeudi à 18 h, toute seule.", "Dès que le robot trouve du nouveau.", "« Il trouve du nouveau 14 fois par jour. J'envoie 14 lettres ? »"],
+        ["Que contient-elle ?", "Cinq sorties du week-end.", "Tout l'agenda.", "« 62 événements : la lettre fait 9 pages. Qui la lit ? »"],
+        ["Comment se désinscrit-on ?", "Un lien, en bas de chaque lettre.", "En nous écrivant, avec une bonne raison.", "« Partir doit être aussi simple qu'entrer. C'est la loi. »"]
+      ],
+      scenes: ["quatorze", "neufPages", "raison"], fin: "lettreBonne"
+    },
+    F16: {
+      titre: "Formulaire « Proposer un événement »",
+      contexte: "PIX, le robot ne voit pas tout. Le loto du club n'a même pas de site.",
+      intention: "Un organisateur annonce sa sortie en deux minutes.",
+      si: "F12",
+      lignes: [
+        ["Que devient sa proposition ?", "Nora la relit, puis elle est publiée.", "Elle est en ligne tout de suite.", "« « Vends canapé, bon état », samedi à 20 h. C'est en ligne ! »"],
+        ["Et si le robot l'a déjà trouvée ?", "On complète la fiche qui existe.", "On en crée une deuxième.", "« Deux lotos, deux horaires. Les gens croient lequel ? »"],
+        ["Que reçoit l'organisateur ?", "Un message : « Bien reçu, en ligne demain ».", "Rien.", "« Il a cliqué 6 fois, pour être sûr. J'ai 6 lotos. »"]
+      ],
+      scenes: ["canape", "deuxLotos", "sixClics"], fin: "formulaireBon"
+    },
+    direction: {
+      titre: "Direction artistique",
+      contexte: "ARTY, tu dessines la version finale d'Orbelle Live : le logo, l'affiche et les pages. On la montre à la Nuit des Entrepreneurs.",
+      intention: "Le site doit être beau, lisible, et ne ressembler à aucun autre.",
+      agent: "arty",
+      lignes: [
+        ["Quel style ?", "Un dessin simple, trois couleurs, comme une affiche de fête.", "Beau, moderne et fort : je te laisse choisir.", "« Moderne comment ? Là, chaque dessin a son style. »"],
+        ["Où met-on les images ?", "En haut de la page : les dates restent bien lisibles.", "Partout, même derrière les textes.", "« On ne lit plus les horaires. J'enlève l'image du fond ? »"],
+        ["D'où vient le style ?", "Des dessins originaux, créés pour Orbelle.", "Exactement celui de notre magazine préféré.", "« Je refuse. Le droit d'auteur interdit de copier un dessin existant. »"]
+      ],
+      scenes: ["melange", "illisible", "copieArty"], fin: "artyBon"
     }
   },
 
   // --- Le récit ---------------------------------------------------------------------------------------
   vera: {
-    V1: "À Orbelle, il se passe mille choses, et personne n'est au courant ! Nous voulons un agenda en ligne des sorties de la ville. Montrez-le-nous à la Fête du Fleuve (★).",
-    V2: "Les premiers visiteurs donnent leur avis. Écoutez-les, mais avec des pincettes : tous les retours ne se valent pas.",
+    V1: "À Orbelle, il se passe mille choses, et personne n'est au courant ! La mairie vous commande un agenda en ligne des sorties. Rendez-vous à la Nuit des Entrepreneurs (★).",
+    V2: "Les premiers habitants donnent leur avis. Écoutez-les, mais avec des pincettes : tous les retours ne se valent pas.",
     V3: "PIX a été mis à jour. Plus vite, ce n'est pas forcément mieux.",
-    V4: "Je présente le site à la mairie : elle veut voir un vrai média, bien rempli. Un détail, ça passe ; une fausse information, non !",
-    V5: "C'est la Fête du Fleuve ! Toute la ville va chercher le programme chez vous."
+    V4: "Je présente le site au conseil municipal : il veut voir un vrai média, bien rempli. Un détail, ça passe ; une fausse information, non !",
+    V5: "C'est la Nuit des Entrepreneurs ! Toute la ville va chercher le programme chez vous."
   },
   evenements: {
     E1: ["Les groupes de quartier s'animent !", "Si votre site a des visiteurs, piochez 2 cartes Feedback de plus ce cycle."],
     E2: ["Mise à jour du modèle IA de PIX. Plus rapide, toujours aussi sûr de lui.", "Désormais, PIX peut produire 6 efforts par cycle au lieu de 5."],
-    E3: ["Vera présente le site à la mairie.", "À la Release : 11 fonctionnalités en ligne, sans bug bloquant. Sans bug : +0,5 de note. Un bug mineur : +0,25. Raté : −0,5. Sans mise à jour automatique : −0,25."],
-    E4: ["Scarlett, journaliste au Courrier d'Orbelle, teste le site en direct.", "Ce cycle, un bug publié coûte double. Elle visite tout le site : chaque défaut en ligne fait baisser la note, un agenda jamais mis à jour aussi."],
+    E3: ["Vera présente le site au conseil municipal.", "À la Release : 11 fonctionnalités en ligne, sans bug bloquant. Sans bug : +0,5 de note. Un bug mineur : +0,25. Raté : −0,5. Sans robot de collecte : −0,25."],
+    E4: ["Scarlett prépare son grand direct : une soirée à Orbelle, avec votre site pour seul guide.", "Ce cycle, un bug publié coûte double. Elle essaie tout : chaque défaut en ligne fait baisser la note, un agenda sans robot de collecte aussi."],
     E5: ["SCAN est en maintenance.", "Ce cycle, SCAN ne peut faire aucun test."],
     E6: ["Les tokens IA augmentent.", "Ce cycle, chaque action d'un agent coûte 2 tokens."]
   },
-  cycles: ["Le premier site", "Premiers visiteurs et première mise à jour", "PIX accélère", "La démo, devant la mairie", "La Fête du Fleuve"]
+  cycles: ["Le premier site", "Premiers visiteurs et première mise à jour", "PIX accélère", "La démo, devant le conseil municipal", "La Nuit des Entrepreneurs"]
 } };

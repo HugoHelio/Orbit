@@ -13,9 +13,16 @@
 
   // La build de Star Squadron devient le site, avec les mêmes réglages dans l'adresse.
   const { jouer, montrer } = window.BuildJouable;
-  const versSite = (o) => (o.page ? Object.assign({}, o, { page: o.page.replace(BUILD, SITE) }) : o);
+  // partie=<graine> : l'XP et le carnet du mini-jeu suivent la partie en cours, d'une version à l'autre.
+  function graine() { try { return JSON.parse(localStorage.getItem("helioso-orbit-" + (new URLSearchParams(location.search).get("essai") ? "essai" : "partie"))).graine; } catch (e) { return "essai"; } }
+  const page = (x) => x && x.replace(BUILD, SITE) + (x.includes("?") ? "&" : "?") + "partie=" + graine();
+  const versSite = (o) => (o.page ? Object.assign({}, o, { page: page(o.page) }) : o);
   BuildJouable.jouer = (o) => jouer(versSite(o));
   BuildJouable.montrer = (o) => montrer(versSite(o));
+
+  // La soirée finale : Scarlett se promène en ville, en direct, avec le site de l'équipe (site/, réglage auto=1).
+  const soiree = Festival.ouvrir;
+  Festival.ouvrir = (o) => soiree(Object.assign({}, o, { build: page(o.build) }));
 
   // Le logo du produit : Orbelle Live.
   window.logoStarSquadron = function () {
@@ -30,7 +37,7 @@
   // L'intro : la tablette de Vera montre le vrai site, dans sa version finale.
   Festival.jouerTout = function (toile) {
     const f = document.createElement("iframe");
-    f.src = SITE + "?auto=1&f=F01,F03,F10,F12,F14,F15,F18&regle=FB03,FB05";
+    f.src = SITE + "?vignette=1&f=F01,F03,F10,F12,F14,F15,F18&regle=FB03,FB05";
     f.className = "apercu-site"; f.tabIndex = -1; f.title = M.site;
     toile.replaceWith(f);
   };
@@ -116,7 +123,44 @@
     desordre: (o) => { ["12 juin", "3 juin", "30 mai", "9 juin"].forEach((d, i) => { o.bloc(16, 22 + i * 21, 168, 17, i === 1 ? "mi-vif" : "mi-carte"); o.texte(48, 35 + i * 21, d, "mi-texte", 11); o.ligne(84, 28 + i * 21, 80); }); },
     pave: (o) => { for (let i = 0; i < 9; i++) o.ligne(16, 22 + i * 9.5, i === 8 ? 90 : 168, i ? "mi-gris" : "mi-fonce", 5); },
     invente: (o) => { o.bloc(20, 34, 160, 44); o.texte(74, 62, "Marché", "mi-texte", 16); o.texte(142, 62, "14 h ?", "mi-alerte", 18); },
-    listeBonne: (o) => { ["3 juin", "4 juin", "5 juin", "6 juin"].forEach((d, i) => { o.bloc(16, 22 + i * 21, 168, 17); o.texte(46, 35 + i * 21, d, "mi-texte", 11); o.ligne(76, 28 + i * 21, 58, "mi-fonce"); o.ligne(144, 28 + i * 21, 32); }); }
+    listeBonne: (o) => { ["3 juin", "4 juin", "5 juin", "6 juin"].forEach((d, i) => { o.bloc(16, 22 + i * 21, 168, 17); o.texte(46, 35 + i * 21, d, "mi-texte", 11); o.ligne(76, 28 + i * 21, 58, "mi-fonce"); o.ligne(144, 28 + i * 21, 32); }); },
+    // Cycles 2 à 5.
+    dixJours: (o) => { for (let i = 0; i < 10; i++) { o.bloc(16 + (i % 5) * 35, 28 + Math.floor(i / 5) * 38, 29, 30, i === 2 || i === 3 ? "mi-vif" : "mi-carte"); o.texte(30 + (i % 5) * 35, 48 + Math.floor(i / 5) * 38, String(3 + i)); } },
+    deuxDates: (o) => { o.bloc(24, 40, 152, 34); o.texte(100, 63, "05/06/27", "mi-alerte", 20); o.texte(100, 96, "juin, ou mai ?", "mi-texte", 13); },
+    pageVide: (o) => { o.trait("M24 28h152v68H24z", "mi-vide"); o.texte(100, 70, "…", "mi-texte", 26); },
+    weekendBon: (o) => { o.bloc(50, 22, 100, 22, "mi-vif"); o.texte(100, 38, "Ce week-end", "mi-texte", 13); [0, 1, 2].forEach((i) => { o.bloc(16, 52 + i * 18, 168, 14); o.texte(38, 63 + i * 18, ["ven.", "sam.", "dim."][i], "mi-texte", 10); o.ligne(62, 56 + i * 18, 80, "mi-fonce"); }); },
+    autreVille: (o) => { plan(o); epingle(o, 164, 44); o.texte(150, 66, "912 km", "mi-alerte", 15); o.rond(40, 92, 7, "mi-bleu"); o.trait("M50 86L140 48", "mi-vide"); },
+    pointsMuets: (o) => { plan(o); [[30, 50], [54, 84], [76, 40], [92, 70], [118, 96], [128, 52], [150, 80], [172, 46]].forEach(([x, y]) => epingle(o, x, y)); },
+    timbre: (o) => { o.trait("M70 20h60v84H70z", "mi-carte"); o.bloc(88, 50, 24, 18, "mi-vert"); o.rond(100, 58, 2, "mi-rouge"); o.texte(158, 70, "?", "mi-texte", 28); },
+    carteBonne: (o) => { plan(o); epingle(o, 62, 70); o.bloc(84, 34, 100, 36); o.texte(134, 50, "Concert", "mi-texte", 12); o.texte(134, 64, "sam. 20 h", "mi-texte", 11); },
+    tropLoin: (o) => { plan(o); o.rond(34, 84, 7, "mi-bleu"); epingle(o, 166, 44); o.texte(104, 82, "47 km", "mi-alerte", 20); },
+    ordreBizarre: (o) => { [3, 1, 4, 2].forEach((n, i) => { o.bloc(16, 22 + i * 21, 168, 17); o.texte(30, 35 + i * 21, String(n)); o.ligne(48, 28 + i * 21, 90); }); o.texte(166, 78, "?", "mi-alerte", 30); },
+    suivi: (o) => { plan(o); o.trait("M20 96q30-60 60-20t60-20t40-24", "mi-t-rouge"); [[20, 96], [62, 62], [104, 78], [146, 58], [180, 32]].forEach(([x, y]) => o.rond(x, y, 5, "mi-bleu")); },
+    autourBon: (o) => { o.rond(100, 104, 60, "mi-halo"); o.rond(100, 98, 7, "mi-bleu"); epingle(o, 70, 76); epingle(o, 132, 70); o.texte(72, 92, "150 m", "mi-texte", 11); o.texte(136, 86, "300 m", "mi-texte", 11); },
+    cinqPizzas: (o) => [30, 65, 100, 135, 170].forEach((x) => { o.trait(`M${x - 14} 44h28l-14 44z`, "mi-vif"); o.rond(x - 3, 54, 3, "mi-rouge"); o.rond(x + 3, 65, 3, "mi-rouge"); }),
+    partenaires: (o) => { o.bloc(24, 34, 152, 30, "mi-vif"); o.texte(100, 54, "★ PARTENAIRES ★", "mi-texte", 13); o.texte(100, 92, "0 clic", "mi-alerte", 18); },
+    ferme: (o) => { CIBLES.F04(o); o.trait("M52 84l96-26", "mi-t-rouge"); o.bloc(64, 58, 72, 24, "mi-rouge"); o.texte(100, 75, "FERMÉ", "mi-blanc", 15); },
+    commerceBon: (o) => { o.trait("M24 50h62v48H24z", "mi-carte"); o.trait("M18 50l8-22h58l8 22z", "mi-rouge"); o.bloc(44, 68, 20, 30, "mi-bleu"); o.texte(144, 46, "Ouvert", "mi-texte", 15); o.texte(144, 66, "à 80 m", "mi-texte", 13); o.rond(144, 88, 11, "mi-vert"); o.trait("M138 88l4 4l8-9", "mi-coche"); },
+    canada: (o) => { o.bloc(24, 34, 152, 54); o.texte(100, 56, "Concert à Orbelle", "mi-texte", 14); o.texte(100, 78, "(Canada)", "mi-alerte", 16); },
+    triplet: (o) => ["Concert des Mariniers", "CONCERT MARINIERS", "Fanfare sur le quai"].forEach((x, i) => { o.bloc(16, 24 + i * 28, 168, 22, i ? "mi-vif" : "mi-carte"); o.texte(100, 39 + i * 28, x, "mi-texte", 12); }),
+    enSoiree: (o) => { o.texte(100, 40, "« en soirée »", "mi-texte", 15); o.trait("M100 48v16m-7-7l7 7l7-7"); o.texte(100, 96, "20 h 00 ?", "mi-alerte", 24); },
+    robotBon: (o) => { ["API mairie", "sites", "IA"].forEach((x, i) => { o.bloc(12, 24 + i * 28, 66, 22, ["mi-bleu", "mi-vert", "mi-rouge"][i]); o.texte(45, 39 + i * 28, x, "mi-blanc", 11); o.trait(`M82 ${35 + i * 28}L112 63`); }); o.bloc(118, 44, 70, 38); o.texte(153, 60, "1 fiche", "mi-texte", 13); o.trait("M146 70l5 5l10-10"); },
+    paris2019: (o) => { o.bloc(24, 24, 152, 22); o.texte(100, 39, "danser samedi", "mi-texte", 12); o.bloc(24, 56, 152, 40, "mi-vif"); o.texte(100, 82, "Paris, 2019", "mi-alerte", 19); },
+    nomExact: (o) => { o.bloc(24, 30, 152, 26); o.texte(100, 47, "danser samedi", "mi-texte", 12); o.texte(100, 88, "0 résultat", "mi-alerte", 20); },
+    licornes: (o) => { o.bloc(20, 26, 160, 72, "mi-vif"); o.texte(100, 54, "Bal de licornes", "mi-texte", 17); o.texte(100, 78, "sam. 21 h (inventé)", "mi-alerte", 13); },
+    rechercheBonne: (o) => { o.bloc(24, 24, 152, 22); o.texte(100, 39, "danser samedi", "mi-texte", 12); o.bloc(24, 56, 152, 38); o.texte(100, 72, "Concert des Mariniers", "mi-texte", 12); o.texte(100, 87, "samedi, 20 h", "mi-texte", 11); },
+    quatorze: (o) => { for (let i = 0; i < 14; i++) { const x = 14 + (i % 7) * 25, y = 32 + Math.floor(i / 7) * 34; o.bloc(x, y, 21, 15, "mi-vif"); o.trait(`M${x + 2} ${y + 2}l8 6l8-6`, "mi-vide"); } },
+    neufPages: (o) => { for (let i = 8; i >= 0; i--) { o.bloc(30 + i * 9, 24 + i * 3, 60, 58); } [0, 1, 2, 3, 4].forEach((i) => o.ligne(36, 32 + i * 10, 48)); o.texte(156, 40, "9 p.", "mi-alerte", 20); },
+    raison: (o) => { o.bloc(16, 28, 168, 66); o.texte(100, 48, "Pourquoi partir ?", "mi-texte", 14); [0, 1, 2].forEach((i) => o.ligne(28, 58 + i * 10, [140, 120, 144][i])); },
+    lettreBonne: (o) => { o.bloc(50, 20, 100, 84); o.texte(100, 34, "Ce week-end", "mi-texte", 11); [0, 1, 2, 3, 4].forEach((i) => { o.rond(62, 43 + i * 10, 3); o.ligne(70, 41 + i * 10, 66, "mi-fonce", 4); }); o.texte(100, 100, "se désinscrire", "mi-texte", 7); },
+    canape: (o) => { lignes(o, 1); o.bloc(16, 46, 168, 52, "mi-vif"); o.trait("M70 84v-14h60v14M64 70v18h72v-18", "mi-t-rouge"); o.texte(100, 62, "Vends canapé", "mi-texte", 13); },
+    deuxLotos: (o) => { ["Loto · 14 h", "Loto · 20 h"].forEach((x, i) => { o.bloc(24, 28 + i * 36, 116, 28, i ? "mi-vif" : "mi-carte"); o.texte(82, 47 + i * 36, x, "mi-texte", 15); }); o.texte(166, 76, "?", "mi-alerte", 34); },
+    sixClics: (o) => { for (let i = 0; i < 6; i++) { o.bloc(14 + (i % 3) * 60, 28 + Math.floor(i / 3) * 36, 52, 28); o.texte(40 + (i % 3) * 60, 47 + Math.floor(i / 3) * 36, "Loto", "mi-texte", 13); } },
+    formulaireBon: (o) => { o.ligne(20, 28, 40); o.bloc(70, 22, 108, 16); o.ligne(20, 50, 40); o.bloc(70, 44, 108, 16); o.bloc(20, 72, 158, 26, "mi-vert"); o.texte(99, 90, "✓ Bien reçu, en ligne demain", "mi-blanc", 10); },
+    melange: (o) => { o.bloc(14, 28, 52, 66, "mi-bleu"); o.texte(40, 68, "O", "mi-blanc", 36); o.trait("M80 90l22-60l22 60z", "mi-vif"); o.rond(160, 62, 26, "mi-rouge"); o.texte(160, 70, "Live", "mi-blanc", 17); },
+    illisible: (o) => { for (let i = 0; i < 24; i++) o.rond(12 + (i * 47) % 180, 24 + (i * 31) % 78, 9, ["mi-vif", "mi-rouge", "mi-vert", "mi-bleu"][i % 4]); o.texte(100, 68, "sam. 20 h, quai", "mi-texte", 15); },
+    copieArty: (o) => { [30, 112].forEach((x) => { o.bloc(x, 28, 58, 66); o.rond(x + 29, 52, 13); o.ligne(x + 10, 76, 38, "mi-fonce"); }); o.texte(100, 70, "=", "mi-alerte", 26); },
+    artyBon: (o) => { o.bloc(0, 14, 200, 40, "mi-bleu"); o.rond(34, 34, 10); o.texte(112, 40, "Orbelle Live", "mi-blanc", 18); [0, 1].forEach((i) => { o.bloc(16, 60 + i * 23, 168, 18); o.ligne(26, 66 + i * 23, 90, "mi-fonce"); }); }
   };
   window.ScenesChoix = {
     init() {}, pause() {}, noms: Object.keys(SCENES).map((n) => "media-" + n),

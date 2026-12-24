@@ -22,8 +22,8 @@ img[src$="builds/mvp.png"] { content: url("apercu-mvp.png"); }
 /* Le site a besoin de largeur, même au MVP. */
 .build-boite, .build-boite.large { aspect-ratio: auto; width: min(1180px, 96vw); height: min(92vh, 860px); }
 
-/* Pas encore prêts pour ce scénario : l'anglais, la fiche de l'animateur, la suite après le cycle 2. */
-#bouton-langue, .intro-reglages .intro-reglage:first-child, .intro-animateur, .fin-licence, .fin-licence-note { display: none !important; }
+/* Pas encore prêts pour ce scénario : l'anglais et la fiche de l'animateur. */
+#bouton-langue, .intro-reglages .intro-reglage:first-child, .intro-animateur { display: none !important; }
 
 /* Les noms des pages sont plus larges que ceux des vaisseaux : un cran plus petit dans les tuiles. */
 .plateau .tuile-nom { font-size: 10.5px; }

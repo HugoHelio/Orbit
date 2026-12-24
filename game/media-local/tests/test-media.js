@@ -16,14 +16,13 @@ for (const k of ["regles", "cartes", "fonctionnalites", "roles", "stations"]) vr
 for (const f in S.fonctionnalites) { const x = M.fonctionnalites[f]; vrai(x && x.nom && x.b && x.m && x.c, "textes manquants : " + f); }
 S.cartes.feedback.forEach((c) => vrai(M.feedback[c.id], "carte sans texte : " + c.id));
 for (const f in S.fiches) vrai(S.fiches[f].specs.length === 3, "fiche incomplète : " + f);
-const interdits = /alien|vaisseau|missile|gamer|squadron|spacetron|\bfun\b/i;
-for (const k in fr) if (/^(f\.|carte\.|vera\.|cycle\.|jeu\.fiche|jeu\.k6|jeu\.intro|jeu\.panneau|jeu\.build)/.test(k) && !/^jeu\.fiche\.(F03|F04|F05|F10|F12|F14|F16|F17|direction)\./.test(k)) vrai(!interdits.test(String(fr[k]).replace(/\{\w+\}/g, "")), `${k} : ${fr[k]}`);
+const interdits = /alien|vaisseau|missile|gamer|squadron|spacetron|nebulous|galaxie|vitrines|fleuve|investisseur|\bfun\b/i;
+for (const k in fr) if (/^(f\.|carte\.|vera\.|cycle\.|jeu\.(?!epilogue|titre)|versions\.|glo\.|tableau\.)/.test(k)) vrai(!interdits.test(String(fr[k]).replace(/\{\w+\}/g, "")), `${k} : ${fr[k]}`);
+vrai(Object.keys(S.fiches).join() === Object.keys(studio.fiches).join(), "il manque une fiche");
 console.log(echecs ? `${echecs} problème(s)` : "Contenu de Média local : tout est là, mêmes règles que Studio.");
 // Les trous des phrases doivent rester ceux de Studio, sinon le plateau afficherait « {visiteurs} ».
 const trous = (x) => [...new Set(String(x).match(/\{\w+\}/g) || [])].sort().join();
 for (const k in studio.textes.fr) if (trous(fr[k]).split(",").some((x) => x && !trous(studio.textes.fr[k]).includes(x))) { console.log("  ✗ trou inconnu : " + k + " = " + fr[k]); echecs++; }
 console.log(`Fiches de specs écrites : ${Object.keys(S.fiches).length} sur ${Object.keys(studio.fiches).length}.`);
-// Les fiches pas encore écrites reprennent leur structure de Studio, le temps des tests du moteur.
-S.fiches = Object.assign({}, studio.fiches, S.fiches);
 if (echecs) process.exitCode = 1;
 require(path.join(P, "tests/test-moteur.js"));

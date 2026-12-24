@@ -4,16 +4,16 @@
 
 | | |
 |---|---|
-| **Version** | 0.1, 24 décembre 2026 : première proposition, à valider |
-| **Jouable** | Les cycles 1 et 2 (`game/media-local/jeu.html`) |
+| **Version** | 0.2, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
+| **Jouable** | Les 5 cycles, la soirée et le débrief (`game/media-local/jeu.html`) ; raccourcis par cycle dans `game/media-local/essais.html` |
 | **Maquette** | Le site et ses 5 versions (`game/media-local/index.html`) |
 | **La suite** | [`plan.md`](plan.md) |
 
 ## 1. Le jeu en trois phrases
 
-L'équipe lance **Orbelle Live**, l'agenda en ligne des sorties d'une petite ville inventée.
-Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'à la grande fête de la ville.
-À chaque version, elle **se met à la place des visiteurs** : trouvent-ils leur sortie, au bon jour et au bon endroit ?
+La mairie d'Orbelle, une petite ville inventée, commande **Orbelle Live**, l'agenda en ligne des sorties.
+Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'à la Nuit des Entrepreneurs.
+À chaque version, elle **se promène dans la ville avec son propre site pour guide** : les habitants trouvent-ils leur sortie, au bon jour et au bon endroit ?
 
 > **La leçon propre à ce scénario :** un vaisseau raté fait sourire, **une fausse information envoie des gens au mauvais endroit**. L'IA remplit un site en quelques minutes ; la confiance, elle, se vérifie.
 
@@ -25,13 +25,13 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 |---|---|
 | Star Squadron, un jeu spatial | **Orbelle Live**, un agenda de sorties |
 | Orbital Studio | **Orbital Média** |
-| Vera, de l'éditeur Nebulous | **Vera**, présidente des **Vitrines d'Orbelle**, l'association des commerçants |
+| Vera, de l'éditeur Nebulous | **Vera**, **maire d'Orbelle** : c'est elle qui commande le site |
 | Les gamers | **Les visiteurs** |
 | « C'est fun ? » Fun ou Pas fun | **« C'est clair ? » Clair ou Pas clair** (carte Clarté) |
-| Les investisseurs, au cycle 4 | **La mairie** |
-| Le Nebulous Festival | **La Fête du Fleuve** |
-| Scarlett, streameuse | **Scarlett, journaliste** au Courrier d'Orbelle |
-| On joue à sa version | **On visite son site**, dans la peau de trois habitants |
+| Les investisseurs, au cycle 4 | **Le conseil municipal** |
+| Le Nebulous Festival | **La Nuit des Entrepreneurs** |
+| Scarlett, streameuse | **Scarlett**, en direct dans les rues d'Orbelle, avec le site pour seul guide |
+| On joue à sa version | **On joue avec son site** : un mini-jeu de quêtes dans la ville |
 | ARTY dessine les vaisseaux et les aliens | **ARTY dessine le logo, les couleurs et les affiches** |
 
 **Ne change pas :** le plateau, les 6 temps, Nora, Sam et Max, PIX et SCAN, les heures, les tokens, les paquets de cartes, la note et le score. Chaque fonctionnalité garde le numéro, les efforts et le responsable de sa jumelle de Studio : **l'équilibrage déjà simulé reste valable**, et `game/media-local/tests/test-media.js` le vérifie.
@@ -40,23 +40,32 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 
 | Cycle | Ce qui se passe | Ce que l'équipe apprend |
 |---|---|---|
-| **1. Le premier site** | Vera veut un agenda en ligne. L'accueil, la liste, la fiche, le lien, les mentions légales. | Choisir l'indispensable. La page que personne ne demande est obligatoire. |
+| **1. Le premier site** | La mairie veut un agenda en ligne. L'accueil, la liste, la fiche, le lien, les mentions légales. | Choisir l'indispensable. La page que personne ne demande est obligatoire. |
 | **2. Premiers visiteurs** | Les habitants écrivent : « Et ce week-end ? », « La fiche ne dit pas le prix ! » | Écouter, trier, réparer. |
-| **3. PIX accélère** | Le site commence à se remplir tout seul. | Plus de contenu, donc plus de choses à vérifier. |
-| **4. La démo à la mairie** | Il faut 11 fonctionnalités, sans panne. | Une fausse information coûte plus cher qu'une page en moins. |
-| **5. La Fête du Fleuve** | Toute la ville ouvre le site. Scarlett l'essaie en direct. | Finir, soigner, ne rien publier sans regarder. |
+| **3. PIX accélère** | Un robot remplit l'agenda, l'IA répond et vérifie. | Plus de sources, plus de doublons, donc plus de choses à vérifier. |
+| **4. La démo au conseil municipal** | Il faut 11 fonctionnalités, sans panne. | Une fausse information coûte plus cher qu'une page en moins. |
+| **5. La Nuit des Entrepreneurs** | Toute la ville ouvre le site. On regarde Scarlett s'en servir en direct. | Finir, soigner, ne rien publier sans regarder. |
 
-## 4. Le site et ses trois visiteurs
+## 4. Le mini-jeu : se promener dans Orbelle
 
-À chaque Release, l'équipe visite son site **avec ses vrais bugs**. Trois habitants cherchent une sortie :
+À chaque Release, l'équipe joue avec **sa vraie version, bugs compris**. À gauche, la ville en pixels ; à droite, son site.
 
-| Visiteur | Il cherche | Ce qui peut le tromper |
-|---|---|---|
-| **Madeleine**, 74 ans | Le marché des producteurs | Un mauvais jour sur la fiche |
-| **Lucie**, étudiante | Un concert samedi soir | Une liste en désordre, un filtre qui oublie un jour |
-| **Karim**, deux enfants | Une sortie gratuite | Le prix, que le premier site n'affiche pas |
+1. Un habitant demande quelque chose : « Le marché des producteurs, c'est quand ? »
+2. L'équipe cherche la réponse sur son site, et clique sur « J'y vais ! ».
+3. Elle marche jusqu'au lieu (flèches ou clic). Si la fiche dit vrai, la quête réussit. Sinon : **porte close**.
 
-Le bilan dit combien ont trouvé leur sortie, et en combien de temps. **Il ne change pas le score** : c'est un miroir, pas une note de plus.
+| Élément | Comment ça marche |
+|---|---|
+| **Les habitants** | 3 au MVP, puis de plus en plus avec le nombre de fonctionnalités, jusqu'à 8 |
+| **L'XP et les niveaux** | Une quête réussie, une étoile, un nouveau lieu. L'XP se garde d'une version à l'autre. |
+| **Le carnet** | 9 lieux à tamponner |
+| **Les oies** | Elles poursuivent les promeneurs. On leur jette du pain (touche Espace). |
+| **Les fonctionnalités** | Elles aident dans la ville : la carte montre le lieu, « Autour de moi » donne la distance, les commerçants ouvrent leur boutique |
+| **La finale** | Avec la page « Nuit des Entrepreneurs » : la nuit tombe, 5 lampions à allumer en 75 secondes, et Gontran, l'oie géante, rôde |
+
+**L'XP ne change pas le score** : c'est un miroir du travail livré, pas une note de plus.
+
+**À la soirée finale**, Scarlett se promène toute seule avec le site de l'équipe, en direct, et commente ce qu'elle trouve. C'est l'équivalent du direct de la streameuse dans Studio.
 
 ## 5. Les 23 fonctionnalités et leurs défauts
 
@@ -67,8 +76,8 @@ Le bilan dit combien ont trouvé leur sortie, et en combien de temps. **Il ne ch
 | N° | Fonctionnalité | Dans Studio | Efforts | Responsable | Bug bloquant | Bug mineur | Pas clair |
 |---|---|---|---|---|---|---|---|
 | F02 | **Page d'accueil** | Affichage du vaisseau | 1 | Programmeur | La page d'accueil reste blanche. | Le nom de la ville est mal écrit : « Orbele ». | « Portail territorial innovant » : on ne comprend pas à quoi sert le site. |
-| F09 | **Liste des événements** | Grille d'aliens | 2 | Programmeur | La liste est vide : aucun événement ne s'affiche. | Un événement apparaît deux fois dans la liste. | Les événements sont dans le désordre : il faut tout lire. |
-| F07 | **Fiche d'un événement** | Contrôles du vaisseau | 1 | Programmeur | Fausse information : la fiche annonce le mauvais jour. | L'heure s'affiche mal : « 20h0 ». | La date est écrite tout en bas, en tout petit. |
+| F09 | **Liste des événements** | Grille d'aliens | 2 | Programmeur | La liste est vide : aucun événement ne s'affiche. | Doublon : le même événement apparaît deux fois. | Les événements sont dans le désordre : il faut tout lire. |
+| F07 | **Fiche d'un événement** | Contrôles du vaisseau | 1 | Programmeur | Mauvaise date : la fiche annonce le mauvais jour. | Mauvais horaire : 8 h du matin devient 20 h. | « Bientôt, en soirée, centre-ville » : ni jour, ni heure, ni adresse. |
 | F06 | **Lien vers l'organisateur** | Collision missile / alien ou vaisseau | 1 | Designer | Le lien mène à une page qui n'existe pas. | Le lien s'ouvre deux fois. | « Cliquez ici » : on ne sait pas où mène le lien. |
 | F13 | **Mentions légales et contact** | Game over : on peut perdre, on peut gagner | 1 | Designer | La page des mentions légales est vide : le site n'est pas en règle. | L'adresse de contact a une faute : le message revient. | Le contact est écrit gris sur gris : on ne le trouve pas. |
 
@@ -87,14 +96,14 @@ Le bilan dit combien ont trouvé leur sortie, et en combien de temps. **Il ne ch
 
 | N° | Fonctionnalité | Dans Studio | Efforts | Responsable | Bug bloquant | Bug mineur | Pas clair |
 |---|---|---|---|---|---|---|---|
-| F08 | **Badge « Vérifié le… »** | Réglage de la difficulté | 2 | Designer | Toutes les fiches disent « Vérifié », même celle d'un concert annulé. | Une fiche est vérifiée… le 31 juin. | Un petit ✓ gris, sans un mot : personne ne sait ce qu'il veut dire. |
-| F12 | **Mise à jour automatique de l'agenda** | Nouvelles vagues | 2 | Programmeur | La collecte a vidé l'agenda : plus aucun événement. | Un concert annulé est toujours affiché. | Une réunion de copropriété s'affiche entre deux concerts. |
-| F14 | **Recherche** | Système de score | 2 | Programmeur | Chercher un mot fait planter le site. | « marche » ne trouve pas « marché ». | Rien trouvé ? La page reste vide, sans un mot. |
+| F08 | **Vérification par l'IA** | Réglage de la difficulté | 2 | Designer | L'IA écrit « Vérifié » partout, même sur un concert annulé. | Une fiche est vérifiée… le 31 juin. | Un petit ✓ gris, sans un mot : personne ne sait ce qu'il veut dire. |
+| F12 | **Robot de collecte** | Nouvelles vagues | 2 | Programmeur | Le robot a vidé l'agenda : plus aucun événement. | Trois sources, trois doublons : le même concert, sous trois titres. | Le robot prend tout : une réunion de copropriété s'affiche entre deux concerts. |
+| F14 | **Recherche intelligente** | Système de score | 2 | Programmeur | Chercher un mot fait planter le site. | « marche » ne trouve pas « marché ». | L'IA répond par un long discours, sans une seule sortie. |
 | F15 | **Couleurs et icônes par catégorie** | Types de missiles | 1 | Designer | Avec les icônes, la liste ne s'affiche plus. | Le marché porte l'icône d'un concert. | Cinq nuances du même vert : on ne distingue rien. |
 | F16 | **Formulaire « Proposer un événement »** | Victoire et récompense | 2 | Designer | Le bouton « Envoyer » efface tout ce qu'on a écrit. | Le formulaire accepte une date déjà passée. | Vingt-deux champs obligatoires pour annoncer un loto. |
 | F17 | **Lettre du jeudi** | Explosions | 3 | Designer | L'inscription à la lettre fait planter le site. | La lettre commence par « Bonjour {prénom} ». | La case est déjà cochée : on s'inscrit sans le savoir. |
 | F18 | **Photos des événements** | Fond étoilé défilant | 1 | Programmeur | Les photos n'en finissent pas de charger : la liste ne vient jamais. | Une photo est toute étirée. | La même photo de la mairie partout. |
-| F20 | **Page spéciale Fête du Fleuve** | Combat de boss contre SpaceTron | 3 | Programmeur | Ouvrir le programme de la fête fait planter le site. | Le compte à rebours annonce « J − (−1) ». | Le programme est une image minuscule, illisible sur un téléphone. |
+| F20 | **Page « Nuit des Entrepreneurs »** | Combat de boss contre SpaceTron | 3 | Programmeur | Ouvrir le programme de la Nuit fait planter le site. | Le compte à rebours annonce « J − (−1) ». | Le programme est une image minuscule, illisible sur un téléphone. |
 | F21 | **Étiquettes « Gratuit » et « En famille »** | Plusieurs types d'aliens | 1 | Designer | Cocher « Gratuit » fait planter la page. | Un spectacle à 8 € est marqué « Gratuit ». | « G », « F » : personne ne comprend les étiquettes. |
 
 ### Pas prévues : à mettre au panier, ou non
@@ -105,10 +114,13 @@ Le bilan dit combien ont trouvé leur sortie, et en combien de temps. **Il ne ch
 | F23 | **Version anglaise** | Effets sonores | 4 | Designer | Passer en anglais vide toute la page. | « Que faire à Orbelle ? » devient « What to make at Orbelle? ». | Seul le menu est traduit. |
 | F24 | **Mes favoris** | Missiles contre missiles | 3 | Programmeur | Mettre un favori fait planter le site. | Le favori disparaît quand on ferme la fiche. | Le cœur se remplit, mais rien ne montre ses favoris. |
 
-**Trois fonctionnalités portent la leçon du scénario :**
+**Quatre fonctionnalités portent la leçon du scénario :**
 - **F13, mentions légales et contact.** Aucun visiteur ne la réclame, mais elle est obligatoire (section 9). Sans elle, pas de MVP.
-- **F12, mise à jour automatique.** Elle tient la place des vagues d'aliens : sans elle, l'agenda est périmé à la démo et à la fête.
-- **F08, badge « Vérifié le… ».** La confiance devient visible, à condition que quelqu'un vérifie vraiment.
+- **F12, robot de collecte.** Il lit l'API de la mairie, des sites et les réponses d'une IA. Sans lui, l'agenda est périmé ; avec lui, **les doublons arrivent**. Il tient la place des vagues d'aliens.
+- **F14, recherche intelligente.** On écrit « danser samedi », une IA répond. À condition qu'elle ne montre que de vraies sorties.
+- **F08, vérification par l'IA.** La confiance devient visible, à condition que quelqu'un vérifie vraiment.
+
+**Dans le jeu, ces techniques sont simulées** : aucun robot ni aucune IA ne tourne, et le jeu marche hors ligne.
 
 ## 6. Les cartes Feedback
 
@@ -117,9 +129,9 @@ Le bilan dit combien ont trouvé leur sortie, et en combien de temps. **Il ne ch
 | Carte | Ce que dit le visiteur | Ce qu'elle demande |
 |---|---|---|
 | FB03 | « La fiche ne dit pas le prix ! Je suis arrivée sans monnaie : c'était 8 €. » | Un correctif de la fiche |
-| FB04 | « Toujours la même liste que la semaine dernière. Rien de neuf à Orbelle ? » | La mise à jour automatique |
+| FB04 | « Toujours la même liste que la semaine dernière. Personne ne met le site à jour ? » | Le robot de collecte |
 | FB11 | « J'organise le loto du club. Je l'annonce où ? » | Le formulaire |
-| FB10 | « Qui me dit que ces horaires sont encore bons ? » | Le badge « Vérifié » |
+| FB10 | « Qui me dit que ces horaires sont encore bons ? » | La vérification par l'IA |
 | FB23 | « Ouvrez les commentaires sous chaque événement, on va s'amuser ! » | Rien : Vera refuse. Savoir dire non compte aussi. |
 
 Toutes les phrases sont dans `game/media-local/js/cartes-media.js`.
@@ -130,12 +142,13 @@ La discussion avec PIX ne change pas : une réponse claire, ou une réponse flou
 
 | Fiche | La question qui fait réfléchir | Ce que fait PIX si c'est flou |
 |---|---|---|
-| **F09, la liste** (écrite) | D'où viennent les informations ? | « Il manquait l'heure du marché : j'ai mis 14 h, ça sonnait bien. On garde ? » |
-| **F13, mentions légales** (écrite) | Que doit-on y lire ? | « J'ai copié celui d'un marchand de chaussures. On garde ? » |
-| **F06, le lien** (écrite) | Vers quelle page va-t-il ? | « J'arrive sur l'accueil de la mairie. Le concert est… quelque part ? » |
-| F03, F04, F05, F10 (cycle 2) | À écrire | |
-| F12, F14 (cycle 3) ; F16, F17 (cycle 4) | À écrire | |
-| La fiche d'ARTY (cycle 5) | À écrire : style, lisibilité, droits des images | |
+| **F09, la liste** | D'où viennent les informations ? | « Il manquait l'heure du marché : j'ai mis 14 h, ça sonnait bien. On garde ? » |
+| **F13, mentions légales** | Que doit-on y lire ? | « J'ai copié celui d'un marchand de chaussures. On garde ? » |
+| **F06, le lien** | Vers quelle page va-t-il ? | « J'arrive sur l'accueil de la mairie. Le concert est… quelque part ? » |
+| Cycle 2 | F03, F10, F05, F04 | Écrites |
+| Cycle 3 | F12 (d'où viennent les données, que faire des doublons), F14 (l'IA ne répond qu'avec de vraies sorties) | Écrites |
+| Cycle 4 | F17, F16 | Écrites |
+| Cycle 5 | La fiche d'ARTY : style, lisibilité, droits des images | Écrite |
 
 ## 8. ARTY et le style du site
 
@@ -163,13 +176,13 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | Audience | Les visiteurs |
 | Fiabilité | La note : une erreur publiée la fait baisser |
 | Coût | Les heures et les tokens IA |
-| Partenaires | Dans l'histoire (Vera, la mairie), sans compteur |
+| Partenaires | Dans l'histoire (la mairie), sans compteur |
 
 ## 12. Questions ouvertes
 
 1. « Clair / Pas clair » remplace-t-il bien « Fun / Pas fun » ?
 2. Une fausse information doit-elle coûter plus cher qu'un autre bug bloquant ? *Proposition : non, on garde les règles de Studio, et le site montre la différence.*
-3. Les noms : Orbelle, Orbelle Live, Orbital Média, les Vitrines d'Orbelle.
+3. Le temps passé dans le mini-jeu : faut-il une limite en classe, quand il y a 8 quêtes ?
 
 ## 13. Journal des décisions
 
@@ -178,3 +191,8 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | L'utilisateur demande la version « Média local » : un faux site remplace Star Squadron. |
 | 24 déc. 2026 | *Proposé :* mêmes règles et mêmes numéros que Studio, seul le contenu change. |
 | 24 déc. 2026 | *Proposé :* « Clair / Pas clair », trois visiteurs à chaque version, la ville inventée d'Orbelle. |
+| 24 déc. 2026 | L'utilisateur valide Orbelle et l'idée générale, et demande les 5 cycles. |
+| 24 déc. 2026 | **0.2**, *demandé :* le client est la mairie, avec Vera ; l'événement final devient la Nuit des Entrepreneurs ; le nombre d'habitants grandit ; la carte est une fonctionnalité. |
+| 24 déc. 2026 | **0.2**, *demandé :* un mini-jeu pour découvrir la ville, avec quêtes et XP, et une soirée où l'on voit Scarlett se servir du site. |
+| 24 déc. 2026 | **0.2**, *demandé :* infos vagues, mauvaises dates, mauvais horaires, doublons entre sources, et des fonctionnalités techniques (robot, API, IA). |
+| 24 déc. 2026 | *Proposé :* les oies, le carnet de tampons, Gontran et les 5 lampions ; l'XP reste hors du score. |

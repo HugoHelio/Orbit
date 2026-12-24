@@ -1,4 +1,5 @@
 // Le faux média local : la ville, les événements, les commerces et les missions des visiteurs. Tout est inventé.
+// src : la source lue par le robot de collecte (F12) ; doublons : le même concert, vu par trois sources.
 // Jour 0 = « aujourd'hui », le jeudi 3 juin. jour : l'écart en jours (négatif : déjà passé).
 // base : saisi à la main dès le MVP ; les autres arrivent avec la mise à jour automatique (F12).
 window.VILLE = { fr: {
@@ -12,6 +13,8 @@ window.VILLE = { fr: {
     musique: { nom: "Musique", icone: "♪" }, famille: { nom: "Famille", icone: "☺" }, marche: { nom: "Marchés", icone: "✿" },
     sport: { nom: "Sport", icone: "➤" }, culture: { nom: "Culture", icone: "✦" }
   },
+  // Ce que comprend la recherche intelligente (F14) : des envies, et la catégorie qui va avec.
+  envies: { "danser musique chanter soir": "musique", "enfant petits neveux famille": "famille", "manger brocante acheter producteur": "marche", "courir bouger sport transpirer": "sport", "calme lire musee pluie peur": "culture" },
   troisLangues: ["Concerts", "Musique vivante", "Arts sonores", "Jeune public", "Tout public", "Parentalité", "Terroir", "Brocantes", "Déballages", "Sport loisir", "Sport santé", "Patrimoine", "Arts visuels", "Divers"],
   evenements: [
     { id: "vide", titre: "Vide-grenier du faubourg", cat: "marche", jour: -4, heure: "8h00", lieu: "place", prix: 0, org: "le comité du faubourg", base: 1, texte: "Une centaine de stands, et des trésors." },
@@ -25,16 +28,21 @@ window.VILLE = { fr: {
     { id: "contes", titre: "Contes au bord de l'eau", cat: "famille", jour: 3, heure: "15h30", lieu: "parc", prix: 0, org: "la médiathèque", base: 1, famille: 1, texte: "Sous le grand saule, dès 4 ans." },
     { id: "expo", titre: "Expo : cent ans de péniches", cat: "culture", jour: 6, heure: "10h00", lieu: "musee", prix: 4, org: "le musée", base: 1, texte: "Maquettes, photos et vraies casquettes." },
 
-    { id: "electro", titre: "Nuit électro", cat: "musique", jour: 2, heure: "21h00", lieu: "halle", prix: 12, org: "l'association Watt", annule: 1, texte: "Trois DJ sous la verrière." },
-    { id: "atelier", titre: "Atelier cerf-volant", cat: "famille", jour: 2, heure: "14h00", lieu: "parc", prix: 3, org: "la maison des jeunes", famille: 1, texte: "On fabrique, puis on fait voler." },
-    { id: "jazz", titre: "Jazz à la Halle", cat: "musique", jour: 8, heure: "20h30", lieu: "halle", prix: 10, org: "l'école de musique", texte: "Un quartet et des chaises longues." },
-    { id: "foot", titre: "Finale du tournoi", cat: "sport", jour: 3, heure: "16h00", lieu: "stade", prix: 0, org: "l'US Orbelle", texte: "Orbelle contre Pont-Saint-Luc." },
-    { id: "brocante", titre: "Brocante des quais", cat: "marche", jour: 9, heure: "7h00", lieu: "quai", prix: 0, org: "le comité des fêtes", texte: "Deux cents mètres de bonnes affaires." },
-    { id: "visite", titre: "Visite du Pont Vieux", cat: "culture", jour: 10, heure: "11h00", lieu: "pont", prix: 2, org: "l'office de tourisme", texte: "Avec la clé de la tour." },
-    { id: "canoe", titre: "Initiation au canoë", cat: "sport", jour: 9, heure: "14h00", lieu: "quai", prix: 5, org: "le club nautique", famille: 1, texte: "Savoir nager, et accepter d'être mouillé." },
-    { id: "cine", titre: "Cinéma en plein air", cat: "culture", jour: 15, heure: "22h00", lieu: "parc", prix: 0, org: "la mairie", famille: 1, texte: "Apportez un plaid." }
+    { id: "electro", src: "page de l'association", titre: "Nuit électro", cat: "musique", jour: 2, heure: "21h00", lieu: "halle", prix: 12, org: "l'association Watt", annule: 1, texte: "Trois DJ sous la verrière." },
+    { id: "atelier", src: "API de la mairie", titre: "Atelier cerf-volant", cat: "famille", jour: 2, heure: "14h00", lieu: "parc", prix: 3, org: "la maison des jeunes", famille: 1, texte: "On fabrique, puis on fait voler." },
+    { id: "jazz", src: "page de l'école", titre: "Jazz à la Halle", cat: "musique", jour: 8, heure: "20h30", lieu: "halle", prix: 10, org: "l'école de musique", texte: "Un quartet et des chaises longues." },
+    { id: "foot", src: "résumé par l'IA", titre: "Finale du tournoi", cat: "sport", jour: 3, heure: "16h00", lieu: "stade", prix: 0, org: "l'US Orbelle", texte: "Orbelle contre Pont-Saint-Luc." },
+    { id: "brocante", src: "API de la mairie", titre: "Brocante des quais", cat: "marche", jour: 9, heure: "7h00", lieu: "quai", prix: 0, org: "le comité des fêtes", texte: "Deux cents mètres de bonnes affaires." },
+    { id: "visite", src: "API de l'office", titre: "Visite du Pont Vieux", cat: "culture", jour: 10, heure: "11h00", lieu: "pont", prix: 2, org: "l'office de tourisme", texte: "Avec la clé de la tour." },
+    { id: "canoe", src: "résumé par l'IA", titre: "Initiation au canoë", cat: "sport", jour: 9, heure: "14h00", lieu: "quai", prix: 5, org: "le club nautique", famille: 1, texte: "Savoir nager, et accepter d'être mouillé." },
+    { id: "cine", src: "API de la mairie", titre: "Cinéma en plein air", cat: "culture", jour: 15, heure: "22h00", lieu: "parc", prix: 0, org: "la mairie", famille: 1, texte: "Apportez un plaid." }
   ],
   copro: { id: "copro", titre: "Réunion de copropriété, bâtiment C", cat: "culture", jour: 1, heure: "18h30", lieu: "tanneurs", prix: 0, org: "le syndic", texte: "Ordre du jour : la chaudière." },
+  doublons: [
+    { id: "concert", titre: "CONCERT MARINIERS", cat: "musique", jour: 2, heure: "20h00", lieu: "quai", prix: 0, org: "l'école de musique", src: "API de la mairie" },
+    { id: "concert", titre: "Fanfare sur le quai (Orbelle)", cat: "musique", jour: 2, heure: "20h", lieu: "quai", prix: 0, org: "l'école de musique", src: "résumé par l'IA" },
+    { id: "marche", titre: "Marché de producteurs locaux", cat: "marche", jour: 1, heure: "8h", lieu: "place", prix: 0, org: "la mairie", src: "résumé par l'IA" }
+  ],
   commerces: [
     ["Boulangerie Le Bon Levain", "4, place du Marché", "Mardi à dimanche, 7h à 19h30", "Le pain qui a du temps."],
     ["Librairie La Page Cornée", "11, rue des Tanneurs", "Mardi à samedi, 10h à 19h", "Lire, c'est voyager."],
@@ -43,28 +51,46 @@ window.VILLE = { fr: {
     ["Cycles Orbelle", "27, avenue du Pré-Long", "Lundi à samedi, 9h à 18h", "On roule pour vous."],
     ["Fleurs du Saule", "3, allée du Parc", "Mercredi à dimanche, 9h à 19h", "Dites-le autrement."]
   ],
-  fete: [["Vendredi", "19h", "Retraite aux flambeaux", "Pont Vieux"], ["Samedi", "14h", "Joutes sur l'eau", "Quai des Mariniers"], ["Samedi", "23h", "Feu d'artifice", "Pont Vieux"], ["Dimanche", "12h", "Banquet des Deux-Rives", "La Halle"]],
+  fete: [["Samedi", "19h", "Ateliers ouverts : on visite, on essaie", "Partout en ville"], ["Samedi", "20h30", "Le défi des jeunes entrepreneurs", "La Halle"], ["Samedi", "22h", "Concert et marché de nuit", "Quai des Mariniers"], ["Samedi", "minuit", "Les prix de la Nuit, puis feu d'artifice", "Pont Vieux"]],
 
-  // Les missions : l'équipe se met à la place d'un visiteur. cible : l'événement à trouver.
+  // Les quêtes : l'équipe se promène dans la peau d'un habitant. cible : l'événement à trouver.
+  // avec : une autre version de la quête quand cette fonctionnalité est en ligne. Le site grandit, les habitants aussi.
   missions: [
-    { qui: "Madeleine, 74 ans", veut: "« Le marché des producteurs, c'est quel jour ? »", cible: "marche", ok: "Madeleine a ses fraises.", rate: "Ce n'était pas le marché : Madeleine rentre avec son cabas vide." },
-    { qui: "Lucie, étudiante", veut: "« Un concert samedi soir, au bord de l'eau. »", cible: "concert", ok: "Lucie danse sur le quai.", rate: "Pas de fanfare ici : Lucie rentre chez elle.", rates: { electro: "Concert annulé ! Lucie trouve porte close. Le site ne le disait pas." } },
-    { qui: "Karim, deux enfants", veut: "« Dimanche après-midi, avec les enfants, et gratuit ! »", cible: "contes", ok: "Les enfants de Karim en redemandent.", rate: "Ce n'était pas pour eux : Karim improvise un goûter.", rates: { marionnettes: "8 € par personne ! Karim n'avait pas prévu ça." } }
+    { qui: "Madeleine", age: "74 ans", veut: "« Le marché des producteurs, c'est quand ? Et où ? »", cible: "marche", ok: "Madeleine a ses fraises. Elle vous en offre une.", rate: "Ce n'était pas le marché. Madeleine rentre avec son cabas vide.", coul: { cheveux: "#d5d9dc", haut: "#7a4fa3", bas: "#54415f", peau: "#f2c9a0" } },
+    { qui: "Lucie", age: "étudiante", veut: "« Un concert samedi soir, au bord de l'eau. »", cible: "concert", ok: "Lucie danse sur le quai !", rate: "Pas de fanfare ici. Lucie rentre chez elle.", rates: { electro: "Concert annulé ! Porte close. Le site ne le disait pas." }, coul: { cheveux: "#c23b6a", haut: "#23c2aa", bas: "#24313d", peau: "#d99f6c" } },
+    { qui: "Karim", age: "deux enfants", veut: "« Dimanche après-midi, avec les petits, et gratuit ! »", cible: "contes", ok: "Les enfants de Karim en redemandent.", rate: "Ce n'était pas pour eux. Karim improvise un goûter.", rates: { marionnettes: "8 € par personne ! Karim n'avait pas prévu ça." }, coul: { cheveux: "#1d1d24", haut: "#e39a32", bas: "#3a3f55", peau: "#b97a4b" } },
+    { qui: "Noé", age: "dossard 42", veut: "« Je veux courir samedi matin. Ça part d'où ? »", cible: "course", ok: "Noé est au départ, et déjà essoufflé.", rate: "Personne en short ici. Noé court tout seul.", coul: { cheveux: "#c98a3d", haut: "#e0432f", bas: "#e0432f", peau: "#f2c9a0", chapeau: "#ffffff" } },
+    { qui: "Inès", age: "fan de bateaux", veut: "« Il y a une expo sur les péniches, non ? »", cible: "expo", ok: "Inès essaie une vraie casquette de marinier.", rate: "Pas une péniche à l'horizon.", coul: { cheveux: "#3b2a20", haut: "#4d77b8", bas: "#ffffff", peau: "#d99f6c", chapeau: "#24313d" } },
+    { qui: "Basile", age: "écrivain", veut: "« Ce soir, une histoire qui fait peur. »", cible: "lecture", ok: "Basile sursaute à la première page. Ravi.", rate: "Basile n'a même pas peur.", coul: { cheveux: "#5e3a26", haut: "#24313d", bas: "#54687a", peau: "#8d5a3a" } },
+    { qui: "Zoé", age: "tante de l'année", veut: "« Mes neveux adorent les loups et les cochons. »", cible: "marionnettes", ok: "Zoé rit plus fort que ses neveux.", rate: "Ni loup, ni cochon. Les neveux boudent.", coul: { cheveux: "#e39a32", haut: "#c94f7c", bas: "#5c9a78", peau: "#f2c9a0" },
+      avec: { F12: { veut: "« Du jazz, assise, avec quelque chose à boire. »", age: "genou fragile", cible: "jazz", ok: "Zoé a trouvé la meilleure chaise longue.", rate: "Pas de jazz, pas de chaise longue." } } },
+    { qui: "Achille", age: "81 ans", veut: "« Je veux encourager des coureurs ! »", cible: "course", ok: "Achille crie si fort que tout le monde accélère.", rate: "Achille encourage un pigeon.", coul: { cheveux: "#ffffff", haut: "#2c7a45", bas: "#7b5230", peau: "#f2c9a0", chapeau: "#7b5230" },
+      avec: { F12: { veut: "« Un film dehors, sous les étoiles. »", cible: "cine", ok: "Achille a apporté deux plaids. Quel seigneur.", rate: "Achille regarde un mur. Ce n'est pas un film." } } }
   ],
+  scarlett: { cheveux: "#c23b6a", haut: "#24313d", bas: "#e0432f", peau: "#f2c9a0", chapeau: "#c23b6a" },
+  // L'XP gagnée à chaque version s'ajoute, d'un cycle à l'autre.
+  niveaux: [[0, "Nouveau venu"], [150, "Voisin curieux"], [400, "Habitué des quais"], [800, "Guide de la ville"], [1300, "Ambassadeur"], [1900, "Légende d'Orbelle"]],
 
   t: {
     accroche: "Que faire à Orbelle ?", sous: "Les sorties de la ville, au même endroit.", aujourdhui: "Aujourd'hui, jeudi 3 juin",
     accrocheFloue: "Portail territorial innovant", sousFloue: "Une expérience digitale au service de l'écosystème local.",
-    agenda: "Agenda", commerces: "Commerçants", fete: "Fête du Fleuve", proposer: "Proposer un événement", apropos: "Qui sommes-nous ?", mentions: "Mentions légales", contact: "Contact", favoris: "Mes favoris",
+    agenda: "Agenda", commerces: "Commerçants", fete: "Nuit des Entrepreneurs", proposer: "Proposer un événement", apropos: "Qui sommes-nous ?", mentions: "Mentions légales", contact: "Contact", favoris: "Mes favoris",
     toutes: "Toutes", weekend: "Ce week-end", toutesDates: "Toutes les dates", chercher: "Chercher une sortie", gratuit: "Gratuit", famille: "En famille", autour: "Autour de moi", liste: "Les prochaines sorties", rien: "Aucune sortie trouvée. Essayez un autre mot, ou enlevez un filtre.",
     jyvais: "J'y vais !", retour: "← Retour à l'agenda", quand: "Quand", ou: "Où", prix: "Prix", verifie: "Vérifié le 2 juin auprès de l'organisateur", partager: "Partager", itineraire: "Itinéraire", ajouter: "Ajouter à mon agenda",
     manque: "Ce n'est pas encore sur le site", recharger: "Recharger la page", plante: "Le site ne répond plus",
-    missionN: "Visiteur {n} sur {total}", abandon: "Il ne trouve pas", suivant: "Visiteur suivant →", bilan: "{n} visiteur(s) sur {total} ont trouvé leur sortie", libre: "Visiter librement", refaire: "Recommencer", secondes: "{n} s", pasTrouve: "Pas trouvé : ce visiteur est parti chercher ailleurs.", fauxJour: "La fiche annonçait le mauvais jour : porte close !",
+    demandeDe: "Scarlett cherche pour {x}", habitantN: "Habitant {n} sur {total}", abandon: "Pas trouvé", suivant: "Habitant suivant →", versBilan: "Voir le bilan →", versNuit: "La Nuit commence →", bilan: "{n} sur {total} ont trouvé leur sortie", refaire: "Recommencer",
+    pasTrouve: "Pas trouvé sur le site. {qui} rentre à la maison.", fauxJour: "Porte close ! La fiche annonçait le mauvais jour.", fauxHeure: "Venu à {faux}… C'était à {vrai} ! Il ne reste que des miettes.",
+    chercher1: "Trouvez sa sortie sur le site.", allez: "En route : {ou} !", allezFlou: "En route… mais où ? La fiche dit « Centre-ville ».",
+    xp: "{n} XP", niveau: "Niveau {n} · {nom}", tampons: "Carnet : {n} lieux sur {total}", carnetPlein: "Carnet complet !", pains: "Pain : {n}", aide: "Flèches ou clic pour marcher · Espace : jeter du pain aux oies", tamponDe: "Tampon : {x}", perdu: "Une oie !", etoile: "+5 XP",
+    parLa: "C'est par là {x}", kronk: "KRONK !", aie: "Aïe !", boutique_pain: "Miam ! 3 pains", boutique_cafe: "Un café ! Plus vite !", boutique_velo: "À vélo !",
+    nuitTitre: "La Nuit des Entrepreneurs", nuitTexte: "Allumez les 5 lampions avant minuit. Attention : Gontran, l'oie géante, est de sortie.", nuitReste: "Lampions : {n} sur 5 · minuit dans {s} s", nuitBien: "Les 5 lampions brillent : la Nuit peut commencer !", nuitMoyen: "{n} lampions sur 5. Gontran a gagné, cette fois.",
+    enQuete: "En quête",
+    vagueQuand: "Bientôt, en soirée", vagueOu: "Centre-ville", source: "source : {x}", iaBavarde: "« Quelle merveilleuse question ! La notion de sortie traverse l'histoire de l'humanité. Dans cette réponse, nous verrons d'abord… »",
     nouveau: "Nouveau ce cycle", dejaEnLigne: "Déjà en ligne", bloquant: "Bug bloquant", mineur: "Bug mineur", pasclair: "Pas clair", mvp: "Le MVP : les 5 indispensables",
     lettreTitre: "La lettre du jeudi", lettreTexte: "Le programme du week-end, chaque jeudi, par e-mail.", inscrire: "Je m'inscris", lettreOui: "J'accepte de recevoir la lettre. Je peux me désinscrire à tout moment.", lettreMerci: "C'est noté ! Première lettre jeudi prochain.", lettreMineur: "« Bonjour {prénom}, voici votre week-end ! »",
     envoyer: "Envoyer", propMerci: "Merci ! Nora vérifie, puis publie. Réponse sous deux jours.", propPasse: "Merci ! « Loto du club », le 12 mars dernier, sera bientôt en ligne.",
-    legal: "Éditeur : Les Vitrines d'Orbelle, association des commerçants. Directrice de la publication : Vera. Hébergeur : Nuage d'ici, 1 rue des Serveurs, Orbelle.", legalContact: "Nous écrire : bonjour@orbelle-live.example", legalFaute: "Nous écrire : bonjour@orbele-live.example",
-    qui: "Orbelle Live est fait par Nora, Sam et Max, trois amis qui habitent Orbelle, pour l'association Les Vitrines d'Orbelle. Nos informations viennent des organisateurs. Une erreur ? Écrivez-nous.",
+    legal: "Éditeur : mairie d'Orbelle, 1 place du Marché. Directrice de la publication : Vera, maire d'Orbelle. Hébergeur : Nuage d'ici, 1 rue des Serveurs, Orbelle.", legalContact: "Nous écrire : bonjour@orbelle-live.example", legalFaute: "Nous écrire : bonjour@orbele-live.example",
+    qui: "Orbelle Live est fait par Nora, Sam et Max, trois amis qui habitent Orbelle, pour la mairie. Nos informations viennent des organisateurs. Une erreur ? Écrivez-nous.",
     quiFlou: "Depuis toujours, l'humain est au cœur de notre vision. Dans un monde en mutation, nous croyons à la force du lien, à l'audace des territoires et à l'intelligence collective, au service d'un avenir désirable.",
     orgaAccueil: "Vous êtes sur le site de {org}. Cherchez votre événement dans nos rubriques.", orgaDirect: "La page de « {titre} », chez {org} : tout est là.", orga404: "Erreur 404. Cette page n'existe pas.", orgaRetour: "← Revenir sur Orbelle Live", orgaFermer: "Fermer l'onglet ×",
     position: "Orbelle Live veut connaître votre position.", accepter: "Accepter", refuser: "Refuser", fauxLorem: "Lorem ipsum dolor sit amet, consectetur."
