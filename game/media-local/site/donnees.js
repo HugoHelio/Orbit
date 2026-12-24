@@ -51,9 +51,10 @@ window.VILLE = { fr: {
     ["Cycles Orbelle", "27, avenue du Pré-Long", "Lundi à samedi, 9h à 18h", "On roule pour vous."],
     ["Fleurs du Saule", "3, allée du Parc", "Mercredi à dimanche, 9h à 19h", "Dites-le autrement."]
   ],
-  fete: [["Samedi", "19h", "Ateliers ouverts : on visite, on essaie", "Partout en ville"], ["Samedi", "20h30", "Le défi des jeunes entrepreneurs", "La Halle"], ["Samedi", "22h", "Concert et marché de nuit", "Quai des Mariniers"], ["Samedi", "minuit", "Les prix de la Nuit, puis feu d'artifice", "Pont Vieux"]],
+// Le programme de la Nuit : jour, heure, titre, lieu affiché, lieu sur le plan.
+  fete: [["Samedi", "19h", "Ateliers ouverts : on visite, on essaie", "Place du Marché", "place"], ["Samedi", "20h30", "Le défi des jeunes entrepreneurs", "La Halle", "halle"], ["Samedi", "22h", "Concert et marché de nuit", "Quai des Mariniers", "quai"], ["Samedi", "minuit", "Les prix de la Nuit, puis feu d'artifice", "Pont Vieux", "pont"]],
 
-  // Les quêtes : l'équipe se promène dans la peau d'un habitant. cible : l'événement à trouver.
+  // Les habitants à aider, un par un. cible : l'événement à trouver.
   // avec : une autre version de la quête quand cette fonctionnalité est en ligne. Le site grandit, les habitants aussi.
   missions: [
     { qui: "Madeleine", age: "74 ans", veut: "« Le marché des producteurs, c'est quand ? Et où ? »", cible: "marche", ok: "Madeleine a ses fraises. Elle vous en offre une.", rate: "Ce n'était pas le marché. Madeleine rentre avec son cabas vide.", coul: { cheveux: "#d5d9dc", haut: "#7a4fa3", bas: "#54415f", peau: "#f2c9a0" } },
@@ -78,13 +79,19 @@ window.VILLE = { fr: {
     toutes: "Toutes", weekend: "Ce week-end", toutesDates: "Toutes les dates", chercher: "Chercher une sortie", gratuit: "Gratuit", famille: "En famille", autour: "Autour de moi", liste: "Les prochaines sorties", rien: "Aucune sortie trouvée. Essayez un autre mot, ou enlevez un filtre.",
     jyvais: "J'y vais !", retour: "← Retour à l'agenda", quand: "Quand", ou: "Où", prix: "Prix", verifie: "Vérifié le 2 juin auprès de l'organisateur", partager: "Partager", itineraire: "Itinéraire", ajouter: "Ajouter à mon agenda",
     manque: "Ce n'est pas encore sur le site", recharger: "Recharger la page", plante: "Le site ne répond plus",
-    demandeDe: "Scarlett cherche pour {x}", habitantN: "Habitant {n} sur {total}", abandon: "Pas trouvé", suivant: "Habitant suivant →", versBilan: "Voir le bilan →", versNuit: "La Nuit commence →", bilan: "{n} sur {total} ont trouvé leur sortie", refaire: "Recommencer",
-    pasTrouve: "Pas trouvé sur le site. {qui} rentre à la maison.", fauxJour: "Porte close ! La fiche annonçait le mauvais jour.", fauxHeure: "Venu à {faux}… C'était à {vrai} ! Il ne reste que des miettes.",
-    chercher1: "Trouvez sa sortie sur le site.", allez: "En route : {ou} !", allezFlou: "En route… mais où ? La fiche dit « Centre-ville ».",
-    xp: "{n} XP", niveau: "Niveau {n} · {nom}", tampons: "Carnet : {n} lieux sur {total}", carnetPlein: "Carnet complet !", pains: "Pain : {n}", aide: "Flèches ou clic pour marcher · Espace : jeter du pain aux oies", tamponDe: "Tampon : {x}", perdu: "Une oie !", etoile: "+5 XP",
-    parLa: "C'est par là {x}", kronk: "KRONK !", aie: "Aïe !", boutique_pain: "Miam ! 3 pains", boutique_cafe: "Un café ! Plus vite !", boutique_velo: "À vélo !",
-    nuitTitre: "La Nuit des Entrepreneurs", nuitTexte: "Allumez les 5 lampions avant minuit. Attention : Gontran, l'oie géante, est de sortie.", nuitReste: "Lampions : {n} sur 5 · minuit dans {s} s", nuitBien: "Les 5 lampions brillent : la Nuit peut commencer !", nuitMoyen: "{n} lampions sur 5. Gontran a gagné, cette fois.",
-    enQuete: "En quête",
+demandeDe: "Scarlett cherche pour {x}", habitantN: "habitant {n} sur {total}",
+    butTitre: "Votre but : aider les habitants à sortir", butTexte: "{n} habitants, un par un, avec votre site.", commencer: "C'est parti →",
+    etape1: "Trouvez sa sortie sur le site, puis « J'y vais ! »", etape2: "Cliquez le bon lieu sur la carte",
+    aide1: "Étape 1 : cherchez dans Orbelle Live.", aide2: "Étape 2 : où est-ce ? Cliquez le lieu ici, sur la carte.", cliquezLieu: "Et maintenant, cliquez ce lieu sur la carte de la ville.", bonneSortie: "Bonne sortie !",
+    dabord: "D'abord, ouvrez une sortie sur le site.", rienIci: "{ou} : ce n'est pas là. Relisez la fiche.", rienFlou: "Personne ici… La fiche dit seulement « Centre-ville » !", encore: "Essayez une autre sortie.",
+    abandon: "Introuvable sur le site", elleYEst: "Si, elle est bien sur le site. Cherchez encore !", pasTrouve: "{qui} rentre à la maison.", absente: "Cette sortie n'est pas sur le site. {qui} rentre à la maison.",
+    trouve: "Trouvé !", rate: "Raté", fauteSite: "La faute du site !", fauxJour: "Porte close : la fiche annonçait le mauvais jour.", fauxHeure: "La fiche disait {faux}, c'était à {vrai}. Tout est fini.", annuleAussi: "C'est annulé, et le site ne le disait pas.",
+    verifieAvant: "La fiche était fausse, mais vous aviez vérifié chez l'organisateur.",
+    suivant: "Habitant suivant →", versBilan: "Voir le bilan →", versNuit: "La Nuit commence →", refaire: "Rejouer",
+    bilan: "{n} habitants sur {total} ont trouvé leur sortie", bilanSite: "Déçus par une erreur du site :", causeJour: "mauvais jour", causeHeure: "mauvaise heure", causeAnnule: "sortie annulée", causeAbsente: "sortie absente du site", bilanBien: "Votre site a aidé tout le monde.", bilanMoyen: "Le site disait vrai : à vous de mieux chercher.",
+    xp: "{n} XP", niveau: "Niveau {n} · {nom}", kronk: "KRONK !", planVille: "Le plan d'Orbelle : cliquez un lieu",
+    nuitTitre: "La Nuit des Entrepreneurs", nuitBut: "Ouvrez la Nuit : allumez ses 4 lieux, dans l'ordre du programme.", nuitEtape1: "Lisez le programme sur le site", nuitEtape2: "Cliquez les lieux dans l'ordre : {n} sur {total}",
+    nuitAide: "Le programme est sur le site, page « Nuit des Entrepreneurs ».", nuitPasEncore: "Pas encore ! Relisez les heures du programme.", nuitFini: "Les 4 lieux brillent : la Nuit peut commencer !", nuitDeja: "Celui-là brille déjà.", gontran: "KRONK ! Gontran, l'oie géante, ouvre la Nuit.",
     vagueQuand: "Bientôt, en soirée", vagueOu: "Centre-ville", source: "source : {x}", iaBavarde: "« Quelle merveilleuse question ! La notion de sortie traverse l'histoire de l'humanité. Dans cette réponse, nous verrons d'abord… »",
     nouveau: "Nouveau ce cycle", dejaEnLigne: "Déjà en ligne", bloquant: "Bug bloquant", mineur: "Bug mineur", pasclair: "Pas clair", mvp: "Le MVP : les 5 indispensables",
     lettreTitre: "La lettre du jeudi", lettreTexte: "Le programme du week-end, chaque jeudi, par e-mail.", inscrire: "Je m'inscris", lettreOui: "J'accepte de recevoir la lettre. Je peux me désinscrire à tout moment.", lettreMerci: "C'est noté ! Première lettre jeudi prochain.", lettreMineur: "« Bonjour {prénom}, voici votre week-end ! »",
@@ -92,7 +99,7 @@ window.VILLE = { fr: {
     legal: "Éditeur : mairie d'Orbelle, 1 place du Marché. Directrice de la publication : Vera, maire d'Orbelle. Hébergeur : Nuage d'ici, 1 rue des Serveurs, Orbelle.", legalContact: "Nous écrire : bonjour@orbelle-live.example", legalFaute: "Nous écrire : bonjour@orbele-live.example",
     qui: "Orbelle Live est fait par Nora, Sam et Max, trois amis qui habitent Orbelle, pour la mairie. Nos informations viennent des organisateurs. Une erreur ? Écrivez-nous.",
     quiFlou: "Depuis toujours, l'humain est au cœur de notre vision. Dans un monde en mutation, nous croyons à la force du lien, à l'audace des territoires et à l'intelligence collective, au service d'un avenir désirable.",
-    orgaAccueil: "Vous êtes sur le site de {org}. Cherchez votre événement dans nos rubriques.", orgaDirect: "La page de « {titre} », chez {org} : tout est là.", orga404: "Erreur 404. Cette page n'existe pas.", orgaRetour: "← Revenir sur Orbelle Live", orgaFermer: "Fermer l'onglet ×",
+    orgaAccueil: "Vous êtes chez {org}. Votre sortie est par ici :", orgaVoir: "Voir la page →", orgaBienvenue: "Bienvenue !", orgaOfficiel: "Date officielle", orgaAnnule: "ANNULÉ", orgaActu: "En ce moment :", orga404: "Cette page n'existe pas.", orgaRetour: "← Revenir sur Orbelle Live", orgaFermer: "Fermer l'onglet ×",
     position: "Orbelle Live veut connaître votre position.", accepter: "Accepter", refuser: "Refuser", fauxLorem: "Lorem ipsum dolor sit amet, consectetur."
   }
 } };

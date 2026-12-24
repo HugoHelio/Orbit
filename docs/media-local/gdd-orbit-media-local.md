@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.3, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
+| **Version** | 0.4, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
 | **Jouable** | Les 5 cycles, la soirée et le débrief (`game/media-local/jeu.html`) ; raccourcis par cycle dans `game/media-local/essais.html` |
 | **Maquette** | Le site et ses 5 versions (`game/media-local/index.html`) |
 | **La suite** | [`plan.md`](plan.md) |
@@ -13,7 +13,7 @@
 
 La mairie d'Orbelle, une petite ville inventée, commande **Orbelle Live**, l'agenda en ligne des sorties.
 Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'à la Nuit des Entrepreneurs.
-À chaque version, elle **se promène dans la ville avec son propre site pour guide** : les habitants trouvent-ils leur sortie, au bon jour et au bon endroit ?
+À chaque version, elle **aide les habitants avec son propre site** : trouvent-ils leur sortie, au bon jour et au bon endroit ?
 
 > **La leçon propre à ce scénario :** un vaisseau raté fait sourire, **une fausse information envoie des gens au mauvais endroit**. L'IA remplit un site en quelques minutes ; la confiance, elle, se vérifie.
 
@@ -30,8 +30,8 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 | « C'est fun ? » Fun ou Pas fun | **« C'est clair ? » Clair ou Pas clair** (carte Clarté) |
 | Les investisseurs, au cycle 4 | **Le conseil municipal** |
 | Le Nebulous Festival | **La Nuit des Entrepreneurs** |
-| Scarlett, streameuse | **Scarlett**, en direct dans les rues d'Orbelle, avec le site pour seul guide |
-| On joue à sa version | **On joue avec son site** : un mini-jeu de quêtes dans la ville |
+| Scarlett, streameuse | **Scarlett**, en direct sur la carte d'Orbelle, avec le site pour seul guide |
+| On joue à sa version | **On joue avec son site** : un mini-jeu sur la carte de la ville |
 | ARTY dessine les vaisseaux et les aliens | **ARTY dessine le logo, les couleurs et les affiches** |
 
 **Ne change pas :** le plateau, les 6 temps, Nora, Sam et Max, PIX et SCAN, les heures, les tokens, les paquets de cartes, la note et le score. Chaque fonctionnalité garde le numéro, les efforts et le responsable de sa jumelle de Studio : **l'équilibrage déjà simulé reste valable**, et `game/media-local/tests/test-media.js` le vérifie.
@@ -46,26 +46,33 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 | **4. La démo au conseil municipal** | Il faut 11 fonctionnalités, sans panne. | Une fausse information coûte plus cher qu'une page en moins. |
 | **5. La Nuit des Entrepreneurs** | Toute la ville ouvre le site. On regarde Scarlett s'en servir en direct. | Finir, soigner, ne rien publier sans regarder. |
 
-## 4. Le mini-jeu : se promener dans Orbelle
+## 4. Le mini-jeu : aider les habitants
 
-À chaque Release, l'équipe joue avec **sa vraie version, bugs compris**. À gauche, la ville en pixels ; à droite, son site.
+À chaque Release, l'équipe joue avec **sa vraie version, bugs compris**. À gauche, la carte de la ville ; à droite, son site.
 
-1. Un habitant demande quelque chose : « Le marché des producteurs, c'est quand ? »
-2. L'équipe cherche la réponse sur son site, et clique sur « J'y vais ! ».
-3. Elle marche jusqu'au lieu (flèches ou clic). Si la fiche dit vrai, la quête réussit. Sinon : **porte close**.
+**Le but, affiché au départ :** aider les habitants à trouver leur sortie. Un seul habitant à la fois, une phrase, et toujours les deux mêmes étapes en haut de l'écran :
+
+1. **Trouver sa sortie sur le site**, puis « J'y vais ! ».
+2. **Cliquer le bon lieu sur la carte.** L'habitant y va tout seul, et le résultat s'affiche aussitôt.
+
+| Ce qui arrive | Ce que voit l'équipe |
+|---|---|
+| Tout est juste | « Trouvé ! », jusqu'à 50 XP |
+| **L'équipe se trompe** (mauvaise sortie, mauvais lieu) | On lui dit pourquoi, et elle recommence. Elle gagne un peu moins d'XP. |
+| **Le site se trompe** (mauvais jour, mauvaise heure, sortie annulée ou absente) | « La faute du site ! » L'habitant est déçu, et le bilan le rappelle. |
+| L'équipe avait vérifié chez l'organisateur | L'erreur est évitée : 30 XP de plus |
 
 | Élément | Comment ça marche |
 |---|---|
 | **Les habitants** | 3 au MVP, puis de plus en plus avec le nombre de fonctionnalités, jusqu'à 8 |
-| **L'XP et les niveaux** | Une quête réussie, une étoile, un nouveau lieu. L'XP se garde d'une version à l'autre. |
-| **Le carnet** | 9 lieux à tamponner |
-| **Les oies** | Elles poursuivent les promeneurs. On leur jette du pain (touche Espace). |
-| **Les fonctionnalités** | Elles aident dans la ville : la carte montre le lieu, « Autour de moi » donne la distance, les commerçants ouvrent leur boutique |
-| **La finale** | Avec la page « Nuit des Entrepreneurs » : la nuit tombe, 5 lampions à allumer en 75 secondes, et Gontran, l'oie géante, rôde |
+| **Les sites des organisateurs** | 16 faux sites, un par organisateur, derrière le lien de chaque fiche. **Leur date est toujours la bonne** : c'est là qu'on repère une erreur de l'agenda. |
+| **Les fonctionnalités** | Elles aident sur la carte : une épingle montre le lieu (F10), « Autour de moi » donne la distance (F05) |
+| **L'XP et les niveaux** | L'XP se garde d'une version à l'autre |
+| **La finale** | Avec la page « Nuit des Entrepreneurs » : la nuit tombe, et l'équipe allume les 4 lieux dans l'ordre du programme. Puis feu d'artifice, et Gontran, l'oie géante, traverse la ville. |
 
 **L'XP ne change pas le score** : c'est un miroir du travail livré, pas une note de plus.
 
-**À la soirée finale**, Scarlett se promène toute seule avec le site de l'équipe, en direct, et commente ce qu'elle trouve. C'est l'équivalent du direct de la streameuse dans Studio.
+**À la soirée finale**, Scarlett joue toute seule avec le site de l'équipe, en direct, et tombe sur ses vrais défauts. C'est l'équivalent du direct de la streameuse dans Studio.
 
 ## 5. Les 23 fonctionnalités et leurs défauts
 
@@ -182,7 +189,7 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 
 1. « Clair / Pas clair » remplace-t-il bien « Fun / Pas fun » ?
 2. Une fausse information doit-elle coûter plus cher qu'un autre bug bloquant ? *Proposition : non, on garde les règles de Studio, et le site montre la différence.*
-3. Le temps passé dans le mini-jeu : faut-il une limite en classe, quand il y a 8 quêtes ?
+3. Le temps passé dans le mini-jeu : faut-il une limite en classe, quand il y a 8 habitants ?
 
 ## 13. Journal des décisions
 
@@ -200,3 +207,6 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | **0.3**, *demandé :* au Brief, les 5 idées indispensables brillent tant qu'elles ne sont pas au Backlog, puis « Votre MVP est complet ! ». |
 | 24 déc. 2026 | L'utilisateur confirme le nom Orbelle. |
 | 24 déc. 2026 | *Demandé :* le jeu doit se jouer sans trop se tromper. Dans les 12 fiches de specs, la mauvaise réponse montre désormais son défaut, et PIX demande « la réponse la plus précise ». Lien vers l'organisateur : « Voir le site officiel de l'événement ». |
+| 24 déc. 2026 | **0.4**, *demandé :* le but du mini-jeu ne se comprenait pas. Une vraie carte de la ville, un habitant à la fois, deux étapes toujours affichées. Plus de marche au clavier, d'oies à fuir, de pain ni de carnet. |
+| 24 déc. 2026 | **0.4**, *demandé :* bouton Agenda plus gros, « Retour à l'agenda » sur chaque page, et un faux site par organisateur (16). |
+| 24 déc. 2026 | **0.4**, *proposé :* une erreur de l'équipe se rejoue, une erreur du site non ; vérifier chez l'organisateur évite l'erreur et rapporte 30 XP. |

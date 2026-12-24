@@ -1,0 +1,117 @@
+// Le plan d'Orbelle, illustré : neuf lieux cliquables, et un habitant qui y va à pied. Tout est dessiné ici, sans image.
+// site.js tient les règles ; ce fichier ne fait que montrer la ville et dire quel lieu on a cliqué.
+//   const carte = CarteJeu.creer(element, { on, B, C, m, auto, clic(lieu) });
+//   carte.habitant(couleurs) ; await carte.aller(lieu) ; carte.retour() ; carte.fiche(evenement) ; carte.viser(oui) ; carte.allumer(lieu)
+(function () {
+  const NS = "http://www.w3.org/2000/svg", L = 560, H = 470;
+  const LIEUX = { mediatheque: [104, 112], place: [236, 158], parc: [444, 150], halle: [140, 236], tanneurs: [66, 338], pont: [318, 300], quai: [206, 410], musee: [372, 432], stade: [486, 366] };
+  const SUD = ["quai", "musee", "stade"], MAISON = [318, 214], RIVE = [318, 352];
+  const K = { herbe: "#a5d47c", herbe2: "#93c66a", chemin: "#f0dfb6", bord: "#dcc794", eau: "#5cb3e0", eau2: "#8fd0ef", mur: "#fff6e3", ombre: "#24402e", encre: "#24313d", tronc: "#7b5230", feuille: "#4a9a58", feuille2: "#67b56a", rouge: "#dd5136", bleu: "#3f6fb0", rose: "#c94f7c", or: "#ffc531", bois: "#b98350", vitre: "#8fd3ee", gris: "#c9c4ba", blanc: "#ffffff" };
+  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el = (n, a, p, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; if (p) p.appendChild(e); return e; };
+  const R = (x, y, l, h, c, rx = 0) => `<rect x="${x}" y="${y}" width="${l}" height="${h}" fill="${c}" rx="${rx}"/>`, P = (d, c, plus = "") => `<path d="${d}" fill="${c}" ${plus}/>`, O = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const trait = (d, c, e = 2) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const maison = (l, h, toit, plus = "") => `${R(-l / 2, -h, l, h, K.mur)}${P(`M${-l / 2 - 5} ${-h}L${-l / 2 + 7} ${-h - 17}H${l / 2 - 7}L${l / 2 + 5} ${-h}z`, toit)}${plus}`;
+  const vitres = (xs, y) => xs.map((x) => R(x, y, 8, 10, K.vitre, 1)).join("");
+  const arbre = (x, y, e = 1) => `<g transform="translate(${x} ${y}) scale(${e})">${R(-2, -9, 4, 10, K.tronc)}${O(0, -18, 11, K.feuille)}${O(-3, -21, 6, K.feuille2)}</g>`;
+  // Chaque lieu, dessiné autour de (0, 0) : le milieu de son pied.
+  const DESSINS = {
+    mediatheque: maison(62, 28, K.bleu, vitres([-26, -13, 6, 19], -21) + R(-5, -15, 10, 15, K.tronc) + P("M-12-45q6-5 12 0q6-5 12 0v-14q-6-5-12 0q-6-5-12 0z", K.blanc, `stroke="${K.encre}" stroke-width="1.5"`) + trait("M0-45v-14", K.encre, 1.5)),
+    place: `<ellipse cx="0" cy="-8" rx="44" ry="17" fill="${K.gris}"/>` + [[-31, -8, K.rouge], [7, -8, K.bleu], [-12, 6, K.feuille]].map(([x, y, c]) => R(x, y - 13, 24, 13, K.bois) + [0, 1, 2, 3].map((i) => R(x - 2 + i * 7, y - 22, 7, 10, i % 2 ? K.blanc : c)).join("") + O(x + 7, y - 9, 3, K.or) + O(x + 15, y - 9, 3, K.rouge)).join(""),
+    parc: `<ellipse cx="0" cy="-10" rx="54" ry="22" fill="${K.feuille2}"/><ellipse cx="12" cy="-6" rx="17" ry="6" fill="${K.eau2}"/>` + arbre(-30, -8, 1.25) + arbre(34, -12, 1.1) + arbre(-6, -18, 1.45) + R(-20, -5, 14, 3, K.bois),
+    halle: R(-38, -5, 76, 5, K.gris) + [-34, -16, 2, 20].map((x) => R(x, -27, 5, 24, K.mur)).join("") + R(-27, -14, 9, 9, K.or) + R(9, -13, 9, 8, K.rouge) + P("M-44-26l11-20H33l11 20z", "#e39a32") + P("M-14-46l14-11 14 11z", "#c97f1e"),
+    tanneurs: maison(60, 30, K.rose, vitres([-24, 16], -22) + R(-10, -19, 20, 19, K.encre, 2) + O(-4, -58, 9, K.or) + O(8, -56, 9, K.blanc) + O(-7, -60, 1.3, K.encre) + O(-1, -60, 1.3, K.encre) + trait("M-8-55q4 4 8 0M4-52q4-4 8 0M5-58h1M11-58h1", K.encre, 1.5)),
+    quai: R(-46, -7, 92, 9, K.bois, 2) + R(-38, -41, 4, 35, K.encre) + R(34, -41, 4, 35, K.encre) + P("M-42-42q42-15 84 0v7h-84z", K.rouge) + [-19, 0, 19].map((x, i) => O(x, -24, 5, ["#f2c9a0", "#8d5a3a", "#d99f6c"][i]) + R(x - 5, -19, 10, 12, [K.bleu, K.or, K.feuille][i], 2)).join("") + `<text x="44" y="-48" font-size="19" fill="${K.encre}">♫</text>`,
+    pont: "",
+    musee: maison(66, 27, "#5c9a78", vitres([-27, -14, 7, 20], -20) + R(-5, -15, 10, 15, K.tronc)) + P("M-21-47h42l-7 11h-28z", K.encre) + R(-2, -65, 3, 18, K.encre) + P("M2-64l15 13H2z", K.blanc),
+    stade: `<ellipse cx="0" cy="-13" rx="48" ry="23" fill="${K.rouge}"/><ellipse cx="0" cy="-13" rx="39" ry="16" fill="${K.feuille}"/><ellipse cx="0" cy="-13" rx="10" ry="5" fill="none" stroke="#fff" stroke-width="1.5"/>` + trait("M0-29v32M-39-17v8M39-17v8", K.blanc, 1.5) + R(-46, -50, 3, 28, K.encre) + P("M-43-50l15 5-15 5z", K.or)
+  };
+  const fleuve = "M-420 470C-200 470 110 412 178 356S420 300 590 214S800 160 1000 140";
+
+  function personne(c) {
+    const r = (x, y, l, h, k) => R(x, y, l, h, k);
+    return `<g class="cj-pas">${r(-3, -4, 2, 4, c.bas)}${r(1, -4, 2, 4, c.bas)}${r(-4, -10, 8, 7, c.haut)}${r(-5, -9, 1, 4, c.peau)}${r(4, -9, 1, 4, c.peau)}${r(-4, -16, 8, 6, c.peau)}${r(-4, -18, 8, 3, c.cheveux)}${r(-4, -16, 1, 3, c.cheveux)}${r(-2, -14, 1, 2, K.encre)}${r(1, -14, 1, 2, K.encre)}${c.chapeau ? r(-5, -18, 10, 2, c.chapeau) + r(-3, -20, 6, 2, c.chapeau) : ""}</g>`;
+  }
+  const oie = `<path d="M-9-3q0-7 8-7h4v-8q0-4 4-4t4 4l4 1-4 2v9q0 6-7 6h-6q-7 0-7-3z" fill="#fff" stroke="${K.encre}" stroke-width="1"/><path d="M11-18l5 1.5-5 1.5z" fill="#f28a1c"/><circle cx="8" cy="-18" r="1" fill="${K.encre}"/>`;
+
+  function creer(boite, o) {
+    boite.querySelector("svg")?.remove();
+    const NOMS = window.VILLE.fr.lieux, s = el("svg", { viewBox: `0 0 ${L} ${H}`, class: "plan-ville", role: "group", "aria-label": window.VILLE.fr.t.planVille });
+    boite.prepend(s);
+    const routes = Object.entries(LIEUX).map(([l, [x, y]]) => (l === "pont" ? "" : `M${(SUD.includes(l) ? RIVE : MAISON).join(" ")}L${x} ${y + 4}`)).join("") + `M${MAISON.join(" ")}V${RIVE[1]}`;
+    const fond = el("g", {}, s);
+    fond.innerHTML = R(-600, -600, 1800, 1700, K.herbe) + [[60, 40], [330, 60], [520, 60], [30, 200], [390, 220], [280, 440], [120, 455], [450, 450], [180, 60], [540, 270]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="42" ry="12" fill="${K.herbe2}"/>`).join("")
+      + trait(fleuve, "#4a9fcc", 56) + trait(fleuve, K.eau, 50) + `<path class="cj-eau" d="${fleuve}" fill="none" stroke="${K.eau2}" stroke-width="3" stroke-dasharray="16 46" stroke-linecap="round"/>`
+      + trait(routes, K.bord, 17) + trait(routes, K.chemin, 13)
+      + R(303, 262, 30, 66, "#8f5f36", 3) + [0, 1, 2, 3, 4, 5, 6].map((i) => R(306, 265 + i * 9, 24, 7, K.bois)).join("") + R(301, 258, 5, 74, K.gris, 2) + R(330, 258, 5, 74, K.gris, 2)
+      + [[34, 70], [176, 78], [330, 118], [372, 74], [528, 92], [510, 196], [30, 170], [208, 262], [28, 262], [118, 312], [258, 446], [290, 398], [428, 372], [440, 448], [546, 300], [130, 448], [60, 452]].map(([x, y], i) => arbre(x, y, 0.8 + (i % 3) * 0.15)).join("")
+      + [[300, 74, 1], [368, 176, 2], [496, 246 - 40, 0], [44, 122, 3], [176, 190 + 90, 1], [252, 92, 0], [432, 418, 2], [540, 440, 3], [150, 160, 2]].map(([x, y, t]) => `<g transform="translate(${x} ${y})">${maison(24, 13, [K.rouge, K.bleu, "#e39a32", K.rose][t], R(-3, -9, 6, 9, K.tronc) + R(5, -10, 5, 5, K.vitre))}</g>`).join("");
+    const nuitee = el("rect", { x: -600, y: -600, width: 1800, height: 1700, class: "cj-nuit" }, s), trajet = el("path", { class: "cj-trajet" }, s), bestioles = el("g", {}, s), lieux = el("g", {}, s), piste = el("g", {}, s), dessus = el("g", {}, s);
+    // Les oies du fleuve : un clic, et elles râlent.
+    [[110, 398], [440, 268]].forEach(([x, y], i) => { const g = el("g", { transform: `translate(${x} ${y})`, class: "cj-oie" }, bestioles); g.innerHTML = `<g class="cj-flotte" style="animation-delay:-${i}s">${oie}</g>`; g.addEventListener("click", () => parole(x, y - 26, window.VILLE.fr.t.kronk)); });
+    const G = {};
+    for (const l in LIEUX) {
+      const [x, y] = LIEUX[l], g = G[l] = el("g", { class: "cj-lieu", transform: `translate(${x} ${y})`, "data-lieu": l, role: "button", tabindex: o.auto ? -1 : 0, "aria-label": NOMS[l].nom }, lieux), n = NOMS[l].nom, w = n.length * 7.1 + 18, bas = l === "pont" ? 0 : 8;
+      el("ellipse", { cx: 0, cy: l === "pont" ? -8 : -14, rx: 54, ry: l === "pont" ? 40 : 34, class: "cj-halo" }, g);
+      const d = el("g", { class: "cj-dessin" }, g); d.innerHTML = DESSINS[l];
+      el("rect", { x: -w / 2, y: bas, width: w, height: 20, rx: 10, class: "cj-plaque" }, g); el("text", { x: 0, y: bas + 14.5, class: "cj-nom" }, g, n);
+      const aller = () => o.auto || o.clic(l);
+      g.addEventListener("click", aller); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aller(); } });
+    }
+    const epingle = el("g", { class: "cj-epingle", visibility: "hidden" }, dessus); epingle.innerHTML = `<g class="cj-saut"><path d="M0 0c-13-16-15-21-15-27a15 15 0 0 1 30 0c0 6-2 11-15 27z" fill="${K.rouge}" stroke="#fff" stroke-width="2"/><circle cy="-27" r="5.5" fill="#fff"/></g>`;
+    const metres = el("g", {}, dessus), moi = el("g", { class: "cj-moi" }, piste);
+    let pos = MAISON.slice(), fini = false, course = 0;
+    const placer = () => moi.setAttribute("transform", `translate(${pos[0]} ${pos[1]}) scale(2.1)`);
+    const route = (l) => [MAISON].concat(l === "pont" ? [[318, 292]] : SUD.includes(l) ? [RIVE] : [], l === "pont" ? [] : [[LIEUX[l][0], LIEUX[l][1] + 4]]);
+    function parole(x, y, texte, ms = 1500) {
+      const w = texte.length * 7.6 + 20, a = Math.max(w / 2 + 4, Math.min(L - w / 2 - 4, x)), g = el("g", { class: "cj-parole", transform: `translate(${a} ${Math.max(26, y)})` }, dessus);
+      el("rect", { x: -w / 2, y: -24, width: w, height: 24, rx: 12 }, g); el("text", { x: 0, y: -7 }, g, texte); setTimeout(() => g.remove(), ms);
+    }
+    function fete(x, y, n = 26, ciel) {
+      if (calme) return;
+      for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, d = 30 + Math.random() * (ciel ? 70 : 55), c = el("rect", { x: -3, y: -3, width: 6, height: 6, rx: 1, fill: [K.or, K.rouge, K.blanc, K.rose, K.eau2][i % 5], transform: `translate(${x} ${y})` }, dessus);
+        c.animate([{ transform: `translate(${x}px, ${y}px)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * d}px, ${y + Math.sin(a) * d * 0.8}px) rotate(200deg)`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.1,.7,.3,1)" }).onfinish = () => c.remove(); }
+    }
+    function marcher(points, vitesse) {
+      const ce = ++course; moi.classList.add("marche");
+      return new Promise((ok) => {
+        let i = 0, avant = 0;
+        const fin = () => { moi.classList.remove("marche"); ok(!fini && ce === course); };
+        if (calme) { pos = points[points.length - 1].slice(); placer(); return fin(); }
+        // Un minuteur, et non une image par image : l'habitant arrive même si la page est en arrière-plan.
+        const h = setInterval(() => {
+          if (fini || ce !== course) { clearInterval(h); return fin(); }
+          const t = performance.now(), dt = avant ? Math.min(400, t - avant) : 16; avant = t; let reste = (vitesse * dt) / 1000;
+          while (reste > 0 && i < points.length) { const dx = points[i][0] - pos[0], dy = points[i][1] - pos[1], d = Math.hypot(dx, dy); if (d <= reste) { pos = points[i].slice(); i++; reste -= d; } else { pos = [pos[0] + (dx / d) * reste, pos[1] + (dy / d) * reste]; reste = 0; } }
+          placer(); if (i >= points.length) { clearInterval(h); fin(); }
+        }, 16);
+      });
+    }
+    return {
+      habitant(c) { course++; moi.innerHTML = personne(c); pos = MAISON.slice(); placer(); fete(pos[0], pos[1] - 18, 10); },
+      aller: (l) => marcher(route(l).slice(1), 230),
+      retour() { course++; pos = MAISON.slice(); placer(); },
+      // La fiche ouverte sur le site aide dans la ville : la carte (F10) plante une épingle, « Autour de moi » (F05) dit la distance.
+      fiche(e) {
+        metres.innerHTML = ""; trajet.setAttribute("d", ""); let p = null;
+        if (e && o.on("F10") && !o.B("F10")) p = o.C("F10") ? LIEUX.place : o.m("F10") && e.id === "contes" ? [420, 290] : LIEUX[e.lieu];
+        epingle.setAttribute("visibility", p ? "visible" : "hidden"); if (p) epingle.setAttribute("transform", `translate(${p[0]} ${p[1] - 34})`);
+        if (!e) return;
+        if (o.on("F05") && !o.B("F05")) { const d = Math.round(route(e.lieu).reduce((t, q, i, r) => t + (i ? Math.hypot(q[0] - r[i - 1][0], q[1] - r[i - 1][1]) : 0), 0) * 0.3) * 10, t = o.m("F05") ? (d / 1609).toFixed(2) + " mi" : d + " m"; metres.innerHTML = `<g transform="translate(${MAISON[0] + 52} ${MAISON[1] - 8})"><rect x="-31" y="-15" width="62" height="21" rx="10" fill="#1273ea"/><text y="0" class="cj-nom">${t}</text></g>`; }
+        if (o.itineraire) trajet.setAttribute("d", "M" + route(e.lieu).map((q) => q.join(" ")).join("L"));
+      },
+      viser(oui) { s.classList.toggle("vise", oui); },
+      parole: (t) => parole(pos[0], pos[1] - 44, t), fete: () => fete(pos[0], pos[1] - 20),
+      nuit(oui) { s.classList.toggle("nuit", oui); },
+      allumer(l) { G[l].classList.add("allume"); fete(LIEUX[l][0], LIEUX[l][1] - 30, 22); },
+      // Le bouquet final, et Gontran, l'oie géante, qui traverse la ville.
+      bouquet() {
+        for (let i = 0; i < 9; i++) setTimeout(() => !fini && fete(70 + Math.random() * 420, 40 + Math.random() * 120, 34, true), i * 380);
+        const g = el("g", {}, dessus); g.innerHTML = `<g transform="scale(3.4)">${oie}</g>`; parole(280, 250, window.VILLE.fr.t.gontran, 3600);
+        g.animate([{ transform: "translate(-60px, 372px)" }, { transform: `translate(${L + 60}px, 372px)` }], { duration: calme ? 1 : 4200 }).onfinish = () => g.remove();
+      },
+      arreter() { fini = true; s.remove(); }
+    };
+  }
+  window.CarteJeu = { creer, lieux: Object.keys(LIEUX) };
+})();

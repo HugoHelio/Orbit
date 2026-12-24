@@ -2,13 +2,13 @@
 
 *24 décembre 2026. Le jeu est décrit dans [`gdd-orbit-media-local.md`](gdd-orbit-media-local.md).*
 
-## Où on en est (version 0.2)
+## Où on en est (version 0.4)
 
 | Partie | État |
 |---|---|
 | Histoire, 23 fonctionnalités, 69 défauts, 42 cartes Feedback | **Écrits**, à relire |
 | 12 fiches de specs sur 12 | **Écrites**, à relire |
-| Le site et le mini-jeu dans la ville | **Faits**, à essayer |
+| Le site, le mini-jeu sur la carte et les 16 sites d'organisateurs | **Faits**, à essayer |
 | Le plateau, cycles 1 à 5 | **Jouable**, à essayer |
 | La Nuit des Entrepreneurs, l'affiche, les diplômes, le débrief | **Faits**, à essayer |
 | Équilibrage | Celui de Studio, vérifié par un test : mêmes efforts, mêmes règles |
@@ -37,7 +37,7 @@ Le dossier `game/media-local/` ne copie pas le jeu : il **habille** celui de `ga
 | Fichier | Son rôle |
 |---|---|
 | `js/cartes-media.js` | **Tous les textes du scénario**, à modifier en premier |
-| `site/` | Le faux site et la ville (`ville-jeu.js`) |
+| `site/` | Le faux site (`site.js`), la carte de la ville (`carte-jeu.js`) et les sites des organisateurs (`organisateurs.js`) |
 | `essais.html` | Des raccourcis pour commencer à n'importe quel cycle |
 | `jeu.html`, `js/scenario-media.js`, `js/adaptation.js` | Le plateau habillé en média local |
 | `tests/test-media.js` | Vérifie que les règles restent celles de Studio |

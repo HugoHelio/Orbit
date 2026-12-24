@@ -1,0 +1,19 @@
+/* Les faux sites des organisateurs : une page, quatre styles, les couleurs de organisateurs.js. */
+.orga { position: absolute; inset: 0; z-index: 5; overflow: auto; background: var(--o-fond); color: #22262b; display: flex; flex-direction: column; }
+.o-retour { position: sticky; top: 0; z-index: 2; background: #12263a; padding: 8px 14px; flex: none; }
+.o-retour button { background: #ffc531; color: #12263a; font-weight: 800; border-radius: 30px; padding: 9px 20px; font-size: 16px; }
+.o-tete { background: var(--o-fort); color: #fff; padding: 18px 22px; flex: none; }
+.o-tete b { display: block; font: 800 28px/1.1 "Bricolage Grotesque", "Inter", sans-serif; } .o-tete span { opacity: .92; }
+.o-nav { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 9px 22px; background: var(--o-vif); color: #1c2126; font-weight: 700; font-size: 14px; flex: none; }
+.o-corps { padding: 20px 22px 28px; max-width: 640px; } .o-corps h1 { font-size: 27px; margin-bottom: 8px; } .o-corps p { margin: 0 0 14px; }
+.o-corps ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.o-corps li button { width: 100%; padding: 11px 14px; background: #fff; color: #22262b; border: 2px solid var(--o-fort); font-weight: 700; } .o-corps li span { display: block; font-weight: 500; font-size: 13.5px; }
+.o-off { background: #fff; color: #22262b; border-left: 7px solid var(--o-vif); outline: 1px solid #0002; padding: 13px 16px; margin-bottom: 16px; }
+.o-off small { font-weight: 700; } .o-off strong { display: block; font-size: 20px; line-height: 1.35; } .o-off strong::first-letter { text-transform: uppercase; }
+.o-annule { background: #b3261e; color: #fff; font-weight: 800; font-size: 20px; padding: 10px 16px; margin-bottom: 14px; }
+.o-actu { border-top: 1px solid currentColor; padding-top: 12px; font-size: 14.5px; }
+.o-retro { font-family: Georgia, "Times New Roman", serif; } .o-retro .o-tete { text-align: center; border-bottom: 6px double var(--o-vif); } .o-retro .o-tete b { font-family: Georgia, serif; } .o-retro .o-nav { justify-content: center; }
+.o-sombre { color: #f3eee6; } .o-sombre .o-nav { background: none; color: var(--o-vif); border-bottom: 1px solid var(--o-vif); }
+.o-sport .o-tete { transform: skewY(-2deg); transform-origin: 0 0; margin-bottom: -6px; padding: 24px 22px; } .o-sport .o-tete b { font-style: italic; text-transform: uppercase; } .o-sport .o-nav { padding-top: 16px; }
+.o-404 { flex: 1; display: grid; place-content: center; text-align: center; background: #f4f4f4; } .o-404 strong { font-size: 60px; line-height: 1; }
+.orga.deux-fois { inset: 0 9% 10% 0; border: 2px solid #12263a; } .orga.deuxieme { inset: 9% 0 0 9%; box-shadow: 0 0 0 200px #0006; }

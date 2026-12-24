@@ -7,7 +7,7 @@
     { nom: "Mise à jour", neuf: ["F01", "F03"], regle: "FB03", texte: "Deux filtres, et le prix sur la fiche : une visiteuse l'avait réclamé." },
     { nom: "PIX accélère", neuf: ["F10", "F12", "F14"], regle: "FB03,FB05", texte: "La carte, la recherche par IA, et un robot qui remplit l'agenda depuis plusieurs sources. Essayez son bug mineur : bonjour les doublons !" },
     { nom: "Démo au conseil municipal", neuf: ["F08", "F15", "F18"], regle: "FB03,FB05", texte: "L'IA vérifie les fiches, avec les couleurs et les images : le site inspire confiance." },
-    { nom: "Nuit des Entrepreneurs", neuf: ["F16", "F17", "F20"], regle: "FB01,FB02,FB03,FB05", fin: "F06,F07", art: "direction:b", texte: "Le programme de la Nuit, la lettre, le formulaire et le style d'ARTY. Après les quêtes, la nuit tombe : cinq lampions à allumer, et Gontran rôde." }
+    { nom: "Nuit des Entrepreneurs", neuf: ["F16", "F17", "F20"], regle: "FB01,FB02,FB03,FB05", fin: "F06,F07", art: "direction:b", texte: "Le programme de la Nuit, la lettre, le formulaire et le style d'ARTY. Après les habitants, la nuit tombe : on allume les 4 lieux du programme, dans l'ordre." }
   ];
   const TYPES = [["", "Tout va bien"], ["crash", "Bug bloquant"], ["mineur", "Bug mineur"], ["pasfun", "Pas clair"]], CARTE = { crash: "b", mineur: "m", pasfun: "c" };
   let v = 0, f = "F07", type = "";
