@@ -1778,7 +1778,8 @@
       const cachees = auTest().some((tk) => tk.efforts.some((e) => e.carte && !e.connue));
       // Retour du 14 déc. (cycle 1), étendu à tous les cycles par le retour 107 : « Tester le fun » reste grisé tant que
       // l'équipe n'a vérifié aucun code (SCAN ou code review) alors qu'elle le peut. Même règle que verifierDAbord.
-      const bloque = codeAVerifier()
+      // Dès le cycle 3 (GDD 1.21), rien n'est grisé : l'avertissement vient au moment de passer à la Release.
+      const bloque = !peutPublierSansVerifier() && codeAVerifier()
         && !etat.journal.some((j) => ["scanner", "codeReview"].includes(j.a) && j.c === etat.cycle);
       return {
         texte: t("jeu.suivant.fun"), action: () => allerAuFun(true), raison: bloque ? t("raison.codeDAbord") : null,
@@ -1790,7 +1791,8 @@
     return {
       texte: t2("jeu.b.version", { nom: NOM("designer"), h }), genre: "fun", action: () => { etat.ecran.fun = etat.cycle; agir("testVersion"); },
       aide: h > R.testVersion.heures ? t2("jeu.note.versionLongue", { des: R.testVersion.longueDes, h }) : t("jeu.suivant.aide.version"),
-      retour, autre: verifierDAbord() ? null : { texte: t("jeu.suivant.sansFun"), action: suivant }
+      retour, autre: !verifierDAbord() ? { texte: t("jeu.suivant.sansFun"), action: suivant }
+        : peutPublierSansVerifier() ? { texte: t("jeu.suivant.sansFun"), action: avertirSansVerifier } : null
     };
   }
 
@@ -2007,8 +2009,11 @@
       c.suivant.autre = { texte: t("jeu.suivant.sansIdee"), action: c.suivant.action };
     }
     if (c.suivant && c.suivant.action === suivant && verifierDAbord()) {
-      c.suivant.raison = t("raison.verifierDAbord");
-      c.suivant.aide = t("jeu.suivant.aide.test.bloque");
+      if (peutPublierSansVerifier()) c.suivant.action = avertirSansVerifier;
+      else {
+        c.suivant.raison = t("raison.verifierDAbord");
+        c.suivant.aide = t("jeu.suivant.aide.test.bloque");
+      }
     }
     if (c.suivant && c.suivant.action === suivant && promptDAbord()) {
       c.suivant.raison = t("raison.promptDAbord");
@@ -2071,6 +2076,30 @@
     if (etat.temps !== "test" || etat.fini) return false;
     if (etat.journal.some((j) => ["scanner", "codeReview", "testVersion"].includes(j.a) && j.c === etat.cycle)) return false;
     return !Moteur.raison(etat, "testVersion") || codeAVerifier();
+  }
+
+  // GDD 1.21 : dès le cycle 3, publier sans rien vérifier est un choix, après un avertissement (décidé le 19 déc.).
+  function peutPublierSansVerifier() { return etat.cycle >= R.publierSansVerifier.desLeCycle; }
+
+  // L'avertissement : « Vérifier d'abord » (le choix mis en avant ; Échap et un clic à côté aussi) ou « Publier quand même ».
+  function avertirSansVerifier() {
+    if (occupe || document.querySelector(".sans-verifier")) return;
+    const fond = h("div", "avis-fond sans-verifier", undefined, document.body);
+    const fermer = () => { fond.remove(); document.removeEventListener("keydown", echap); };
+    const echap = (e) => { if (e.key === "Escape") fermer(); };
+    document.addEventListener("keydown", echap);
+    fond.addEventListener("click", (e) => { if (e.target === fond) fermer(); });
+    const boite = h("div", "avis-boite", undefined, fond);
+    boite.setAttribute("role", "alertdialog");
+    boite.setAttribute("aria-modal", "true");
+    boite.setAttribute("aria-labelledby", "sans-verifier-titre");
+    h("h2", "avis-titre", t("jeu.sansVerifier.titre"), boite).id = "sans-verifier-titre";
+    h("p", "avis-intro", t("jeu.sansVerifier.texte"), boite);
+    const pied = h("div", "avis-pied", undefined, boite);
+    h("button", "couche-bouton depart-retour", t("jeu.sansVerifier.publier"), pied).addEventListener("click", () => { fermer(); suivant(); });
+    const verifier = h("button", "couche-bouton annonce-appel", t("jeu.sansVerifier.verifier"), pied);
+    verifier.addEventListener("click", () => { fermer(); if (auFun() && auTest().some(aUneCarte)) allerAuFun(false); });
+    verifier.focus();
   }
 
   // Reste-t-il un effort que SCAN ou le programmeur peut vérifier maintenant ?
@@ -2571,6 +2600,7 @@
   MiniDebrief.init({ traduire: t, langue: () => prefs.langue });
   FicheSpecs.init({ scenario: S, traduire: t });
   Intro.init({ scenario: S, traduire: t });
+  PetitEcran.init({ traduire: t, changerLangue: () => document.getElementById("bouton-langue").click() });
   document.getElementById("marque-logo").replaceChildren(logoOrbit("logo-orbit-petit"));
   traduirePage();
   appliquerTheme();

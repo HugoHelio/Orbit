@@ -1081,3 +1081,16 @@ h2.intro-titre { margin: 0; font: 800 clamp(28px, 5.4vh, 56px)/1.08 var(--intro-
 .avis-pied { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .intro-avis { color: var(--accent-text); }
 .avis-boite .accueil-etiquette { justify-self: start; }
+
+/* L'avertissement avant de publier sans rien vérifier (GDD 1.21) et le message sur un petit écran (js/petit-ecran.js). */
+.sans-verifier .avis-boite { width: min(440px, 100%); }
+.sans-verifier .avis-pied .couche-bouton { margin: 0; }
+.petit-ecran-ouvert body > :not(.petit-ecran) { display: none !important; }
+.petit-ecran { background: var(--bg); }
+.petit-ecran-boite { width: min(420px, 100%); justify-items: center; text-align: center; box-shadow: none; }
+.petit-ecran-boite .annonce-appel { margin: 6px 0 0; }
+.petit-ecran-boite .intro-lien { font-family: inherit; cursor: pointer; }
+.petit-ecran-logo { width: 96px; height: auto; }
+.petit-ecran-etat { margin: 0; color: var(--text-muted); }
+.petit-ecran-etat:empty { display: none; }
+.petit-ecran-pied { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; }

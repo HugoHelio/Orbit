@@ -132,6 +132,8 @@ window.SCENARIO = {
     // GDD 0.94 (retour 107) : dès le cycle 4, l'équipe répare d'elle-même un problème en ligne, sans attendre une carte
     // Feedback (un ticket correctif, 1 effort du responsable, une place du Backlog, sans bonus). Au cycle 5 avant.
     reparer: { desLeCycle: 4, connusDesLeCycle: 2 },
+    // GDD 1.21 : dès ce cycle, l'équipe peut publier sans rien vérifier, après un avertissement (avant : bouton grisé).
+    publierSansVerifier: { desLeCycle: 3 },
     // GDD 1.18 : sans cette fonctionnalité en ligne (les vagues), une partie s'arrête après une grille : un jeu trop court
     // pour la démo de Vera (cycle 4) et pour Scarlett (cycle 5).
     jeuCourt: { sans: "F12" },   // GDD 1.17 : ce que l'équipe a publié en le sachant, dès le cycle 2
@@ -1404,6 +1406,18 @@ window.SCENARIO = {
       "jeu.fin.beta.note": "Pendant la bêta, tout le jeu est ouvert. Plus tard, la suite du chapitre gratuit demandera une licence.",
       "jeu.fin.debloquer": "Continuer au cycle {n}",
       // L'avis des joueurs pendant la bêta (js/avis-beta.js), envoyé à contact@helioso.com.
+      "jeu.sansVerifier.titre": "Rien n'est vérifié",
+      "jeu.sansVerifier.texte": "Les gamers trouveront les problèmes à votre place.",
+      "jeu.sansVerifier.verifier": "Vérifier d'abord",
+      "jeu.sansVerifier.publier": "Publier quand même",
+      "petit.titre": "Orbit se joue sur grand écran",
+      "petit.ordinateur": "Ouvrez orbit.helioso.com sur un ordinateur, et jouez en équipe autour de l'écran.",
+      "petit.tourner": "Tournez votre tablette pour voir tout le plateau.",
+      "petit.fenetre": "Agrandissez cette fenêtre pour voir tout le plateau.",
+      "petit.partager": "M'envoyer le lien",
+      "petit.copier": "Copier le lien",
+      "petit.copie": "Lien copié.",
+      "petit.continuer": "Continuer quand même",
       "beta.avis.bouton": "Donner mon avis sur la bêta",
       "beta.avis.etiquette": "Orbit · Bêta",
       "beta.avis.titre": "Votre avis sur Orbit",
@@ -3530,6 +3544,18 @@ window.SCENARIO = {
       "jeu.fin.beta": "Beta · Continue for free",
       "jeu.fin.beta.note": "During the beta, the whole game is open. Later, what comes after the free chapter will need a licence.",
       "jeu.fin.debloquer": "Continue to cycle {n}",
+      "jeu.sansVerifier.titre": "Nothing is checked",
+      "jeu.sansVerifier.texte": "The gamers will find the problems for you.",
+      "jeu.sansVerifier.verifier": "Check first",
+      "jeu.sansVerifier.publier": "Publish anyway",
+      "petit.titre": "Orbit needs a big screen",
+      "petit.ordinateur": "Open orbit.helioso.com on a computer, and play as a team around the screen.",
+      "petit.tourner": "Turn your tablet to see the whole board.",
+      "petit.fenetre": "Make this window bigger to see the whole board.",
+      "petit.partager": "Send me the link",
+      "petit.copier": "Copy the link",
+      "petit.copie": "Link copied.",
+      "petit.continuer": "Continue anyway",
       "beta.avis.bouton": "Give feedback on the beta",
       "beta.avis.etiquette": "Orbit · Beta",
       "beta.avis.titre": "Your feedback on Orbit",

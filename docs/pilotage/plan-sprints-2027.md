@@ -141,7 +141,7 @@ Détail des propositions : `docs/jeu/spec-jeu-n1.md`, section 6.
 | **P1** | Rééquilibrer : la vérification pèse davantage, le tri du feedback un peu moins | À faire après les choix de jugement, qui renforcent déjà la vérification |
 | **P2** | Choisir la spec, au Planning : un choix par cycle | À relire dans `game/plateau/outils/cartes-choix.html` ; commencer par le cycle 1 |
 | **P2** | Choisir la bonne maquette de PIX, au Planning, avant qu'il ne code : un choix par cycle | À relire dans la même page ; commencer par le cycle 1 |
-| **P2** | Publier sans vérifier, possible aux cycles 3, 4 et 5, avec un avertissement | Décidé, à coder |
+| **P2** | Publier sans vérifier, possible aux cycles 3, 4 et 5, avec un avertissement | Codé (24 déc., GDD 1.21), à valider en jouant |
 | **P1** | Un mini débrief par cycle, une minute au plus | Fait (GDD 0.99) ; refait au GDD 1.5 (où ça a coincé, d'après les faits), à valider en jouant |
 | **P1** | Les fiches de specs, au Planning (cycles 1 à 5 : douze fiches, ARTY compris) | Fait (GDD 1.0 à 1.4), à valider en jouant |
 | **P1** | Retirer des heures à Max et Sam au cycle 1 ? | Non : cela réduit surtout la vérification (GDD 0.99). À revoir après la prochaine partie test |
@@ -165,7 +165,7 @@ Détail des propositions : `docs/jeu/spec-jeu-n1.md`, section 6.
 | **B12** | Préparer l'avenir des données : une politique de confidentialité pour les jeux du HLC (comptes, progression, scores ; SpacePlan aujourd'hui, Orbit demain), et le nettoyage des anciennes pages de SpacePlan (tarifs, Singapour, adresse gmail : toujours valables pour l'instant) | À faire avec le site (L4-2) |
 | **B7** | Le bouton « Jouer à Orbit gratuitement » sur helioso.com (page Nos jeux et accueil, FR et EN) | ✅ En ligne le 22 déc. (accueil et Nos jeux, FR et EN) |
 | **B8** | Lire les avis de la bêta et les compter dans la revue (GoatCounter du site : clics « orbit-jouer ») | À chaque revue |
-| **B9** | Sur téléphone : le jeu est fait pour un ordinateur ; un message clair sur petit écran | À décider |
+| **B9** | Sur téléphone : le jeu est fait pour un ordinateur ; un message clair sur petit écran | Codé (24 déc., GDD 1.21), à valider puis à mettre en ligne |
 | **B10** | Fin de la bêta : le vrai code de licence (étape 5) et le retour du cadenas après le cycle 2 | Plus tard, avant les premières ventes |
 | **B11** | La fiche de l'animateur sur le site (P3 ci-dessus) | Avec la page Nos jeux |
 
