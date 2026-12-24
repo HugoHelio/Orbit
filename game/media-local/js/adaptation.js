@@ -14,8 +14,13 @@
   // La build de Star Squadron devient le site, avec les mêmes réglages dans l'adresse.
   const { jouer, montrer } = window.BuildJouable;
   // partie=<graine> : l'XP et le carnet du mini-jeu suivent la partie en cours, d'une version à l'autre.
-  function graine() { try { return JSON.parse(localStorage.getItem("helioso-orbit-" + (new URLSearchParams(location.search).get("essai") ? "essai" : "partie"))).graine; } catch (e) { return "essai"; } }
-  const page = (x) => x && x.replace(BUILD, SITE) + (x.includes("?") ? "&" : "?") + "partie=" + graine();
+  // cycle=<n> : celui où la version a été publiée ; il débloque les secrets de la ville.
+  const partie = () => { try { return JSON.parse(localStorage.getItem("helioso-orbit-" + (new URLSearchParams(location.search).get("essai") ? "essai" : "partie"))) || {}; } catch (e) { return {}; } };
+  function suite(x) {
+    const p = partie(), sans = (y) => y.replace(/&neuf=[^&]*/, ""), v = ((p.ecran && p.ecran.builds) || []).filter((b) => sans(b.page) === sans(x)).pop();
+    return "partie=" + (p.graine || "essai") + "&cycle=" + (v ? v.cycle : p.cycle || 1);
+  }
+  const page = (x) => x && x.replace(BUILD, SITE) + (x.includes("?") ? "&" : "?") + suite(x);
   const versSite = (o) => (o.page ? Object.assign({}, o, { page: page(o.page) }) : o);
   BuildJouable.jouer = (o) => jouer(versSite(o));
   BuildJouable.montrer = (o) => montrer(versSite(o));

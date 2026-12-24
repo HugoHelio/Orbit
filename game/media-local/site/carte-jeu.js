@@ -90,17 +90,38 @@
     const TX = window.VILLE.fr.secrets, vus = new Set(o.secrets || []), auHasard = (l) => l[Math.floor(Math.random() * l.length)];
     const trouver = (id, x, y) => { if (vus.has(id)) return; vus.add(id); fete(x, y, 24); setTimeout(() => !fini && o.secret(id), 700); };
     const dessusDe = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(s.getScreenCTM().inverse()); return [p.x, p.y]; };
-    let peches = 0, voisins = new Set();
+    let peches = 0, voisins = new Set(), taupes = 0, averti = false;
+    // On voit qu'on peut pêcher : la main devient une canne (site.css), un poisson saute, et une bulle le dit une fois.
+    onde.addEventListener("pointerenter", (e) => { if (o.auto || averti || vus.has("peche")) return; averti = true; const [x, y] = dessusDe(e.clientX, e.clientY); parole(x, y - 22, TX.hamecon, 2000); });
+    const minuteries = [], chaque = (ms, f) => minuteries.push(setInterval(() => !fini && !document.hidden && f(), ms));
+    const passer = (g, etapes, duree) => { g.animate(etapes, { duration: duree }).onfinish = () => g.remove(); };
+    if (!o.auto) chaque(7000, () => {
+      if (vus.has("peche")) return;
+      const [x, y] = [[388, 262], [160, 372]][Math.floor(Math.random() * 2)], g = el("g", { class: "cj-poisson" }, bestioles); g.innerHTML = P("M-9 0q9-9 17 0q-8 9-17 0l-6-5v10z", "#f28a1c") + O(4, -1, 1.3, K.encre);
+      passer(g, [{ transform: `translate(${x - 18}px, ${y}px) rotate(-50deg)`, opacity: 0 }, { transform: `translate(${x - 10}px, ${y - 20}px) rotate(-30deg)`, opacity: 1, offset: 0.25 }, { transform: `translate(${x}px, ${y - 30}px)`, opacity: 1, offset: 0.5 }, { transform: `translate(${x + 10}px, ${y - 20}px) rotate(30deg)`, opacity: 1, offset: 0.75 }, { transform: `translate(${x + 18}px, ${y}px) rotate(50deg)`, opacity: 0 }], 1100);
+    });
+    // Cycle 4 : une taupe sort ici ou là. Cycle 5 : la nuit, des étoiles filantes.
+    if (!o.auto && o.cycle >= 4) chaque(4500, () => {
+      const [x, y] = auHasard([[196, 40], [340, 170], [36, 212], [506, 300], [300, 452], [450, 56], [420, 226]]), g = el("g", { class: "cj-taupe", transform: `translate(${x} ${y})` }, bestioles);
+      g.innerHTML = `<circle cy="-8" r="22" fill="transparent"/><ellipse rx="17" ry="5" fill="#5b3f28"/><g class="cj-sort">${P("M-10 1v-12q0-10 10-10t10 10v12z", "#4b4650")}${O(0, -11, 3.2, "#f29ac0")}${O(-4, -15, 1.3, K.blanc)}${O(4, -15, 1.3, K.blanc)}</g>`;
+      g.addEventListener("click", () => { parole(x, y - 28, TX.taupe[Math.min(2, taupes++)], 1800); g.remove(); if (taupes === 3) trouver("taupe", x, y - 10); }); setTimeout(() => g.remove(), 3200);
+    });
+    if (!o.auto && o.cycle >= 5) chaque(5000, () => {
+      if (!s.classList.contains("nuit")) return;
+      const x = 40 + Math.random() * 260, y = 30 + Math.random() * 40, g = el("g", { class: "cj-etoile" }, dessus); g.innerHTML = `<circle r="26" fill="transparent"/>${P("M-46-20L-3-4L-4 3z", "#ffffff66")}${P("M0-9l2.6 6.2 6.7.5-5.1 4.3 1.6 6.5L0 4l-5.8 3.5 1.6-6.5-5.1-4.3 6.7-.5z", K.or)}`;
+      g.addEventListener("click", (e) => { const [a, c] = dessusDe(e.clientX, e.clientY); g.remove(); parole(a, c - 12, TX.etoile, 2400); trouver("etoile", a, c); });
+      passer(g, [{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x + 230}px, ${y + 88}px)` }], 2600);
+    });
     onde.addEventListener("click", (e) => {
       if (o.auto) return; const [x, y] = dessusDe(e.clientX, e.clientY), g = el("g", { transform: `translate(${x} ${y})`, class: "cj-bouchon" }, bestioles); g.innerHTML = `<ellipse rx="13" ry="5" fill="none" stroke="#fff" stroke-width="2"/>${O(0, -3, 4, K.rouge)}`;
-      setTimeout(() => { g.remove(); if (fini) return; const k = peches++; parole(x, y - 14, k < 3 ? TX.peche[k] : auHasard(TX.peche.slice(3)), 2200); if (k === 2) trouver("peche", x, y - 10); }, calme ? 1 : 750);
+      setTimeout(() => { g.remove(); if (fini) return; const k = peches++; parole(x, y - 14, k < 3 ? TX.peche[k] : auHasard(TX.peche.slice(3)), 2200); if (k >= 2) trouver("peche", x, y - 10); }, calme ? 1 : 750);
     });
     decor.addEventListener("click", (e) => {
       const a = e.target.closest(".cj-arbre"), m = e.target.closest(".cj-maison"); if (o.auto || !(a || m)) return;
       const q = a || m, x = +q.dataset.x, y = +q.dataset.y; q.classList.remove("bouge"); void q.getBoundingClientRect(); q.classList.add("bouge");
-      if (a && q.dataset.i === "4") { if (!q.querySelector(".cj-chat")) q.insertAdjacentHTML("beforeend", `<g class="cj-chat" transform="translate(${x + 14} ${y})">${chat}</g>`); parole(x, y - 32, TX.chat, 2200); return trouver("chat", x, y - 10); }
+      if (a && q.dataset.i === "4" && o.cycle >= 3) { if (!q.querySelector(".cj-chat")) q.insertAdjacentHTML("beforeend", `<g class="cj-chat" transform="translate(${x + 14} ${y})">${chat}</g>`); parole(x, y - 32, TX.chat, 2200); return trouver("chat", x, y - 10); }
       parole(x, y - 32, auHasard(a ? TX.arbres : TX.voisins), 2200);
-      if (m) { voisins.add(x); q.classList.add("eveil"); if (voisins.size === 3) trouver("voisins", x, y - 10); }
+      if (m) { voisins.add(x); q.classList.add("eveil"); if (voisins.size >= 3 && o.cycle >= 3) trouver("voisins", x, y - 10); }
     });
     // Le papillon fait le tour de la ville.
     const vol = el("g", { class: "cj-papillon", transform: "translate(290 120)" }, bestioles); vol.innerHTML = `<circle r="17" fill="transparent"/><g class="cj-ailes">${P("M0 0q-10-11-11-1t11 5zM0 0q10-11 11-1t-11 5z", K.rose)}</g>${R(-1, -4, 2, 10, K.encre, 1)}`;
@@ -110,14 +131,14 @@
     // Gontran, une fois nourri, vole ce qui traîne : un larcin par clic.
     const butins = { fromage: P("M0 0h13v-8z", K.or), ballon: O(6, -3, 5, K.blanc) + O(6, -3, 1.8, K.encre), gouter: R(0, -6, 14, 5, "#c98a3d", 2) };
     function voler(q) {
-      if (q.occupe) return; q.occupe = true;
+      if (q.occupe) return; if (o.cycle < 2) return parole(q.x, q.y - 62, TX.bientot, 1800); q.occupe = true;
       const quoi = ["fromage", "ballon", "gouter"].find((z) => !vus.has(z)) || auHasard(["fromage", "ballon", "gouter"]), but2 = quoi === "fromage" ? LIEUX.place : quoi === "ballon" ? LIEUX.stade : pos.slice();
       const de = `translate(${q.x}px, ${q.y}px)`, la = `translate(${but2[0] - 30}px, ${but2[1] + 2}px)`; dessus.appendChild(q.g); parole(q.x, q.y - 62, TX.plan, 1200);
       const aller = q.g.animate([{ transform: de }, { transform: la }], { duration: calme ? 1 : 1700, easing: "ease-in-out", fill: "forwards" });
       aller.onfinish = () => { if (fini) return; q.g.querySelector(".cj-butin")?.remove(); q.g.querySelector(".cj-taille").insertAdjacentHTML("beforeend", `<g class="cj-butin" transform="translate(13 -12)">${butins[quoi]}</g>`); parole(but2[0], but2[1] - 48, TX.vol[quoi], 1900);
         q.g.animate([{ transform: la }, { transform: de }], { duration: calme ? 1 : 1500, delay: calme ? 0 : 350, easing: "ease-in", fill: "backwards" }).onfinish = () => { aller.cancel(); q.occupe = false; if (!fini) trouver(quoi, q.x, q.y - 20); }; };
     }
-    const baptiser = (q) => { q.gontran = true; q.pains = 5; const t = q.g.querySelector(".cj-taille"); t.setAttribute("transform", "scale(2.25)"); t.insertAdjacentHTML("beforeend", P("M2-22l2-7 3 4 3-4 2 7z", K.or)); };
+    const baptiser = (q) => { q.gontran = true; q.g.classList.add("gontran"); q.pains = 5; const t = q.g.querySelector(".cj-taille"); t.setAttribute("transform", "scale(2.25)"); t.insertAdjacentHTML("beforeend", P("M2-22l2-7 3 4 3-4 2 7z", K.or)); };
     if (vus.has("pain")) baptiser(OIES[0]);
     function nourrir(q) {
       if (q.gontran) return voler(q);
@@ -179,7 +200,7 @@
         const g = el("g", {}, dessus); g.innerHTML = `<g transform="scale(3.4)">${oie}</g>`; parole(280, 250, window.VILLE.fr.t.gontran, 3600);
         g.animate([{ transform: "translate(-60px, 372px)" }, { transform: `translate(${L + 60}px, 372px)` }], { duration: calme ? 1 : 4200 }).onfinish = () => g.remove();
       },
-      arreter() { fini = true; s.remove(); }
+      arreter() { fini = true; minuteries.forEach(clearInterval); s.remove(); }
     };
   }
   window.CarteJeu = { creer, lieux: Object.keys(LIEUX) };

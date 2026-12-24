@@ -2,7 +2,7 @@
 
 *24 décembre 2026. Le jeu est décrit dans [`gdd-orbit-media-local.md`](gdd-orbit-media-local.md).*
 
-## Où on en est (version 0.6)
+## Où on en est (version 0.7)
 
 | Partie | État |
 |---|---|

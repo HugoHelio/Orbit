@@ -15,7 +15,7 @@
   const enLigne = () => VERSIONS.slice(0, v + 1).flatMap((x) => x.neuf);
 
   function charger() {
-    const x = VERSIONS[v], q = new URLSearchParams({ f: enLigne().join(","), neuf: x.neuf.join(","), regle: x.regle || "", fin: x.fin || "", art: x.art || "", partie: "maquette" });
+    const x = VERSIONS[v], q = new URLSearchParams({ f: enLigne().join(","), neuf: x.neuf.join(","), regle: x.regle || "", fin: x.fin || "", art: x.art || "", partie: "maquette", cycle: v + 1 });
     if (type) { q.set(type, f); if (type === "mineur") q.set("mineurConnu", f); }
     $("cadre").src = "site/index.html?" + q;
   }

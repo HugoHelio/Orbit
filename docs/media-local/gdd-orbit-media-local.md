@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.6, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
+| **Version** | 0.7, 24 décembre 2026 : les 5 cycles, le mini-jeu et la Nuit des Entrepreneurs, à valider en jouant |
 | **Jouable** | Les 5 cycles, la soirée et le débrief (`game/media-local/jeu.html`) ; raccourcis par cycle dans `game/media-local/essais.html` |
 | **Maquette** | Le site et ses 5 versions (`game/media-local/index.html`) |
 | **La suite** | [`plan.md`](plan.md) |
@@ -68,8 +68,9 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 | **Les sites des organisateurs** | 16 faux sites, un par organisateur, derrière le lien de chaque fiche. **Leur date est toujours la bonne** : c'est là qu'on repère une erreur de l'agenda. |
 | **Les fonctionnalités** | **La Carte (F10) se voit** : avant, un plan de rues gris ; après, la belle carte illustrée, le nombre d'événements de chaque lieu et une épingle. « Autour de moi » (F05) donne la distance. |
 | **Les oies** | Un clic, un morceau de pain, « KRONK ! ». Au cinquième, l'oie devient Gontran, et se met à voler le fromage, le ballon et le goûter des habitants. |
-| **Les 8 secrets** | Des surprises à trouver dans la ville : pêcher, attraper le papillon, aider Gontran, réveiller les voisins, trouver le chat. 10 XP chacun, 50 de plus pour les 8. Deux demandent la belle carte (F10). **Jamais obligatoires**, jamais sur le chemin des deux étapes. Le carnet se garde d'une version à l'autre. |
-| **La promenade** | Après le bilan, on peut se promener librement : chaque lieu a son mot. |
+| **Les 10 secrets** | Des surprises à trouver dans la ville, **de nouvelles à chaque cycle**. Cycle 1 : nourrir une oie, pêcher, attraper le papillon. Cycle 2 : aider Gontran à voler le fromage, le ballon, le goûter. Cycle 3, avec la belle carte (F10) : l'arbre du chat, les voisins. Cycle 4 : la taupe. Cycle 5, la nuit : l'étoile filante. 10 XP chacun, 50 de plus pour les 10. **Jamais obligatoires.** Le carnet se garde d'une version à l'autre. |
+| **La pêche** | Au-dessus de la rivière, la main devient une canne à pêche ; un poisson saute de temps en temps. |
+| **La promenade** | Après chaque habitant (« Rester sur la carte ») et après le bilan, on peut se promener librement : chaque lieu a son mot. |
 | **L'XP et les niveaux** | L'XP se garde d'une version à l'autre |
 | **La finale** | Avec la page « Nuit des Entrepreneurs » : la nuit tombe, et l'équipe allume les 4 lieux dans l'ordre du programme. Puis feu d'artifice, et Gontran, l'oie géante, traverse la ville. |
 
@@ -216,3 +217,4 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | **0.5**, *demandé :* « événement » remplace « sortie », qui faisait penser à une issue ; le site à gauche ; on choisit l'événement, puis le plan s'ouvre ; l'habitant passe par le pont ; on garde le KRONK et on nourrit de nouveau les oies. |
 | 24 déc. 2026 | **0.5**, *demandé :* un plan rudimentaire au départ, pour que la fonctionnalité Carte (F10) apporte vraiment quelque chose : la belle carte. |
 | 24 déc. 2026 | **0.6**, *demandé :* des choses amusantes à faire sur la carte, dans l'esprit des jeux de petites bêtises et de vie de village. *Proposé :* 8 secrets facultatifs et une promenade libre après le bilan. Rien n'est repris de ces jeux (ni noms, ni images, ni personnages). |
+| 24 déc. 2026 | **0.7**, *demandé :* montrer qu'on peut pêcher, pouvoir rester sur la carte après chaque habitant, et garder des surprises pour chaque cycle : 10 secrets au lieu de 8 (3, 6, 8, 9, puis 10). |
