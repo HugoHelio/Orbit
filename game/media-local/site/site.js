@@ -1,0 +1,303 @@
+// Orbelle Live, le site que construit l'équipe : une seule page, avec un interrupteur par fonctionnalité publiée.
+// Les réglages viennent de l'adresse, les mêmes que les builds de Star Squadron (game/plateau/js/jeu.js, optionsBuild) :
+//   ?f=F10,F14        les fonctionnalités en ligne en plus des 5 Must      &neuf=F14   celles de ce cycle (interrupteur)
+//   &crash=F07        publiées avec un bug bloquant                        &pasfun=F09 publiées « Pas clair »
+//   &mineur=F06       avec un bug mineur ; &mineurConnu= : ceux que l'équipe connaissait (le panneau les nomme)
+//   &regle=FB03,FB05  les demandes réglées par un correctif                &fin=F07    les finitions
+//   &art=direction:b  le style d'ARTY (a, b, c)                            &auto=1     sans missions, pour une vignette
+// « Jouer », ici, c'est se mettre à la place de trois visiteurs : trouver la bonne sortie, et cliquer sur « J'y vais ! ».
+(function () {
+  const V = window.VILLE.fr, T = V.t, M = window.MEDIA.fr, FN = M.fonctionnalites;
+  const adresse = new URLSearchParams(window.REGLAGE || location.search);
+  const liste = (k) => (adresse.get(k) || "").split(",").filter(Boolean);
+  const MUSTS = ["F02", "F09", "F07", "F06", "F13"];
+  const extra = liste("f").filter((f) => FN[f] && !MUSTS.includes(f));
+  const neuves = adresse.get("neuf") === null ? extra : liste("neuf");
+  const crash = liste("crash"), flou = liste("pasfun"), mineur = liste("mineur"), connus = liste("mineurConnu"), regle = liste("regle"), fin = liste("fin");
+  const auto = adresse.get("auto") === "1";
+  const eteintes = new Set();
+  const style = (/:([abc])/.exec(adresse.get("art") || "") || [])[1];
+  if (style) document.body.dataset.style = style;
+
+  const on = (f) => MUSTS.includes(f) || (extra.includes(f) && !eteintes.has(f));
+  const B = (f) => on(f) && crash.includes(f), C = (f) => on(f) && flou.includes(f), m = (f) => on(f) && mineur.includes(f);
+  const $ = (id) => document.getElementById(id);
+  const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tr = (cle, v) => Object.entries(v).reduce((s, [k, x]) => s.split("{" + k + "}").join(x), T[cle]);
+  const sansAccent = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  // L'état de la visite.
+  let vue = "agenda", fiche = null, cat = null, date = null, mot = "", gratuit = false, famille = false, pres = false, anglais = false, demande = "", message = "";
+  const favoris = new Set();
+  if (C("F05")) demande = "arrivee";
+
+  // --- Les événements affichés ------------------------------------------------------------------------
+  function dateDe(j) {
+    const n = 3 + j;                                             // le 3 juin est un jeudi
+    return `${V.jours[((j % 7) + 7) % 7]} ${n > 0 ? n + " juin" : n + 31 + " mai"}`;
+  }
+  const weekend = (e) => e.jour === 2 || (e.jour === 3 && !m("F03"));
+  const catDe = (e) => (m("F01") && e.id === "vide" ? "musique" : e.cat);
+  function distance(e) { const l = V.lieux[e.lieu], p = V.lieux.pont; return Math.round(Math.hypot(l.x - p.x, l.y - p.y) * 4 / 10) * 10 + 40; }
+
+  function evenements() {
+    if (B("F09") || B("F12")) return [];
+    let l = V.evenements.filter((e) => e.base || on("F12"));
+    // Une collecte automatique bien faite retire le concert annulé.
+    l = l.filter((e) => !e.annule || m("F12") || B("F08"));
+    if (C("F12")) l.push(V.copro);
+    if (regle.includes("FB05")) l = l.filter((e) => e.jour >= 0);
+    l = l.slice().sort((a, b) => a.jour - b.jour || parseInt(a.heure) - parseInt(b.heure));
+    if (C("F09")) l = l.map((e, i) => [((i * 7) + 3) % 11, i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+    if (m("F09")) { const i = l.findIndex((e) => e.id === "course"); if (i >= 0) l.splice(i, 0, l[i]); }
+    if (cat && on("F01")) l = l.filter((e) => catDe(e) === cat);
+    if (date === "weekend" && on("F03")) l = l.filter(weekend);
+    if (/^\d{4}-\d\d-\d\d$/.test(date || "") && on("F03")) l = l.filter((e) => "2027-06-" + String(3 + e.jour).padStart(2, "0") === date);
+    if (gratuit && on("F21")) l = l.filter((e) => !e.prix || (m("F21") && e.id === "marionnettes"));
+    if (famille && on("F21")) l = l.filter((e) => e.famille);
+    if (mot && on("F14")) l = l.filter((e) => {
+      const ou = [e.titre, e.texte, V.lieux[e.lieu].nom, V.categories[e.cat].nom].join(" ");
+      return m("F14") ? ou.toLowerCase().includes(mot.toLowerCase()) : sansAccent(ou).includes(sansAccent(mot));
+    });
+    if (pres && on("F05")) l.sort((a, b) => distance(a) - distance(b));
+    return l;
+  }
+
+  // --- Les morceaux de la page --------------------------------------------------------------------------
+  const EN = { agenda: "What's on", commerces: "Shops", fete: "River Festival", proposer: "Submit an event", apropos: "About us" };
+  const menu = (k) => (anglais && EN[k] ? EN[k] : T[k]);
+  const b = (action, texte, classe = "", plus = "") => `<button class="${classe}" data-a="${action}" ${plus}>${texte}</button>`;
+
+  function entete() {
+    if (B("F02")) return "";
+    const nom = m("F02") ? "Orbele Live" : M.site;
+    const liens = [["agenda", true], ["commerces", on("F04")], ["fete", on("F20")], ["proposer", on("F16")], ["apropos", on("F19")], ["favoris", on("F24") && !C("F24")]]
+      .filter((x) => x[1]).map(([k]) => b("vue:" + k, menu(k), "lien" + (vue === k ? " actif" : ""))).join("");
+    return `<header class="tete"><div class="marque"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16"/><path d="M2 20c5-5 9 4 15-1s9 3 15-1M5 26c5-4 8 3 12-1s8 2 12-1"/><circle class="soleil" cx="17" cy="11" r="4.5"/></svg><b>${nom}</b></div><nav>${liens}</nav>${on("F23") ? b("anglais", anglais ? "FR" : "EN", "langue") : ""}</header>`;
+  }
+  function hero() {
+    if (B("F02")) return "";
+    const f = C("F02");
+    return `<section class="hero"><p class="jour">${f ? "" : T.aujourdhui}</p><h1>${f ? T.accrocheFloue : anglais && !C("F23") ? (m("F23") ? "What to make at Orbelle?" : "What's on in Orbelle?") : T.accroche}</h1><p>${f ? T.sousFloue : anglais && !C("F23") ? "Everything happening in town, in one place." : T.sous}</p>
+      ${on("F14") ? `<label class="recherche"><span>⌕</span><input id="mot" value="${ech(mot)}" placeholder="${T.chercher}" aria-label="${T.chercher}"></label>` : ""}</section>`;
+  }
+  function filtres() {
+    let h = "";
+    if (on("F03")) h += C("F03")
+      ? `<label class="brut">date (AAAA-MM-JJ) <input id="datebrute" value="${ech(date || "")}" size="11"></label>`
+      : `<div class="puces">${b("date:", T.toutesDates, "puce" + (!date ? " actif" : ""))}${b("date:weekend", T.weekend, "puce" + (date ? " actif" : ""))}</div>`;
+    if (on("F01")) h += `<div class="puces">${b("cat:", T.toutes, "puce" + (!cat ? " actif" : ""))}` + (C("F01")
+      ? V.troisLangues.map((n, i) => b("cat:" + Object.keys(V.categories)[Math.min(4, Math.floor(i / 3))], n, "puce")).join("")
+      : Object.entries(V.categories).map(([k, c]) => b("cat:" + k, c.nom, "puce" + (cat === k ? " actif" : ""))).join("")) + "</div>";
+    if (on("F21")) h += `<div class="puces">${b("gratuit", C("F21") ? "G" : T.gratuit, "puce" + (gratuit ? " actif" : ""))}${b("famille", C("F21") ? "F" : T.famille, "puce" + (famille ? " actif" : ""))}</div>`;
+    return h ? `<div class="filtres">${h}</div>` : "";
+  }
+
+  // F18 : une image par catégorie, dessinée (aucune photo empruntée). « Pas clair » : la mairie partout.
+  function photo(e, grande) {
+    if (!on("F18")) return "";
+    const k = C("F18") ? "mairie" : e.cat, etire = m("F18") && e.id === "concert" ? ' preserveAspectRatio="none" viewBox="38 20 22 34"' : ' viewBox="0 0 100 64" preserveAspectRatio="xMidYMid slice"';
+    const D = {
+      musique: '<rect class="p1" width="100" height="64"/><circle class="p2" cx="50" cy="30" r="19"/><path class="p3" d="M0 50q12-6 25 0t25 0t25 0t25 0v14H0z"/><path class="p4" d="M44 38V20l14-4v18"/><circle class="p5" cx="40" cy="38" r="4.5"/><circle class="p5" cx="54" cy="34" r="4.5"/>',
+      famille: '<rect class="p1" width="100" height="64"/><path class="p3" d="M0 48q50-16 100 0v16H0z"/><path class="p2" d="M62 8l14 14-14 18-12-18z"/><path class="p4" d="M62 40q-8 6-22 12"/><circle class="p5" cx="38" cy="46" r="4"/><path class="p5" d="M33 62l5-12 5 12z"/>',
+      marche: '<rect class="p1" width="100" height="64"/><path class="p2" d="M18 14h64l6 14H12z"/><path class="p3" d="M18 40h64v16H18z"/><path class="p4" d="M20 28v28M80 28v28"/><circle class="p5" cx="34" cy="38" r="5"/><circle class="p5" cx="48" cy="38" r="5"/><circle class="p5" cx="62" cy="38" r="5"/>',
+      sport: '<rect class="p1" width="100" height="64"/><path class="p3" d="M0 44l100-12v32H0z"/><path class="p4" d="M0 54l100-12"/><circle class="p2" cx="56" cy="16" r="6"/><path class="p4" d="M54 23l-6 13 9 6-3 12M48 36l-12 9M53 25l12 6M53 25l-12 2"/>',
+      culture: '<rect class="p1" width="100" height="64"/><path class="p2" d="M24 10h52v34H24z"/><path class="p3" d="M28 38l12-14 9 9 8-11 15 16z"/><circle class="p5" cx="64" cy="18" r="3.5"/><path class="p4" d="M0 56h100"/>',
+      mairie: '<rect class="p1" width="100" height="64"/><path class="p2" d="M22 26h56v30H22zM18 26l32-14 32 14z"/><path class="p3" d="M46 40h8v16h-8zM30 32h6v8h-6zM64 32h6v8h-6z"/><path class="p4" d="M50 12V4h8v4h-8"/>'
+    };
+    return `<svg class="photo ph-${k}${grande ? " grande" : ""}" aria-hidden="true"${etire}>${D[k]}</svg>`;
+  }
+  const heureDe = (e) => (m("F07") ? e.heure.replace(/00$/, "0") : e.heure);
+  function ligne(e) {
+    const c = V.categories[e.cat], ic = on("F15") ? (m("F15") && e.cat === "marche" ? "♪" : c.icone) : "";
+    const et = on("F21") ? [[!e.prix || (m("F21") && e.id === "marionnettes"), T.gratuit, "G"], [e.famille, T.famille, "F"]].filter((x) => x[0]).map((x) => `<em>${C("F21") ? x[2] : x[1]}</em>`).join("") : "";
+    const dist = pres && on("F05") ? `<em class="dist">${m("F05") && e.id.length % 2 ? (distance(e) / 1609).toFixed(2) + " mi" : distance(e) + " m"}</em>` : "";
+    return `<li class="${on("F15") ? "c-" + (C("F15") ? "vert" + (Object.keys(V.categories).indexOf(e.cat) + 1) : e.cat) : ""}"><button data-a="fiche:${e.id}">${photo(e)}${ic ? `<i class="icone">${ic}</i>` : ""}<span class="corps"><strong>${e.titre}</strong><span>${dateDe(e.jour)} · ${heureDe(e)} · ${V.lieux[e.lieu].nom}</span><span class="ets">${et}${dist}${badge(e, true)}</span></span></button></li>`;
+  }
+  function badge(e, court) {
+    if (!on("F08")) return "";
+    if (C("F08")) return '<em class="ver gris">✓</em>';
+    const jour = m("F08") && e.id === "marche" ? T.verifie.replace("2 juin", "31 juin") : T.verifie;
+    return `<em class="ver">✓ ${court ? jour.split(" auprès")[0] : jour}</em>`;
+  }
+
+  function carte(l) {
+    const vus = {}, gris = B("F10");
+    const points = gris ? "" : l.map((e) => {
+      let p = V.lieux[e.lieu];
+      if (C("F10")) p = V.lieux.place;
+      if (m("F10") && e.id === "contes") p = { x: 372, y: 172 };
+      const n = (vus[p.x] = (vus[p.x] || 0) + 1) - 1, x = p.x + (C("F10") ? n * 1.5 : n * 15), y = p.y;
+      return `<g class="point ${on("F15") && !C("F15") ? "c-" + e.cat : ""}" data-a="fiche:${e.id}" role="button" tabindex="0"><title>${e.titre}</title><path d="M${x} ${y}c-9-11-10-15-10-18a10 10 0 0 1 20 0c0 3-1 7-10 18z"/><circle cx="${x}" cy="${y - 18}" r="3.6"/></g>`;
+    }).join("");
+    const moi = pres && on("F05") && !gris ? `<circle class="moi-halo" cx="306" cy="160" r="15"/><circle class="moi" cx="306" cy="160" r="6"/>` : "";
+    return `<div class="carte${gris ? " grise" : ""}"><svg viewBox="0 0 560 280" role="img" aria-label="${FN.F10.nom}">${gris ? "" : `<rect class="sol" width="560" height="280"/><path class="parc" d="M372 52h112v72q-60 14-112-6z"/><path class="parc" d="M440 196h100v58H440z"/>
+      <path class="rue" d="M0 96h300M60 0v280M208 0v150M0 210h250M150 40v200M330 60h230M400 0v130M330 250h230M520 0v280M306 100v100"/><path class="eau" d="M-10 262C120 250 190 214 262 176S420 178 570 132"/><path class="pont" d="M306 128v52"/>
+      <text x="466" y="160">L'Orbelle</text>`}${points}${moi}</svg>${on("F05") ? b("autour", "◎ " + T.autour, "autour" + (pres ? " actif" : "")) : ""}</div>`;
+  }
+
+  function agenda() {
+    const l = evenements();
+    // Un bloc qui n'arrive jamais (F15, F18) : la liste ne vient pas.
+    const bloque = B("F15") || B("F18");
+    const corps = bloque ? `<div class="charge"><i></i></div>`
+      : l.length ? `<ul class="liste">${l.map(ligne).join("")}</ul>`
+        : (mot && C("F14")) || B("F09") || B("F12") ? '<div class="vide"></div>' : `<p class="vide">${T.rien}</p>`;
+    return hero() + filtres() + `<div class="deux${on("F10") ? "" : " seul"}"><section><h2>${T.liste}</h2>${corps}</section>${on("F10") ? carte(bloque ? [] : l) : ""}</div>` + lettre();
+  }
+  function lettre() {
+    if (!on("F17")) return "";
+    return `<section class="lettre"><div><h2>${T.lettreTitre}</h2><p>${message === "lettre" ? (m("F17") ? T.lettreMineur : T.lettreMerci) : T.lettreTexte}</p></div><div>${b("inscrire", T.inscrire, "plein")}<label><input type="checkbox" id="accord" ${C("F17") ? "checked" : ""}> <small>${T.lettreOui}</small></label></div></section>`;
+  }
+
+  function laFiche(e) {
+    // F07, bug bloquant : le mauvais jour, avec aplomb.
+    const jour = dateDe(e.jour + (B("F07") ? 1 : 0)), prix = on("F07") && (regle.includes("FB03") || on("F21")) ? (e.prix ? e.prix + " €" : T.gratuit) : null;
+    const cachee = C("F07");
+    const orga = C("F06") ? "Cliquez ici" : `Voir le site : ${e.org}`;
+    return `<article class="fiche">${b("vue:agenda", T.retour, "lien")}${photo(e, true)}<h1>${e.titre} ${on("F24") ? b("favori:" + e.id, favoris.has(e.id) ? "♥" : "♡", "coeur", 'aria-label="' + FN.F24.nom + '"') : ""}</h1>${badge(e)}
+      <p class="texte">${e.texte}</p>${cachee ? "" : `<dl><div><dt>${T.quand}</dt><dd>${jour}, ${heureDe(e)}</dd></div><div><dt>${T.ou}</dt><dd>${V.lieux[e.lieu].nom}</dd></div>${prix ? `<div><dt>${T.prix}</dt><dd>${prix}</dd></div>` : ""}</dl>`}
+      <div class="actions">${b("jyvais:" + e.id, T.jyvais, "plein")}${b("orga:" + e.id, orga + " ↗", "vide-b")}${on("F22") ? b("agendaperso", C("F22") ? "▦" : T.ajouter, "vide-b") : ""}${fin.includes("F07") ? b("info:Lien copié !", T.partager, "vide-b") : ""}${fin.includes("F06") ? b("info:12 minutes à pied depuis le Pont Vieux.", T.itineraire, "vide-b") : ""}</div>
+      ${message && message !== "lettre" ? `<p class="message">${ech(message)}</p>` : ""}${cachee ? `<p class="minuscule">${jour} ${heureDe(e)} ${V.lieux[e.lieu].nom}</p>` : ""}</article>`;
+  }
+
+  function autrePage() {
+    if (vue === "commerces") return `<section class="texte-page"><h1>${T.commerces}</h1><div class="commerces">${V.commerces.map((c, i) => `<div><strong>${c[0]}</strong>${C("F04") ? `<span>« ${c[3]} »</span>` : `<span>${c[1]}</span><span>${c[2]}</span>${i === 0 || i === 2 ? `<em>${i === 0 && m("F04") ? "Ouvert le lundi" : "Ouvert aujourd'hui"}</em>` : ""}`}</div>`).join("")}</div></section>`;
+    if (vue === "fete") return `<section class="fete"><p>${m("F20") ? "J − (−1)" : "J − 23"}</p><h1>${T.fete}</h1>${C("F20") ? `<div class="affichette">${V.fete.map((x) => x.join(" ")).join(" · ")}</div>` : `<ul>${V.fete.map((x) => `<li><b>${x[0]} ${x[1]}</b><strong>${x[2]}</strong><span>${x[3]}</span></li>`).join("")}</ul>`}</section>`;
+    if (vue === "apropos") return `<section class="texte-page"><h1>${T.apropos}</h1><p>${C("F19") ? T.quiFlou : T.qui}</p>${m("F19") ? `<p>${T.fauxLorem}</p>` : ""}</section>`;
+    if (vue === "mentions") return `<section class="texte-page"><h1>${T.mentions}</h1>${B("F13") ? '<div class="vide"></div>' : `<p>${T.legal}</p><p class="${C("F13") ? "fantome" : ""}">${m("F13") ? T.legalFaute : T.legalContact}</p>`}</section>`;
+    if (vue === "favoris") return `<section class="texte-page"><h1>${T.favoris}</h1><ul class="liste">${V.evenements.filter((e) => favoris.has(e.id)).map(ligne).join("") || `<p class="vide">♡</p>`}</ul></section>`;
+    if (vue === "proposer") {
+      const champs = ["Nom de l'événement", "Date", "Lieu", "Votre e-mail"].concat(C("F16") ? ["Civilité", "Nom de jeune fille", "Fax", "N° de l'association", "Code APE", "Capacité d'accueil", "Surface en m²", "Type de sol", "Latitude", "Longitude", "Référent sécurité", "Référent buvette", "Budget prévisionnel", "Météo espérée", "Couleur préférée", "Second choix de couleur", "Signature", "Contresignature"] : []);
+      return `<section class="texte-page"><h1>${T.proposer}</h1><div class="champs">${champs.map((c, i) => `<label>${c}${C("F16") ? " *" : ""}<input value="${i === 0 ? "Loto du club" : i === 1 && m("F16") ? "12 mars" : ""}"></label>`).join("")}</div>${message ? `<p class="message">${ech(message)}</p>` : ""}${b("envoyer", T.envoyer, "plein")}</section>`;
+    }
+    return agenda();
+  }
+
+  function pied() {
+    return `<footer class="pied"><span>${M.site}</span>${b("vue:mentions", T.mentions, "lien")}${b("vue:mentions", T.contact, "lien" + (C("F13") ? " fantome" : ""))}</footer>`;
+  }
+
+  // --- L'affichage ------------------------------------------------------------------------------------------
+  function dessiner(haut) {
+    const page = $("page"), focus = document.activeElement && document.activeElement.id, y = page.scrollTop;
+    const e = fiche && V.evenements.concat(V.copro).find((x) => x.id === fiche);
+    $("url").textContent = "orbelle-live.example" + (e ? "/sortie/" + e.id : vue === "agenda" ? "" : "/" + vue);
+    page.innerHTML = entete() + `<main>${anglais && B("F23") ? "" : e ? laFiche(e) : autrePage()}</main>` + pied()
+      + (demande ? `<div class="demande"><p>${T.position}</p>${b("position", T.accepter, "plein")}${b("refuser", T.refuser, "vide-b")}</div>` : "");
+    page.scrollTop = haut ? 0 : y;
+    if (focus && $(focus)) { const c = $(focus); c.focus(); if (c.setSelectionRange) c.setSelectionRange(c.value.length, c.value.length); }
+  }
+  // Un bug bloquant : le site ne répond plus, et on lit ce qui est écrit sur la carte.
+  function planter(f) {
+    const d = document.createElement("div");
+    d.className = "plante";
+    d.innerHTML = `<strong>${T.plante}</strong><p>${FN[f].b}</p>${b("recharger", T.recharger, "plein")}`;
+    $("page").appendChild(d);
+    $("page").scrollTop = 0;
+  }
+  function pageOrganisateur(e) {
+    const direct = regle.includes("FB01"), onglet = regle.includes("FB02"), d = document.createElement("div");
+    d.className = "orga";
+    d.innerHTML = (m("F06") ? 2 : 1) > 1 ? `<div class="double">${contenu()}</div><div class="double deuxieme">${contenu()}</div>` : contenu();
+    function contenu() { return `<p>${B("F06") ? T.orga404 : direct ? tr("orgaDirect", { titre: e.titre, org: e.org }) : tr("orgaAccueil", { org: e.org })}</p>${b("fermerorga", onglet ? T.orgaFermer : T.orgaRetour, "vide-b")}`; }
+    $("page").appendChild(d);
+    $("url").textContent = e.org.replace(/^(la |le |l'|les )/, "").replace(/[^a-zéèô]+/gi, "-") + ".example";
+  }
+
+  const ACTIONS = {
+    vue(k) { fiche = null; vue = k; message = ""; const f = { commerces: "F04", fete: "F20", apropos: "F19" }[k]; dessiner(true); if (f && B(f)) planter(f); if (k === "mentions" && B("F13")) $("page").scrollTop = 0; },
+    fiche(id) { fiche = id; message = ""; dessiner(true); },
+    cat(k) { cat = k || null; dessiner(); if (k && B("F01")) planter("F01"); },
+    date(k) { date = k || null; dessiner(); if (k && B("F03")) planter("F03"); },
+    gratuit() { gratuit = !gratuit; dessiner(); if (B("F21")) planter("F21"); },
+    famille() { famille = !famille; dessiner(); },
+    autour() { if (pres) { pres = false; dessiner(); } else { demande = "clic"; dessiner(); } },
+    position() { demande = ""; pres = true; dessiner(); if (B("F05")) planter("F05"); },
+    refuser() { demande = ""; dessiner(); },
+    anglais() { anglais = !anglais; dessiner(); },
+    favori(id) { if (B("F24")) return planter("F24"); favoris.has(id) ? favoris.delete(id) : favoris.add(id); dessiner(); if (m("F24")) setTimeout(() => favoris.delete(id), 1500); },
+    agendaperso() { if (B("F22")) return planter("F22"); if (C("F22")) return; const e = V.evenements.find((x) => x.id === fiche), h = parseInt(e.heure) + (m("F22") ? 1 : 0); message = `Ajouté : ${dateDe(e.jour)}, ${h}h00.`; dessiner(); },
+    info(x) { message = x; dessiner(); },
+    inscrire() { if (B("F17")) return planter("F17"); if (!$("accord").checked) { $("accord").focus(); return; } message = "lettre"; dessiner(); },
+    envoyer() { message = B("F16") ? "" : m("F16") ? T.propPasse : T.propMerci; if (B("F16")) { document.querySelectorAll(".champs input").forEach((i) => (i.value = "")); return; } dessiner(); },
+    orga(id) { pageOrganisateur(V.evenements.concat(V.copro).find((x) => x.id === id)); },
+    fermerorga() { dessiner(); },
+    recharger() { cat = date = null; mot = ""; gratuit = famille = pres = anglais = false; fiche = null; vue = "agenda"; dessiner(true); },
+    jyvais(id) { arriver(id); }
+  };
+  $("page").addEventListener("click", (ev) => {
+    const x = ev.target.closest("[data-a]");
+    if (!x) return;
+    const i = x.dataset.a.indexOf(":"), a = i < 0 ? x.dataset.a : x.dataset.a.slice(0, i);
+    ACTIONS[a](i < 0 ? undefined : x.dataset.a.slice(i + 1));
+  });
+  $("page").addEventListener("input", (ev) => {
+    if (ev.target.id === "mot") { mot = ev.target.value; vue = "agenda"; dessiner(); if (B("F14") && mot) planter("F14"); }
+    if (ev.target.id === "datebrute") { date = ev.target.value; dessiner(); }
+  });
+
+  // --- Les missions : trois visiteurs, trois envies ------------------------------------------------------------
+  let n = 0, debut = 0, libre = auto, resultats = [];
+  function mission(resultat) {
+    const z = $("mission");
+    if (libre) { z.hidden = true; return; }
+    z.hidden = false;
+    const x = V.missions[n];
+    if (!x) {
+      const bons = resultats.filter((r) => r.ok).length;
+      z.innerHTML = `<div class="m-bilan"><strong>${tr("bilan", { n: bons, total: V.missions.length }).replace("(s)", bons > 1 ? "s" : "").replace("ont", bons > 1 ? "ont" : "a").replace("leur", bons > 1 ? "leur" : "sa")}</strong><span>${resultats.map((r) => `<i class="${r.ok ? "ok" : "non"}">${r.ok ? "✓" : "✗"} ${r.qui.split(",")[0]} · ${tr("secondes", { n: r.s })}</i>`).join("")}</span></div>${b("libre", T.libre, "m-b")}${b("refaire", T.refaire, "m-b fort")}`;
+      return;
+    }
+    z.innerHTML = resultat
+      ? `<div class="m-texte ${resultat.ok ? "ok" : "non"}"><small>${x.qui}</small><strong>${resultat.ok ? "✓" : "✗"} ${resultat.texte}</strong></div>${b("suivant", n < 2 ? T.suivant : "Voir le bilan →", "m-b fort")}`
+      : `<div class="m-texte"><small>${tr("missionN", { n: n + 1, total: V.missions.length })} · ${x.qui}</small><strong>${x.veut}</strong></div>${b("abandon", T.abandon, "m-b")}`;
+  }
+  function finir(ok, texte) {
+    const x = V.missions[n];
+    if (resultats.length > n) return;
+    resultats.push({ ok, qui: x.qui, s: Math.round((Date.now() - debut) / 1000) });
+    mission({ ok, texte });
+  }
+  function arriver(id) {
+    if (libre || n >= V.missions.length) { message = "Bonne sortie !"; dessiner(); return; }
+    const x = V.missions[n], ok = id === x.cible;
+    if (ok && B("F07")) finir(false, T.fauxJour);
+    else finir(ok, ok ? x.ok : (x.rates || {})[id] || x.rate);
+  }
+  $("mission").addEventListener("click", (ev) => {
+    const x = ev.target.closest("[data-a]"); if (!x) return;
+    if (x.dataset.a === "abandon") finir(false, T.pasTrouve);
+    if (x.dataset.a === "suivant") { n++; debut = Date.now(); ACTIONS.recharger(); mission(); }
+    if (x.dataset.a === "libre") { libre = true; mission(); }
+    if (x.dataset.a === "refaire") recommencer();
+  });
+  function recommencer() { n = 0; resultats = []; libre = auto; debut = Date.now(); ACTIONS.recharger(); mission(); }
+
+  // --- Le panneau : ce qui est en ligne, avec un interrupteur pour les nouveautés du cycle -------------------------
+  function panneau() {
+    const defauts = [...new Set([...crash, ...flou, ...connus.filter((f) => mineur.includes(f))])].filter((f) => FN[f] && (MUSTS.includes(f) || extra.includes(f)));
+    if (auto || (!extra.length && !defauts.length)) { $("panneau").hidden = true; return; }
+    const etat = (f) => (crash.includes(f) ? `<em class="b">${T.bloquant}</em>` : "") + (flou.includes(f) ? `<em class="c">${T.pasclair}</em>` : "") + (connus.includes(f) && mineur.includes(f) ? `<em class="m">${T.mineur}</em>` : "");
+    const rang = (f, inter) => `<li><span>${FN[f].nom}${etat(f)}</span>${inter ? `<button role="switch" aria-checked="${!eteintes.has(f)}" aria-label="${FN[f].nom}" data-f="${f}"></button>` : ""}</li>`;
+    const nv = extra.filter((f) => neuves.includes(f)), vieux = extra.filter((f) => !neuves.includes(f));
+    $("panneau").innerHTML = (nv.length ? `<h3>${T.nouveau}</h3><ul>${nv.map((f) => rang(f, true)).join("")}</ul>` : "")
+      + `<h3>${T.dejaEnLigne}</h3><ul>${vieux.map((f) => rang(f)).join("")}${MUSTS.map((f) => rang(f)).join("")}</ul>`;
+  }
+  $("panneau").addEventListener("click", (ev) => {
+    const f = ev.target.dataset.f; if (!f) return;
+    eteintes.has(f) ? eteintes.delete(f) : eteintes.add(f);
+    panneau(); dessiner();
+  });
+
+  // Le plateau pilote la page : « Rejouer » recommence, Échap ferme.
+  window.addEventListener("message", (e) => { if (e.data && e.data.orbitBuild === "rejouer") recommencer(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && window.parent !== window) window.parent.postMessage({ orbitBuild: "fermer" }, "*");
+    if (e.key === "Enter" && e.target.matches && e.target.matches("g[data-a]")) e.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+
+  document.body.classList.toggle("auto", auto);
+  panneau(); recommencer();
+  const v = adresse.get("vue"); if (v) ACTIONS.vue(v);
+})();

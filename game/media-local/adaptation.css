@@ -1,0 +1,29 @@
+/* Le plateau, habillé pour Média local. Couleurs du site : les mêmes que site/site.css ; le reste vient de style.css. */
+:root { --site: #0f4c75; --site-vif: #ffc531; --mi-page: #f3f7f9; --mi-carte: #ffffff; --mi-gris: #b9c8d1; --mi-encre: #12263a; --mi-vert: #2c7a45; --mi-rouge: #d2492a; --mi-eau: #9fcbe4; }
+.lo-fond { fill: var(--site); } .lo-soleil { fill: var(--site-vif); } .lo-eau { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; } .lo-nom { fill: #fff; font: 800 24px "Bricolage Grotesque", "Inter", sans-serif; }
+
+.mi-page { fill: var(--mi-page); } .mi-barre { fill: var(--mi-gris); } .mi-gris { fill: var(--mi-gris); } .mi-carte { fill: var(--mi-carte); stroke: var(--mi-gris); stroke-width: 1.5; } .mi-fonce { fill: var(--mi-encre); }
+.mi-vif { fill: var(--site-vif); } .mi-bleu { fill: var(--site); } .mi-vert { fill: var(--mi-vert); } .mi-rouge { fill: var(--mi-rouge); } .mi-halo { fill: var(--mi-eau); }
+.mi-texte { fill: var(--mi-encre); font-family: "Inter", sans-serif; font-weight: 700; } .mi-blanc { fill: #fff; font-family: "Inter", sans-serif; font-weight: 800; } .mi-alerte { fill: var(--mi-rouge); font-family: "Inter", sans-serif; font-weight: 800; } .mi-t-question { fill: var(--mi-rouge); font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; }
+.mi-trait, .mi-coche, .mi-t-vif, .mi-t-rouge, .mi-t-bleu { fill: none; stroke: var(--mi-encre); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .mi-coche { stroke: #fff; } .mi-t-vif { stroke: var(--site-vif); } .mi-t-rouge { stroke: #ff7a5c; } .mi-t-bleu { stroke: var(--mi-eau); }
+.mi-eau { fill: none; stroke: var(--mi-eau); stroke-width: 16; } .mi-rue { fill: none; stroke: #dfe6ea; stroke-width: 5; } .mi-vide { fill: none; stroke: var(--mi-gris); stroke-width: 2; stroke-dasharray: 5 5; }
+
+/* L'intro : le site sur la tablette, l'image du MVP, le brouillon de Max. */
+.intro-dalle { position: relative; overflow: hidden; aspect-ratio: 640 / 400; }
+.apercu-site { position: absolute; inset: 0; width: 160%; height: 160%; transform: scale(.625); transform-origin: 0 0; border: 0; pointer-events: none; }
+.intro-dalle .logo-orbelle { display: none; }
+img[src$="builds/mvp.png"] { content: url("apercu-mvp.png"); }
+.intro-proto-ecran { background: #fff !important; }
+.intro-proto-ecran span { animation: none !important; transform: none !important; clip-path: none !important; border: 0 !important; border-radius: 3px !important; position: absolute !important; left: 12% !important; bottom: auto !important; right: auto !important; height: 9% !important; background: var(--mi-gris) !important; margin: 0 !important; }
+.intro-proto-ecran .intro-proto-carre { top: 16% !important; width: 62% !important; height: 15% !important; background: var(--site) !important; }
+.intro-proto-ecran .intro-proto-missile { top: 46% !important; width: 74% !important; }
+.intro-proto-ecran .intro-proto-triangle { top: 66% !important; width: 50% !important; }
+
+/* Le site a besoin de largeur, même au MVP. */
+.build-boite, .build-boite.large { aspect-ratio: auto; width: min(1180px, 96vw); height: min(92vh, 860px); }
+
+/* Pas encore prêts pour ce scénario : l'anglais, la fiche de l'animateur, la suite après le cycle 2. */
+#bouton-langue, .intro-reglages .intro-reglage:first-child, .intro-animateur, .fin-licence, .fin-licence-note { display: none !important; }
+
+/* Les noms des pages sont plus larges que ceux des vaisseaux : un cran plus petit dans les tuiles. */
+.plateau .tuile-nom { font-size: 10.5px; }

@@ -1,0 +1,25 @@
+/* La maquette d'Orbit : Média local. Couleurs et polices du plateau (style.css). */
+html, body.maquette { height: auto; min-height: 100%; }
+.maquette { padding: 18px clamp(16px, 3vw, 36px) 28px; font-size: 16px; line-height: 1.5; }
+.maquette header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 28px; align-items: center; }
+.maquette h1 { margin: 0; font: 800 clamp(30px, 4vw, 42px)/1.05 "Bricolage Grotesque", "Inter", sans-serif; }
+.maquette header p { margin: 0; max-width: 74ch; grid-column: 1; }
+.appel { grid-column: 2; grid-row: 1 / 3; background: var(--accent); color: var(--sur-accent); font-weight: 800; padding: 13px 20px; border-radius: 999px; text-decoration: none; }
+.maquette nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 18px 0 12px; }
+.maquette button { font: inherit; cursor: pointer; border: 2px solid var(--line-soft); background: var(--surface); color: var(--text); border-radius: 12px; min-height: 44px; }
+.maquette nav button { text-align: left; padding: 7px 14px; font-weight: 800; }
+.maquette nav small { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.maquette nav [aria-pressed="true"] { background: var(--sun); border-color: var(--ink); color: var(--ink); } .maquette nav [aria-pressed="true"] small { color: var(--ink); }
+.maquette :focus-visible { outline: 3px solid var(--agent); outline-offset: 2px; }
+.corps-maquette { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 24px; }
+#cadre { width: 100%; height: clamp(560px, 76vh, 860px); border: 0; border-radius: 14px; background: var(--ink); }
+.maquette h2 { font: 800 20px/1.15 "Bricolage Grotesque", "Inter", sans-serif; margin: 6px 0; } .maquette aside p { margin: 0 0 26px; }
+.maquette aside label { font-size: 14px; color: var(--text-muted); }
+.maquette select { width: 100%; font: inherit; padding: 10px; border-radius: 10px; border: 2px solid var(--line-soft); background: var(--surface); color: var(--text); margin: 4px 0 10px; }
+.defauts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .defauts button { font-weight: 700; font-size: 14.5px; }
+.defauts [aria-pressed="true"] { background: var(--danger); color: var(--sur-danger); border-color: transparent; } .defauts .ok[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); } .defauts .pasfun[aria-pressed="true"] { background: var(--fun); color: var(--sur-fun); }
+.maquette blockquote { margin: 14px 0 0; font-size: 18px; font-weight: 600; line-height: 1.35; }
+@media (max-width: 900px) {
+  .maquette header, .corps-maquette { grid-template-columns: minmax(0, 1fr); } .appel { grid-column: 1; grid-row: auto; justify-self: start; }
+  .maquette nav { display: flex; overflow-x: auto; } .maquette nav button { flex: none; } #cadre { height: 640px; }
+}
