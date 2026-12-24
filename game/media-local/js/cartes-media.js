@@ -95,8 +95,8 @@ window.MEDIA = { fr: {
       contexte: "PIX, il manque la page que personne ne lit, et que la loi demande.",
       intention: "On doit savoir qui publie le site, et pouvoir nous écrire.",
       lignes: [
-        ["Que doit-on lire dans les mentions légales ?", "Qui publie le site, qui en est responsable et qui l'héberge.", "Un texte juridique comme sur les autres sites.", "« J'ai copié celui d'un marchand de chaussures. On garde ? »"],
-        ["Où trouve-t-on la page ?", "Un lien en bas de toutes les pages.", "Quelque part sur le site.", "« Je l'ai mise dans un sous-menu du sous-menu. Quelqu'un la trouvera ? »"],
+        ["Que doit-on lire dans les mentions légales ?", "Qui publie le site, qui en est responsable et qui l'héberge.", "N'importe quel texte juridique, copié ailleurs.", "« J'ai copié celui d'un marchand de chaussures. On garde ? »"],
+        ["Où trouve-t-on la page ?", "Un lien en bas de toutes les pages.", "Bien rangée, tout au fond d'un sous-menu.", "« Je l'ai mise dans un sous-menu du sous-menu. Quelqu'un la trouvera ? »"],
         ["Comment nous écrire ?", "Une adresse de la mairie, lue chaque jour.", "L'adresse personnelle de Max, c'est plus rapide.", "« Tout Orbelle va écrire à Max, jour et nuit. C'est voulu ? »"]
       ],
       scenes: ["copie", "cachee", "perso"], fin: "legalBonne"
@@ -106,9 +106,9 @@ window.MEDIA = { fr: {
       contexte: "PIX, sur chaque fiche, il faut un lien vers celui qui organise.",
       intention: "Un visiteur doit pouvoir vérifier, réserver, et revenir chez nous.",
       lignes: [
-        ["Vers quelle page va le lien ?", "La page de l'événement, chez l'organisateur.", "Le site de l'organisateur.", "« J'arrive sur l'accueil de la mairie. Le concert est… quelque part ? »"],
-        ["Que lit-on sur le bouton ?", "« Voir sur le site de la mairie ».", "« Cliquez ici ».", "« Cliquer ici pour aller où ? Les gens hésitent. »"],
-        ["Comment s'ouvre la page ?", "Dans un nouvel onglet : notre site reste ouvert.", "À la place de notre site.", "« Le visiteur est parti, et il ne revient pas. C'est voulu ? »"]
+        ["Vers quelle page va le lien ?", "Droit sur la page de cet événement.", "L'accueil de l'organisateur : au visiteur de chercher.", "« J'arrive sur l'accueil de la mairie. Le concert est… quelque part ? »"],
+        ["Que lit-on sur le bouton ?", "« Voir le site officiel de l'événement ».", "« Cliquez ici ».", "« Cliquer ici pour aller où ? Les gens hésitent. »"],
+        ["Comment s'ouvre la page ?", "Dans un nouvel onglet : notre site reste ouvert.", "À la place de notre site, qui se ferme.", "« Le visiteur est parti, et il ne revient pas. C'est voulu ? »"]
       ],
       scenes: ["accueilMairie", "cliquezIci", "perdu"], fin: "lienBon"
     },
@@ -117,9 +117,9 @@ window.MEDIA = { fr: {
       contexte: "PIX, il nous faut la liste de ce qui se passe à Orbelle.",
       intention: "En dix secondes, on doit trouver une sortie.",
       lignes: [
-        ["Dans quel ordre ?", "Par date : le plus proche en premier.", "Dans l'ordre où on les ajoute.", "« Le concert de ce soir est en 9e position. On le voit quand ? »"],
-        ["Que lit-on sur chaque ligne ?", "Le nom, le jour, l'heure et le lieu.", "Toute la description, pour être complet.", "« Trois événements remplissent l'écran. Et les autres ? »"],
-        ["D'où viennent les informations ?", "Du site de chaque organisateur, relues par Nora.", "PIX complète ce qui manque.", "« Il manquait l'heure du marché : j'ai mis 14 h, ça sonnait bien. On garde ? »"]
+        ["Dans quel ordre ?", "Par date : le plus proche en premier.", "En vrac, comme on les ajoute.", "« Le concert de ce soir est en 9e position. On le voit quand ? »"],
+        ["Que lit-on sur chaque ligne ?", "Le nom, le jour, l'heure et le lieu.", "Toute la description, même très longue.", "« Trois événements remplissent l'écran. Et les autres ? »"],
+        ["D'où viennent les informations ?", "Du site de chaque organisateur, relues par Nora.", "PIX invente ce qui manque.", "« Il manquait l'heure du marché : j'ai mis 14 h, ça sonnait bien. On garde ? »"]
       ],
       scenes: ["desordre", "pave", "invente"], fin: "listeBonne"
     },
@@ -128,8 +128,8 @@ window.MEDIA = { fr: {
       contexte: "PIX, le vendredi, tout le monde cherche la même chose : quoi faire ce week-end.",
       intention: "Un seul geste, et on a ses idées.",
       lignes: [
-        ["Quels jours compte-t-on ?", "Du vendredi soir au dimanche soir.", "Les prochains jours.", "« Les prochains jours, c'est 3 ou 10 ? J'ai mis 10. »"],
-        ["Que fait le visiteur ?", "Il touche un bouton : « Ce week-end ».", "Il écrit deux dates, comme il veut.", "« 05/06, c'est le 5 juin, ou le 6 mai ? »"],
+        ["Quels jours compte-t-on ?", "Du vendredi soir au dimanche soir.", "Les prochains jours, à peu près.", "« Les prochains jours, c'est 3 ou 10 ? J'ai mis 10. »"],
+        ["Que fait le visiteur ?", "Il touche un bouton : « Ce week-end ».", "Il tape deux dates, dans l'ordre qu'il veut.", "« 05/06, c'est le 5 juin, ou le 6 mai ? »"],
         ["Et s'il n'y a rien ce week-end ?", "On montre la prochaine sortie, avec sa date.", "Rien : la page reste vide.", "« Pas un mot ? Le visiteur croira que le site est cassé. »"]
       ],
       scenes: ["dixJours", "deuxDates", "pageVide"], fin: "weekendBon"
@@ -140,8 +140,8 @@ window.MEDIA = { fr: {
       intention: "On doit savoir en un coup d'œil si c'est près de chez soi.",
       lignes: [
         ["Comment place-t-on un événement ?", "Avec son adresse complète, transformée en point sur la carte.", "PIX devine avec le nom du lieu.", "« Il y a une place du Marché dans 900 villes. J'ai pris la première. »"],
-        ["Que montre un point ?", "Au clic : le nom, le jour et l'heure.", "Juste un point.", "« Douze points rouges. Lequel est le concert ? »"],
-        ["Et sur un téléphone ?", "La carte prend tout l'écran, on zoome à deux doigts.", "La même, en plus petit.", "« Toute la ville sur un timbre-poste. On lit quoi ? »"]
+        ["Que montre un point ?", "Au clic : le nom, le jour et l'heure.", "Juste un point, sans rien écrire.", "« Douze points rouges. Lequel est le concert ? »"],
+        ["Et sur un téléphone ?", "La carte prend tout l'écran, on zoome à deux doigts.", "La même qu'à l'ordinateur, en tout petit.", "« Toute la ville sur un timbre-poste. On lit quoi ? »"]
       ],
       scenes: ["autreVille", "pointsMuets", "timbre"], fin: "carteBonne"
     },
@@ -150,9 +150,9 @@ window.MEDIA = { fr: {
       contexte: "PIX, le visiteur a son téléphone en main. Montrons-lui ce qui est tout près.",
       intention: "Il doit savoir où aller, à pied, tout de suite.",
       lignes: [
-        ["Jusqu'où cherche-t-on ?", "Quinze minutes à pied.", "Pas trop loin.", "« Pas trop loin, c'est 500 mètres ou 50 kilomètres ? »"],
-        ["Que voit le visiteur ?", "La distance, sur chaque sortie.", "La liste, dans un autre ordre.", "« La liste a bougé, et personne ne sait pourquoi. C'est grave ? »"],
-        ["Que fait-on de sa position ?", "Elle reste dans son téléphone : on ne la garde pas.", "On la garde, ça peut servir.", "« Servir à quoi ? La loi demande une raison, et son accord. »"]
+        ["Jusqu'où cherche-t-on ?", "Quinze minutes à pied, pas plus.", "« Pas trop loin » : PIX verra bien.", "« Pas trop loin, c'est 500 mètres ou 50 kilomètres ? »"],
+        ["Que voit le visiteur ?", "La distance, écrite sur chaque sortie.", "La liste change d'ordre, sans explication.", "« La liste a bougé, et personne ne sait pourquoi. C'est grave ? »"],
+        ["Que fait-on de sa position ?", "Elle reste dans son téléphone : on ne la garde pas.", "On la garde, sans le dire : ça peut servir.", "« Servir à quoi ? La loi demande une raison, et son accord. »"]
       ],
       scenes: ["tropLoin", "ordreBizarre", "suivi"], fin: "autourBon"
     },
@@ -161,7 +161,7 @@ window.MEDIA = { fr: {
       contexte: "PIX, après le concert, on a faim. Les commerces d'Orbelle doivent être sur le site.",
       intention: "On sort, puis on trouve où aller à côté.",
       lignes: [
-        ["Quels commerces ?", "Tous ceux de la ville, gratuitement.", "Ceux que Max connaît.", "« Max ne mange que des pizzas. J'ai cinq pizzerias. C'est tout ? »"],
+        ["Quels commerces ?", "Tous ceux de la ville, gratuitement.", "Seulement ceux que Max connaît.", "« Max ne mange que des pizzas. J'ai cinq pizzerias. C'est tout ? »"],
         ["Comment les trouve-t-on ?", "Depuis chaque sortie : « Tout près ».", "Par un menu « Partenaires ».", "« « Partenaires » ? On dirait de la publicité. Personne ne clique. »"],
         ["Qui met la page à jour ?", "Le commerçant, avec un lien envoyé par la mairie.", "Personne : ça ne change jamais.", "« La crêperie a fermé en mars. On y envoie encore des gens ? »"]
       ],
@@ -172,9 +172,9 @@ window.MEDIA = { fr: {
       contexte: "PIX, on ne peut pas tout recopier à la main. Un robot ira chercher les événements chaque nuit.",
       intention: "L'agenda doit rester à jour, sans raconter n'importe quoi.",
       lignes: [
-        ["Où cherche le robot ?", "L'API de la mairie, et les sites qui sont d'accord.", "Partout sur Internet.", "« J'ai trouvé un concert à Orbelle, au Canada. Je l'ajoute ? »"],
-        ["Trois sources annoncent le même concert ?", "Même jour, même lieu : une seule fiche.", "On garde tout, c'est plus riche.", "« Le même concert, 3 fois, sous 3 titres. On garde les 3 ? »"],
-        ["Et si une information manque ?", "Pas de date, d'heure ou de lieu : pas de publication.", "L'IA complète, pour gagner du temps.", "« Le site disait « en soirée ». J'ai écrit 20 h. On publie ? »"]
+        ["Où cherche le robot ?", "Les données de la mairie (son API) et les sites qui sont d'accord.", "N'importe où sur Internet.", "« J'ai trouvé un concert à Orbelle, au Canada. Je l'ajoute ? »"],
+        ["Trois sources annoncent le même concert ?", "Même jour, même lieu : une seule fiche.", "On affiche les trois.", "« Le même concert, 3 fois, sous 3 titres. On garde les 3 ? »"],
+        ["Et si une information manque ?", "Pas de date, d'heure ou de lieu : pas de publication.", "L'IA l'invente, pour gagner du temps.", "« Le site disait « en soirée ». J'ai écrit 20 h. On publie ? »"]
       ],
       scenes: ["canada", "triplet", "enSoiree"], fin: "robotBon"
     },
@@ -183,9 +183,9 @@ window.MEDIA = { fr: {
       contexte: "PIX, les gens ne cherchent pas un titre. Ils ont une envie.",
       intention: "On écrit son envie, on trouve une vraie sortie.",
       lignes: [
-        ["Où cherche-t-elle ?", "Seulement dans notre agenda.", "Dans tout ce que l'IA sait.", "« Je propose un concert à Paris, en 2019. On garde ? »"],
-        ["Que comprend-elle ?", "Une envie : « danser samedi ».", "Le nom exact de l'événement.", "« Il faut déjà connaître le nom ? Alors, pourquoi chercher ? »"],
-        ["Et si rien ne correspond ?", "On le dit, et on montre la prochaine sortie.", "L'IA imagine une sortie qui plairait.", "« Un bal de licornes, samedi à 21 h. Ça lui plairait, non ? »"]
+        ["Où cherche-t-elle ?", "Seulement dans notre agenda.", "Dans tout ce que l'IA sait, même vieux, même ailleurs.", "« Je propose un concert à Paris, en 2019. On garde ? »"],
+        ["Que comprend-elle ?", "Une envie, avec ses mots : « danser samedi ».", "Seulement le nom exact de l'événement.", "« Il faut déjà connaître le nom ? Alors, pourquoi chercher ? »"],
+        ["Et si rien ne correspond ?", "On le dit, et on montre la prochaine sortie.", "L'IA invente une sortie qui plairait.", "« Un bal de licornes, samedi à 21 h. Ça lui plairait, non ? »"]
       ],
       scenes: ["paris2019", "nomExact", "licornes"], fin: "rechercheBonne"
     },
@@ -194,8 +194,8 @@ window.MEDIA = { fr: {
       contexte: "PIX, les gens oublient de revenir sur le site. On va leur écrire.",
       intention: "Une lettre courte, qu'on est content de recevoir.",
       lignes: [
-        ["Quand part-elle ?", "Le jeudi à 18 h, toute seule.", "Dès que le robot trouve du nouveau.", "« Il trouve du nouveau 14 fois par jour. J'envoie 14 lettres ? »"],
-        ["Que contient-elle ?", "Cinq sorties du week-end.", "Tout l'agenda.", "« 62 événements : la lettre fait 9 pages. Qui la lit ? »"],
+        ["Quand part-elle ?", "Le jeudi à 18 h, toute seule.", "À chaque nouveauté, même plusieurs fois par jour.", "« Il trouve du nouveau 14 fois par jour. J'envoie 14 lettres ? »"],
+        ["Que contient-elle ?", "Cinq sorties du week-end, pas plus.", "Tout l'agenda, sur des pages et des pages.", "« 62 événements : la lettre fait 9 pages. Qui la lit ? »"],
         ["Comment se désinscrit-on ?", "Un lien, en bas de chaque lettre.", "En nous écrivant, avec une bonne raison.", "« Partir doit être aussi simple qu'entrer. C'est la loi. »"]
       ],
       scenes: ["quatorze", "neufPages", "raison"], fin: "lettreBonne"
@@ -206,9 +206,9 @@ window.MEDIA = { fr: {
       intention: "Un organisateur annonce sa sortie en deux minutes.",
       si: "F12",
       lignes: [
-        ["Que devient sa proposition ?", "Nora la relit, puis elle est publiée.", "Elle est en ligne tout de suite.", "« « Vends canapé, bon état », samedi à 20 h. C'est en ligne ! »"],
-        ["Et si le robot l'a déjà trouvée ?", "On complète la fiche qui existe.", "On en crée une deuxième.", "« Deux lotos, deux horaires. Les gens croient lequel ? »"],
-        ["Que reçoit l'organisateur ?", "Un message : « Bien reçu, en ligne demain ».", "Rien.", "« Il a cliqué 6 fois, pour être sûr. J'ai 6 lotos. »"]
+        ["Que devient sa proposition ?", "Nora la relit, puis elle est publiée.", "En ligne tout de suite, sans relecture.", "« « Vends canapé, bon état », samedi à 20 h. C'est en ligne ! »"],
+        ["Et si le robot l'a déjà trouvée ?", "On complète la fiche qui existe.", "On crée une deuxième fiche, en double.", "« Deux lotos, deux horaires. Les gens croient lequel ? »"],
+        ["Que reçoit l'organisateur ?", "Un message : « Bien reçu, en ligne demain ».", "Rien : à lui de deviner.", "« Il a cliqué 6 fois, pour être sûr. J'ai 6 lotos. »"]
       ],
       scenes: ["canape", "deuxLotos", "sixClics"], fin: "formulaireBon"
     },
@@ -218,9 +218,9 @@ window.MEDIA = { fr: {
       intention: "Le site doit être beau, lisible, et ne ressembler à aucun autre.",
       agent: "arty",
       lignes: [
-        ["Quel style ?", "Un dessin simple, trois couleurs, comme une affiche de fête.", "Beau, moderne et fort : je te laisse choisir.", "« Moderne comment ? Là, chaque dessin a son style. »"],
+        ["Quel style ?", "Un dessin simple, trois couleurs, comme une affiche de fête.", "« Moderne » : à toi de deviner.", "« Moderne comment ? Là, chaque dessin a son style. »"],
         ["Où met-on les images ?", "En haut de la page : les dates restent bien lisibles.", "Partout, même derrière les textes.", "« On ne lit plus les horaires. J'enlève l'image du fond ? »"],
-        ["D'où vient le style ?", "Des dessins originaux, créés pour Orbelle.", "Exactement celui de notre magazine préféré.", "« Je refuse. Le droit d'auteur interdit de copier un dessin existant. »"]
+        ["D'où vient le style ?", "Des dessins originaux, créés pour Orbelle.", "Une copie de notre magazine préféré.", "« Je refuse. Le droit d'auteur interdit de copier un dessin existant. »"]
       ],
       scenes: ["melange", "illisible", "copieArty"], fin: "artyBon"
     }

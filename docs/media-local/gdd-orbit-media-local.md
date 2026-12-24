@@ -198,3 +198,5 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | *Proposé :* les oies, le carnet de tampons, Gontran et les 5 lampions ; l'XP reste hors du score. |
 | 24 déc. 2026 | **0.3**, *premiers retours en jouant :* écran « Tous les grands médias commencent petit » rééquilibré ; le brouillon de Max est une page dessinée à la main sur un laptop, avec les 5 parties du MVP. |
 | 24 déc. 2026 | **0.3**, *demandé :* au Brief, les 5 idées indispensables brillent tant qu'elles ne sont pas au Backlog, puis « Votre MVP est complet ! ». |
+| 24 déc. 2026 | L'utilisateur confirme le nom Orbelle. |
+| 24 déc. 2026 | *Demandé :* le jeu doit se jouer sans trop se tromper. Dans les 12 fiches de specs, la mauvaise réponse montre désormais son défaut, et PIX demande « la réponse la plus précise ». Lien vers l'organisateur : « Voir le site officiel de l'événement ». |

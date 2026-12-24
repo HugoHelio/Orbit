@@ -42,6 +42,7 @@
     "jeu.scenario": "Média local",
     "studio.nom": M.studio, "studio.projet": M.site, "jeu.video.ligne1": "ORBELLE", "jeu.video.ligne2": "LIVE",
     "tableau.titre": "Le média", "planete.nebulous": "Mairie d'Orbelle",
+    "jeu.fiche.attend": "« Voici mes {n} questions. Choisissez la réponse la plus précise : je prends tout au pied de la lettre ! »",
     "jeu.intro.accroche": "Lancez un média local et apprenez à piloter un projet.",
     "jeu.intro.vera.titre": "Bienvenue chez " + M.studio,
     "jeu.intro.vera.image": "Voilà à quoi votre site pourrait ressembler.",
