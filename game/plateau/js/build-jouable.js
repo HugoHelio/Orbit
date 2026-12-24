@@ -97,7 +97,7 @@
     const b = o.page ? { page: o.page, f: o.f, nouvelles: o.nouvelles, manquantes: o.manquantes, plantees: o.plantees, retenues: o.retenues, bandeau: o.bandeau } : Object.assign({}, BUILDS[o.build]);
     const cle = o.textes || "build." + o.build;
     b.tx = (k) => Object.entries(o.valeurs || {}).reduce((x, [n, v]) => x.split("{" + n + "}").join(v), t(cle + "." + k));
-    b.version = b.tx("version");
+    b.version = o.titre || b.tx("version");     // o.titre : un texte déjà prêt (js/versions.js)
     b.retour = o.retour;
     return b;
   }

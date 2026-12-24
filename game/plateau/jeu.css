@@ -1094,3 +1094,12 @@ h2.intro-titre { margin: 0; font: 800 clamp(28px, 5.4vh, 56px)/1.08 var(--intro-
 .petit-ecran-etat { margin: 0; color: var(--text-muted); }
 .petit-ecran-etat:empty { display: none; }
 .petit-ecran-pied { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; }
+
+/* « Mes versions » (GDD 1.22, js/versions.js) : une ligne par version publiée. Le jeu s'ouvre par-dessus. */
+.versions-fond { z-index: 49; }
+.versions-liste { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.versions-liste li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; border-radius: 12px; background: var(--bg); }
+.versions-liste .couche-bouton { flex: none; margin: 0; }
+.versions-detail { display: block; font-size: 14px; color: var(--text-muted); }
+.versions-plante { margin-left: 8px; font-size: 13px; font-weight: 700; color: var(--danger); }
+.versions-fond .avis-pied .couche-bouton { margin: 0; }

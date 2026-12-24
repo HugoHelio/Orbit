@@ -309,6 +309,7 @@
       avis(t(r.raison));
       return;
     }
+    if (nom === "publier") garderVersion();
     await jouerEffets(nom, r.effets);
   }
 
@@ -1055,11 +1056,24 @@
       obligatoire: true
     };
   }
+  // GDD 1.22 : chaque version jouable est gardée à la Release, avec les réglages de sa build (js/versions.js).
+  // Le cycle est celui de sa publication : une partie commencée avant la 1.22 ne retrouve que sa version en ligne.
+  function garderVersion() {
+    if (!etat.versions || !jouable()) return;
+    const publications = etat.journal.filter((l) => l.a === "publier");
+    const o = optionsBuild();
+    Versions.garder(etat, { cycle: publications.length ? publications[publications.length - 1].c : etat.cycle, page: o.page, n: o.f.length, plante: o.plantees.length > 0 });
+  }
+
   // Retour 122 : on oublie vite ce qu'il y a dans la version en ligne. Un bouton du dashboard la rouvre à tout moment
   // (le chrono continue : regarder prend du temps, comme dans un vrai studio).
   function majBoutonJouer() {
     const b = document.getElementById("jouer-version");
     if (!b) return;
+    const v = document.getElementById("mes-versions"), n = Versions.liste(etat).length;
+    v.hidden = n < 2;                 // une seule version : c'est celle du bouton « Jouer à la version en ligne »
+    v.textContent = t2("versions.bouton", { n });
+    v.onclick = () => { if (!occupe) Versions.ouvrir(etat); };
     b.hidden = !(etat.versions > 0 && jouable());
     b.onclick = () => {
       if (occupe) return;
@@ -2407,6 +2421,7 @@
     Intro.ouvrir({
       fin: true, reprendre: false, nouvelle: recommencer,
       noms: Festival.noms(),
+      versions: Versions.liste(etat).length ? { n: Versions.liste(etat).length, ouvrir: () => Versions.ouvrir(etat) } : null,
       debrief: () => { etat.ecran.finVue = false; sauver(); majDepart(); },
       plateau: () => { dessiner(); majDepart(); },
       finir: () => { dessiner(); parlerDuTemps(); majChrono(); }
@@ -2590,10 +2605,12 @@
   if (Moteur.prolonger(etat)) sauver();
   // Une partie commencée avant une mise à jour du jeu reçoit ce qui lui manque (F21, ARTY : GDD 0.73).
   if (Moteur.completer(etat)) sauver();
+  if (etat.ecran && !Versions.liste(etat).length) { garderVersion(); sauver(); }
   PanneauJeu.init({ element: document.getElementById("jeu-panneau"), traduire: t });
   // Les cartes en grand et la build jouable : les mêmes que dans la démo (js/pioches.js, js/build-jouable.js).
   Pioches.initVue({ scenario: S, traduire: t, cadre: document.querySelector(".plateau-cadre"), couche: document.getElementById("couche-cartes") });
   BuildJouable.init({ traduire: t, langue: () => prefs.langue });
+  Versions.init({ traduire: t, nombre: formater });
   Festival.init({ scenario: S, traduire: t, langue: () => prefs.langue });
   Debrief.init({ scenario: S, traduire: t, langue: () => prefs.langue });
   AvisBeta.init({ traduire: t, langue: () => prefs.langue, contexte: () => ({ cycle: etat.cycle, score: etat.score }) });

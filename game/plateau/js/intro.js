@@ -34,7 +34,7 @@
 
   // o : { reprendre (une partie est en cours), finir (l'équipe entre dans le jeu),
   //       nouvelle (demande confirmation, recommence la partie, et répond oui ou non) }.
-  // Pour la fin : { fin: true, noms, panier, debrief (revoir le débrief), plateau (voir le plateau) } en plus.
+  // Pour la fin : { fin: true, noms, panier, versions ({ n, ouvrir }), debrief (revoir le débrief), plateau (voir le plateau) } en plus.
   function ouvrir(o) {
     if (ouvert) fermer();
     const fond = h("div", "intro-fond", undefined, document.body);
@@ -231,6 +231,8 @@
     suite(actions, t("jeu.epilogue.rejouer"), () => {
       if (o.nouvelle()) { o.reprendre = false; aller("vera"); }
     });
+    // GDD 1.22 : rejouer à chaque version de sa partie, du MVP à la dernière.
+    if (o.versions) h("button", "intro-lien", "▶ " + t2("versions.bouton", { n: o.versions.n }), actions).addEventListener("click", o.versions.ouvrir);
     const revoir = (action) => () => { fermer(); action(); };
     h("button", "intro-lien", "← " + t("jeu.epilogue.debrief"), actions).addEventListener("click", revoir(o.debrief));
     h("button", "intro-lien", t("jeu.fin.voir"), actions).addEventListener("click", revoir(o.plateau));

@@ -37,6 +37,10 @@
     const jouer = h("button", "bouton bouton-texte bloc-jouer", t("tableau.jouer"), jeu);
     jouer.id = "jouer-version";
     jouer.hidden = true;
+    // GDD 1.22 : les versions d'avant (js/versions.js), dès qu'il y en a deux.
+    const versions = h("button", "bouton bouton-texte bloc-jouer", undefined, jeu);
+    versions.id = "mes-versions";
+    versions.hidden = true;
 
     // Les fonctionnalités live : celles qui sont publiées dans le jeu.
     const live = bloc(t("tableau.live"), "bloc-live");
