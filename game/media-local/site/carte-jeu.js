@@ -28,6 +28,8 @@
   };
   const fleuve = "M-420 470C-200 470 110 412 178 356S420 300 590 214S800 160 1000 140";
 
+  // Le courant : des vaguelettes dispersées, jamais au milieu ni régulières (sinon, on dirait une route). Hauteur, tirets, durée, épaisseur.
+  const COURANT = [[-15, [9, 118, 15, 71, 6, 164], 34, 2], [-7, [13, 187, 8, 96], 25, 2.5], [6, [7, 141, 17, 209], 31, 2], [14, [12, 83, 6, 152, 10, 117], 38, 2.5]];
   function personne(c) {
     const r = (x, y, l, h, k) => R(x, y, l, h, k);
     return `<g class="cj-pas">${r(-3, -4, 2, 4, c.bas)}${r(1, -4, 2, 4, c.bas)}${r(-4, -10, 8, 7, c.haut)}${r(-5, -9, 1, 4, c.peau)}${r(4, -9, 1, 4, c.peau)}${r(-4, -16, 8, 6, c.peau)}${r(-4, -18, 8, 3, c.cheveux)}${r(-4, -16, 1, 3, c.cheveux)}${r(-2, -14, 1, 2, K.encre)}${r(1, -14, 1, 2, K.encre)}${c.chapeau ? r(-5, -18, 10, 2, c.chapeau) + r(-3, -20, 6, 2, c.chapeau) : ""}</g>`;
@@ -52,7 +54,7 @@
     const rues = el("g", { class: "cj-rues" }, s), fond = el("g", { class: "cj-belle" }, s);
     rues.innerHTML = planBrut(routes);
     fond.innerHTML = R(-600, -600, 1800, 1700, K.herbe) + [[60, 40], [330, 60], [520, 60], [30, 200], [390, 220], [280, 440], [120, 455], [450, 450], [180, 60], [540, 270]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="42" ry="12" fill="${K.herbe2}"/>`).join("")
-      + trait(fleuve, "#4a9fcc", 56) + trait(fleuve, K.eau, 50) + `<path class="cj-eau" d="${fleuve}" fill="none" stroke="${K.eau2}" stroke-width="3" stroke-dasharray="16 46" stroke-linecap="round"/>`
+      + trait(fleuve, "#4a9fcc", 56) + trait(fleuve, K.eau, 50) + COURANT.map(([y, tirets, duree, e]) => `<path class="cj-eau" d="${fleuve}" transform="translate(0 ${y})" fill="none" stroke="${K.eau2}" stroke-width="${e}" stroke-dasharray="${tirets.join(" ")}" stroke-linecap="round" style="--tour:-${tirets.reduce((a, b) => a + b)}px;animation-duration:${duree}s"/>`).join("")
       + trait(routes, K.bord, 17) + trait(routes, K.chemin, 13)
       + R(303, 262, 30, 66, "#8f5f36", 3) + [0, 1, 2, 3, 4, 5, 6].map((i) => R(306, 265 + i * 9, 24, 7, K.bois)).join("") + R(301, 258, 5, 74, K.gris, 2) + R(330, 258, 5, 74, K.gris, 2);
     // La rivière se pêche, les arbres se secouent, les maisons répondent.
@@ -65,10 +67,11 @@
     [[110, 398], [440, 268]].forEach(([x, y], i) => { const g = el("g", { transform: `translate(${x} ${y})`, class: "cj-oie" }, bestioles); g.innerHTML = `<g class="cj-flotte" style="animation-delay:-${i}s"><circle cy="-8" r="26" fill="transparent"/><g class="cj-taille">${oie}</g></g>`; OIES.push({ x, y, g, pains: 0 }); g.addEventListener("click", () => o.auto || nourrir(OIES[i])); });
     const G = {};
     for (const l in LIEUX) {
-      const [x, y] = LIEUX[l], g = G[l] = el("g", { class: "cj-lieu", transform: `translate(${x} ${y})`, "data-lieu": l, role: "button", tabindex: o.auto ? -1 : 0, "aria-label": NOMS[l].nom }, lieux), n = NOMS[l].nom, w = n.length * 7.1 + 18, bas = l === "pont" ? 0 : 8;
+      const [x, y] = LIEUX[l], g = G[l] = el("g", { class: "cj-lieu", transform: `translate(${x} ${y})`, "data-lieu": l, role: "button", tabindex: o.auto ? -1 : 0, "aria-label": NOMS[l].nom }, lieux), n = NOMS[l].nom, w = n.length * 6 + 14, bas = l === "pont" ? 0 : 8;
       el("ellipse", { cx: 0, cy: l === "pont" ? -8 : -14, rx: 54, ry: l === "pont" ? 40 : 34, class: "cj-halo" }, g);
       const d = el("g", { class: "cj-dessin" }, g); d.innerHTML = `<g class="cj-belle">${DESSINS[l]}</g><g class="cj-rues">${l === "pont" ? trait("M-9-30v44M9-30v44", "#5c5a56", 2.5) : trait("M-8-17l16 15M8-18l-15 17", "#5c5a56", 3.5)}</g>`;
-      el("rect", { x: -w / 2, y: bas, width: w, height: 20, rx: 10, class: "cj-plaque" }, g); el("text", { x: 0, y: bas + 14.5, class: "cj-nom" }, g, n);
+      const nom = el("g", { class: "cj-etiquette", style: `transform-origin:0 ${bas}px` }, g);
+      el("rect", { x: -w / 2, y: bas, width: w, height: 16, rx: 8, class: "cj-plaque" }, nom); el("text", { x: 0, y: bas + 11.8, class: "cj-nom" }, nom, n);
       const aller = () => o.auto || o.clic(l);
       g.addEventListener("click", aller); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aller(); } });
     }
@@ -175,6 +178,9 @@
         }, 16);
       });
     }
+    // Les noms gardent à peu près la même taille à l'écran (11,5 px), quelle que soit celle de la carte.
+    const mesure = new ResizeObserver(() => { const k = Math.min(boite.clientWidth / L, boite.clientHeight / H); if (k) s.style.setProperty("--nom", Math.max(0.6, Math.min(1.1, 11.5 / 10.8 / k)).toFixed(2)); });
+    mesure.observe(boite);
     habiller();
     return {
       habitant(c) { course++; ou = null; moi.innerHTML = personne(c); pos = MAISON.slice(); placer(); fete(pos[0], pos[1] - 18, 10); },
@@ -201,7 +207,7 @@
         const g = el("g", {}, dessus); g.innerHTML = `<g transform="scale(3.4)">${oie}</g>`; parole(280, 250, window.VILLE.fr.t.gontran, 3600);
         g.animate([{ transform: "translate(-60px, 372px)" }, { transform: `translate(${L + 60}px, 372px)` }], { duration: calme ? 1 : 4200 }).onfinish = () => g.remove();
       },
-      arreter() { fini = true; minuteries.forEach(clearInterval); s.remove(); }
+      arreter() { fini = true; mesure.disconnect(); minuteries.forEach(clearInterval); s.remove(); }
     };
   }
   window.CarteJeu = { creer, lieux: Object.keys(LIEUX) };
