@@ -54,19 +54,41 @@ window.VILLE = { fr: {
 // Le programme de la Nuit : jour, heure, titre, lieu affiché, lieu sur le plan.
   fete: [["Samedi", "19h", "Ateliers ouverts : on visite, on essaie", "Place du Marché", "place"], ["Samedi", "20h30", "Le défi des jeunes entrepreneurs", "La Halle", "halle"], ["Samedi", "22h", "Concert et marché de nuit", "Quai des Mariniers", "quai"], ["Samedi", "minuit", "Les prix de la Nuit, puis feu d'artifice", "Pont Vieux", "pont"]],
 
-  // Les habitants à aider, un par un. cible : l'événement à trouver.
-  // avec : une autre version de la quête quand cette fonctionnalité est en ligne. Le site grandit, les habitants aussi.
+  // Les habitants : leurs couleurs sur la carte.
+  gens: {
+    "Madeleine": { cheveux: "#d5d9dc", haut: "#7a4fa3", bas: "#54415f", peau: "#f2c9a0" },
+    "Lucie": { cheveux: "#c23b6a", haut: "#23c2aa", bas: "#24313d", peau: "#d99f6c" },
+    "Karim": { cheveux: "#1d1d24", haut: "#e39a32", bas: "#3a3f55", peau: "#b97a4b" },
+    "Noé": { cheveux: "#c98a3d", haut: "#e0432f", bas: "#e0432f", peau: "#f2c9a0", chapeau: "#ffffff" },
+    "Inès": { cheveux: "#3b2a20", haut: "#4d77b8", bas: "#ffffff", peau: "#d99f6c", chapeau: "#24313d" },
+    "Basile": { cheveux: "#5e3a26", haut: "#24313d", bas: "#54687a", peau: "#8d5a3a" },
+    "Zoé": { cheveux: "#e39a32", haut: "#c94f7c", bas: "#5c9a78", peau: "#f2c9a0" },
+    "Achille": { cheveux: "#ffffff", haut: "#2c7a45", bas: "#7b5230", peau: "#f2c9a0", chapeau: "#7b5230" }
+  },
+  // Leurs demandes. cible : l'événement à trouver. si : seulement quand cette fonctionnalité est en ligne.
+  // Une demande réussie ne revient jamais dans la même partie (site.js) : 2 au cycle 1, puis 3 par cycle.
   missions: [
-    { qui: "Madeleine", age: "74 ans", veut: "« Des fraises et du bon fromage, vendredi matin. »", cible: "marche", ok: "Madeleine a ses fraises. Elle vous en offre une.", rate: "Ce n'était pas le marché. Madeleine rentre avec son cabas vide.", coul: { cheveux: "#d5d9dc", haut: "#7a4fa3", bas: "#54415f", peau: "#f2c9a0" } },
-    { qui: "Lucie", age: "étudiante", veut: "« Un concert samedi soir, au bord de l'eau. »", cible: "concert", ok: "Lucie danse sur le quai !", rate: "Pas de fanfare ici. Lucie rentre chez elle.", rates: { electro: "Concert annulé ! Porte close. Le site ne le disait pas." }, coul: { cheveux: "#c23b6a", haut: "#23c2aa", bas: "#24313d", peau: "#d99f6c" } },
-    { qui: "Karim", age: "deux enfants", veut: "« Dimanche après-midi, avec les petits, et gratuit ! »", cible: "contes", ok: "Les enfants de Karim en redemandent.", rate: "Ce n'était pas pour eux. Karim improvise un goûter.", rates: { marionnettes: "8 € par personne ! Karim n'avait pas prévu ça." }, coul: { cheveux: "#1d1d24", haut: "#e39a32", bas: "#3a3f55", peau: "#b97a4b" } },
-    { qui: "Noé", age: "dossard 42", veut: "« Je veux courir samedi matin. Ça part d'où ? »", cible: "course", ok: "Noé est au départ, et déjà essoufflé.", rate: "Personne en short ici. Noé court tout seul.", coul: { cheveux: "#c98a3d", haut: "#e0432f", bas: "#e0432f", peau: "#f2c9a0", chapeau: "#ffffff" } },
-    { qui: "Inès", age: "fan de bateaux", veut: "« Il y a une expo sur les péniches, non ? »", cible: "expo", ok: "Inès essaie une vraie casquette de marinier.", rate: "Pas une péniche à l'horizon.", coul: { cheveux: "#3b2a20", haut: "#4d77b8", bas: "#ffffff", peau: "#d99f6c", chapeau: "#24313d" } },
-    { qui: "Basile", age: "écrivain", veut: "« Ce soir, une histoire qui fait peur. »", cible: "lecture", ok: "Basile sursaute à la première page. Ravi.", rate: "Basile n'a même pas peur.", coul: { cheveux: "#5e3a26", haut: "#24313d", bas: "#54687a", peau: "#8d5a3a" } },
-    { qui: "Zoé", age: "tante de l'année", veut: "« Mes neveux adorent les loups et les cochons. »", cible: "marionnettes", ok: "Zoé rit plus fort que ses neveux.", rate: "Ni loup, ni cochon. Les neveux boudent.", coul: { cheveux: "#e39a32", haut: "#c94f7c", bas: "#5c9a78", peau: "#f2c9a0" },
-      avec: { F12: { veut: "« Du jazz, assise, avec quelque chose à boire. »", age: "genou fragile", cible: "jazz", ok: "Zoé a trouvé la meilleure chaise longue.", rate: "Pas de jazz, pas de chaise longue." } } },
-    { qui: "Achille", age: "81 ans", veut: "« Je veux encourager des coureurs ! »", cible: "course", ok: "Achille crie si fort que tout le monde accélère.", rate: "Achille encourage un pigeon.", coul: { cheveux: "#ffffff", haut: "#2c7a45", bas: "#7b5230", peau: "#f2c9a0", chapeau: "#7b5230" },
-      avec: { F12: { veut: "« Un film dehors, sous les étoiles. »", cible: "cine", ok: "Achille a apporté deux plaids. Quel seigneur.", rate: "Achille regarde un mur. Ce n'est pas un film." } } }
+    { id: "fraises", qui: "Madeleine", age: "74 ans", veut: "« Des fraises et du bon fromage, vendredi matin. »", cible: "marche", ok: "Madeleine a ses fraises. Elle vous en offre une.", rate: "Ce n'était pas le marché. Madeleine rentre avec son cabas vide." },
+    { id: "quai", qui: "Lucie", age: "étudiante", veut: "« Un concert samedi soir, au bord de l'eau. »", cible: "concert", ok: "Lucie danse sur le quai !", rate: "Pas de fanfare ici. Lucie rentre chez elle.", rates: { electro: "Concert annulé ! Porte close. Le site ne le disait pas." } },
+    { id: "gouter", qui: "Karim", age: "deux enfants", veut: "« Dimanche après-midi, avec les petits, et gratuit ! »", cible: "contes", ok: "Les enfants de Karim en redemandent.", rate: "Ce n'était pas pour eux. Karim improvise un goûter.", rates: { marionnettes: "8 € par personne ! Karim n'avait pas prévu ça." } },
+    { id: "dossard", qui: "Noé", age: "dossard 42", veut: "« Je veux courir samedi matin. Ça part d'où ? »", cible: "course", ok: "Noé est au départ, et déjà essoufflé.", rate: "Personne en short ici. Noé court tout seul." },
+    { id: "peniches", qui: "Inès", age: "fan de bateaux", veut: "« Il y a une expo sur les péniches, non ? »", cible: "expo", ok: "Inès essaie une vraie casquette de marinier.", rate: "Pas une péniche à l'horizon." },
+    { id: "frisson", qui: "Basile", age: "écrivain", veut: "« Ce soir, une histoire qui fait peur. »", cible: "lecture", ok: "Basile sursaute à la première page. Ravi.", rate: "Basile n'a même pas peur." },
+    { id: "neveux", qui: "Zoé", age: "tante de l'année", veut: "« Mes neveux adorent les loups et les cochons. »", cible: "marionnettes", ok: "Zoé rit plus fort que ses neveux.", rate: "Ni loup, ni cochon. Les neveux boudent." },
+    { id: "bravo", qui: "Achille", age: "81 ans", veut: "« Je veux encourager des coureurs ! »", cible: "course", ok: "Achille crie si fort que tout le monde accélère.", rate: "Achille encourage un pigeon." },
+    { id: "miel", qui: "Basile", age: "écrivain", veut: "« Du miel, vendredi matin. J'écris mieux avec du miel. »", cible: "marche", ok: "Basile finit le pot avant le chapitre.", rate: "Pas de miel. La page reste blanche." },
+    { id: "fanfare", qui: "Noé", age: "jambes lourdes", veut: "« J'ai mal aux jambes. Une fanfare, vite ! »", cible: "concert", ok: "Noé danse encore avec son dossard.", rate: "Pas de fanfare. Noé a toujours mal aux jambes." },
+    { id: "frere", qui: "Lucie", age: "grande sœur", veut: "« Mon petit frère a 5 ans. Des contes, dehors ? »", cible: "contes", ok: "Le petit frère de Lucie veut habiter dans le saule.", rate: "Pas de conte ici. Le petit frère raconte le sien, et c'est long." },
+    { id: "ficelle", qui: "Madeleine", age: "mamie", veut: "« Des marionnettes, avec ma petite-fille. »", cible: "marionnettes", ok: "Madeleine a eu plus peur du loup que sa petite-fille.", rate: "Pas de marionnettes. Madeleine agite ses gants." },
+    { id: "maquettes", qui: "Karim", age: "père de Lina", veut: "« Ma fille veut voir des maquettes de bateaux. »", cible: "expo", ok: "Lina veut une péniche pour son anniversaire.", rate: "Pas de maquette. Lina plie un bateau en papier." },
+    { id: "coupable", qui: "Inès", age: "fan de polars", veut: "« Une enquête policière, lue dans le noir. »", cible: "lecture", ok: "Inès a trouvé le coupable. Elle n'a rien dit.", rate: "Pas d'enquête ici. Inès soupçonne le site." },
+    { id: "jazz", qui: "Zoé", age: "genou fragile", veut: "« Du jazz, assise, avec quelque chose à boire. »", cible: "jazz", si: "F12", ok: "Zoé a trouvé la meilleure chaise longue.", rate: "Pas de jazz, pas de chaise longue." },
+    { id: "etoiles", qui: "Achille", age: "81 ans", veut: "« Un film dehors, sous les étoiles. »", cible: "cine", si: "F12", ok: "Achille a apporté deux plaids. Quel seigneur.", rate: "Achille regarde un mur. Ce n'est pas un film." },
+    { id: "cerfvolant", qui: "Karim", age: "deux enfants", veut: "« Fabriquer un cerf-volant avec mes enfants. »", cible: "atelier", si: "F12", ok: "Le cerf-volant vole. Karim aussi, un peu.", rate: "Pas de cerf-volant. Karim lance un sac en papier." },
+    { id: "finale", qui: "Noé", age: "supporter", veut: "« La finale du tournoi ! Orbelle joue où ? »", cible: "foot", si: "F12", ok: "Orbelle marque. Noé n'a plus de voix.", rate: "Pas de ballon ici. Noé chante quand même." },
+    { id: "tasses", qui: "Madeleine", age: "74 ans", veut: "« Une brocante au bord de l'eau, pour des tasses. »", cible: "brocante", si: "F12", ok: "Madeleine a six tasses. Elle en cherchait une.", rate: "Pas une seule tasse. Madeleine est très déçue." },
+    { id: "tour", qui: "Basile", age: "écrivain", veut: "« Visiter la tour du pont, pour mon roman. »", cible: "visite", si: "F12", ok: "Basile a trouvé où cacher son fantôme.", rate: "Pas de tour ici. Le roman attendra." },
+    { id: "rame", qui: "Inès", age: "fan de bateaux", veut: "« Cette fois, je veux ramer moi-même ! »", cible: "canoe", si: "F12", ok: "Inès est trempée, et très fière.", rate: "Pas de canoë. Inès rame dans le vide." }
   ],
   // Les secrets de la ville (carte-jeu.js), dans l'ordre du carnet : clé, texte, premier cycle, puis 1 s'il faut la belle carte (F10).
   secrets: {

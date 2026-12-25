@@ -64,7 +64,7 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 
 | Élément | Comment ça marche |
 |---|---|
-| **Les habitants** | 2 au cycle 1, 3 ou plus au cycle 2, puis de plus en plus avec le nombre de fonctionnalités, jusqu'à 8 |
+| **Les habitants** | 2 demandes au cycle 1, puis 3 nouvelles par cycle, 14 en tout |
 | **Les sites des organisateurs** | 16 faux sites, un par organisateur, derrière le lien de chaque fiche. **Leur date est toujours la bonne** : c'est là qu'on repère une erreur de l'agenda. |
 | **Les fonctionnalités** | **La Carte (F10) se voit** : avant, un plan provisoire griffonné par Max, qui ne montre aucun événement ; après, la belle carte illustrée, le nombre d'événements de chaque lieu et une épingle. Un clic sur un lieu ne garde que ses événements dans la liste, et les filtres agissent aussi sur la carte. « Autour de moi » (F05) donne la distance. |
 | **Les oies** | Un clic, un morceau de pain, « KRONK ! ». Au cinquième, l'oie devient Gontran, et se met à voler le fromage, le ballon et le goûter des habitants. |
@@ -193,7 +193,7 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 
 1. « Clair / Pas clair » remplace-t-il bien « Fun / Pas fun » ?
 2. Une fausse information doit-elle coûter plus cher qu'un autre bug bloquant ? *Proposition : non, on garde les règles de Studio, et le site montre la différence.*
-3. Le temps passé dans le mini-jeu : faut-il une limite en classe, quand il y a 8 habitants ?
+3. Le temps passé dans le mini-jeu : faut-il une limite en classe, avec 3 demandes par cycle ?
 
 ## 13. Journal des décisions
 
@@ -223,3 +223,4 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | *Demandé*, après la 0.9 (page validée) : le courant de la rivière en vaguelettes dispersées, et des noms de lieux plus petits. |
 | 25 déc. 2026 | *Demandé :* deux habitants au cycle 1 au lieu de trois (Madeleine et Lucie), le temps de comprendre le site. Karim arrive au cycle 2. Le nombre total d'habitants reste à décider. |
 | 25 déc. 2026 | *Demandé :* deux clics au lieu de trois. Ouvrir un événement, c'est le choisir ; le clic suivant, sur la carte, y emmène l'habitant. « J'y vais » disparaît. Quand la liste est affichée, un clic sur la vraie carte filtre toujours par lieu. |
+| 25 déc. 2026 | *Demandé :* une demande réussie ne revient plus jamais dans la partie. 21 demandes différentes (les 8 habitants reviennent avec d'autres envies), 7 d'entre elles avec la mise à jour automatique (F12). 2 au cycle 1, puis 3 nouvelles par cycle, au lieu de 3 à 8. Une demande ratée peut revenir, une seule par cycle. Le bouton « Rejouer » d'une version garde ses demandes. |

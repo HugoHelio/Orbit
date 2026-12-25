@@ -276,14 +276,42 @@
   // --- Le mini-jeu : aider les habitants, un par un ------------------------------------------------------------------
   // Deux étapes, toujours affichées en bas : 1. trouver l'événement sur le site ; 2. cliquer son lieu sur la carte du site.
   // Une erreur du joueur se rejoue. Une erreur du site, non : l'habitant trouve porte close, et on dit pourquoi.
-  // Cycle 1 : deux habitants, le temps de comprendre le site. Ensuite, leur nombre grandit avec les fonctionnalités.
-  const quetes = V.missions.slice(0, cycle === 1 ? 2 : Math.min(V.missions.length, 3 + Math.floor(extra.length / 2))).map((x) => { const a = Object.keys(x.avec || {}).find((f) => extra.includes(f) && !crash.includes(f)); return a ? Object.assign({}, x, x.avec[a]) : x; });
   let n = 0, etape = "but", xp = 0, choix = null, resultats = [], essais = 0, aide = "", nuitFinie = false, pas = 0, prevenu = false, verifies = new Set(), trouves = new Set(), libre = false, apres = "", enRoute = false, avant = 0;
   let ville = null;
   // L'XP suit l'équipe d'une version à l'autre : la meilleure visite de chaque version compte.
   const PARTIE = adresse.get("partie") || "maquette", CLE = "media-local.quete", VERSION = extra.slice().sort().join("") || "mvp";
   function carnet() { try { const c = JSON.parse(localStorage.getItem(CLE)); if (c && c.partie === PARTIE) return c; } catch (e) { /* pas de mémoire ici : on joue sans */ } return { partie: PARTIE, xp: {} }; }
   function garder() { if (auto) return; try { const c = carnet(); c.xp[VERSION] = Math.max(c.xp[VERSION] || 0, xp); localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* idem */ } }
+  // Les demandes déjà réussies, cycle par cycle : une demande réussie ne revient plus aux cycles suivants.
+  function noter(id, ok) {
+    if (auto) return;
+    const c = carnet(), f = c.faits = c.faits || {}, k = f[cycle] = f[cycle] || {}; k[id] = k[id] || ok ? 1 : 0;
+    try { localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* idem */ }
+  }
+  const DEMANDES = choisirDemandes();
+  function choisirDemandes() {
+    const c = carnet(), reussies = new Set(), ratees = new Set();
+    // Une partie commencée avant ce carnet : les deux demandes du cycle 1 sont déjà passées.
+    if (!auto && !c.faits && cycle > 1 && Object.keys(c.xp).some((v) => v !== VERSION)) {
+      c.faits = { 1: { [V.missions[0].id]: 1, [V.missions[1].id]: 1 } };
+      try { localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* idem */ }
+    }
+    const faits = c.faits || {};
+    for (const k in faits) if (Number(k) < cycle) for (const id in faits[k]) (faits[k][id] ? reussies : ratees).add(id);
+    const reste = V.missions.filter((x) => !x.si || (extra.includes(x.si) && !crash.includes(x.si)));
+    if (auto) { const g = new Set(); return reste.slice().reverse().filter((x) => !g.has(x.qui) && g.add(x.qui)).reverse(); }
+    if (cycle === 1) return reste.slice(0, 2);
+    // Au plus une demande ratée revient ; ensuite les nouveautés du site, puis les événements pas encore vus.
+    const vus = new Set(V.missions.filter((x) => reussies.has(x.id)).map((x) => x.cible)), liste = [];
+    const note = (x) => (ratees.has(x.id) ? (liste.some((y) => ratees.has(y.id)) ? 9 : -9) : x.si ? 0 : 1) + (vus.has(x.cible) ? 3 : 0) + (liste.some((y) => y.cible === x.cible || y.qui === x.qui) ? 20 : 0);
+    while (liste.length < 3) {
+      const x = reste.filter((y) => !reussies.has(y.id) && !liste.includes(y)).sort((a, b) => note(a) - note(b))[0];
+      if (!x) break;
+      liste.push(x);
+    }
+    return liste.length ? liste : reste.slice(0, 3);
+  }
+  let quetes = DEMANDES;
   const niveau = () => { const total = avant + xp; let k = 0; V.niveaux.forEach((x, i) => { if (total >= x[0]) k = i; }); const suite = V.niveaux[k + 1]; return { k, total, nom: V.niveaux[k][1], part: suite ? (total - V.niveaux[k][0]) / (suite[0] - V.niveaux[k][0]) : 1 }; };
   function gagner(p) {
     const k = niveau().k; xp += p; const v = niveau();
@@ -296,7 +324,7 @@
   function enLigne(id) { const e = evenement(id); return (e.base || on("F12")) && !["F09", "F12", "F15", "F18"].some(B) && !(regle.includes("FB05") && e.jour < 0); }
 
   function barre() {
-    const x = quetes[Math.min(n, quetes.length - 1)], c = auto ? V.scarlett : x.coul;
+    const x = quetes[Math.min(n, quetes.length - 1)], c = auto ? V.scarlett : V.gens[x.qui];
     const nuit = etape === "nuit" || etape === "feu", joue = etape === "cherche" || etape === "ou" || etape === "marche", un = etape === "cherche" || etape === "but";
     const pastille = (k, texte, etat) => `<li class="${etat}"><b>${etat === "fait" ? "✓" : k}</b><span>${texte}</span></li>`;
     document.body.dataset.etape = etape;
@@ -359,7 +387,7 @@
   function finir(ok, mot, gain, cause) {
     const site = !!cause;
     if (resultats.length > n) return;
-    resultats.push({ ok, texte: mot, gain, site, cause, qui: quetes[n].qui }); etape = "resultat"; aide = message = ""; dessiner();
+    resultats.push({ ok, texte: mot, gain, site, cause, qui: quetes[n].qui }); etape = "resultat"; aide = message = ""; noter(quetes[n].id, ok); dessiner();
     if (ok) ville.fete();
     gagner(gain); document.body.dataset.vue = "ville";
     const suite = n < quetes.length - 1 ? T.suivant : nuitPossible() ? T.versNuit : T.versBilan;
@@ -403,19 +431,23 @@
   function suivant() {
     if (enRoute) return;
     fermerCarton(); libre = false; essais = 0; choix = null; aide = ""; prevenu = false; fiche = null;
-    if (n < quetes.length - 1) { n++; etape = "cherche"; document.body.dataset.vue = "site"; ville.habitant(auto ? V.scarlett : quetes[n].coul); ACTIONS.recharger(); barre(); return; }
+    if (n < quetes.length - 1) { n++; etape = "cherche"; document.body.dataset.vue = "site"; ville.habitant(auto ? V.scarlett : V.gens[quetes[n].qui]); ACTIONS.recharger(); barre(); return; }
     if (nuitPossible()) { nuitFinie = true; etape = "nuit"; pas = 0; ville.nuit(true); ville.fiche(null); ACTIONS.vue("fete"); document.body.dataset.vue = "site"; barre(); return; }
     bilan();
   }
-  function recommencer() {
+  // reprise : la page vient de s'ouvrir. On reprend aux demandes qui restent ; si tout est réussi, on peut tout rejouer.
+  function recommencer(reprise) {
     if (ville) ville.arreter();
     n = 0; xp = 0; resultats = []; etape = auto ? "cherche" : "but"; nuitFinie = false; libre = enRoute = false; essais = 0; aide = ""; choix = null; prevenu = false; verifies = new Set();
-    const c = carnet(); trouves = new Set(c.secrets || []); avant = Object.entries(c.xp).reduce((s, [k, x]) => s + (k === VERSION ? 0 : x), 0);
+    const c = carnet(); trouves = new Set(c.secrets || []); const deja = (c.faits || {})[cycle] || {}, restent = DEMANDES.filter((x) => !deja[x.id]);
+    quetes = !auto && reprise === true && restent.length ? restent : DEMANDES;
+    if (quetes.length < DEMANDES.length) xp = c.xp[VERSION] || 0;
+    avant = Object.entries(c.xp).reduce((s, [k, x]) => s + (k === VERSION ? 0 : x), 0);
     document.body.dataset.vue = "ville";
     ville = CarteJeu.creer($("plan"), { on, B, C, m, auto: auto || vignette, itineraire: fin.includes("F06"), clic: clicLieu, evenements, secrets: auto ? [] : carnet().secrets, secret, cycle });
     if (vignette) return ACTIONS.recharger();
     if (auto && on("F20") && !B("F20")) ville.nuit(true);
-    ville.habitant(auto ? V.scarlett : quetes[0].coul);
+    ville.habitant(auto ? V.scarlett : V.gens[quetes[0].qui]);
     ACTIONS.recharger(); barre(); fermerCarton(); lesSecrets(false);
     if (auto) promener(); else carton("but", T.butTitre, tr("butTexte", { n: quetes.length }), ["commencer", T.commencer], `<ol><li><b>1</b>${T.etape1}</li><li><b>2</b>${T.etape2}</li></ol>`);
   }
@@ -467,6 +499,6 @@
 
   document.body.classList.toggle("auto", auto); document.body.classList.toggle("vignette", vignette);
   document.querySelectorAll("[data-onglet]").forEach((x) => x.addEventListener("click", () => (document.body.dataset.vue = x.dataset.onglet)));
-  panneau(); recommencer();
+  panneau(); recommencer(true);
   const v = adresse.get("vue"); if (v) ACTIONS.vue(v);
 })();
