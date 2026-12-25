@@ -149,7 +149,9 @@
   }
   function lettre() {
     if (!on("F17")) return "";
-    return `<section class="lettre"><div><h2>${T.lettreTitre}</h2><p>${message === "lettre" ? (m("F17") ? T.lettreMineur : T.lettreMerci) : T.lettreTexte}</p></div><div>${b("inscrire", T.inscrire, "plein")}<label><input type="checkbox" id="accord" ${C("F17") ? "checked" : ""}> <small>${T.lettreOui}</small></label></div></section>`;
+    // Inscrit une fois, c'est pour toute la partie : une ligne de confirmation, puis plus rien.
+    if (inscrit) return message === "lettre" ? `<p class="lettre-merci" role="status">✓ ${m("F17") ? T.lettreMineur : T.lettreMerci}</p>` : "";
+    return `<section class="lettre"><div><h2>${T.lettreTitre}</h2><p>${T.lettreTexte}</p><p id="faccord" hidden>${T.lettreCase}</p></div><div>${b("inscrire", T.inscrire, "plein")}<label><input type="checkbox" id="accord" ${C("F17") ? "checked" : ""}> <small>${T.lettreOui}</small></label></div></section>`;
   }
 
   function laFiche(e) {
@@ -248,7 +250,10 @@
     favori(id) { if (B("F24")) return planter("F24"); favoris.has(id) ? favoris.delete(id) : favoris.add(id); dessiner(); if (m("F24")) setTimeout(() => favoris.delete(id), 1500); },
     agendaperso() { if (B("F22")) return planter("F22"); if (C("F22")) return; const e = V.evenements.find((x) => x.id === fiche), h = parseInt(e.heure) + (m("F22") ? 1 : 0); message = `Ajouté : ${dateDe(e.jour)}, ${h}h00.`; dessiner(); },
     info(x) { message = x; dessiner(); },
-    inscrire() { if (B("F17")) return planter("F17"); if (!$("accord").checked) { $("accord").focus(); return; } message = "lettre"; dessiner(); },
+    inscrire() { if (B("F17")) return planter("F17"); if (!$("accord").checked) { $("faccord").hidden = false; $("accord").focus(); return; }
+      inscrit = true; message = "lettre"; dessiner(); message = "";
+      if (PARTIE !== "maquette" && !auto) try { const c = carnet(); c.inscrit = 1; localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* idem */ }
+    },
     envoyer() { message = B("F16") ? "" : m("F16") ? T.propPasse : T.propMerci; if (B("F16")) { document.querySelectorAll(".champs input").forEach((i) => (i.value = "")); return; } dessiner(); },
     orga(id) { pageOrganisateur(evenement(id)); },
     orgapage(id) { pageOrganisateur(evenement(id), true); },
@@ -277,7 +282,7 @@
   // Deux étapes, toujours affichées en bas : 1. trouver l'événement sur le site ; 2. cliquer son lieu sur la carte du site.
   // Une erreur du joueur se rejoue. Une erreur du site, non : l'habitant trouve porte close, et on dit pourquoi.
   let n = 0, etape = "but", xp = 0, choix = null, resultats = [], essais = 0, aide = "", nuitFinie = false, pas = 0, prevenu = false, verifies = new Set(), trouves = new Set(), libre = false, apres = "", enRoute = false, avant = 0;
-  let ville = null;
+  let ville = null, inscrit = false;
   // L'XP suit l'équipe d'une version à l'autre : la meilleure visite de chaque version compte.
   const PARTIE = adresse.get("partie") || "maquette", CLE = "media-local.quete", VERSION = extra.slice().sort().join("") || "mvp";
   function carnet() { try { const c = JSON.parse(localStorage.getItem(CLE)); if (c && c.partie === PARTIE) return c; } catch (e) { /* pas de mémoire ici : on joue sans */ } return { partie: PARTIE, xp: {} }; }
@@ -439,7 +444,7 @@
   function recommencer(reprise) {
     if (ville) ville.arreter();
     n = 0; xp = 0; resultats = []; etape = auto ? "cherche" : "but"; nuitFinie = false; libre = enRoute = false; essais = 0; aide = ""; choix = null; prevenu = false; verifies = new Set();
-    const c = carnet(); trouves = new Set(c.secrets || []); const deja = (c.faits || {})[cycle] || {}, restent = DEMANDES.filter((x) => !deja[x.id]);
+    const c = carnet(); inscrit = inscrit || (!!c.inscrit && !auto); trouves = new Set(c.secrets || []); const deja = (c.faits || {})[cycle] || {}, restent = DEMANDES.filter((x) => !deja[x.id]);
     quetes = !auto && reprise === true && restent.length ? restent : DEMANDES;
     if (quetes.length < DEMANDES.length) xp = c.xp[VERSION] || 0;
     avant = Object.entries(c.xp).reduce((s, [k, x]) => s + (k === VERSION ? 0 : x), 0);
