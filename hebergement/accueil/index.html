@@ -3,7 +3,7 @@
 <!-- L'accueil d'orbit.helioso.com : choisir son scénario. preparer.js le copie à la racine du site.
      Les deux jeux gardent leurs parties sous des noms différents (game/media-local/js/memoire.js) : cette page les lit
      seulement, pour dire « Partie en cours ». Le bouton de langue, lui, écrit la préférence des deux jeux : ils s'ouvrent
-     dans la même langue. -->
+     dans la même langue. Les pages légales sont celles de helioso.com : ici, seulement des liens. -->
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,15 +17,17 @@
   <link rel="stylesheet" href="game/plateau/style.css">
   <style>
     html, body { height: auto; min-height: 100%; overflow: auto; }
-    body { display: grid; place-content: center; justify-items: center; min-height: 100vh; margin: 0; padding: 28px 20px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: "Inter", "Segoe UI", sans-serif; }
-    #langue { position: absolute; top: 18px; right: 20px; padding: 9px 18px; border: 2px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--text); font: 700 15px "Inter", "Segoe UI", sans-serif; cursor: pointer; }
+    body { display: grid; place-content: center; justify-items: center; min-height: 100vh; margin: 0; padding: 72px 20px 20px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: "Inter", "Segoe UI", sans-serif; }
+    #langue { right: 20px; cursor: pointer; }
+    #helioso { left: 20px; text-decoration: none; }
+    #langue, #helioso { position: absolute; top: 18px; padding: 9px 18px; border: 2px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--text); font: 700 15px "Inter", "Segoe UI", sans-serif; }
     h1 { display: flex; align-items: center; gap: .15em; margin: 0; font: 800 clamp(38px, 6vw, 64px)/1 "Bricolage Grotesque", "Inter", sans-serif; letter-spacing: -.03em; }
     h1 svg { width: 1.7em; height: auto; }
     .sous { margin: 14px 0 28px; font-size: 19px; font-weight: 600; text-align: center; }
     .choix { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); gap: 24px; }
     .choix a { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: var(--surface); box-shadow: var(--ombre); color: inherit; text-decoration: none; transition: transform .15s; }
     .choix a:hover { transform: translateY(-4px); }
-    .choix a:focus-visible, #langue:focus-visible { outline: 3px solid var(--agent); outline-offset: 3px; }
+    .choix a:focus-visible, #langue:focus-visible, #helioso:focus-visible, .liens a:focus-visible { outline: 3px solid var(--agent); outline-offset: 3px; }
     .image { position: relative; }
     .image img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
     .encours { position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 99px; background: var(--sun); color: var(--ink); font-size: 13px; font-weight: 800; }
@@ -35,11 +37,15 @@
     .texte p { margin: 0; font-size: 16px; line-height: 1.4; color: var(--text-muted); }
     .jouer { justify-self: start; margin-top: 10px; padding: 11px 24px; border-radius: 99px; background: var(--accent); color: var(--sur-accent); font-weight: 800; }
     .pied { margin: 26px 0 0; font-size: 14px; color: var(--text-muted); text-align: center; }
+    .liens { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; margin-top: 14px; font-size: 14px; color: var(--text-muted); }
+    .liens a, .liens span { padding: 6px 0; color: inherit; text-underline-offset: 4px; }
+    .liens a:hover { color: var(--text); }
     @media (max-width: 700px) { .choix { grid-template-columns: minmax(0, 420px); } }
     @media (prefers-reduced-motion: reduce) { .choix a { transition: none; } }
   </style>
 </head>
 <body>
+  <a id="helioso" href="https://www.helioso.com/" data-lien="accueil">← Helioso</a>
   <button id="langue"></button>
   <h1><span id="logo" style="display: contents"></span>Helioso Orbit</h1>
   <p class="sous" data-t="sous">Choisissez le projet de votre équipe.</p>
@@ -54,6 +60,13 @@
     </a>
   </main>
   <p class="pied" data-t="pied">Version bêta, gratuite. Sur ordinateur de préférence.</p>
+  <footer class="liens">
+    <span>© 2027 Helioso</span>
+    <a href="https://www.helioso.com/mentions-legales" data-t="mentions" data-lien="mentions">Mentions légales</a>
+    <a href="https://www.helioso.com/conditions-utilisation" data-t="conditions" data-lien="conditions">Conditions d'utilisation</a>
+    <a href="https://www.helioso.com/confidentialite" data-t="confidentialite" data-lien="confidentialite">Confidentialité</a>
+    <a href="https://www.helioso.com/contact" data-t="contact" data-lien="contact">Contact</a>
+  </footer>
   <script src="game/plateau/js/logo-orbit.js"></script>
   <script>
     document.getElementById("logo").appendChild(logoOrbit("intro-logo", ""));
@@ -62,9 +75,12 @@
       titre: "Helioso Orbit · Choose your adventure", sous: "Choose your team's project.", encours: "Game in progress", jouer: "Play",
       squadron: "Run a studio and create a space shooter.", orbelle: "Launch a local media site and build a town's events guide.",
       pied: "Free beta version. Best played on a computer.", autre: "Français",
+      mentions: "Legal notice", conditions: "Terms of use", confidentialite: "Privacy policy", contact: "Contact",
+      liens: { accueil: "en", mentions: "en/legal-notice", conditions: "en/terms", confidentialite: "en/privacy", contact: "en/contact" },
       images: ["The Star Squadron game: a ship facing a wave of aliens.", "The map of Orbelle, with its places and events."]
     };
-    const FR = { titre: document.title, autre: "English", images: [...document.querySelectorAll(".image img")].map((x) => x.alt) };
+    const FR = { titre: document.title, autre: "English", liens: {}, images: [...document.querySelectorAll(".image img")].map((x) => x.alt) };
+    document.querySelectorAll("[data-lien]").forEach((x) => (FR.liens[x.dataset.lien] = x.href.replace("https://www.helioso.com/", "")));
     document.querySelectorAll("[data-t]").forEach((x) => (FR[x.dataset.t] = x.textContent));
     const PREFS = ["helioso-orbit-plateau", "media-local.helioso-orbit-plateau"], lire = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (err) { return {}; } };
     let langue = new URLSearchParams(location.search).get("langue") || lire(PREFS[0]).langue || lire(PREFS[1]).langue || "fr";
@@ -72,6 +88,7 @@
       const T = langue === "en" ? EN : FR;
       document.documentElement.lang = langue; document.title = T.titre;
       document.querySelectorAll("[data-t]").forEach((x) => (x.textContent = T[x.dataset.t]));
+      document.querySelectorAll("[data-lien]").forEach((x) => (x.href = "https://www.helioso.com/" + T.liens[x.dataset.lien]));
       document.querySelectorAll(".image img").forEach((x, i) => (x.alt = T.images[i]));
       const b = document.getElementById("langue"); b.textContent = T.autre; b.lang = langue === "en" ? "fr" : "en";
     }
