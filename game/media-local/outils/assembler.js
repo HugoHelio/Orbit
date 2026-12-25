@@ -7,7 +7,7 @@ const ecrire = (nom, contenu) => { const f = path.join(SORTIE, nom); fs.mkdirSyn
 const lire = (f) => fs.readFileSync(f, "utf8");
 
 ecrire("index.html", lire(path.join(ICI, "index.html")).replace(/\.\.\/plateau\//g, "plateau/").replace(/\s*<a class="appel" id="lien-jeu".*<\/a>/, ""));
-for (const f of ["maquette.css", "maquette.js", "js/cartes-media.js", "site/site.css", "site/site.js", "site/donnees.js", "site/carte-jeu.js", "site/organisateurs.js", "site/organisateurs.css"]) ecrire(f, fs.readFileSync(path.join(ICI, f)));
+for (const f of ["maquette.css", "maquette.js", "js/cartes-media.js", "site/site.css", "site/site.js", "site/donnees.js", "site/ville-relief.js", "site/carte-jeu.js", "site/organisateurs.js", "site/organisateurs.css"]) ecrire(f, fs.readFileSync(path.join(ICI, f)));
 ecrire("site/index.html", lire(path.join(ICI, "site/index.html")).replace(/\.\.\/\.\.\/plateau\//g, "../plateau/"));
 ecrire("plateau/style.css", fs.readFileSync(path.join(PLATEAU, "style.css")));
 for (const f of fs.readdirSync(path.join(PLATEAU, "polices"))) ecrire("plateau/polices/" + f, fs.readFileSync(path.join(PLATEAU, "polices", f)));
