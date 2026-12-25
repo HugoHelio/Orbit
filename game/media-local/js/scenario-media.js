@@ -113,8 +113,9 @@
     "glo.mvp.def": "Minimum Viable Product : la plus petite version du site qui rend service. On ouvre la page, on trouve un événement, on sait où aller, et le site est en règle. Sans les 5 Must publiés : 0 visiteur.",
     "glo.cycle.def": "Un tour d'orbite, de 20 minutes environ. Une partie en compte 5, jusqu'à la Nuit des Entrepreneurs.",
     "glo.pasfun.def": "Ça marche, mais on ne comprend pas : la fonctionnalité intéresse moins les visiteurs. C'est la carte Clarté qui le dit.",
-    "jeu.fin.titre": "Fin du premier chapitre", "jeu.fin.etiquette": "Cycles 1 et 2", "jeu.fin.suite": "Encore trois cycles avant la Nuit des Entrepreneurs.", "jeu.fin.texte": "Score : {score}. Encore trois cycles avant la Nuit.",
-    "jeu.fin.beta": "Continuer la partie", "jeu.fin.beta.note": "C'est un prototype : les 5 cycles sont ouverts.",
+    "jeu.fin.titre": "Fin du premier chapitre", "jeu.fin.etiquette": "Cycles 1 et 2", "jeu.fin.suite": "Bêta ouverte : les trois cycles suivants vous sont offerts.", "jeu.fin.texte": "Score : {score}. Pendant la bêta, la suite vous est offerte.",
+    "jeu.fin.beta": "Bêta · Continuer gratuitement", "jeu.fin.beta.note": "Pendant la bêta, tout le jeu est ouvert. Plus tard, la suite demandera une licence.",
+    "jeu.fin.debloquer": "Bêta · Continuer au cycle {n}", "jeu.k6.fin": "Bravo à l'équipe ! C'est une version bêta : vous pouvez continuer gratuitement.",
     "jeu.fin.jouer": "Visiter votre version", "jeu.suivant.fin.test": "Place à la Nuit →", "panier.FB23": "Commentaires des visiteurs",
 
     // Le conseil municipal (cycle 4).

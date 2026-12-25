@@ -235,6 +235,8 @@
   // Le Brief : une idée indispensable au MVP brille tant qu'elle n'est pas au Backlog ; quand les 5 y sont, le jeu le dit.
   const T = SCENARIO.textes.fr, MUSTS = SCENARIO.regles.musts;
   function habiller() {
+    // La page Crédits est celle du plateau, commune aux deux scénarios.
+    document.querySelectorAll('a[href^="credits.html"]').forEach((x) => x.setAttribute("href", "../plateau/" + x.getAttribute("href")));
     const e = document.querySelector(".intro-proto-ecran:not(.lp-pose)");
     if (e) { e.classList.add("lp-pose"); e.replaceChildren(laptop()); }
     document.querySelectorAll(".jeu-compacte:not([data-vu])").forEach((l) => {
