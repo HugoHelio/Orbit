@@ -52,8 +52,8 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 
 **Le but, affiché au départ :** aider les habitants à trouver leur événement. Un seul habitant à la fois, une phrase, et toujours les deux mêmes étapes, dans un bandeau **sous le site** :
 
-1. **Trouver son événement sur le site**, puis « J'y vais avec Madeleine ! ».
-2. **Trouver le lieu sur le plan**, qui s'ouvre alors. L'habitant y va tout seul, par le pont s'il change de rive, et le résultat s'affiche aussitôt.
+1. **Ouvrir son événement dans la liste.** L'ouvrir, c'est le choisir.
+2. **Cliquer son lieu sur la carte.** L'habitant y va tout seul, par le pont s'il change de rive, et le résultat s'affiche aussitôt.
 
 | Ce qui arrive | Ce que voit l'équipe |
 |---|---|
@@ -222,3 +222,4 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | **0.9**, *demandé :* le site n'est plus dans une application. La page entière est Orbelle Live, avec une seule carte, où se joue le mini-jeu ; la quête reste en bas ; le niveau passe en haut à droite du site ; l'adresse devient `live.orbelle`. Le plan du MVP est un croquis provisoire, et la carte FB33 demande une vraie carte. « J'y vais » ne s'affiche que s'il y a un habitant à aider. *Proposé :* un clic sur un lieu de la vraie carte filtre la liste ; les interrupteurs de la version sont derrière un bouton « Dans cette version ». |
 | 24 déc. 2026 | *Demandé*, après la 0.9 (page validée) : le courant de la rivière en vaguelettes dispersées, et des noms de lieux plus petits. |
 | 25 déc. 2026 | *Demandé :* deux habitants au cycle 1 au lieu de trois (Madeleine et Lucie), le temps de comprendre le site. Karim arrive au cycle 2. Le nombre total d'habitants reste à décider. |
+| 25 déc. 2026 | *Demandé :* deux clics au lieu de trois. Ouvrir un événement, c'est le choisir ; le clic suivant, sur la carte, y emmène l'habitant. « J'y vais » disparaît. Quand la liste est affichée, un clic sur la vraie carte filtre toujours par lieu. |
