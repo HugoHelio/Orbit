@@ -265,7 +265,9 @@
     abandon() { abandon(); }, suivant() { suivant(); }, refaire() { recommencer(); },
     secrets() { lesSecrets(!$("secrets").classList.contains("ouvert")); },
     rester() { fermerCarton(); libre = true; ville.fiche(null); barre(); },
-    explorer() { fermerCarton(); etape = "explore"; ville.fiche(null); if (cycle >= 5) ville.nuit(true); barre(); }
+    explorer() { fermerCarton(); etape = "explore"; ville.fiche(null); if (cycle >= 5) ville.nuit(true); barre(); },
+    // La nuit tombe quand on veut : deux secrets se cachent là.
+    ciel() { ville.nuit(!ville.faitNuit()); ciel(); }
   };
   document.body.addEventListener("click", (ev) => {
     const x = ev.target.closest("[data-a]");
@@ -329,6 +331,7 @@
   function enLigne(id) { const e = evenement(id); return (e.base || on("F12")) && !["F09", "F12", "F15", "F18"].some(B) && !(regle.includes("FB05") && e.jour < 0); }
 
   function barre() {
+    ciel();
     const x = quetes[Math.min(n, quetes.length - 1)], c = auto ? V.scarlett : V.gens[x.qui];
     const nuit = etape === "nuit" || etape === "feu", joue = etape === "cherche" || etape === "ou" || etape === "marche", un = etape === "cherche" || etape === "but";
     const pastille = (k, texte, etat) => `<li class="${etat}"><b>${etat === "fait" ? "✓" : k}</b><span>${texte}</span></li>`;
@@ -426,6 +429,11 @@
     const c = carnet(), S = V.secrets.liste; c.secrets = [...new Set([...(c.secrets || []), id])];
     try { localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* idem */ }
     trouves.add(id); const tous = trouves.size === S.length; gagner(tous ? 60 : 10); annoncer(tous ? T.secretsTous : T.secretTrouve); if (tous) ville.bouquet(true); lesSecrets();
+  }
+  // Le bouton de la lune : dès le cycle 3 sur la vraie carte, dès le cycle 5 sur le croquis. Pas pendant la finale : il y fait déjà nuit.
+  function ciel() {
+    const la = !auto && !vignette && ville && !["nuit", "feu"].includes(etape) && (cycle >= 5 || (cycle >= 3 && on("F10") && !B("F10")));
+    $("ciel").innerHTML = la ? b("ciel", ville.faitNuit() ? T.lejour : T.lanuit, "autour") : "";
   }
   function lesSecrets(ouvrir) {
     const S = V.secrets.liste, belle = on("F10") && !B("F10"), l = $("secrets"); if (ouvrir !== undefined) l.classList.toggle("ouvert", ouvrir);

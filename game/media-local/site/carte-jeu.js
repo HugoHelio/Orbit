@@ -61,6 +61,10 @@
     const onde = el("path", { d: fleuve, fill: "none", stroke: "transparent", "stroke-width": 44, class: "cj-peche" }, s), decor = el("g", { class: "cj-belle" }, s);
     decor.innerHTML = [[34, 70], [176, 78], [330, 118], [372, 74], [528, 92], [510, 196], [30, 170], [208, 262], [28, 262], [118, 312], [258, 446], [290, 398], [428, 372], [440, 448], [546, 300], [130, 448], [60, 452]].map(([x, y], i) => `<g class="cj-arbre" data-x="${x}" data-y="${y}" data-i="${i}">${arbre(x, y, 0.8 + (i % 3) * 0.15)}</g>`).join("")
       + [[300, 74, 1], [368, 176, 2], [496, 246 - 40, 0], [44, 122, 3], [176, 190 + 90, 1], [252, 92, 0], [432, 418, 2], [540, 440, 3], [150, 160, 2]].map(([x, y, t]) => `<g class="cj-maison" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">${maison(24, 13, [K.rouge, K.bleu, "#e39a32", K.rose][t], R(-3, -9, 6, 9, K.tronc) + R(5, -10, 5, 5, K.vitre))}</g>`).join("");
+    // Un indice pour le chat : sa queue rousse dépasse de l'arbre, et bouge.
+    if (!o.auto && o.cycle >= 3 && !(o.secrets || []).includes("chat")) {
+      const q = decor.querySelector('.cj-arbre[data-i="4"]'); if (q) q.insertAdjacentHTML("beforeend", `<g class="cj-queue" transform="translate(${+q.dataset.x + 7} ${+q.dataset.y - 13})"><circle cx="9" cy="10" r="15" fill="transparent"/><g>${trait("M0 0q9 3 7 11t5 8", "#e8781e", 4.5)}${trait("M11 16q1 2 1 3", "#fff6e3", 4.5)}</g></g>`);
+    }
     const nuitee = el("rect", { x: -600, y: -600, width: 1800, height: 1700, class: "cj-nuit" }, s), trajet = el("path", { class: "cj-trajet" }, s), bestioles = el("g", {}, s), lieux = el("g", {}, s), piste = el("g", {}, s), dessus = el("g", {}, s), badges = el("g", { class: "cj-badges" }, dessus);
     // Les oies du fleuve : un clic, un morceau de pain. À force de manger, l'une d'elles devient Gontran.
     const OIES = [];
@@ -91,6 +95,9 @@
       badges.innerHTML = Object.entries(n).map(([l, k]) => [LIEUX[l][0] + 36, LIEUX[l][1] - (l === "pont" ? 24 : 38), k]).concat(o.m("F10") ? [[420, 262, 1]] : []).map(([x, y, k]) => `<g transform="translate(${x} ${y})">${O(0, 0, 10, K.rouge)}<text y="4.5" class="cj-nom">${k}</text></g>`).join("");
     }
     // --- Les secrets de la ville : des surprises facultatives, jamais sur le chemin de l'étape en cours ---------------
+    // La nuit, les voisins dorment : un « z z » au-dessus de chaque petite maison, jusqu'à ce qu'on toque.
+    const dodos = el("g", { class: "cj-dodos" }, dessus);
+    decor.querySelectorAll(".cj-maison").forEach((q) => { el("text", { x: +q.dataset.x + 8, y: +q.dataset.y - 30, "data-m": q.dataset.x }, dodos, "z z"); });
     const TX = window.VILLE.fr.secrets, vus = new Set(o.secrets || []), auHasard = (l) => l[Math.floor(Math.random() * l.length)];
     const trouver = (id, x, y) => { if (vus.has(id)) return; vus.add(id); fete(x, y, 24); setTimeout(() => !fini && o.secret(id), 700); };
     const dessusDe = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(s.getScreenCTM().inverse()); return [p.x, p.y]; };
@@ -110,12 +117,13 @@
       g.innerHTML = `<circle cy="-8" r="22" fill="transparent"/><ellipse rx="17" ry="5" fill="#5b3f28"/><g class="cj-sort">${P("M-10 1v-12q0-10 10-10t10 10v12z", "#4b4650")}${O(0, -11, 3.2, "#f29ac0")}${O(-4, -15, 1.3, K.blanc)}${O(4, -15, 1.3, K.blanc)}</g>`;
       g.addEventListener("click", () => { parole(x, y - 28, TX.taupe[Math.min(2, taupes++)], 1800); g.remove(); if (taupes === 3) trouver("taupe", x, y - 10); }); setTimeout(() => g.remove(), 3200);
     });
-    if (!o.auto && o.cycle >= 5) chaque(5000, () => {
-      if (!s.classList.contains("nuit")) return;
-      const x = 40 + Math.random() * 260, y = 30 + Math.random() * 40, g = el("g", { class: "cj-etoile" }, dessus); g.innerHTML = `<circle r="26" fill="transparent"/>${P("M-46-20L-3-4L-4 3z", "#ffffff66")}${P("M0-9l2.6 6.2 6.7.5-5.1 4.3 1.6 6.5L0 4l-5.8 3.5 1.6-6.5-5.1-4.3 6.7-.5z", K.or)}`;
+    const filante = () => {
+      if (fini || o.auto || o.cycle < 5 || !s.classList.contains("nuit")) return;
+      const x = 40 + Math.random() * 260, y = 30 + Math.random() * 40, g = el("g", { class: "cj-etoile" }, dessus); g.innerHTML = `<circle r="36" fill="transparent"/>${P("M-46-20L-3-4L-4 3z", "#ffffff66")}${P("M0-9l2.6 6.2 6.7.5-5.1 4.3 1.6 6.5L0 4l-5.8 3.5 1.6-6.5-5.1-4.3 6.7-.5z", K.or)}`;
       g.addEventListener("click", (e) => { const [a, c] = dessusDe(e.clientX, e.clientY); g.remove(); parole(a, c - 12, TX.etoile, 2400); trouver("etoile", a, c); });
-      passer(g, [{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x + 230}px, ${y + 88}px)` }], 2600);
-    });
+      passer(g, [{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x + 230}px, ${y + 88}px)` }], 3400);
+    };
+    chaque(4000, filante);
     onde.addEventListener("click", (e) => {
       if (o.auto) return; const [x, y] = dessusDe(e.clientX, e.clientY), g = el("g", { transform: `translate(${x} ${y})`, class: "cj-bouchon" }, bestioles); g.innerHTML = `<ellipse rx="13" ry="5" fill="none" stroke="#fff" stroke-width="2"/>${O(0, -3, 4, K.rouge)}`;
       setTimeout(() => { g.remove(); if (fini) return; const k = peches++; parole(x, y - 14, k < 3 ? TX.peche[k] : auHasard(TX.peche.slice(3)), 2200); if (k >= 2) trouver("peche", x, y - 10); }, calme ? 1 : 750);
@@ -123,9 +131,9 @@
     decor.addEventListener("click", (e) => {
       const a = e.target.closest(".cj-arbre"), m = e.target.closest(".cj-maison"); if (o.auto || !(a || m)) return;
       const q = a || m, x = +q.dataset.x, y = +q.dataset.y; q.classList.remove("bouge"); void q.getBoundingClientRect(); q.classList.add("bouge");
-      if (a && q.dataset.i === "4" && o.cycle >= 3) { if (!q.querySelector(".cj-chat")) q.insertAdjacentHTML("beforeend", `<g class="cj-chat" transform="translate(${x + 14} ${y})">${chat}</g>`); parole(x, y - 32, TX.chat, 2200); return trouver("chat", x, y - 10); }
+      if (a && q.dataset.i === "4" && o.cycle >= 3) { if (!q.querySelector(".cj-chat")) q.insertAdjacentHTML("beforeend", `<g class="cj-chat" transform="translate(${x + 14} ${y})">${chat}</g>`); parole(x, y - 32, TX.chat, 2200); q.querySelector(".cj-queue")?.remove(); return trouver("chat", x, y - 10); }
       parole(x, y - 32, auHasard(a ? TX.arbres : TX.voisins), 2200);
-      if (m) { voisins.add(x); q.classList.add("eveil"); if (voisins.size >= 3 && o.cycle >= 3) trouver("voisins", x, y - 10); }
+      if (m) { voisins.add(x); q.classList.add("eveil"); dodos.querySelector(`[data-m="${x}"]`)?.remove(); if (voisins.size >= 3 && o.cycle >= 3) trouver("voisins", x, y - 10); }
     });
     // Le papillon fait le tour de la ville.
     const vol = el("g", { class: "cj-papillon", transform: "translate(290 120)" }, bestioles); vol.innerHTML = `<circle r="17" fill="transparent"/><g class="cj-ailes">${P("M0 0q-10-11-11-1t11 5zM0 0q10-11 11-1t-11 5z", K.rose)}</g>${R(-1, -4, 2, 10, K.encre, 1)}`;
@@ -200,7 +208,7 @@
       },
       viser(oui) { s.classList.toggle("vise", oui); if (oui && !faim && !o.auto && !vus.has("pain")) { faim = true; setTimeout(() => !fini && parole(OIES[0].x, OIES[0].y - 28, window.VILLE.fr.t.faim, 2600), 900); } },
       parole: (t, ms) => parole(pos[0], pos[1] - 44, t, ms), bouger: () => fete(pos[0], pos[1] - 20, 30, true), fete: () => fete(pos[0], pos[1] - 20),
-      nuit(oui) { s.classList.toggle("nuit", oui); },
+      nuit(oui) { s.classList.toggle("nuit", oui); if (oui) setTimeout(filante, 900); }, faitNuit: () => s.classList.contains("nuit"),
       allumer(l) { G[l].classList.add("allume"); fete(LIEUX[l][0], LIEUX[l][1] - 30, 22); },
       // Le bouquet final, et Gontran, l'oie géante, qui traverse la ville.
       bouquet(seul) {

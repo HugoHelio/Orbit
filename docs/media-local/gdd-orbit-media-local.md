@@ -165,6 +165,7 @@ La discussion avec PIX ne change pas : une réponse claire, ou une réponse flou
 
 Une seule commande, au cycle 5, comme dans Studio : logo, couleurs et affiches dans un même style.
 Trois styles : **Sobre**, **Affiche** et **Kermesse** (le premier jet raté : criard et illisible).
+Le deuxième choix est une autre idée dans le même style : le pont pour emblème, un grand soleil, une page en grille. La retouche de Sam ajoute les détails : lampions, feux d'artifice, fenêtres allumées, passants, icônes.
 
 ## 9. Les mentions légales : ce qui est vrai
 
@@ -225,3 +226,5 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 25 déc. 2026 | *Demandé :* deux clics au lieu de trois. Ouvrir un événement, c'est le choisir ; le clic suivant, sur la carte, y emmène l'habitant. « J'y vais » disparaît. Quand la liste est affichée, un clic sur la vraie carte filtre toujours par lieu. |
 | 25 déc. 2026 | *Demandé :* une demande réussie ne revient plus jamais dans la partie. 21 demandes différentes (les 8 habitants reviennent avec d'autres envies), 7 d'entre elles avec la mise à jour automatique (F12). 2 au cycle 1, puis 3 nouvelles par cycle, au lieu de 3 à 8. Une demande ratée peut revenir, une seule par cycle. Le bouton « Rejouer » d'une version garde ses demandes. |
 | 25 déc. 2026 | *Demandé :* une fois inscrit à la lettre du jeudi, le bloc jaune disparaît pour toute la partie. Sans la case cochée, le site dit de la cocher. |
+| 25 déc. 2026 | *Demandé :* des secrets trouvables. La nuit n'arrivait qu'après le bilan du cycle 5 : un bouton « Voir la nuit » est sur la carte (cycle 3 avec la vraie carte, cycle 5 sinon). La nuit, les maisons font « z z » et les étoiles filantes sont plus lentes. La queue rousse du chat dépasse de son arbre. |
+| 25 déc. 2026 | *Demandé :* ARTY : le deuxième choix et la retouche de Sam se distinguent du premier jet d'un coup d'œil. |
