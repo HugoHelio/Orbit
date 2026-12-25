@@ -42,6 +42,7 @@ img[src$="builds/mvp.png"] { content: url("apercu-mvp.png"); }
 
 /* Pas encore prêts pour ce scénario : l'anglais et la fiche de l'animateur. */
 #bouton-langue, .intro-reglages .intro-reglage:first-child, .intro-animateur, a[href^="animateur.html"] { display: none !important; }
+.intro-liens .intro-animateur { display: inline-block !important; }
 
 /* Les noms des pages sont plus larges que ceux des vaisseaux : un cran plus petit dans les tuiles. */
 .plateau .tuile-nom { font-size: 10.5px; }

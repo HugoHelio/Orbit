@@ -6,7 +6,13 @@ Le jeu est en ligne en **bêta publique** (GDD 1.19) sur le site Firebase `helio
 - https://orbit.helioso.com (domaine personnalisé, une fois le DNS configuré) ;
 - https://helioso-orbit.web.app (adresse Firebase, toujours valable).
 
-`/` mène à l'écran-titre du jeu (`/game/plateau/jeu`), `/play` à la version anglaise.
+`/` est l'accueil, où l'on choisit son projet (`hebergement/accueil/`, depuis le 25 déc. 2026) :
+
+- **Star Squadron** (Orbit : Studio) : `/game/plateau/jeu`, `/star-squadron` ou `/jouer` ; `/play` en anglais ;
+- **Orbelle Live** (Orbit : Média local) : `/game/media-local/jeu` ou `/orbelle`.
+
+Les deux jeux gardent leurs parties sous des noms différents : l'un n'efface jamais l'autre. L'avis de la bêta arrive au même endroit
+(contact@helioso.com) ; l'objet dit « Orbit Média local bêta » pour Orbelle Live.
 
 ## Publier une nouvelle version
 

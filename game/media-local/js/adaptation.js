@@ -250,8 +250,13 @@
   }
   new MutationObserver(habiller).observe(document.documentElement, { childList: true, subtree: true });
 
-  // Pas d'avis de la bêta ici : ce prototype n'est pas en ligne, et ses retours se donnent de vive voix.
-  const motAvis = SCENARIO.textes.fr["beta.avis.bouton"];
-  new MutationObserver(() => document.querySelectorAll("button").forEach((b) => { if (b.textContent.includes(motAvis)) b.remove(); }))
-    .observe(document.documentElement, { childList: true, subtree: true });
+  // L'avis de la bêta (../plateau/js/avis-beta.js) : l'objet du message dit de quel scénario il vient.
+  const envoyer = window.fetch;
+  window.fetch = function (adresse, o) {
+    if (String(adresse).startsWith("https://formspree.io/") && o && o.body) {
+      const d = JSON.parse(o.body);
+      o = Object.assign({}, o, { body: JSON.stringify(Object.assign(d, { _subject: d._subject.replace("Orbit bêta", "Orbit Média local bêta"), scenario: "Média local (Orbelle Live)" })) });
+    }
+    return envoyer.call(window, adresse, o);
+  };
 })();

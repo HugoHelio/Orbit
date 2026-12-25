@@ -115,6 +115,7 @@
     "glo.pasfun.def": "Ça marche, mais on ne comprend pas : la fonctionnalité intéresse moins les visiteurs. C'est la carte Clarté qui le dit.",
     "jeu.fin.titre": "Fin du premier chapitre", "jeu.fin.etiquette": "Cycles 1 et 2", "jeu.fin.suite": "Bêta ouverte : les trois cycles suivants vous sont offerts.", "jeu.fin.texte": "Score : {score}. Pendant la bêta, la suite vous est offerte.",
     "jeu.fin.beta": "Bêta · Continuer gratuitement", "jeu.fin.beta.note": "Pendant la bêta, tout le jeu est ouvert. Plus tard, la suite demandera une licence.",
+    "beta.avis.etiquette": "Orbit Média local · Bêta",
     "jeu.fin.debloquer": "Bêta · Continuer au cycle {n}", "jeu.k6.fin": "Bravo à l'équipe ! C'est une version bêta : vous pouvez continuer gratuitement.",
     "jeu.fin.jouer": "Visiter votre version", "jeu.suivant.fin.test": "Place à la Nuit →", "panier.FB23": "Commentaires des visiteurs",
 

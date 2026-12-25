@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+<!-- L'accueil d'orbit.helioso.com : choisir son scénario. preparer.js le copie à la racine du site.
+     Les deux jeux gardent leurs parties sous des noms différents (game/media-local/js/memoire.js) : cette page les lit
+     seulement, pour dire « Partie en cours ». -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helioso Orbit · Choisissez votre aventure</title>
+  <meta name="description" content="Helioso Orbit, le business game où votre équipe pilote un projet avec des agents IA. En bêta, gratuit.">
+  <script>
+    // Le thème choisi dans le jeu, avant l'affichage (pas de flash).
+    try { var p = JSON.parse(localStorage.getItem("helioso-orbit-plateau") || "{}"); if (p.theme) document.documentElement.dataset.theme = p.theme; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="game/plateau/polices/polices.css">
+  <link rel="stylesheet" href="game/plateau/style.css">
+  <style>
+    html, body { height: auto; min-height: 100%; overflow: auto; }
+    body { display: grid; place-content: center; justify-items: center; min-height: 100vh; margin: 0; padding: 28px 20px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: "Inter", "Segoe UI", sans-serif; }
+    h1 { display: flex; align-items: center; gap: .15em; margin: 0; font: 800 clamp(38px, 6vw, 64px)/1 "Bricolage Grotesque", "Inter", sans-serif; letter-spacing: -.03em; }
+    h1 svg { width: 1.7em; height: auto; }
+    .sous { margin: 14px 0 28px; font-size: 19px; font-weight: 600; text-align: center; }
+    .choix { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); gap: 24px; }
+    .choix a { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: var(--surface); box-shadow: var(--ombre); color: inherit; text-decoration: none; transition: transform .15s; }
+    .choix a:hover { transform: translateY(-4px); }
+    .choix a:focus-visible, .pied a:focus-visible { outline: 3px solid var(--agent); outline-offset: 3px; }
+    .image { position: relative; }
+    .image img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .encours { position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 99px; background: var(--sun); color: var(--ink); font-size: 13px; font-weight: 800; }
+    .encours[hidden] { display: none; }
+    .texte { display: grid; gap: 6px; padding: 18px 22px 22px; }
+    h2 { margin: 0; font: 800 26px/1.1 "Bricolage Grotesque", "Inter", sans-serif; }
+    .texte p { margin: 0; font-size: 16px; line-height: 1.4; color: var(--text-muted); }
+    .jouer { justify-self: start; margin-top: 10px; padding: 11px 24px; border-radius: 99px; background: var(--accent); color: var(--sur-accent); font-weight: 800; }
+    .pied { margin: 26px 0 0; font-size: 14px; color: var(--text-muted); text-align: center; }
+    .pied a { color: inherit; font-weight: 600; text-underline-offset: 4px; }
+    @media (max-width: 700px) { .choix { grid-template-columns: minmax(0, 420px); } }
+    @media (prefers-reduced-motion: reduce) { .choix a { transition: none; } }
+  </style>
+</head>
+<body>
+  <h1><span id="logo" style="display: contents"></span>Helioso Orbit</h1>
+  <p class="sous">Choisissez le projet de votre équipe.</p>
+  <main class="choix">
+    <a href="game/plateau/jeu">
+      <span class="image"><img src="accueil-studio.jpg" alt="Le jeu Star Squadron : un vaisseau face à une vague d'aliens."><span class="encours" data-partie="helioso-orbit-partie" hidden>Partie en cours</span></span>
+      <span class="texte"><h2>Star Squadron</h2><p>Dirigez un studio et créez un jeu vidéo de tir spatial.</p><span class="jouer">Jouer</span></span>
+    </a>
+    <a href="game/media-local/jeu">
+      <span class="image"><img src="game/media-local/images/accueil-ville.jpg" alt="La carte d'Orbelle, avec ses lieux et ses événements."><span class="encours" data-partie="media-local.helioso-orbit-partie" hidden>Partie en cours</span></span>
+      <span class="texte"><h2>Orbelle Live</h2><p>Lancez un média local et créez l'agenda en ligne d'une ville.</p><span class="jouer">Jouer</span></span>
+    </a>
+  </main>
+  <p class="pied">Version bêta, gratuite. Sur ordinateur de préférence. · <a href="play" hreflang="en" lang="en">Play Star Squadron in English</a></p>
+  <script src="game/plateau/js/logo-orbit.js"></script>
+  <script>
+    document.getElementById("logo").appendChild(logoOrbit("intro-logo", ""));
+    document.querySelectorAll("[data-partie]").forEach((x) => { try { const e = JSON.parse(localStorage.getItem(x.dataset.partie)); x.hidden = !e || (e.fini && e.cycle >= 5); } catch (err) { /* pas de mémoire : pas d'étiquette */ } });
+  </script>
+</body>
+</html>

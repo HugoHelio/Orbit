@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- En ligne, l'adresse doit finir par « / » : sinon les chemins « ../ » partent un dossier trop haut et la page reste blanche. -->
+  <script>if (location.protocol !== "file:" && !/(\/|\.html)$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);</script>
   <title>Orbelle Live</title>
   <link rel="stylesheet" href="../../plateau/polices/polices.css">
   <link rel="stylesheet" href="site.css">

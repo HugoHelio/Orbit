@@ -9,11 +9,6 @@
       ],
       "redirects": [
         {
-          "source": "/",
-          "destination": "/game/plateau/jeu",
-          "type": 302
-        },
-        {
           "source": "/jouer",
           "destination": "/game/plateau/jeu",
           "type": 302
@@ -21,6 +16,16 @@
         {
           "source": "/play",
           "destination": "/game/plateau/jeu?langue=en",
+          "type": 302
+        },
+        {
+          "source": "/star-squadron",
+          "destination": "/game/plateau/jeu",
+          "type": 302
+        },
+        {
+          "source": "/orbelle",
+          "destination": "/game/media-local/jeu",
           "type": 302
         }
       ],
