@@ -158,9 +158,10 @@ nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .vers-carte { display: block; } .consigne { display: none; }
   .etapes { width: 100%; } .etapes li { font-size: 13px; } .etapes li:not(.ici) { display: none; }
 }
-/* Scarlett en direct : la ville et le site côte à côte, même dans un petit cadre, et rien à cliquer. */
-.auto .colonnes { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); } .auto .page, .auto .ville { display: flex !important; } .auto #filtres, .auto .hero, .auto .onglets, .auto .m-b { display: none; } .auto .etapes { display: none; } .auto .carton { width: 86%; padding: 8px 12px; } .auto .carton strong { font-size: 17px; } .auto .carton p { font-size: 14px; margin-bottom: 0; }
-.auto .quete { padding: 5px 12px; min-height: 0; } .auto .portrait { width: 42px; height: 42px; } .auto .portrait i::before, .auto .portrait i::after { top: 16px; left: 11px; } .auto .portrait i::after { left: 22px; } .auto .mission { flex-wrap: nowrap; } .auto .m-texte { order: 0; } .auto .m-texte strong { font-size: 14.5px; }
+/* Scarlett en direct : le vrai site, dans ses proportions, sans barre de défilement et sans rien à cliquer. */
+.auto #filtres, .auto .hero, .auto .onglets, .auto .m-b, .auto .etapes, .auto .lettre, .auto .pied { display: none; } .auto .page { overflow: hidden; }
+.auto .liste { gap: 6px; } .auto .liste button { padding: 4px 9px; gap: 9px; } .auto .liste .photo { width: 48px; height: 33px; } .auto .liste strong { font-size: 14px; } .auto .liste .corps { flex: 1; } .auto .liste .corps > span { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .auto .liste button > :not(.photo):not(.corps) { display: none; } .auto .evenements h2 { font-size: 18px; }
+.auto .mission { flex-wrap: nowrap; } .auto .m-texte { order: 0; } .auto .quete { min-height: 0; }
 @media (prefers-reduced-motion: reduce) { .cj-eau { animation: none !important; } * { animation-duration: 4s !important; transition: none !important; } }
 .adresse span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .auto nav, .auto .retour, .auto .langue, .auto .haut-page { display: none; }

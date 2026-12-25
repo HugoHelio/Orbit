@@ -354,6 +354,8 @@
   }
   const fermerCarton = () => { $("carton").hidden = true; };
 
+  // Pendant le direct, le plateau joue un petit son à chaque geste de Scarlett (js/adaptation.js).
+  const bruit = (x) => { if (auto && window.parent !== window) window.parent.postMessage({ orbelle: x }, "*"); };
   // Scarlett choisit son événement.
   function partir(id) {
     choix = evenement(id); etape = "ou"; aide = ""; dessiner();
@@ -395,7 +397,7 @@
   function finir(ok, mot, gain, cause) {
     const site = !!cause;
     if (resultats.length > n) return;
-    resultats.push({ ok, texte: mot, gain, site, cause, qui: quetes[n].qui }); etape = "resultat"; aide = message = ""; noter(quetes[n].id, ok); dessiner();
+    resultats.push({ ok, texte: mot, gain, site, cause, qui: quetes[n].qui }); etape = "resultat"; aide = message = ""; noter(quetes[n].id, ok); bruit(ok ? "ok" : "non"); dessiner();
     if (ok) ville.fete();
     gagner(gain); document.body.dataset.vue = "ville";
     const suite = n < quetes.length - 1 ? T.suivant : nuitPossible() ? T.versNuit : T.versBilan;
@@ -474,9 +476,9 @@
         if (!enLigne(x.cible)) finir(false, tr("absente", { qui: x.qui }), 0, T.causeAbsente);
         else {
           const e = evenement(x.cible);
-          ACTIONS.fiche(e.id); await attendre(1700); if (moi !== ville) return;
+          ACTIONS.fiche(e.id); bruit("fiche"); await attendre(1700); if (moi !== ville) return;
           partir(e.id); await attendre(700); if (moi !== ville) return;
-          await clicLieu(e.lieu);
+          bruit("marche"); await clicLieu(e.lieu);
         }
         await attendre(2800); if (moi !== ville) return;
         if (n >= quetes.length - 1) { recommencer(); return; }

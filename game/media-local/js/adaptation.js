@@ -25,9 +25,48 @@
   BuildJouable.jouer = (o) => jouer(versSite(o));
   BuildJouable.montrer = (o) => montrer(versSite(o));
 
+  // Une partie reprise sans ses versions gardées (les raccourcis d'essai) demande des noms avant que le plateau soit prêt,
+  // et l'écran ne s'ouvrait pas. En attendant le plateau, on donne le nom écrit dans le scénario.
+  const nomF = Plateau.nomF, fr = window.SCENARIO.textes.fr;
+  Plateau.nomF = (f) => { try { return nomF(f); } catch (e) { return fr["f." + f.replace(/-.*$/, "")] || f; } };
+
   // La soirée finale : Scarlett se promène en ville, en direct, avec le site de l'équipe (site/, réglage auto=1).
-  const soiree = Festival.ouvrir;
-  Festival.ouvrir = (o) => soiree(Object.assign({}, o, { build: page(o.build) }));
+  const soiree = Festival.ouvrir, SITE_L = 900, SITE_H = 560;
+  Festival.ouvrir = (o) => {
+    soiree(Object.assign({}, o, { build: page(o.build) }));
+    const fond = document.querySelector(".festival-fond"), corps = document.querySelector(".festival-corps");
+    if (!fond || !corps) return;
+    // Le site garde les proportions d'un vrai écran (900 × 560), et tout le cadre est réduit à la place disponible.
+    const cadrer = () => {
+      const f = corps.querySelector(".festival-build"), e = f && f.parentNode;
+      if (!f) return;
+      const k = e.clientWidth / SITE_L;
+      Object.assign(f.style, { width: SITE_L + "px", height: SITE_H + "px", transform: `scale(${k})`, marginBottom: SITE_H * (k - 1) + "px" });
+    };
+    new MutationObserver(cadrer).observe(corps, { childList: true });
+    new ResizeObserver(cadrer).observe(corps);
+    cadrer();
+    // Une page tout juste rechargée n'a pas le droit de jouer un son avant un clic : le direct attend ce clic.
+    if (corps.classList.contains("festival-scene") && navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+      const voile = document.createElement("div"), b = document.createElement("button");
+      voile.className = "direct-voile"; b.className = "couche-bouton annonce-appel"; b.textContent = M.lancerDirect;
+      b.addEventListener("click", () => { voile.remove(); Festival.rafraichir(); });
+      voile.append(b); fond.append(voile); b.focus();
+    }
+  };
+  // Le son du direct. Seuls, les applaudissements s'entendent à peine : la foule est plus nombreuse, et un petit
+  // générique ouvre la soirée. Ensuite, le site de l'équipe se fait entendre quand Scarlett s'en sert.
+  const son = Sons.jouer;
+  Sons.jouer = (nom, n) => {
+    if (nom !== "foule") return son(nom, n);
+    if (document.querySelector(".festival-corps.festival-scene")) son("cycle");
+    for (let i = 0; i < 10; i++) son("foule");
+  };
+  const BRUITS = { fiche: ["carte"], marche: ["temps", 2], ok: ["nouveau"], non: ["temps", 0] };
+  window.addEventListener("message", (e) => {
+    const f = document.querySelector(".festival-build"), x = e.data && BRUITS[e.data.orbelle];
+    if (x && f && e.source === f.contentWindow) son(x[0], x[1]);
+  });
 
   // Le logo du produit : Orbelle Live.
   window.logoStarSquadron = function () {

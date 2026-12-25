@@ -7,6 +7,7 @@
 window.MEDIA = { fr: {
   ville: "Orbelle",
   site: "Orbelle Live",
+  lancerDirect: "▶ Lancer le direct",
   studio: "Orbital Média",
 
   // --- Les fonctionnalités : nom, puis ce qu'on lit sur leurs cartes -----------------------------------

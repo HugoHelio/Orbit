@@ -34,6 +34,12 @@ img[src$="builds/mvp.png"] { content: url("apercu-mvp.png"); }
 /* Le site a besoin de largeur, même au MVP. */
 .build-boite, .build-boite.large { aspect-ratio: auto; width: min(1180px, 96vw); height: min(92vh, 860px); }
 
+/* La soirée : le direct de Scarlett prend la largeur, le site y tient en entier (js/adaptation.js règle l'échelle). */
+.festival-direct { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); max-width: min(1240px, 96vw, max(720px, calc((100vh - 300px) * 2.37))); }
+.festival-ecran { align-self: start; }
+.festival-build { aspect-ratio: auto; max-width: none; max-height: none; transform-origin: 0 0; }
+.direct-voile { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+
 /* Pas encore prêts pour ce scénario : l'anglais et la fiche de l'animateur. */
 #bouton-langue, .intro-reglages .intro-reglage:first-child, .intro-animateur { display: none !important; }
 
