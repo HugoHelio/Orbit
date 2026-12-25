@@ -133,7 +133,9 @@
     if (!calme && !o.auto) vol.animate(TOUR, { duration: 42000, iterations: Infinity });
     vol.addEventListener("click", (e) => { if (o.auto) return; const [x, y] = dessusDe(e.clientX, e.clientY); parole(x, y - 14, TX.papillon, 2000); vol.style.display = "none"; setTimeout(() => (vol.style.display = ""), 9000); trouver("papillon", x, y); });
     // Gontran, une fois nourri, vole ce qui traîne : un larcin par clic.
-    const butins = { fromage: P("M0 0h13v-8z", K.or), ballon: O(6, -3, 5, K.blanc) + O(6, -3, 1.8, K.encre), gouter: R(0, -6, 14, 5, "#c98a3d", 2) };
+    // Un ballon de foot : cinq taches sur le bord et des coutures, jamais un point au centre (on dirait un œil).
+    const BALLON = `<g class="cj-ballon" transform="translate(7 -3)">${O(0, 0, 8, K.encre)}${O(0, 0, 7.1, K.blanc)}<path d="M-3 -6.4L3 -6.4L1.9 -3.6H-1.9ZM5.2 -4.8L7 1.2L4.2 .3L3.6 -2.4ZM-5.2 -4.8L-7 1.2L-4.2 .3L-3.6 -2.4ZM5.6 4.4L1 7L1.6 4.2L3.8 2.8ZM-5.6 4.4L-1 7L-1.6 4.2L-3.8 2.8Z" fill="${K.encre}"/><path d="M-1.9 -3.6L-3.6 -2.4M1.9 -3.6L3.6 -2.4M4.2 .3L3.8 2.8M-4.2 .3L-3.8 2.8M-1.6 4.2H1.6" stroke="${K.encre}" stroke-width=".8" fill="none"/></g>`;
+    const butins = { fromage: P("M0 0h13v-8z", K.or), ballon: BALLON, gouter: R(0, -6, 14, 5, "#c98a3d", 2) };
     function voler(q) {
       if (q.occupe) return; if (o.cycle < 2) return parole(q.x, q.y - 62, TX.bientot, 1800); q.occupe = true;
       const quoi = ["fromage", "ballon", "gouter"].find((z) => !vus.has(z)) || auHasard(["fromage", "ballon", "gouter"]), but2 = quoi === "fromage" ? LIEUX.place : quoi === "ballon" ? LIEUX.stade : pos.slice();
