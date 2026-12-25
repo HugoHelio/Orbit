@@ -271,7 +271,8 @@
   // --- Le mini-jeu : aider les habitants, un par un ------------------------------------------------------------------
   // Deux étapes, toujours affichées en bas : 1. trouver l'événement sur le site ; 2. cliquer son lieu sur la carte du site.
   // Une erreur du joueur se rejoue. Une erreur du site, non : l'habitant trouve porte close, et on dit pourquoi.
-  const quetes = V.missions.slice(0, Math.min(V.missions.length, 3 + Math.floor(extra.length / 2))).map((x) => { const a = Object.keys(x.avec || {}).find((f) => extra.includes(f) && !crash.includes(f)); return a ? Object.assign({}, x, x.avec[a]) : x; });
+  // Cycle 1 : deux habitants, le temps de comprendre le site. Ensuite, leur nombre grandit avec les fonctionnalités.
+  const quetes = V.missions.slice(0, cycle === 1 ? 2 : Math.min(V.missions.length, 3 + Math.floor(extra.length / 2))).map((x) => { const a = Object.keys(x.avec || {}).find((f) => extra.includes(f) && !crash.includes(f)); return a ? Object.assign({}, x, x.avec[a]) : x; });
   let n = 0, etape = "but", xp = 0, choix = null, resultats = [], essais = 0, aide = "", nuitFinie = false, pas = 0, prevenu = false, verifies = new Set(), trouves = new Set(), libre = false, apres = "", enRoute = false, avant = 0;
   let ville = null;
   // L'XP suit l'équipe d'une version à l'autre : la meilleure visite de chaque version compte.

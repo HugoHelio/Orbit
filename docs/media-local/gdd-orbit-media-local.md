@@ -64,7 +64,7 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 
 | Élément | Comment ça marche |
 |---|---|
-| **Les habitants** | 3 au MVP, puis de plus en plus avec le nombre de fonctionnalités, jusqu'à 8 |
+| **Les habitants** | 2 au cycle 1, 3 ou plus au cycle 2, puis de plus en plus avec le nombre de fonctionnalités, jusqu'à 8 |
 | **Les sites des organisateurs** | 16 faux sites, un par organisateur, derrière le lien de chaque fiche. **Leur date est toujours la bonne** : c'est là qu'on repère une erreur de l'agenda. |
 | **Les fonctionnalités** | **La Carte (F10) se voit** : avant, un plan provisoire griffonné par Max, qui ne montre aucun événement ; après, la belle carte illustrée, le nombre d'événements de chaque lieu et une épingle. Un clic sur un lieu ne garde que ses événements dans la liste, et les filtres agissent aussi sur la carte. « Autour de moi » (F05) donne la distance. |
 | **Les oies** | Un clic, un morceau de pain, « KRONK ! ». Au cinquième, l'oie devient Gontran, et se met à voler le fromage, le ballon et le goûter des habitants. |
@@ -221,3 +221,4 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 24 déc. 2026 | **0.8**, *demandé :* le site d'abord. Orbelle Live et sa carte passent en premier ; la demande de l'habitant et les deux étapes sont en dessous, toujours visibles sans défiler ; en haut, un fin bandeau de profil (niveau, XP, habitants aidés). Les filtres gardent leur place, entre le bandeau bleu et les prochains événements. |
 | 24 déc. 2026 | **0.9**, *demandé :* le site n'est plus dans une application. La page entière est Orbelle Live, avec une seule carte, où se joue le mini-jeu ; la quête reste en bas ; le niveau passe en haut à droite du site ; l'adresse devient `live.orbelle`. Le plan du MVP est un croquis provisoire, et la carte FB33 demande une vraie carte. « J'y vais » ne s'affiche que s'il y a un habitant à aider. *Proposé :* un clic sur un lieu de la vraie carte filtre la liste ; les interrupteurs de la version sont derrière un bouton « Dans cette version ». |
 | 24 déc. 2026 | *Demandé*, après la 0.9 (page validée) : le courant de la rivière en vaguelettes dispersées, et des noms de lieux plus petits. |
+| 25 déc. 2026 | *Demandé :* deux habitants au cycle 1 au lieu de trois (Madeleine et Lucie), le temps de comprendre le site. Karim arrive au cycle 2. Le nombre total d'habitants reste à décider. |

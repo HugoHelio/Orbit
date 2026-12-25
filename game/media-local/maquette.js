@@ -3,7 +3,7 @@
   const F = window.MEDIA.fr.fonctionnalites, MUSTS = ["F02", "F09", "F07", "F06", "F13"];
   // Une partie type (inventée) : ce que l'équipe publie à chaque cycle.
   const VERSIONS = [
-    { nom: "MVP", neuf: [], texte: "Les 5 indispensables : l'accueil, la liste, la fiche, le lien et les mentions légales. Trois habitants l'essaient. Il manque le prix : Karim peut se tromper." },
+    { nom: "MVP", neuf: [], texte: "Les 5 indispensables : l'accueil, la liste, la fiche, le lien et les mentions légales. Deux habitants l'essaient." },
     { nom: "Mise à jour", neuf: ["F01", "F03"], regle: "FB03", texte: "Deux filtres, et le prix sur la fiche : une visiteuse l'avait réclamé." },
     { nom: "PIX accélère", neuf: ["F10", "F12", "F14"], regle: "FB03,FB05", texte: "La vraie carte, la recherche par IA, et un robot qui remplit l'agenda depuis plusieurs sources. Essayez son bug mineur : bonjour les doublons !" },
     { nom: "Démo au conseil municipal", neuf: ["F08", "F15", "F18"], regle: "FB03,FB05", texte: "L'IA vérifie les fiches, avec les couleurs et les images : le site inspire confiance." },
