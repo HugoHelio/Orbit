@@ -18,7 +18,7 @@ const feu = (x, y, r, c, c2) => rayons(x, y, r * 0.2, c, r * 0.6, 10, 2.5) + Arr
 
 for (const etape of ["jet", "choix2", "retouche"]) for (const p of ["a", "b", "c"]) {
   const rate = p === "c" && etape === "jet", s = STYLES[p === "c" && !rate ? "c2" : p], fini = etape === "retouche";
-  const nom = rate ? "ORBLELE" : "ORBELLE", date = rate ? "30 FÉVRIER" : "SAMEDI 5 JUIN";
+  const nom = rate ? "ORBLELE" : "ORBELLE", date = rate ? "30 FÉVRIER" : "SAMEDI 26 JUIN";
   const T = (x, y, t, k, c = s.encre, ancre = "middle") => `<text x="${x}" y="${y}" font-family="${s.police}" font-size="${k}" font-weight="800" text-anchor="${ancre}" fill="${c}">${t}</text>`;
   const vagues = (y, c, e = 7) => trace(`M20 ${y}q20-14 40 0t40 0 40 0 40 0`, c, e);
   const cadre = (c) => bloc(0, 0, 200, 240, c, s.r);

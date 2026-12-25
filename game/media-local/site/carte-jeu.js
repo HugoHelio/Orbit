@@ -220,5 +220,5 @@
       arreter() { fini = true; mesure.disconnect(); minuteries.forEach(clearInterval); s.remove(); }
     };
   }
-  window.CarteJeu = { creer, lieux: Object.keys(LIEUX) };
+  window.CarteJeu = { creer, LIEUX, lieux: Object.keys(LIEUX) };
 })();

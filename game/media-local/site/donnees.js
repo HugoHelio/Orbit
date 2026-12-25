@@ -125,6 +125,7 @@ demandeDe: "Scarlett cherche pour {x}", habitantN: "habitant {n} sur {total}",
     xp: "{n} XP", niveau: "Niveau {n}", kronk: "KRONK !", faim: "J'ai faim !", secretsBouton: "Secrets : {n} sur {total}", secretsTitre: "Les secrets d'Orbelle", lanuit: "☾ Voir la nuit", lejour: "☀ Voir le jour", secretsPied: "Rien d'obligatoire. Mais bon.", secretsCarte: "Avec la Carte des événements", secretsSuite: "D'autres arrivent au prochain cycle.", rester: "Rester sur la carte", secretTrouve: "Secret trouvé ! +10 XP", secretsTous: "Tous les secrets ! Orbelle vous adore. +50 XP", explorer: "Se promener en ville", libre: "Ville en liberté : cliquez partout !", planVille: "La carte d'Orbelle : cliquez un lieu",
     nuitTitre: "La Nuit des Entrepreneurs", nuitBut: "Ouvrez la Nuit : allumez ses 4 lieux, dans l'ordre du programme.", nuitEtape1: "Lisez le programme sur le site", nuitEtape2: "Cliquez les lieux dans l'ordre : {n} sur {total}",
     nuitAide: "Le programme est sur le site, page « Nuit des Entrepreneurs ».", nuitPasEncore: "Pas encore ! Relisez les heures du programme.", nuitFini: "Les 4 lieux brillent : la Nuit peut commencer !", nuitDeja: "Celui-là brille déjà.", gontran: "KRONK ! Gontran, l'oie géante, ouvre la Nuit.",
+    partage: "Lien copié !", surPlace: "C'est ici, sur le Pont Vieux !", aPied: "{n} min à pied depuis le Pont Vieux.", ajoute: "Ajouté : {quand}.", ouvert: "Ouvert aujourd'hui", ouvertLundi: "Ouvert le lundi", champs: ["Nom de l'événement", "Date", "Lieu", "Votre e-mail"],
     vagueQuand: "Bientôt, en soirée", vagueOu: "Centre-ville", source: "source : {x}", iaBavarde: "« Quelle merveilleuse question ! La notion d'événement traverse l'histoire de l'humanité. Dans cette réponse, nous verrons d'abord… »",
     nouveau: "Nouveau ce cycle", dejaEnLigne: "Déjà en ligne", bloquant: "Bug bloquant", mineur: "Bug mineur", pasclair: "Pas clair", mvp: "Le MVP : les 5 indispensables",
     lettreTitre: "La lettre du jeudi", lettreTexte: "Le programme du week-end, chaque jeudi, par e-mail.", inscrire: "Je m'inscris", lettreOui: "J'accepte de recevoir la lettre. Je peux me désinscrire à tout moment.", lettreCase: "Cochez d'abord la case.", lettreMerci: "C'est noté ! Première lettre jeudi prochain.", lettreMineur: "« Bonjour {prénom}, voici votre week-end ! »",
@@ -134,5 +135,31 @@ demandeDe: "Scarlett cherche pour {x}", habitantN: "habitant {n} sur {total}",
     quiFlou: "Depuis toujours, l'humain est au cœur de notre vision. Dans un monde en mutation, nous croyons à la force du lien, à l'audace des territoires et à l'intelligence collective, au service d'un avenir désirable.",
     orgaAccueil: "Vous êtes chez {org}. Votre événement est par ici :", orgaVoir: "Voir la page →", orgaBienvenue: "Bienvenue !", orgaOfficiel: "Date officielle", orgaAnnule: "ANNULÉ", orgaActu: "En ce moment :", orga404: "Cette page n'existe pas.", orgaRetour: "← Revenir sur Orbelle Live", orgaFermer: "Fermer l'onglet ×",
     position: "Orbelle Live veut connaître votre position.", accepter: "Accepter", refuser: "Refuser", fauxLorem: "Lorem ipsum dolor sit amet, consectetur."
+  }
+},
+// La version anglaise du site (F23) : les pages du site, pas le mini-jeu. Les noms des lieux ne se traduisent pas.
+en: {
+  jours: ["Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday"],
+  categories: { musique: "Music", famille: "Family", marche: "Markets", sport: "Sport", culture: "Culture" },
+  accrocheMineur: "What to make at Orbelle?", voirSite: "Visit the organiser's website",
+  evenements: {
+    vide: ["Neighbourhood flea market", "A hundred stalls, and a few treasures."], chorale: ["Deux-Rives choir", "Thirty voices and one accordion."], yoga: ["Yoga in the park", "Bring your own mat."],
+    lecture: ["Stories read aloud", "New crime stories, in the dark."], marche: ["Farmers' market", "Cheese, strawberries, honey and sourdough bread."], concert: ["Mariniers concert", "Brass band and songs, with your feet in the water."],
+    course: ["Three Bridges race", "5 or 10 km, your choice."], marionnettes: ["Sunday puppet show", "A wolf, three pigs and an architect."], contes: ["Riverside storytime", "Under the big willow, ages 4 and up."],
+    expo: ["Exhibition: 100 years of barges", "Models, photos and real bargemen's caps."], electro: ["Electro night", "Three DJs under the glass roof."], atelier: ["Kite workshop", "Make it, then fly it."],
+    jazz: ["Jazz at La Halle", "A quartet and some deckchairs."], foot: ["Tournament final", "Orbelle against Pont-Saint-Luc."], brocante: ["Riverside antiques fair", "Two hundred metres of bargains."],
+    visite: ["Pont Vieux tour", "With the key to the tower."], canoe: ["Canoeing for beginners", "You must be able to swim, and happy to get wet."], cine: ["Open-air cinema", "Bring a blanket."], copro: ["Building C co-owners' meeting", "On the agenda: the boiler."]
+  },
+  commerces: ["Tuesday to Sunday, 7am to 7:30pm", "Tuesday to Saturday, 10am to 7pm", "Every day, 8am to 11pm", "Tuesday to Sunday, 8am to 1pm", "Monday to Saturday, 9am to 6pm", "Wednesday to Sunday, 9am to 7pm"],
+  fete: [["Saturday", "7pm", "Open workshops: look around, have a go", "Place du Marché"], ["Saturday", "8:30pm", "The young entrepreneurs' challenge", "La Halle"], ["Saturday", "10pm", "Concert and night market", "Quai des Mariniers"], ["Saturday", "midnight", "Awards, then fireworks", "Pont Vieux"]],
+  t: {
+    accroche: "What's on in Orbelle?", aujourdhui: "Today, Thursday 3 June", agenda: "What's on", commerces: "Shops", fete: "Entrepreneurs' Night", proposer: "Submit an event", apropos: "About us", mentions: "Legal notice", contact: "Contact", favoris: "My favourites",
+    toutes: "All", weekend: "This weekend", toutesDates: "All dates", chercher: "Search for an event", gratuit: "Free", famille: "Family friendly", autour: "Near me", liste: "Upcoming events", rien: "No events found. Try another word, or remove a filter.", touteListe: "Full list", rienLieu: "Nothing planned here.",
+    retour: "← Back to all events", quand: "When", ou: "Where", prix: "Price", verifie: "Checked on 2 June with the organiser", partager: "Share", itineraire: "Directions", ajouter: "Add to my calendar", source: "source: {x}",
+    partage: "Link copied!", surPlace: "It's right here, on the Pont Vieux!", aPied: "{n} min walk from the Pont Vieux.", ajoute: "Added: {quand}.", ouvert: "Open today", ouvertLundi: "Open on Mondays", champs: ["Event name", "Date", "Place", "Your email"], envoyer: "Send", propMerci: "Thank you! Nora will check it, then publish it. You'll hear from us within two days.",
+    lettreTitre: "The Thursday newsletter", lettreTexte: "The weekend programme, every Thursday, by email.", inscrire: "Sign me up", lettreOui: "I agree to receive the newsletter. I can unsubscribe at any time.", lettreCase: "Please tick the box first.", lettreMerci: "Done! Your first newsletter arrives next Thursday.",
+    legal: "Publisher: Orbelle town hall, 1 place du Marché. Publication director: Vera, mayor of Orbelle. Host: Nuage d'ici, 1 rue des Serveurs, Orbelle.", legalContact: "Write to us: bonjour@live.orbelle",
+    qui: "Orbelle Live is made by Nora, Sam and Max, three friends who live in Orbelle, for the town hall. Our information comes from the organisers. Spotted a mistake? Write to us.",
+    position: "Orbelle Live wants to know your location.", accepter: "Allow", refuser: "Refuse"
   }
 } };

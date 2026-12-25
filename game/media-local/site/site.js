@@ -9,7 +9,7 @@
 // « Jouer », ici, c'est aider les habitants, un par un : trouver leur événement sur le site de l'équipe, puis le bon
 // lieu sur la carte du site, la seule (carte-jeu.js). Une erreur du site, et l'habitant trouve porte close.
 (function () {
-  const V = window.VILLE.fr, T = V.t, M = window.MEDIA.fr, FN = M.fonctionnalites;
+  const V = window.VILLE.fr, EN = window.VILLE.en, M = window.MEDIA.fr, FN = M.fonctionnalites;
   const adresse = new URLSearchParams(window.REGLAGE || location.search);
   const liste = (k) => (adresse.get(k) || "").split(",").filter(Boolean);
   const MUSTS = ["F02", "F09", "F07", "F06", "F13"];
@@ -34,20 +34,29 @@
   // L'état de la visite.
   let vue = "agenda", fiche = null, cat = null, date = null, mot = "", gratuit = false, famille = false, pres = false, anglais = false, demande = "", message = "", lieu = null;
   const favoris = new Set();
+  // « Vide-grenier rangé dans Musique » : si l'équipe a retiré les événements passés, il faut un vide-grenier à venir pour le voir.
+  if (m("F01") && regle.includes("FB05")) V.evenements.find((e) => e.id === "vide").jour = 10;
+  // La version anglaise (F23) : tout le site est traduit. « Pas clair » : seulement le menu. Le mini-jeu, lui, reste en français.
+  const enAnglais = () => anglais && on("F23") && !C("F23") && !B("F23");
+  const T = new Proxy(V.t, { get: (o, k) => (enAnglais() && EN.t[k]) || o[k] });
+  const titre = (e) => (enAnglais() && EN.evenements[e.id] ? EN.evenements[e.id][0] : e.titre), texte = (e) => (enAnglais() && EN.evenements[e.id] ? EN.evenements[e.id][1] : e.texte || "");
+  const nomCat = (k) => (enAnglais() ? EN.categories[k] : V.categories[k].nom);
   if (C("F05")) demande = "arrivee";
 
   // --- Les événements affichés ------------------------------------------------------------------------
   function dateDe(j) {
     const n = 3 + j;                                             // le 3 juin est un jeudi
+    if (enAnglais()) return `${EN.jours[((j % 7) + 7) % 7]} ${n > 0 ? n + " June" : n + 31 + " May"}`;
     return `${V.jours[((j % 7) + 7) % 7]} ${n > 0 ? n + " juin" : n + 31 + " mai"}`;
   }
   const weekend = (e) => e.jour === 2 || (e.jour === 3 && !m("F03"));
   const catDe = (e) => (m("F01") && e.id === "vide" ? "musique" : e.cat);
-  function distance(e) { const l = V.lieux[e.lieu], p = V.lieux.pont; return Math.round(Math.hypot(l.x - p.x, l.y - p.y) * 4 / 10) * 10 + 40; }
+  // À pied depuis le Pont Vieux, sur la carte qu'on voit.
+  function distance(e) { const l = CarteJeu.LIEUX[e.lieu], p = CarteJeu.LIEUX.pont; return e.lieu === "pont" ? 0 : Math.round(Math.hypot(l[0] - p[0], l[1] - p[1]) * 4 / 10) * 10 + 40; }
 
   function evenements() {
     if (B("F09") || B("F12")) return [];
-    let l = V.evenements.filter((e) => e.base || on("F12"));
+    let l = V.evenements.filter((e) => e.base || on("F12") || (e.annule && B("F08")));      // le concert annulé, même sans robot
     // Une collecte automatique bien faite retire le concert annulé.
     l = l.filter((e) => !e.annule || B("F08"));
     if (C("F12")) l.push(V.copro);
@@ -58,11 +67,11 @@
     if (m("F09")) { const i = l.findIndex((e) => e.id === "course"); if (i >= 0) l.splice(i, 0, l[i]); }
     if (cat && on("F01")) l = l.filter((e) => catDe(e) === cat);
     if (date === "weekend" && on("F03")) l = l.filter(weekend);
-    if (/^\d{4}-\d\d-\d\d$/.test(date || "") && on("F03")) l = l.filter((e) => "2027-06-" + String(3 + e.jour).padStart(2, "0") === date);
+    if (/^\d{4}-\d\d-\d\d$/.test(date || "") && on("F03")) l = l.filter((e) => new Date(Date.UTC(2027, 5, 3 + e.jour)).toISOString().slice(0, 10) === date);
     if (gratuit && on("F21")) l = l.filter((e) => !e.prix || (m("F21") && e.id === "marionnettes"));
     if (famille && on("F21")) l = l.filter((e) => e.famille);
     if (mot && on("F14")) l = l.filter((e) => {
-      const ou = [e.titre, e.texte, V.lieux[e.lieu].nom, V.categories[e.cat].nom].join(" ");
+      const ou = [e.titre, e.texte, V.lieux[e.lieu].nom, V.categories[e.cat].nom, titre(e), texte(e), nomCat(e.cat)].join(" ");
       if (m("F14")) return ou.toLowerCase().includes(mot.toLowerCase());
       // La recherche « intelligente » : elle comprend aussi une envie (« pour danser », « avec les petits »).
       const q = sansAccent(mot.trim()), envies = Object.entries(V.envies).filter(([k]) => k.split(" ").some((w) => q.includes(w))).map((x) => x[1]);
@@ -81,8 +90,7 @@
   }
 
   // --- Les morceaux de la page --------------------------------------------------------------------------
-  const EN = { agenda: "What's on", commerces: "Shops", fete: "Entrepreneurs' Night", proposer: "Submit an event", apropos: "About us" };
-  const menu = (k) => (anglais && EN[k] ? EN[k] : T[k]);
+  const menu = (k) => (anglais && EN.t[k] ? EN.t[k] : T[k]);
   const b = (action, texte, classe = "", plus = "") => `<button class="${classe}" data-a="${action}" ${plus}>${texte}</button>`;
 
   function entete() {
@@ -95,7 +103,7 @@
   function hero() {
     if (B("F02")) return "";
     const f = C("F02");
-    return `<div class="hero"><p class="jour">${f ? "" : T.aujourdhui}</p><h1>${f ? T.accrocheFloue : anglais && !C("F23") ? (m("F23") ? "What to make at Orbelle?" : "What's on in Orbelle?") : T.accroche}</h1>${f ? `<p>${T.sousFloue}</p>` : ""}</div>`;
+    return `<div class="hero"><p class="jour">${f ? "" : T.aujourdhui}</p><h1>${f ? T.accrocheFloue : enAnglais() && m("F23") ? EN.accrocheMineur : T.accroche}</h1>${f ? `<p>${T.sousFloue}</p>` : ""}</div>`;
   }
   function filtres() {
     let h = on("F14") ? `<label class="recherche"><span>⌕</span><input id="mot" value="${ech(mot)}" placeholder="${T.chercher}" aria-label="${T.chercher}"></label>` : "";
@@ -104,7 +112,7 @@
       : `<div class="puces">${b("date:", T.toutesDates, "puce" + (!date ? " actif" : ""))}${b("date:weekend", T.weekend, "puce" + (date ? " actif" : ""))}</div>`;
     if (on("F01")) h += `<div class="puces">${b("cat:", T.toutes, "puce" + (!cat ? " actif" : ""))}` + (C("F01")
       ? V.troisLangues.map((n, i) => b("cat:" + Object.keys(V.categories)[Math.min(4, Math.floor(i / 3))], n, "puce")).join("")
-      : Object.entries(V.categories).map(([k, c]) => b("cat:" + k, c.nom, "puce" + (cat === k ? " actif" : ""))).join("")) + "</div>";
+      : Object.keys(V.categories).map((k) => b("cat:" + k, nomCat(k), "puce" + (cat === k ? " actif" : ""))).join("")) + "</div>";
     if (on("F21")) h += `<div class="puces">${b("gratuit", C("F21") ? "G" : T.gratuit, "puce" + (gratuit ? " actif" : ""))}${b("famille", C("F21") ? "F" : T.famille, "puce" + (famille ? " actif" : ""))}</div>`;
     return h ? `<div class="filtres">${h}</div>` : "";
   }
@@ -129,13 +137,13 @@
     const c = V.categories[e.cat], ic = on("F15") ? (m("F15") && e.cat === "marche" ? "♪" : c.icone) : "";
     const et = on("F21") ? [[!e.prix || (m("F21") && e.id === "marionnettes"), T.gratuit, "G"], [e.famille, T.famille, "F"]].filter((x) => x[0]).map((x) => `<em>${C("F21") ? x[2] : x[1]}</em>`).join("") : "";
     const dist = pres && on("F05") ? `<em class="dist">${m("F05") && e.id.length % 2 ? (distance(e) / 1609).toFixed(2) + " mi" : distance(e) + " m"}</em>` : "";
-    return `<li class="${on("F15") ? "c-" + (C("F15") ? "vert" + (Object.keys(V.categories).indexOf(e.cat) + 1) : e.cat) : ""}"><button data-a="fiche:${e.id}">${photo(e)}${ic ? `<i class="icone">${ic}</i>` : ""}<span class="corps"><strong>${e.titre}</strong><span>${C("F07") ? T.vagueQuand + " · " + T.vagueOu : dateDe(e.jour) + " · " + heureDe(e) + " · " + V.lieux[e.lieu].nom}</span><span class="ets">${e.src && on("F12") ? `<em class="src">${tr("source", { x: e.src })}</em>` : ""}${et}${dist}${badge(e, true)}</span></span></button></li>`;
+    return `<li class="${on("F15") ? "c-" + (C("F15") ? "vert" + (Object.keys(V.categories).indexOf(e.cat) + 1) : e.cat) : ""}"><button data-a="fiche:${e.id}">${photo(e)}${ic ? `<i class="icone">${ic}</i>` : ""}<span class="corps"><strong>${titre(e)}</strong><span>${C("F07") ? T.vagueQuand + " · " + T.vagueOu : dateDe(e.jour) + " · " + heureDe(e) + " · " + V.lieux[e.lieu].nom}</span><span class="ets">${e.src && on("F12") ? `<em class="src">${tr("source", { x: e.src })}</em>` : ""}${et}${dist}${badge(e, true)}</span></span></button></li>`;
   }
   function badge(e, court) {
     if (!on("F08")) return "";
     if (C("F08")) return '<em class="ver gris">✓</em>';
-    const jour = m("F08") && e.id === "marche" ? T.verifie.replace("2 juin", "31 juin") : T.verifie;
-    return `<em class="ver">✓ ${court ? jour.split(" auprès")[0] : jour}</em>`;
+    const jour = m("F08") && e.id === "marche" ? T.verifie.replace("2 ", "31 ") : T.verifie;
+    return `<em class="ver">✓ ${court ? jour.split(/ auprès| with/)[0] : jour}</em>`;
   }
 
   function agenda() {
@@ -158,22 +166,22 @@
     // F07, bug bloquant : le mauvais jour, avec aplomb.
     const jour = dateDe(e.jour + (B("F07") ? 1 : 0)), prix = on("F07") && (regle.includes("FB03") || on("F21")) ? (e.prix ? e.prix + " €" : T.gratuit) : null;
     const cachee = C("F07");
-    const orga = C("F06") ? "Cliquez ici" : `Voir le site : ${e.org}`;
-    return `<article class="fiche">${b("vue:agenda", T.retour, "retour")}${photo(e, true)}<h1>${e.titre} ${on("F24") ? b("favori:" + e.id, favoris.has(e.id) ? "♥" : "♡", "coeur", 'aria-label="' + FN.F24.nom + '"') : ""}</h1>${badge(e)}
-      <p class="texte">${e.texte || ""}</p>${`<dl><div><dt>${T.quand}</dt><dd>${cachee ? T.vagueQuand : jour + ", " + heureDe(e)}</dd></div><div><dt>${T.ou}</dt><dd>${cachee ? T.vagueOu : V.lieux[e.lieu].nom}</dd></div>${prix ? `<div><dt>${T.prix}</dt><dd>${prix}</dd></div>` : ""}</dl>`}
+    const orga = C("F06") ? "Cliquez ici" : enAnglais() ? EN.voirSite : `Voir le site : ${e.org}`;
+    return `<article class="fiche">${b("vue:agenda", T.retour, "retour")}${photo(e, true)}<h1>${titre(e)} ${on("F24") ? b("favori:" + e.id, favoris.has(e.id) ? "♥" : "♡", "coeur", 'aria-label="' + FN.F24.nom + '"') : ""}</h1>${badge(e)}
+      <p class="texte">${texte(e)}</p>${`<dl><div><dt>${T.quand}</dt><dd>${cachee ? T.vagueQuand : jour + ", " + heureDe(e)}</dd></div><div><dt>${T.ou}</dt><dd>${cachee ? T.vagueOu : V.lieux[e.lieu].nom}</dd></div>${prix ? `<div><dt>${T.prix}</dt><dd>${prix}</dd></div>` : ""}</dl>`}
       ${!auto && etape === "ou" && choix === e ? `<p class="message consigne">${tr("cliquezLieu", { x: quetes[n].qui })}</p>${b("carte", T.versCarte, "plein vers-carte")}` : ""}
-      <div class="actions">${b("orga:" + e.id, orga + " ↗", "vide-b")}${on("F22") ? b("agendaperso", C("F22") ? "▦" : T.ajouter, "vide-b") : ""}${fin.includes("F07") ? b("info:Lien copié !", T.partager, "vide-b") : ""}${fin.includes("F06") ? b("info:12 minutes à pied depuis le Pont Vieux.", T.itineraire, "vide-b") : ""}</div>
+      <div class="actions">${b("orga:" + e.id, orga + " ↗", "vide-b")}${on("F22") ? b("agendaperso", C("F22") ? "▦" : T.ajouter, "vide-b") : ""}${fin.includes("F07") ? b("partager", T.partager, "vide-b") : ""}${fin.includes("F06") ? b("itineraire:" + e.id, T.itineraire, "vide-b") : ""}</div>
       ${message && message !== "lettre" ? `<p class="message">${ech(message)}</p>` : ""}</article>`;
   }
 
   function autrePage() {
-    if (vue === "commerces") return `<section class="texte-page"><h1>${T.commerces}</h1><div class="commerces">${V.commerces.map((c, i) => `<div><strong>${c[0]}</strong>${C("F04") ? `<span>« ${c[3]} »</span>` : `<span>${c[1]}</span><span>${c[2]}</span>${i === 0 || i === 2 ? `<em>${i === 0 && m("F04") ? "Ouvert le lundi" : "Ouvert aujourd'hui"}</em>` : ""}`}</div>`).join("")}</div></section>`;
-    if (vue === "fete") return `<section class="fete"><p>${m("F20") ? "J − (−1)" : "J − 23"}</p><h1>${T.fete}</h1>${C("F20") ? `<div class="affichette">${V.fete.map((x) => x.join(" ")).join(" · ")}</div>` : `<ul>${V.fete.map((x) => `<li><b>${x[0]} ${x[1]}</b><strong>${x[2]}</strong><span>${x[3]}</span></li>`).join("")}</ul>`}</section>`;
+    if (vue === "commerces") return `<section class="texte-page"><h1>${T.commerces}</h1><div class="commerces">${V.commerces.map((c, i) => `<div><strong>${c[0]}</strong>${C("F04") ? `<span>« ${c[3]} »</span>` : `<span>${c[1]}</span><span>${enAnglais() ? EN.commerces[i] : c[2]}</span><em>${i === 0 && m("F04") ? T.ouvertLundi : T.ouvert}</em>`}</div>`).join("")}</div></section>`;
+    if (vue === "fete") return `<section class="fete"><p>${m("F20") ? "J − (−1)" : "J − 23"}</p><h1>${T.fete}</h1>${C("F20") ? `<div class="affichette">${V.fete.map((x) => x.join(" ")).join(" · ")}</div>` : `<ul>${(enAnglais() ? EN.fete : V.fete).map((x) => `<li><b>${x[0]} ${x[1]}</b><strong>${x[2]}</strong><span>${x[3]}</span></li>`).join("")}</ul>`}</section>`;
     if (vue === "apropos") return `<section class="texte-page"><h1>${T.apropos}</h1><p>${C("F19") ? T.quiFlou : T.qui}</p>${m("F19") ? `<p>${T.fauxLorem}</p>` : ""}</section>`;
     if (vue === "mentions") return `<section class="texte-page"><h1>${T.mentions}</h1>${B("F13") ? '<div class="vide"></div>' : `<p>${T.legal}</p><p class="${C("F13") ? "fantome" : ""}">${m("F13") ? T.legalFaute : T.legalContact}</p>`}</section>`;
-    if (vue === "favoris") return `<section class="texte-page"><h1>${T.favoris}</h1><ul class="liste">${V.evenements.filter((e) => favoris.has(e.id)).map(ligne).join("") || `<p class="vide">♡</p>`}</ul></section>`;
+    if (vue === "favoris") return `<section class="texte-page"><h1>${T.favoris}</h1><ul class="liste">${V.evenements.concat(V.copro).filter((e) => favoris.has(e.id)).map(ligne).join("") || `<p class="vide">♡</p>`}</ul></section>`;
     if (vue === "proposer") {
-      const champs = ["Nom de l'événement", "Date", "Lieu", "Votre e-mail"].concat(C("F16") ? ["Civilité", "Nom de jeune fille", "Fax", "N° de l'association", "Code APE", "Capacité d'accueil", "Surface en m²", "Type de sol", "Latitude", "Longitude", "Référent sécurité", "Référent buvette", "Budget prévisionnel", "Météo espérée", "Couleur préférée", "Second choix de couleur", "Signature", "Contresignature"] : []);
+      const champs = T.champs.concat(C("F16") ? ["Civilité", "Nom de jeune fille", "Fax", "N° de l'association", "Code APE", "Capacité d'accueil", "Surface en m²", "Type de sol", "Latitude", "Longitude", "Référent sécurité", "Référent buvette", "Budget prévisionnel", "Météo espérée", "Couleur préférée", "Second choix de couleur", "Signature", "Contresignature"] : []);
       return `<section class="texte-page"><h1>${T.proposer}</h1><div class="champs">${champs.map((c, i) => `<label>${c}${C("F16") ? " *" : ""}<input value="${i === 0 ? "Loto du club" : i === 1 && m("F16") ? "12 mars" : ""}"></label>`).join("")}</div>${message ? `<p class="message">${ech(message)}</p>` : ""}${b("envoyer", T.envoyer, "plein")}</section>`;
     }
     return agenda();
@@ -248,8 +256,9 @@
     refuser() { demande = ""; dessiner(); },
     anglais() { anglais = !anglais; dessiner(); },
     favori(id) { if (B("F24")) return planter("F24"); favoris.has(id) ? favoris.delete(id) : favoris.add(id); dessiner(); if (m("F24")) setTimeout(() => favoris.delete(id), 1500); },
-    agendaperso() { if (B("F22")) return planter("F22"); if (C("F22")) return; const e = V.evenements.find((x) => x.id === fiche), h = parseInt(e.heure) + (m("F22") ? 1 : 0); message = `Ajouté : ${dateDe(e.jour)}, ${h}h00.`; dessiner(); },
-    info(x) { message = x; dessiner(); },
+    agendaperso() { if (B("F22")) return planter("F22"); if (C("F22")) return; const e = evenement(fiche); message = tr("ajoute", { quand: `${dateDe(e.jour + (B("F07") ? 1 : 0))}, ${heureDe(e).replace(/^\d+/, (h) => +h + (m("F22") ? 1 : 0))}` }); dessiner(); },
+    partager() { message = T.partage; dessiner(); },
+    itineraire(id) { const e = evenement(id); message = C("F07") ? T.vagueOu : e.lieu === "pont" ? T.surPlace : tr("aPied", { n: Math.max(1, Math.round(distance(e) / 75)) }); dessiner(); },
     inscrire() { if (B("F17")) return planter("F17"); if (!$("accord").checked) { $("faccord").hidden = false; $("accord").focus(); return; }
       inscrit = true; message = "lettre"; dessiner(); message = "";
       if (PARTIE !== "maquette" && !auto) try { const c = carnet(); c.inscrit = 1; localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* idem */ }
@@ -327,8 +336,8 @@
   }
   function annoncer(mot, ms = 2600) { const a = $("annonce"); a.textContent = mot; a.classList.add("la"); clearTimeout(annoncer.t); annoncer.t = setTimeout(() => a.classList.remove("la"), ms); }
   const evenement = (id) => V.evenements.concat(V.copro).find((x) => x.id === id);
-  // L'événement cherchée est-elle vraiment sur le site ?
-  function enLigne(id) { const e = evenement(id); return (e.base || on("F12")) && !["F09", "F12", "F15", "F18"].some(B) && !(regle.includes("FB05") && e.jour < 0); }
+  // L'événement cherché est-il vraiment sur le site ?
+  function enLigne(id) { const e = evenement(id); return (e.base || on("F12") || (e.annule && B("F08"))) && !["F09", "F12", "F15", "F18"].some(B) && !(regle.includes("FB05") && e.jour < 0); }
 
   function barre() {
     ciel();
