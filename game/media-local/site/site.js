@@ -41,7 +41,8 @@
   const T = new Proxy(V.t, { get: (o, k) => (enAnglais() && EN.t[k]) || o[k] });
   const titre = (e) => (enAnglais() && EN.evenements[e.id] ? EN.evenements[e.id][0] : e.titre), texte = (e) => (enAnglais() && EN.evenements[e.id] ? EN.evenements[e.id][1] : e.texte || "");
   const nomCat = (k) => (enAnglais() ? EN.categories[k] : V.categories[k].nom);
-  if (C("F05")) demande = "arrivee";
+  // Jamais sur l'écran de Scarlett : elle guide les habitants, et rien ne doit masquer son direct.
+  if (C("F05") && !auto) demande = "arrivee";
 
   // --- Les événements affichés ------------------------------------------------------------------------
   function dateDe(j) {
@@ -51,8 +52,10 @@
   }
   const weekend = (e) => e.jour === 2 || (e.jour === 3 && !m("F03"));
   const catDe = (e) => (m("F01") && e.id === "vide" ? "musique" : e.cat);
-  // À pied depuis le Pont Vieux, sur la carte qu'on voit.
+  // À pied depuis le Pont Vieux, où se trouve le joueur, sur la carte qu'on voit : le même chiffre dans la liste et sur la fiche.
   function distance(e) { const l = CarteJeu.LIEUX[e.lieu], p = CarteJeu.LIEUX.pont; return e.lieu === "pont" ? 0 : Math.round(Math.hypot(l[0] - p[0], l[1] - p[1]) * 4 / 10) * 10 + 40; }
+
+  const metres = (e) => (m("F05") && e.id.length % 2 ? (distance(e) / 1609).toFixed(2) + " mi" : distance(e) + " m");
 
   function evenements() {
     if (B("F09") || B("F12")) return [];
@@ -136,7 +139,7 @@
   function ligne(e) {
     const c = V.categories[e.cat], ic = on("F15") ? (m("F15") && e.cat === "marche" ? "♪" : c.icone) : "";
     const et = on("F21") ? [[!e.prix || (m("F21") && e.id === "marionnettes"), T.gratuit, "G"], [e.famille, T.famille, "F"]].filter((x) => x[0]).map((x) => `<em>${C("F21") ? x[2] : x[1]}</em>`).join("") : "";
-    const dist = pres && on("F05") ? `<em class="dist">${m("F05") && e.id.length % 2 ? (distance(e) / 1609).toFixed(2) + " mi" : distance(e) + " m"}</em>` : "";
+    const dist = pres && on("F05") ? `<em class="dist">${metres(e)}</em>` : "";
     return `<li class="${on("F15") ? "c-" + (C("F15") ? "vert" + (Object.keys(V.categories).indexOf(e.cat) + 1) : e.cat) : ""}"><button data-a="fiche:${e.id}">${photo(e)}${ic ? `<i class="icone">${ic}</i>` : ""}<span class="corps"><strong>${titre(e)}</strong><span>${C("F07") ? T.vagueQuand + " · " + T.vagueOu : dateDe(e.jour) + " · " + heureDe(e) + " · " + V.lieux[e.lieu].nom}</span><span class="ets">${e.src && on("F12") ? `<em class="src">${tr("source", { x: e.src })}</em>` : ""}${et}${dist}${badge(e, true)}</span></span></button></li>`;
   }
   function badge(e, court) {
@@ -153,7 +156,7 @@
     const corps = mot && C("F14") ? `<p class="bavarde">${T.iaBavarde}</p>` : bloque ? `<div class="charge"><i></i></div>`
       : l.length ? `<ul class="liste">${l.map(ligne).join("")}</ul>`
         : B("F09") || B("F12") ? '<div class="vide"></div>' : `<p class="vide">${seul ? T.rienLieu : T.rien}</p>`;
-    return hero() + `<section class="evenements"><h2>${seul ? V.lieux[lieu].nom : T.liste}${seul ? b("lieu:", T.touteListe, "puce") : ""}</h2>${corps}</section>` + lettre();
+    return hero() + `<section class="evenements"><h2>${seul ? V.lieux[lieu].nom : pres && on("F05") ? T.proches : T.liste}${seul ? b("lieu:", T.touteListe + " ✕", "puce") : ""}</h2>${corps}</section>` + lettre();
   }
   function lettre() {
     if (!on("F17")) return "";
@@ -168,7 +171,7 @@
     const cachee = C("F07");
     const orga = C("F06") ? "Cliquez ici" : enAnglais() ? EN.voirSite : `Voir le site : ${e.org}`;
     return `<article class="fiche">${b("vue:agenda", T.retour, "retour")}${photo(e, true)}<h1>${titre(e)} ${on("F24") ? b("favori:" + e.id, favoris.has(e.id) ? "♥" : "♡", "coeur", 'aria-label="' + FN.F24.nom + '"') : ""}</h1>${badge(e)}
-      <p class="texte">${texte(e)}</p>${`<dl><div><dt>${T.quand}</dt><dd>${cachee ? T.vagueQuand : jour + ", " + heureDe(e)}</dd></div><div><dt>${T.ou}</dt><dd>${cachee ? T.vagueOu : V.lieux[e.lieu].nom}</dd></div>${prix ? `<div><dt>${T.prix}</dt><dd>${prix}</dd></div>` : ""}</dl>`}
+      <p class="texte">${texte(e)}</p>${`<dl><div><dt>${T.quand}</dt><dd>${cachee ? T.vagueQuand : jour + ", " + heureDe(e)}</dd></div><div><dt>${T.ou}</dt><dd>${cachee ? T.vagueOu : V.lieux[e.lieu].nom}${pres && on("F05") && !cachee ? ` <em class="dist">${metres(e)}</em>` : ""}</dd></div>${prix ? `<div><dt>${T.prix}</dt><dd>${prix}</dd></div>` : ""}</dl>`}
       ${!auto && etape === "ou" && choix === e ? `<p class="message consigne">${tr("cliquezLieu", { x: quetes[n].qui })}</p>${b("carte", T.versCarte, "plein vers-carte")}` : ""}
       <div class="actions">${b("orga:" + e.id, orga + " ↗", "vide-b")}${on("F22") ? b("agendaperso", C("F22") ? "▦" : T.ajouter, "vide-b") : ""}${fin.includes("F07") ? b("partager", T.partager, "vide-b") : ""}${fin.includes("F06") ? b("itineraire:" + e.id, T.itineraire, "vide-b") : ""}</div>
       ${message && message !== "lettre" ? `<p class="message">${ech(message)}</p>` : ""}</article>`;
@@ -206,10 +209,10 @@
     fermerPages();
     $("entete").innerHTML = entete(); $("filtres").innerHTML = anglais && B("F23") ? "" : filtres();
     page.innerHTML = `<main>${anglais && B("F23") ? "" : e ? laFiche(e) : (vue === "agenda" ? "" : `<p class="haut-page">${b("vue:agenda", T.retour, "retour")}</p>`) + autrePage()}</main>` + pied();
-    $("autour").innerHTML = on("F05") ? b("autour", "◎ " + T.autour, "autour" + (pres ? " actif" : "")) : "";
-    if (demande) $("site").insertAdjacentHTML("beforeend", `<div class="demande"><p>${T.position}</p>${b("position", T.accepter, "plein")}${b("refuser", T.refuser, "vide-b")}</div>`);
+    $("autour").innerHTML = on("F05") ? b("autour", "◎ " + T.autour + (pres ? " ✕" : ""), "autour" + (pres ? " actif" : "")) : "";
+    if (demande) $("site").insertAdjacentHTML("beforeend", `<div class="demande"><p>${C("F05") ? T.positionFloue : T.position}</p>${b("position", T.accepter, "plein")}${b("refuser", T.refuser, "vide-b")}</div>`);
     page.scrollTop = haut ? 0 : y;
-    if (ville) { ville.habiller(); if (!auto) montrerFiche(); }
+    if (ville) { ville.habiller(); ville.vous(pres && on("F05") && !B("F05") ? T.vous : ""); if (!auto) montrerFiche(); }
     profil();
     if (focus && $(focus)) { const c = $(focus); c.focus({ preventScroll: true }); if (c.setSelectionRange) c.setSelectionRange(c.value.length, c.value.length); }
   }
@@ -242,7 +245,11 @@
     $("url").textContent = sansAccent(O.nom).replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "") + ".orbelle" + (direct ? "/" + e.id : "");
   }
 
-  const versListe = () => { fiche = null; vue = "agenda"; dessiner(); };
+  // Un filtre porte toujours sur toute la ville : il annule le lieu cliqué sur la carte. Sinon, la liste reste coincée sur
+  // les deux événements de ce lieu, même avec « Toutes les dates ».
+  const versListe = () => { fiche = null; lieu = null; vue = "agenda"; dessiner(); };
+  // La position : un seul accord pour toute la partie. (« Pas clair » : le site la redemande à chaque arrivée, sans raison.)
+  let accord = false;
   const ACTIONS = {
     lieu(l) { aide = ""; lieu = l || null; fiche = null; vue = "agenda"; dessiner(true); },
     vue(k) { aide = ""; fiche = null; lieu = null; vue = k; message = ""; const f = { commerces: "F04", fete: "F20", apropos: "F19" }[k]; dessiner(true); if (f && B(f)) planter(f); if (k === "mentions" && B("F13")) $("page").scrollTop = 0; },
@@ -251,8 +258,10 @@
     date(k) { date = k || null; versListe(); if (k && B("F03")) planter("F03"); },
     gratuit() { gratuit = !gratuit; versListe(); if (B("F21")) planter("F21"); },
     famille() { famille = !famille; versListe(); },
-    autour() { if (pres) { pres = false; dessiner(); } else { demande = "clic"; dessiner(); } },
-    position() { demande = ""; pres = true; versListe(); if (B("F05")) planter("F05"); },
+    autour() { if (pres) { pres = false; versListe(); } else if (accord) ACTIONS.position(); else { demande = "clic"; dessiner(); } },
+    position() { demande = ""; pres = accord = true; versListe(); $("page").scrollTop = 0;
+      if (PARTIE !== "maquette" && !auto) try { const c = carnet(); c.position = 1; localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* idem */ }
+      if (B("F05")) planter("F05"); },
     refuser() { demande = ""; dessiner(); },
     anglais() { anglais = !anglais; dessiner(); },
     favori(id) { if (B("F24")) return planter("F24"); favoris.has(id) ? favoris.delete(id) : favoris.add(id); dessiner(); if (m("F24")) setTimeout(() => favoris.delete(id), 1500); },
@@ -463,7 +472,7 @@
   function recommencer(reprise) {
     if (ville) ville.arreter();
     n = 0; xp = 0; resultats = []; etape = auto ? "cherche" : "but"; nuitFinie = false; libre = enRoute = false; essais = 0; aide = ""; choix = null; prevenu = false; verifies = new Set();
-    const c = carnet(); inscrit = inscrit || (!!c.inscrit && !auto); trouves = new Set(c.secrets || []); const deja = (c.faits || {})[cycle] || {}, restent = DEMANDES.filter((x) => !deja[x.id]);
+    const c = carnet(); inscrit = inscrit || (!!c.inscrit && !auto); accord = accord || (!!c.position && !auto); trouves = new Set(c.secrets || []); const deja = (c.faits || {})[cycle] || {}, restent = DEMANDES.filter((x) => !deja[x.id]);
     quetes = !auto && reprise === true && restent.length ? restent : DEMANDES;
     if (quetes.length < DEMANDES.length) xp = c.xp[VERSION] || 0;
     avant = Object.entries(c.xp).reduce((s, [k, x]) => s + (k === VERSION ? 0 : x), 0);

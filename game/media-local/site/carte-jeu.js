@@ -7,7 +7,7 @@
   const DESSIN = window.VILLE_RELIEF;
   const NS = "http://www.w3.org/2000/svg", L = 560, H = 470;
   const LIEUX = { mediatheque: [104, 112], place: [236, 158], parc: [444, 150], halle: [140, 236], tanneurs: [66, 338], pont: [318, 300], quai: [206, 410], musee: [372, 432], stade: [486, 366] };
-  const SUD = ["quai", "musee", "stade"], MAISON = [318, 214], RIVE = [318, 352], DANS_LEAU = [366, 304];
+  const SUD = ["quai", "musee", "stade"], MAISON = [318, 214], RIVE = [318, 352], DANS_LEAU = [366, 304], VOUS = [318, 322];
   const K = { herbe: "#a5d47c", herbe2: "#93c66a", chemin: "#f0dfb6", bord: "#dcc794", eau: "#5cb3e0", eau2: "#8fd0ef", mur: "#fff6e3", ombre: "#24402e", encre: "#24313d", tronc: "#7b5230", feuille: "#4a9a58", feuille2: "#67b56a", rouge: "#dd5136", bleu: "#3f6fb0", rose: "#c94f7c", nuit: "#17313c", or: "#ffc531", bois: "#b98350", vitre: "#8fd3ee", gris: "#c9c4ba", blanc: "#ffffff" };
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const el = (n, a, p, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; if (p) p.appendChild(e); return e; };
@@ -74,7 +74,7 @@
       g.addEventListener("click", aller); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aller(); } });
     }
     const epingle = el("g", { class: "cj-epingle", visibility: "hidden" }, dessus); epingle.innerHTML = `<g class="cj-saut"><path d="M0 0c-13-16-15-21-15-27a15 15 0 0 1 30 0c0 6-2 11-15 27z" fill="${K.rouge}" stroke="#fff" stroke-width="2"/><circle cy="-27" r="5.5" fill="#fff"/></g>`;
-    const metres = el("g", { class: "cj-metres" }, dessus), moi = el("g", { class: "cj-moi" }, piste);
+    const metres = el("g", { class: "cj-metres", transform: `translate(${VOUS.join(" ")})` }, dessus), moi = el("g", { class: "cj-moi" }, piste);
     let pos = MAISON.slice(), fini = false, course = 0;
     const placer = () => moi.setAttribute("transform", `translate(${pos[0]} ${pos[1]}) scale(1.05)`);
     let ou = null, faim = false;
@@ -120,12 +120,14 @@
       g.addEventListener("click", () => { parole(x, y - 28, TX.taupe[Math.min(2, taupes++)], 1800); g.remove(); if (taupes === 3) trouver("taupe", x, y - 10); }); setTimeout(() => g.remove(), 3200);
     });
     const filante = () => {
-      if (fini || o.auto || o.cycle < 5 || !s.classList.contains("nuit")) return;
+      if (fini || o.auto || o.cycle < 5 || !s.classList.contains("nuit") || dessus.querySelector(".cj-etoile")) return;
       const x = 40 + Math.random() * 260, y = 30 + Math.random() * 40, g = el("g", { class: "cj-etoile" }, dessus); g.innerHTML = `<circle r="36" fill="transparent"/>${P("M-46-20L-3-4L-4 3z", "#ffffff66")}${P("M0-9l2.6 6.2 6.7.5-5.1 4.3 1.6 6.5L0 4l-5.8 3.5 1.6-6.5-5.1-4.3 6.7-.5z", K.or)}`;
       g.addEventListener("click", (e) => { const [a, c] = dessusDe(e.clientX, e.clientY); g.remove(); parole(a, c - 12, TX.etoile, 2400); trouver("etoile", a, c); });
       passer(g, [{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x + 230}px, ${y + 88}px)` }], 3400);
     };
-    chaque(4000, filante);
+    // Rares : une toutes les 15 à 20 secondes, jamais deux à la fois. La première vient 5 secondes après la tombée de la nuit.
+    let prochaine = 0;
+    chaque(500, () => { if (s.classList.contains("nuit") && performance.now() > prochaine) { prochaine = performance.now() + 15000 + Math.random() * 5000; filante(); } });
     onde.addEventListener("click", (e) => {
       if (o.auto) return; const [x, y] = dessusDe(e.clientX, e.clientY), g = el("g", { transform: `translate(${x} ${y})`, class: "cj-bouchon" }, bestioles); g.innerHTML = `<ellipse rx="13" ry="5" fill="none" stroke="#fff" stroke-width="2"/>${O(0, -3, 4, K.rouge)}`;
       setTimeout(() => { g.remove(); if (fini) return; const k = peches++; parole(x, y - 14, k < 3 ? TX.peche[k] : auHasard(TX.peche.slice(3)), 2200); if (k >= 2) trouver("peche", x, y - 10); }, calme ? 1 : 750);
@@ -198,20 +200,24 @@
       habitant(c) { course++; ou = null; moi.innerHTML = personne(c); pos = MAISON.slice(); placer(); fete(pos[0], pos[1] - 18, 10); },
       aller: (l) => { if (ou === l) return marcher([but(l)], 280); const r = route(l, ou); ou = l; return marcher(r, 280); },
       habiller,
+      // « Autour de moi » : le joueur, un point bleu sur le pont (jamais une épingle : c'est l'habitant).
+      vous(nom) {
+        const w = nom.length * 6 + 16;
+        metres.innerHTML = nom ? `<circle r="8" class="cj-onde"/><circle r="8" fill="#1273ea" stroke="#fff" stroke-width="3" class="cj-vous"/><g transform="translate(14 0)"><g class="cj-etiquette"><rect y="-10" width="${w}" height="20" rx="10" fill="#1273ea" stroke="#fff" stroke-width="1.5"/><text x="${w / 2}" y="3.6" class="cj-nom">${nom}</text></g></g>` : "";
+      },
       retour() { course++; ou = null; pos = MAISON.slice(); placer(); },
-      // La fiche ouverte sur le site aide dans la ville : la carte (F10) fait bondir le pictogramme du lieu, « Autour de moi » (F05) dit la distance.
+      // La fiche ouverte sur le site aide dans la ville : la carte (F10) fait bondir le pictogramme du lieu.
       fiche(e) {
-        metres.innerHTML = ""; trajet.setAttribute("d", ""); let vise = null, eau = false;
+        trajet.setAttribute("d", ""); let vise = null, eau = false;
         if (e && carteOk()) { eau = o.m("F10") && e.id === "contes" && !o.C("F10"); vise = o.C("F10") ? "place" : eau ? null : e.lieu; }
         for (const l in PINS) PINS[l].classList.toggle("ici", l === vise);
         epingle.setAttribute("visibility", eau ? "visible" : "hidden"); if (eau) epingle.setAttribute("transform", `translate(${DANS_LEAU[0]} ${DANS_LEAU[1] + 4})`);
         if (!e) return;
-        if (o.on("F05") && !o.B("F05")) { const d = Math.round(route(e.lieu).reduce((t, q, i, r) => t + (i ? Math.hypot(q[0] - r[i - 1][0], q[1] - r[i - 1][1]) : 0), 0) * 0.3) * 10, t = o.m("F05") ? (d / 1609).toFixed(2) + " mi" : d + " m"; metres.innerHTML = `<g transform="translate(${MAISON[0] + 52} ${MAISON[1] - 8})"><rect x="-31" y="-15" width="62" height="21" rx="10" fill="#1273ea"/><text y="0" class="cj-nom">${t}</text></g>`; }
         if (o.itineraire) trajet.setAttribute("d", "M" + route(e.lieu).map((q) => q.join(" ")).join("L"));
       },
       viser(oui) { s.classList.toggle("vise", oui); if (oui && !faim && !o.auto && !vus.has("pain")) { faim = true; setTimeout(() => !fini && parole(OIES[0].x, OIES[0].y - 28, window.VILLE.fr.t.faim, 2600), 900); } },
       parole: (t, ms) => parole(pos[0], pos[1] - 46, t, ms), bouger: () => fete(pos[0], pos[1] - 20, 30, true), fete: () => fete(pos[0], pos[1] - 20),
-      nuit(oui) { s.classList.toggle("nuit", oui); if (oui) setTimeout(filante, 900); }, faitNuit: () => s.classList.contains("nuit"),
+      nuit(oui) { s.classList.toggle("nuit", oui); if (oui) prochaine = Math.max(prochaine, performance.now() + 5000); }, faitNuit: () => s.classList.contains("nuit"),
       allumer(l) { G[l].classList.add("allume"); fete(LIEUX[l][0], LIEUX[l][1] - 30, 22); },
       // Le bouquet final, et Gontran, l'oie géante, qui traverse la ville.
       bouquet(seul) {
