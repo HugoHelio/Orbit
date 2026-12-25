@@ -1,12 +1,12 @@
 // Les souvenirs de Média local : l'affiche de la Nuit et les diplômes, avec la ville de l'équipe à la place des vaisseaux.
 // Se charge après ../plateau/js/souvenirs.js et remplace ses trois dessins ; le PDF et la page du débrief restent ceux de Studio.
 (function () {
-  const t = (k) => SCENARIO.textes.fr[k], S = SCENARIO;
+  const anglais = () => document.documentElement.lang === "en", t = (k) => SCENARIO.textes[anglais() ? "en" : "fr"][k] ?? SCENARIO.textes.fr[k], S = SCENARIO;
   const POLICE = '"Inter", "Segoe UI", sans-serif', TITRE = '"Bricolage Grotesque", "Inter", sans-serif';
   // Les couleurs de deux images à imprimer : celles du site, ou celles du style d'ARTY choisi par l'équipe.
   const STYLES = [null, null, null].map((_, i) => [["#1f3a34", "#c9dccf", "#7fa99b", "#f0f3f0"], ["#e2401b", "#ffd84d", "#2a7f9e", "#fff1cf"], ["#c2307e", "#ffc531", "#2f8fa8", "#fff3d6"]][i]);
   const tx = (cle, v) => Object.entries(v || {}).reduce((s, [k, x]) => s.split("{" + k + "}").join(x), t(cle));
-  const nombre = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+  const nombre = (n) => n.toLocaleString(anglais() ? "en-US" : "fr-FR", { maximumFractionDigits: 2 });
   const toile = (l, h) => { const e = document.createElement("canvas"); e.width = l; e.height = h; e.className = "souvenir-toile"; return [e, e.getContext("2d")]; };
   function publie(etat) {
     const live = (f) => (Moteur.allumee(etat, f) ? etat.fonct[f].live : null);
@@ -72,13 +72,13 @@
     ecrire(c, "★ " + t(`jeu.festival.resultat.${festival.resultat}.titre`), x, 1130, { taille: 56, graisse: 800, couleur: V, max });
     ecrire(c, festival.prix.map((p) => t(`jeu.festival.prix.${p}.titre`)).join("  ·  "), x, 1205, { taille: 34, couleur: N, max });
     if (etat.gamers) ecrire(c, tx("jeu.souvenirs.chiffres", { gamers: nombre(etat.gamers), note: nombre(etat.note) }), x, 1270, { taille: 34, couleur: G, max });
-    ecrire(c, new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), x, 1430, { taille: 34, couleur: G });
+    ecrire(c, new Date().toLocaleDateString(anglais() ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" }), x, 1430, { taille: 34, couleur: G });
     paragraphe(c, t("jeu.souvenirs.diplome.mention"), x, 1530, { taille: 24, max, couleur: G });
     return e;
   }
   function telecharger(blob, nom) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
   const pourFichier = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   Object.assign(Souvenirs, { affiche, diplome,
-    async telechargerDiplome(etat, festival, role, nom) { telecharger(await Souvenirs.pdf(await diplome(etat, festival, role, nom)), ["diplome-helioso-orbit", pourFichier(nom)].filter(Boolean).join("-") + ".pdf"); },
-    async telechargerAffiche(etat, festival, noms) { const e = await affiche(etat, festival, noms); telecharger(await new Promise((ok) => e.toBlob(ok, "image/png")), "affiche-orbelle-live.png"); } });
+    async telechargerDiplome(etat, festival, role, nom) { telecharger(await Souvenirs.pdf(await diplome(etat, festival, role, nom)), [anglais() ? "helioso-orbit-diploma" : "diplome-helioso-orbit", pourFichier(nom)].filter(Boolean).join("-") + ".pdf"); },
+    async telechargerAffiche(etat, festival, noms) { const e = await affiche(etat, festival, noms); telecharger(await new Promise((ok) => e.toBlob(ok, "image/png")), anglais() ? "orbelle-live-poster.png" : "affiche-orbelle-live.png"); } });
 })();

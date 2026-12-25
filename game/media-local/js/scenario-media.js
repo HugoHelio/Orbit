@@ -4,8 +4,9 @@
 //   1. LEXIQUE : les mots de Studio traduits dans tous les textes (gamers → visiteurs, jeu → site, fun → clair…) ;
 //   2. TEXTES : les phrases réécrites à la main, quand le lexique ne suffit pas ;
 //   3. cartes-media.js : les fonctionnalités, les défauts, les cartes Feedback, les fiches et le récit.
+// L'anglais suit les mêmes couches : son lexique et ses phrases sont dans scenario-media-en.js, son contenu dans cartes-media-en.js.
 (function () {
-  const S = window.SCENARIO, M = window.MEDIA.fr, fr = S.textes.fr;
+  const S = window.SCENARIO, M = window.MEDIA.fr, fr = S.textes.fr, EN = window.MEDIA.en, en = S.textes.en, origine = Object.assign({}, fr);
   S.id = "media";
 
   // --- 1. Le lexique : [ce qu'on cherche, ce qu'on écrit], appliqué dans l'ordre ---------------------------
@@ -30,18 +31,18 @@
   ];
   // Ces textes parlent d'Orbit lui-même : on n'y touche pas.
   const ORBIT = /^(jeu\.intro\.(nom|presente|atout)|jeu\.epilogue|petit\.|credits\.|beta\.|bouton\.|anim\.|glo\.orbit|jeu\.titre)/;
-  for (const k in fr) {
-    if (ORBIT.test(k) || typeof fr[k] !== "string") continue;
-    // Les trous des phrases ({gamers}, {jeu}…) sont des noms de valeurs, pas des mots : on les met de côté.
-    const trous = [], texte = fr[k].replace(/\{(?!jeu\})\w+\}/g, (x) => `{${trous.push(x) - 1}}`);
-    fr[k] = LEXIQUE.reduce((s, [de, vers]) => s.replace(de, vers), texte).replace(/\{(\d+)\}/g, (x, i) => trous[i]);
+  // Les trous des phrases ({gamers}, {jeu}…) sont des noms de valeurs, pas des mots : on les met de côté.
+  function traduire(phrase, lexique) {
+    const trous = [], texte = phrase.replace(/\{(?!jeu\})\w+\}/g, (x) => `{${trous.push(x) - 1}}`);
+    return lexique.reduce((s, [de, vers]) => s.replace(de, vers), texte).replace(/\{(\d+)\}/g, (x, i) => trous[i]);
   }
+  for (const k in fr) if (!ORBIT.test(k) && typeof fr[k] === "string") fr[k] = traduire(fr[k], LEXIQUE);
 
   // --- 2. Les phrases réécrites à la main --------------------------------------------------------------------
   Object.assign(fr, {
     "jeu.scenario": "Média local",
     "studio.nom": M.studio, "studio.projet": M.site, "jeu.video.ligne1": "ORBELLE", "jeu.video.ligne2": "LIVE",
-    "tableau.titre": "Le média", "planete.nebulous": "Mairie d'Orbelle",
+    "tableau.titre": "Le média", "planete.nebulous": "Mairie d'Orbelle", "carte.ev.editeur": "Mairie",
     "jeu.fiche.attend": "« Voici mes {n} questions. Choisissez la réponse la plus précise : je prends tout au pied de la lettre ! »",
     "jeu.intro.accroche": "Lancez un média local et apprenez à piloter un projet.",
     "jeu.intro.vera.titre": "Bienvenue chez " + M.studio,
@@ -163,36 +164,44 @@
     "jeu.fiche.nom.regle": "Contenu", "vera.annonce.editeur": "Préparez-vous : au prochain cycle, la mairie aura une demande à vous faire."
   });
 
-  // --- 3. Le contenu : fonctionnalités, cartes, récit, fiches -----------------------------------------------------
-  for (const f in M.fonctionnalites) {
-    const x = M.fonctionnalites[f];
-    fr["f." + f] = x.nom;
-    fr["carte.phrase.bloquant." + f] = x.b;
-    fr["carte.phrase.mineur." + f] = x.m;
-    fr["carte.phrase.pasfun." + f] = x.c;
-  }
-  for (const k in M.feedback) fr["carte." + k] = M.feedback[k];
-  for (const k in M.vera) fr["vera." + k] = M.vera[k];
-  for (const k in M.evenements) { fr[`carte.${k}.titre`] = M.evenements[k][0]; fr[`carte.${k}.effet`] = M.evenements[k][1]; }
-  // Les dessins d'ARTY : ceux de images/arty/ (outils/arty.js), trois styles, le troisième est raté.
-  Object.assign(S.visuels, { dossier: "images/", decor: "arty/{etape}/decor-{p}.svg", direction: ["logo", "affiche", "page"].map((x) => `arty/{etape}/${x}-{p}.svg`) });
+  // En anglais, le lexique ne touche que les phrases que le français a changées : « the whole game » y reste la partie d'Orbit.
+  for (const k in fr) if (typeof en[k] === "string" && fr[k] !== origine[k]) en[k] = traduire(en[k], EN.lexique);
+  Object.assign(en, EN.textes);
 
-  M.cycles.forEach((titre, i) => (fr[`cycle.${i + 1}.titre`] = titre));
+  // --- 3. Le contenu : fonctionnalités, cartes, récit, fiches -----------------------------------------------------
+  for (const [C, tx] of [[M, fr], [EN, en]]) {
+    for (const f in C.fonctionnalites) {
+      const x = C.fonctionnalites[f];
+      tx["f." + f] = x.nom;
+      tx["carte.phrase.bloquant." + f] = x.b;
+      tx["carte.phrase.mineur." + f] = x.m;
+      tx["carte.phrase.pasfun." + f] = x.c;
+    }
+    for (const k in C.feedback) tx["carte." + k] = C.feedback[k];
+    for (const k in C.vera) tx["vera." + k] = C.vera[k];
+    for (const k in C.evenements) { tx[`carte.${k}.titre`] = C.evenements[k][0]; tx[`carte.${k}.effet`] = C.evenements[k][1]; }
+    C.cycles.forEach((titre, i) => (tx[`cycle.${i + 1}.titre`] = titre));
+    for (const f in C.fiches) {
+      const x = C.fiches[f], cle = "jeu.fiche." + f + ".";
+      ["titre", "contexte", "intention"].forEach((k) => (tx[cle + k] = x[k]));
+      x.lignes.forEach(([q, claire, floue, question], i) => Object.assign(tx, { [`${cle}${i}.q`]: q, [`${cle}${i}.claire`]: claire, [`${cle}${i}.floue`]: floue, [`${cle}${i}.question`]: question }));
+    }
+  }
+  // Les dessins d'ARTY : ceux de images/arty/ (outils/arty.js), trois styles, le troisième est raté.
+  // Ils portent du texte (« Samedi 26 juin ») : un dossier par langue, choisi au moment de les montrer.
+  Object.defineProperty(S.visuels, "dossier", { get: () => (typeof document !== "undefined" && document.documentElement && document.documentElement.lang === "en" ? "images/en/" : "images/") });
+  Object.assign(S.visuels, { decor: "arty/{etape}/decor-{p}.svg", direction: ["logo", "affiche", "page"].map((x) => `arty/{etape}/${x}-{p}.svg`) });
 
   // Toutes les fiches de Studio existent ici, avec la même structure (quelle version est montrée en premier, et quand).
   const structure = S.fiches;
   S.fiches = {};
   for (const f in M.fiches) {
-    const x = M.fiches[f], cle = "jeu.fiche." + f + ".";
+    const x = M.fiches[f];
     S.fiches[f] = {
       fin: "media-" + x.fin,
       specs: x.lignes.map((l, i) => ({ nom: structure[f].specs[i].nom, premiere: structure[f].specs[i].premiere, scene: "media-" + x.scenes[i] }))
     };
     ["agent", "si"].forEach((k) => { if (structure[f][k]) S.fiches[f][k] = structure[f][k]; });
     if (structure[f].regle) S.fiches[f].regle = structure[f].regle;      // F06 : la fiche règle d'avance FB01 et FB02
-    ["titre", "contexte", "intention"].forEach((k) => (fr[cle + k] = x[k]));
-    x.lignes.forEach(([q, claire, floue, question], i) => {
-      fr[`${cle}${i}.q`] = q; fr[`${cle}${i}.claire`] = claire; fr[`${cle}${i}.floue`] = floue; fr[`${cle}${i}.question`] = question;
-    });
   }
 })();

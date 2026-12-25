@@ -145,7 +145,7 @@ Elle le construit avec les mêmes agents IA que dans Studio, en 5 cycles, jusqu'
 | FB10 | « Qui me dit que ces horaires sont encore bons ? » | La vérification par l'IA |
 | FB23 | « Ouvrez les commentaires sous chaque événement, on va s'amuser ! » | Rien : Vera refuse. Savoir dire non compte aussi. |
 
-Toutes les phrases sont dans `game/media-local/js/cartes-media.js`.
+Toutes les phrases sont dans `game/media-local/js/cartes-media.js` ; l'anglais est dans `cartes-media-en.js`, à modifier en même temps.
 
 ## 7. Les fiches de specs
 
@@ -235,3 +235,4 @@ La première piste (`docs/offre/scenarios-business-game.md`) prévoyait 8 tours,
 | 25 déc. 2026 | *Demandé :* **mise en ligne en bêta** sur orbit.helioso.com, à côté de Star Squadron : l'accueil laisse choisir son projet. Le bouton « Donner mon avis sur la bêta » est actif, et l'objet du message nomme le scénario. |
 | 25 déc. 2026 | *Retour de jeu :* « Autour de moi » (F05) se comprend : un point bleu « Vous êtes ici » sur le Pont Vieux, la liste « Du plus proche au plus loin » avec la distance de chaque événement. L'accord de position n'est demandé qu'une fois par partie. **Un filtre porte toujours sur toute la ville** : il annule le lieu cliqué sur la carte (la liste restait coincée sur les événements de ce lieu). |
 | 25 déc. 2026 | *Retours de jeu :* une étoile filante toutes les 15 à 20 secondes, jamais deux à la fois (le carnet demande de la patience) ; sur l'écran de Scarlett, plus jamais de demande de position. |
+| 25 déc. 2026 | *Demandé :* **Orbelle Live en anglais**, comme Star Squadron : cartes, K6, fiches de specs, site, demandes des habitants, faux sites, secrets, dessins d'ARTY, soirée, débrief, diplôme et affiche. Le bouton de langue ne fait pas perdre la partie. Les noms des lieux et des habitants restent français. En anglais, F23 devient « French version ». L'accueil du site a son bouton de langue, qui vaut pour les deux jeux. |

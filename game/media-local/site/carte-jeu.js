@@ -34,14 +34,14 @@
     const petites = "M20 60H540M150 30V440M430 60V250M30 260H150M250 380V460M430 300V460";
     return `<filter id="cj-main" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter>`
       + R(-600, -600, 1800, 1700, "#f4f2ec") + `<g filter="url(#cj-main)">${trait(petites, "#d3d0c8", 2)}${trait(fleuve, "#bcd3de", 46)}${trait(fleuve, "#f4f2ec", 41)}${trait(fleuve, "#bcd3de", 2)}${trait(routes, "#8d8a84", 2.5)}</g>`
-      + `<text x="12" y="30" class="cj-note">${window.VILLE.fr.t.planNote}</text>`;
+      + `<text x="12" y="30" class="cj-note">${window.VILLE[window.LANGUE].t.planNote}</text>`;
   }
 
   const chat = P("M-7 0v-7q0-4 5-4h4q5 0 5 4v7z", "#e39a32") + P("M-7-9v-7l4 3h4l4-3v7z", "#e39a32") + O(-3, -11, 1, K.encre) + O(2, -11, 1, K.encre) + trait("M7-1q7 0 5-8", "#e39a32", 2.5);
 
   function creer(boite, o) {
     boite.querySelector("svg")?.remove();
-    const NOMS = window.VILLE.fr.lieux, s = el("svg", { viewBox: `0 0 ${L} ${H}`, class: "plan-ville", role: "group", "aria-label": window.VILLE.fr.t.planVille });
+    const NOMS = window.VILLE[window.LANGUE].lieux, s = el("svg", { viewBox: `0 0 ${L} ${H}`, class: "plan-ville", role: "group", "aria-label": window.VILLE[window.LANGUE].t.planVille });
     boite.prepend(s);
     const routes = Object.entries(LIEUX).map(([l, [x, y]]) => (l === "pont" ? "" : `M${(SUD.includes(l) ? RIVE : MAISON).join(" ")}L${x} ${y + 4}`)).join("") + `M${MAISON.join(" ")}V${RIVE[1]}`;
     const rues = el("g", { class: "cj-rues" }, s), fond = el("g", { class: "cj-belle" }, s);
@@ -100,7 +100,7 @@
     // La nuit, des voisins dorment : un « z z » au-dessus de quelques maisons, jusqu'à ce qu'on toque.
     const dodos = el("g", { class: "cj-dodos" }, dessus);
     decor.querySelectorAll("[data-dort]").forEach((q) => { el("text", { x: +q.dataset.x + 4, y: +q.dataset.y - 20, "data-m": q.dataset.x + "," + q.dataset.y }, dodos, "z z"); });
-    const TX = window.VILLE.fr.secrets, vus = new Set(o.secrets || []), auHasard = (l) => l[Math.floor(Math.random() * l.length)];
+    const TX = window.VILLE[window.LANGUE].secrets, vus = new Set(o.secrets || []), auHasard = (l) => l[Math.floor(Math.random() * l.length)];
     const trouver = (id, x, y) => { if (vus.has(id)) return; vus.add(id); fete(x, y, 24); setTimeout(() => !fini && o.secret(id), 700); };
     const dessusDe = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(s.getScreenCTM().inverse()); return [p.x, p.y]; };
     let peches = 0, voisins = new Set(), taupes = 0, averti = false;
@@ -165,7 +165,7 @@
       c.animate([{ transform: `translate(${q.x + 40}px, ${q.y - 70}px)` }, { transform: `translate(${q.x + 12}px, ${q.y - 12}px)` }], { duration: calme ? 1 : 320, easing: "ease-in" }).onfinish = () => {
         c.remove(); if (fini) return; dessus.querySelectorAll(".cj-parole").forEach((z) => z.remove()); q.g.querySelector(".cj-taille").setAttribute("transform", `scale(${1 + q.pains * 0.25})`);
         if (q.pains >= 5 && !grosse && !OIES.some((z) => z.gontran)) { baptiser(q); parole(q.x, q.y - 62, TX.gontran, 2800); trouver("pain", q.x, q.y - 30); }
-        else parole(q.x, q.y - 28 - q.pains * 6, window.VILLE.fr.t.kronk);
+        else parole(q.x, q.y - 28 - q.pains * 6, window.VILLE[window.LANGUE].t.kronk);
       };
     }
     function parole(x, y, texte, ms = 1500) {
@@ -215,7 +215,7 @@
         if (!e) return;
         if (o.itineraire) trajet.setAttribute("d", "M" + route(e.lieu).map((q) => q.join(" ")).join("L"));
       },
-      viser(oui) { s.classList.toggle("vise", oui); if (oui && !faim && !o.auto && !vus.has("pain")) { faim = true; setTimeout(() => !fini && parole(OIES[0].x, OIES[0].y - 28, window.VILLE.fr.t.faim, 2600), 900); } },
+      viser(oui) { s.classList.toggle("vise", oui); if (oui && !faim && !o.auto && !vus.has("pain")) { faim = true; setTimeout(() => !fini && parole(OIES[0].x, OIES[0].y - 28, window.VILLE[window.LANGUE].t.faim, 2600), 900); } },
       parole: (t, ms) => parole(pos[0], pos[1] - 46, t, ms), bouger: () => fete(pos[0], pos[1] - 20, 30, true), fete: () => fete(pos[0], pos[1] - 20),
       nuit(oui) { s.classList.toggle("nuit", oui); if (oui) prochaine = Math.max(prochaine, performance.now() + 5000); }, faitNuit: () => s.classList.contains("nuit"),
       allumer(l) { G[l].classList.add("allume"); fete(LIEUX[l][0], LIEUX[l][1] - 30, 22); },
@@ -223,7 +223,7 @@
       bouquet(seul) {
         for (let i = 0; i < 9; i++) setTimeout(() => !fini && fete(70 + Math.random() * 420, 40 + Math.random() * 120, 34, true), i * 380);
         if (seul) return;
-        const g = el("g", {}, dessus); g.innerHTML = `<g transform="scale(3.4)">${oie}</g>`; parole(280, 250, window.VILLE.fr.t.gontran, 3600);
+        const g = el("g", {}, dessus); g.innerHTML = `<g transform="scale(3.4)">${oie}</g>`; parole(280, 250, window.VILLE[window.LANGUE].t.gontran, 3600);
         g.animate([{ transform: "translate(-60px, 372px)" }, { transform: `translate(${L + 60}px, 372px)` }], { duration: calme ? 1 : 4200 }).onfinish = () => g.remove();
       },
       arreter() { fini = true; mesure.disconnect(); minuteries.forEach(clearInterval); s.remove(); }

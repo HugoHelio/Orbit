@@ -5,11 +5,13 @@
 //   &mineur=F06       avec un bug mineur ; &mineurConnu= : ceux que l'équipe connaissait (le panneau les nomme)
 //   &regle=FB03,FB05  les demandes réglées par un correctif                &fin=F07    les finitions
 //   &art=direction:b  le style d'ARTY (a, b, c)                            &vignette=1 le site seul, pour une image
+//   &lang=en          le jeu en anglais (donnees-en.js, cartes-media-en.js)
 //   &auto=1           Scarlett se promène toute seule (la soirée finale)   &partie=42  la partie, pour garder l'XP d'une version à l'autre
 // « Jouer », ici, c'est aider les habitants, un par un : trouver leur événement sur le site de l'équipe, puis le bon
 // lieu sur la carte du site, la seule (carte-jeu.js). Une erreur du site, et l'habitant trouve porte close.
 (function () {
-  const V = window.VILLE.fr, EN = window.VILLE.en, M = window.MEDIA.fr, FN = M.fonctionnalites;
+  const L = window.LANGUE, V = window.VILLE[L], AUTRE = window.VILLE[L === "en" ? "fr" : "en"], M = window.MEDIA[L], FN = M.fonctionnalites;
+  document.documentElement.lang = L;
   const adresse = new URLSearchParams(window.REGLAGE || location.search);
   const liste = (k) => (adresse.get(k) || "").split(",").filter(Boolean);
   const MUSTS = ["F02", "F09", "F07", "F06", "F13"];
@@ -29,26 +31,33 @@
   const $ = (id) => document.getElementById(id);
   const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tr = (cle, v) => Object.entries(v).reduce((s, [k, x]) => s.split("{" + k + "}").join(x), T[cle]);
-  const sansAccent = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const sansAccent = (s) => s.normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase();
 
   // L'état de la visite.
-  let vue = "agenda", fiche = null, cat = null, date = null, mot = "", gratuit = false, famille = false, pres = false, anglais = false, demande = "", message = "", lieu = null;
+  let vue = "agenda", fiche = null, cat = null, date = null, mot = "", gratuit = false, famille = false, pres = false, traduit = false, demande = "", message = "", lieu = null;
   const favoris = new Set();
   // « Vide-grenier rangé dans Musique » : si l'équipe a retiré les événements passés, il faut un vide-grenier à venir pour le voir.
   if (m("F01") && regle.includes("FB05")) V.evenements.find((e) => e.id === "vide").jour = 10;
-  // La version anglaise (F23) : tout le site est traduit. « Pas clair » : seulement le menu. Le mini-jeu, lui, reste en français.
-  const enAnglais = () => anglais && on("F23") && !C("F23") && !B("F23");
-  const T = new Proxy(V.t, { get: (o, k) => (enAnglais() && EN.t[k]) || o[k] });
-  const titre = (e) => (enAnglais() && EN.evenements[e.id] ? EN.evenements[e.id][0] : e.titre), texte = (e) => (enAnglais() && EN.evenements[e.id] ? EN.evenements[e.id][1] : e.texte || "");
-  const nomCat = (k) => (enAnglais() ? EN.categories[k] : V.categories[k].nom);
+  // F23, le site dans l'autre langue : l'anglais, ou le français quand on joue en anglais. « Pas clair » : seulement le menu.
+  // Le mini-jeu, lui, garde la langue du jeu : seuls ces textes, ceux des pages du site, se traduisent.
+  const PAGES = new Set(("accroche aujourdhui agenda commerces fete proposer apropos mentions contact favoris toutes weekend toutesDates chercher gratuit famille autour vous proches liste rien touteListe rienLieu retour quand ou prix verifie partager itineraire ajouter source "
+    + "partage surPlace aPied ajoute ouvert ouvertLundi champs envoyer propMerci lettreTitre lettreTexte inscrire lettreOui lettreCase lettreMerci legal legalContact qui position positionFloue accepter refuser voirSite").split(" "));
+  const enTraduit = () => traduit && on("F23") && !C("F23") && !B("F23");
+  const D = () => (enTraduit() ? AUTRE : V), langue = () => (enTraduit() === (L === "fr") ? "en" : "fr");
+  const T = new Proxy(V.t, { get: (o, k) => (PAGES.has(k) ? D().t[k] : o[k]) });
+  const euros = (p) => (langue() === "en" ? "€" + p : p + " €");
+  // « 20h00 » devient « 8pm » en anglais. Dans les données, l'heure reste celle du français.
+  const heure = (h) => { if (langue() === "fr") return h; const [a, mn] = h.split("h"); return ((a % 12) || 12) + (+mn ? ":" + mn : "") + (a < 12 ? "am" : "pm"); };
+  const autre = (e) => (enTraduit() && AUTRE.evenements.concat(AUTRE.copro).find((x) => x.id === e.id)) || e, titre = (e) => autre(e).titre, texte = (e) => autre(e).texte || "";
+  const nomCat = (k) => D().categories[k].nom;
   // Jamais sur l'écran de Scarlett : elle guide les habitants, et rien ne doit masquer son direct.
   if (C("F05") && !auto) demande = "arrivee";
 
   // --- Les événements affichés ------------------------------------------------------------------------
   function dateDe(j) {
     const n = 3 + j;                                             // le 3 juin est un jeudi
-    if (enAnglais()) return `${EN.jours[((j % 7) + 7) % 7]} ${n > 0 ? n + " June" : n + 31 + " May"}`;
-    return `${V.jours[((j % 7) + 7) % 7]} ${n > 0 ? n + " juin" : n + 31 + " mai"}`;
+    if (langue() === "en") return `${D().jours[((j % 7) + 7) % 7]} ${n > 0 ? n + " June" : n + 31 + " May"}`;
+    return `${D().jours[((j % 7) + 7) % 7]} ${n > 0 ? n + " juin" : n + 31 + " mai"}`;
   }
   const weekend = (e) => e.jour === 2 || (e.jour === 3 && !m("F03"));
   const catDe = (e) => (m("F01") && e.id === "vide" ? "musique" : e.cat);
@@ -93,7 +102,7 @@
   }
 
   // --- Les morceaux de la page --------------------------------------------------------------------------
-  const menu = (k) => (anglais && EN.t[k] ? EN.t[k] : T[k]);
+  const menu = (k) => (traduit ? AUTRE.t[k] : T[k]);
   const b = (action, texte, classe = "", plus = "") => `<button class="${classe}" data-a="${action}" ${plus}>${texte}</button>`;
 
   function entete() {
@@ -101,22 +110,22 @@
     const nom = m("F02") ? "Orbele Live" : M.site;
     const liens = [["agenda", true], ["commerces", on("F04")], ["fete", on("F20")], ["proposer", on("F16")], ["apropos", on("F19")], ["favoris", on("F24") && !C("F24")]]
       .filter((x) => x[1]).map(([k]) => b("vue:" + k, (k === "agenda" ? "▦ " : "") + menu(k), (k === "agenda" ? "onglet-agenda" : "lien") + (vue === k && !fiche ? " actif" : ""))).join("");
-    return `<header class="tete"><div class="marque"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16"/><path d="M2 20c5-5 9 4 15-1s9 3 15-1M5 26c5-4 8 3 12-1s8 2 12-1"/><circle class="soleil" cx="17" cy="11" r="4.5"/></svg><b>${nom}</b></div><nav>${liens}</nav>${on("F23") ? b("anglais", anglais ? "FR" : "EN", "langue") : ""}<div class="profil" id="profil"></div></header>`;
+    return `<header class="tete"><div class="marque"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16"/><path d="M2 20c5-5 9 4 15-1s9 3 15-1M5 26c5-4 8 3 12-1s8 2 12-1"/><circle class="soleil" cx="17" cy="11" r="4.5"/></svg><b>${nom}</b></div><nav>${liens}</nav>${on("F23") ? b("traduire", traduit === (L === "fr") ? "FR" : "EN", "langue") : ""}<div class="profil" id="profil"></div></header>`;
   }
   function hero() {
     if (B("F02")) return "";
     const f = C("F02");
-    return `<div class="hero"><p class="jour">${f ? "" : T.aujourdhui}</p><h1>${f ? T.accrocheFloue : enAnglais() && m("F23") ? EN.accrocheMineur : T.accroche}</h1>${f ? `<p>${T.sousFloue}</p>` : ""}</div>`;
+    return `<div class="hero"><p class="jour">${f ? "" : T.aujourdhui}</p><h1>${f ? T.accrocheFloue : enTraduit() && m("F23") ? AUTRE.t.accrocheMineur : T.accroche}</h1>${f ? `<p>${T.sousFloue}</p>` : ""}</div>`;
   }
   function filtres() {
     let h = on("F14") ? `<label class="recherche"><span>⌕</span><input id="mot" value="${ech(mot)}" placeholder="${T.chercher}" aria-label="${T.chercher}"></label>` : "";
     if (on("F03")) h += C("F03")
-      ? `<label class="brut">date (AAAA-MM-JJ) <input id="datebrute" value="${ech(date || "")}" size="11"></label>`
+      ? `<label class="brut">${T.dateBrute} <input id="datebrute" value="${ech(date || "")}" size="11"></label>`
       : `<div class="puces">${b("date:", T.toutesDates, "puce" + (!date ? " actif" : ""))}${b("date:weekend", T.weekend, "puce" + (date ? " actif" : ""))}</div>`;
     if (on("F01")) h += `<div class="puces">${b("cat:", T.toutes, "puce" + (!cat ? " actif" : ""))}` + (C("F01")
       ? V.troisLangues.map((n, i) => b("cat:" + Object.keys(V.categories)[Math.min(4, Math.floor(i / 3))], n, "puce")).join("")
       : Object.keys(V.categories).map((k) => b("cat:" + k, nomCat(k), "puce" + (cat === k ? " actif" : ""))).join("")) + "</div>";
-    if (on("F21")) h += `<div class="puces">${b("gratuit", C("F21") ? "G" : T.gratuit, "puce" + (gratuit ? " actif" : ""))}${b("famille", C("F21") ? "F" : T.famille, "puce" + (famille ? " actif" : ""))}</div>`;
+    if (on("F21")) h += `<div class="puces">${b("gratuit", C("F21") ? V.initiales[0] : T.gratuit, "puce" + (gratuit ? " actif" : ""))}${b("famille", C("F21") ? V.initiales[1] : T.famille, "puce" + (famille ? " actif" : ""))}</div>`;
     return h ? `<div class="filtres">${h}</div>` : "";
   }
 
@@ -138,9 +147,9 @@
   const heureDe = (e) => (m("F07") && parseInt(e.heure) < 12 ? e.heure.replace(/^\d+/, (h) => +h + 12) : e.heure);
   function ligne(e) {
     const c = V.categories[e.cat], ic = on("F15") ? (m("F15") && e.cat === "marche" ? "♪" : c.icone) : "";
-    const et = on("F21") ? [[!e.prix || (m("F21") && e.id === "marionnettes"), T.gratuit, "G"], [e.famille, T.famille, "F"]].filter((x) => x[0]).map((x) => `<em>${C("F21") ? x[2] : x[1]}</em>`).join("") : "";
+    const et = on("F21") ? [[!e.prix || (m("F21") && e.id === "marionnettes"), T.gratuit, V.initiales[0]], [e.famille, T.famille, V.initiales[1]]].filter((x) => x[0]).map((x) => `<em>${C("F21") ? x[2] : x[1]}</em>`).join("") : "";
     const dist = pres && on("F05") ? `<em class="dist">${metres(e)}</em>` : "";
-    return `<li class="${on("F15") ? "c-" + (C("F15") ? "vert" + (Object.keys(V.categories).indexOf(e.cat) + 1) : e.cat) : ""}"><button data-a="fiche:${e.id}">${photo(e)}${ic ? `<i class="icone">${ic}</i>` : ""}<span class="corps"><strong>${titre(e)}</strong><span>${C("F07") ? T.vagueQuand + " · " + T.vagueOu : dateDe(e.jour) + " · " + heureDe(e) + " · " + V.lieux[e.lieu].nom}</span><span class="ets">${e.src && on("F12") ? `<em class="src">${tr("source", { x: e.src })}</em>` : ""}${et}${dist}${badge(e, true)}</span></span></button></li>`;
+    return `<li class="${on("F15") ? "c-" + (C("F15") ? "vert" + (Object.keys(V.categories).indexOf(e.cat) + 1) : e.cat) : ""}"><button data-a="fiche:${e.id}">${photo(e)}${ic ? `<i class="icone">${ic}</i>` : ""}<span class="corps"><strong>${titre(e)}</strong><span>${C("F07") ? T.vagueQuand + " · " + T.vagueOu : dateDe(e.jour) + " · " + heure(heureDe(e)) + " · " + V.lieux[e.lieu].nom}</span><span class="ets">${e.src && on("F12") ? `<em class="src">${tr("source", { x: autre(e).src || e.src })}</em>` : ""}${et}${dist}${badge(e, true)}</span></span></button></li>`;
   }
   function badge(e, court) {
     if (!on("F08")) return "";
@@ -167,25 +176,25 @@
 
   function laFiche(e) {
     // F07, bug bloquant : le mauvais jour, avec aplomb.
-    const jour = dateDe(e.jour + (B("F07") ? 1 : 0)), prix = on("F07") && (regle.includes("FB03") || on("F21")) ? (e.prix ? e.prix + " €" : T.gratuit) : null;
+    const jour = dateDe(e.jour + (B("F07") ? 1 : 0)), prix = on("F07") && (regle.includes("FB03") || on("F21")) ? (e.prix ? euros(e.prix) : T.gratuit) : null;
     const cachee = C("F07");
-    const orga = C("F06") ? "Cliquez ici" : enAnglais() ? EN.voirSite : `Voir le site : ${e.org}`;
+    const orga = C("F06") ? T.cliquezIci : tr("voirSite", { x: window.ORGANISATEURS[langue()][e.org].qui || e.org });
     return `<article class="fiche">${b("vue:agenda", T.retour, "retour")}${photo(e, true)}<h1>${titre(e)} ${on("F24") ? b("favori:" + e.id, favoris.has(e.id) ? "♥" : "♡", "coeur", 'aria-label="' + FN.F24.nom + '"') : ""}</h1>${badge(e)}
-      <p class="texte">${texte(e)}</p>${`<dl><div><dt>${T.quand}</dt><dd>${cachee ? T.vagueQuand : jour + ", " + heureDe(e)}</dd></div><div><dt>${T.ou}</dt><dd>${cachee ? T.vagueOu : V.lieux[e.lieu].nom}${pres && on("F05") && !cachee ? ` <em class="dist">${metres(e)}</em>` : ""}</dd></div>${prix ? `<div><dt>${T.prix}</dt><dd>${prix}</dd></div>` : ""}</dl>`}
+      <p class="texte">${texte(e)}</p>${`<dl><div><dt>${T.quand}</dt><dd>${cachee ? T.vagueQuand : jour + ", " + heure(heureDe(e))}</dd></div><div><dt>${T.ou}</dt><dd>${cachee ? T.vagueOu : V.lieux[e.lieu].nom}${pres && on("F05") && !cachee ? ` <em class="dist">${metres(e)}</em>` : ""}</dd></div>${prix ? `<div><dt>${T.prix}</dt><dd>${prix}</dd></div>` : ""}</dl>`}
       ${!auto && etape === "ou" && choix === e ? `<p class="message consigne">${tr("cliquezLieu", { x: quetes[n].qui })}</p>${b("carte", T.versCarte, "plein vers-carte")}` : ""}
       <div class="actions">${b("orga:" + e.id, orga + " ↗", "vide-b")}${on("F22") ? b("agendaperso", C("F22") ? "▦" : T.ajouter, "vide-b") : ""}${fin.includes("F07") ? b("partager", T.partager, "vide-b") : ""}${fin.includes("F06") ? b("itineraire:" + e.id, T.itineraire, "vide-b") : ""}</div>
       ${message && message !== "lettre" ? `<p class="message">${ech(message)}</p>` : ""}</article>`;
   }
 
   function autrePage() {
-    if (vue === "commerces") return `<section class="texte-page"><h1>${T.commerces}</h1><div class="commerces">${V.commerces.map((c, i) => `<div><strong>${c[0]}</strong>${C("F04") ? `<span>« ${c[3]} »</span>` : `<span>${c[1]}</span><span>${enAnglais() ? EN.commerces[i] : c[2]}</span><em>${i === 0 && m("F04") ? T.ouvertLundi : T.ouvert}</em>`}</div>`).join("")}</div></section>`;
-    if (vue === "fete") return `<section class="fete"><p>${m("F20") ? "J − (−1)" : "J − 23"}</p><h1>${T.fete}</h1>${C("F20") ? `<div class="affichette">${V.fete.map((x) => x.join(" ")).join(" · ")}</div>` : `<ul>${(enAnglais() ? EN.fete : V.fete).map((x) => `<li><b>${x[0]} ${x[1]}</b><strong>${x[2]}</strong><span>${x[3]}</span></li>`).join("")}</ul>`}</section>`;
+    if (vue === "commerces") return `<section class="texte-page"><h1>${T.commerces}</h1><div class="commerces">${D().commerces.map((c, i) => `<div><strong>${c[0]}</strong>${C("F04") ? `<span>${langue() === "en" ? `“${c[3]}”` : `« ${c[3]} »`}</span>` : `<span>${c[1]}</span><span>${c[2]}</span><em>${i === 0 && m("F04") ? T.ouvertLundi : T.ouvert}</em>`}</div>`).join("")}</div></section>`;
+    if (vue === "fete") return `<section class="fete"><p>${m("F20") ? T.compteFaux : T.compte}</p><h1>${T.fete}</h1>${C("F20") ? `<div class="affichette">${D().fete.map((x) => x.slice(0, 4).join(" ")).join(" · ")}</div>` : `<ul>${D().fete.map((x) => `<li><b>${x[0]} ${x[1]}</b><strong>${x[2]}</strong><span>${x[3]}</span></li>`).join("")}</ul>`}</section>`;
     if (vue === "apropos") return `<section class="texte-page"><h1>${T.apropos}</h1><p>${C("F19") ? T.quiFlou : T.qui}</p>${m("F19") ? `<p>${T.fauxLorem}</p>` : ""}</section>`;
     if (vue === "mentions") return `<section class="texte-page"><h1>${T.mentions}</h1>${B("F13") ? '<div class="vide"></div>' : `<p>${T.legal}</p><p class="${C("F13") ? "fantome" : ""}">${m("F13") ? T.legalFaute : T.legalContact}</p>`}</section>`;
     if (vue === "favoris") return `<section class="texte-page"><h1>${T.favoris}</h1><ul class="liste">${V.evenements.concat(V.copro).filter((e) => favoris.has(e.id)).map(ligne).join("") || `<p class="vide">♡</p>`}</ul></section>`;
     if (vue === "proposer") {
-      const champs = T.champs.concat(C("F16") ? ["Civilité", "Nom de jeune fille", "Fax", "N° de l'association", "Code APE", "Capacité d'accueil", "Surface en m²", "Type de sol", "Latitude", "Longitude", "Référent sécurité", "Référent buvette", "Budget prévisionnel", "Météo espérée", "Couleur préférée", "Second choix de couleur", "Signature", "Contresignature"] : []);
-      return `<section class="texte-page"><h1>${T.proposer}</h1><div class="champs">${champs.map((c, i) => `<label>${c}${C("F16") ? " *" : ""}<input value="${i === 0 ? "Loto du club" : i === 1 && m("F16") ? "12 mars" : ""}"></label>`).join("")}</div>${message ? `<p class="message">${ech(message)}</p>` : ""}${b("envoyer", T.envoyer, "plein")}</section>`;
+      const champs = T.champs.concat(C("F16") ? D().champsEnTrop : []);
+      return `<section class="texte-page"><h1>${T.proposer}</h1><div class="champs">${champs.map((c, i) => `<label>${c}${C("F16") ? " *" : ""}<input value="${i === 0 ? D().exemple[0] : i === 1 && m("F16") ? D().exemple[1] : ""}"></label>`).join("")}</div>${message ? `<p class="message">${ech(message)}</p>` : ""}${b("envoyer", T.envoyer, "plein")}</section>`;
     }
     return agenda();
   }
@@ -207,8 +216,8 @@
     const e = fiche && evenement(fiche);
     $("url").textContent = "live.orbelle" + (e ? "/evenement/" + e.id : vue === "agenda" ? "" : "/" + vue);
     fermerPages();
-    $("entete").innerHTML = entete(); $("filtres").innerHTML = anglais && B("F23") ? "" : filtres();
-    page.innerHTML = `<main>${anglais && B("F23") ? "" : e ? laFiche(e) : (vue === "agenda" ? "" : `<p class="haut-page">${b("vue:agenda", T.retour, "retour")}</p>`) + autrePage()}</main>` + pied();
+    $("entete").innerHTML = entete(); $("filtres").innerHTML = traduit && B("F23") ? "" : filtres();
+    page.innerHTML = `<main>${traduit && B("F23") ? "" : e ? laFiche(e) : (vue === "agenda" ? "" : `<p class="haut-page">${b("vue:agenda", T.retour, "retour")}</p>`) + autrePage()}</main>` + pied();
     $("autour").innerHTML = on("F05") ? b("autour", "◎ " + T.autour + (pres ? " ✕" : ""), "autour" + (pres ? " actif" : "")) : "";
     if (demande) $("site").insertAdjacentHTML("beforeend", `<div class="demande"><p>${C("F05") ? T.positionFloue : T.position}</p>${b("position", T.accepter, "plein")}${b("refuser", T.refuser, "vide-b")}</div>`);
     page.scrollTop = haut ? 0 : y;
@@ -230,10 +239,10 @@
   }
   // Le faux site de l'organisateur (organisateurs.js). Sa page dit toujours la vérité : c'est là qu'on repère une erreur de l'agenda.
   function pageOrganisateur(e, direct = regle.includes("FB01")) {
-    const O = window.ORGANISATEURS.fr[e.org], page = $("site"); page.querySelectorAll(".orga").forEach((x) => x.remove());
+    const O = window.ORGANISATEURS[L][e.org], page = $("site"); page.querySelectorAll(".orga").forEach((x) => x.remove());
     const retour = `<div class="o-retour">${b("fermerorga", regle.includes("FB02") ? T.orgaFermer : T.orgaRetour)}</div>`;
-    const siens = V.evenements.concat(V.copro).filter((x) => x.org === e.org), quand = (x) => `${dateDe(x.jour)}, ${x.heure}`;
-    const officiel = `${e.annule ? `<p class="o-annule">${T.orgaAnnule}</p>` : ""}<h1>${e.titre}</h1><div class="o-off"><small>${T.orgaOfficiel}</small><strong>${quand(e)}</strong><span>${V.lieux[e.lieu].nom} · ${e.prix ? e.prix + " €" : T.gratuit}</span></div><p>${e.texte}</p>`;
+    const siens = V.evenements.concat(V.copro).filter((x) => x.org === e.org), quand = (x) => `${dateDe(x.jour)}, ${heure(x.heure)}`;
+    const officiel = `${e.annule ? `<p class="o-annule">${T.orgaAnnule}</p>` : ""}<h1>${e.titre}</h1><div class="o-off"><small>${T.orgaOfficiel}</small><strong>${quand(e)}</strong><span>${V.lieux[e.lieu].nom} · ${e.prix ? euros(e.prix) : T.gratuit}</span></div><p>${e.texte}</p>`;
     const accueil = `<h1>${T.orgaBienvenue}</h1><p>${tr("orgaAccueil", { org: O.nom })}</p><ul>${siens.map((x) => `<li>${b("orgapage:" + x.id, `${x.titre}<span>${T.orgaVoir}</span>`)}</li>`).join("")}</ul>`;
     if (direct && !B("F06")) verifies.add(e.id);
     const contenu = B("F06") ? `${retour}<div class="o-404"><div><strong>404</strong><p>${T.orga404}</p></div></div>`
@@ -263,9 +272,9 @@
       if (PARTIE !== "maquette" && !auto) try { const c = carnet(); c.position = 1; localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* idem */ }
       if (B("F05")) planter("F05"); },
     refuser() { demande = ""; dessiner(); },
-    anglais() { anglais = !anglais; dessiner(); },
+    traduire() { traduit = !traduit; dessiner(); },
     favori(id) { if (B("F24")) return planter("F24"); favoris.has(id) ? favoris.delete(id) : favoris.add(id); dessiner(); if (m("F24")) setTimeout(() => favoris.delete(id), 1500); },
-    agendaperso() { if (B("F22")) return planter("F22"); if (C("F22")) return; const e = evenement(fiche); message = tr("ajoute", { quand: `${dateDe(e.jour + (B("F07") ? 1 : 0))}, ${heureDe(e).replace(/^\d+/, (h) => +h + (m("F22") ? 1 : 0))}` }); dessiner(); },
+    agendaperso() { if (B("F22")) return planter("F22"); if (C("F22")) return; const e = evenement(fiche); message = tr("ajoute", { quand: `${dateDe(e.jour + (B("F07") ? 1 : 0))}, ${heure(heureDe(e).replace(/^\d+/, (h) => +h + (m("F22") ? 1 : 0)))}` }); dessiner(); },
     partager() { message = T.partage; dessiner(); },
     itineraire(id) { const e = evenement(id); message = C("F07") ? T.vagueOu : e.lieu === "pont" ? T.surPlace : tr("aPied", { n: Math.max(1, Math.round(distance(e) / 75)) }); dessiner(); },
     inscrire() { if (B("F17")) return planter("F17"); if (!$("accord").checked) { $("faccord").hidden = false; $("accord").focus(); return; }
@@ -276,7 +285,7 @@
     orga(id) { pageOrganisateur(evenement(id)); },
     orgapage(id) { pageOrganisateur(evenement(id), true); },
     fermerorga() { const l = $("site").querySelectorAll(".orga"); if (l.length > 1) return l[l.length - 1].remove(); dessiner(true); },
-    recharger() { cat = date = null; mot = ""; gratuit = famille = pres = anglais = false; fiche = lieu = null; vue = "agenda"; dessiner(true); },
+    recharger() { cat = date = null; mot = ""; gratuit = famille = pres = traduit = false; fiche = lieu = null; vue = "agenda"; dessiner(true); },
     carte() { document.body.dataset.vue = "ville"; },
     // Le mini-jeu
     commencer() { fermerCarton(); etape = "cherche"; document.body.dataset.vue = "site"; dessiner(); barre(); },
@@ -340,7 +349,7 @@
   const niveau = () => { const total = avant + xp; let k = 0; V.niveaux.forEach((x, i) => { if (total >= x[0]) k = i; }); const suite = V.niveaux[k + 1]; return { k, total, nom: V.niveaux[k][1], part: suite ? (total - V.niveaux[k][0]) / (suite[0] - V.niveaux[k][0]) : 1 }; };
   function gagner(p) {
     const k = niveau().k; xp += p; const v = niveau();
-    if (v.k > k && !auto) annoncer(tr("niveau", { n: v.k + 1 }) + " · " + v.nom + " !");
+    if (v.k > k && !auto) annoncer(tr("niveau", { n: v.k + 1 }) + " · " + v.nom + (L === "en" ? "!" : " !"));
     garder(); barre();
   }
   function annoncer(mot, ms = 2600) { const a = $("annonce"); a.textContent = mot; a.classList.add("la"); clearTimeout(annoncer.t); annoncer.t = setTimeout(() => a.classList.remove("la"), ms); }
@@ -408,7 +417,7 @@
       if (auto) return finir(false, x.rate, 0);
       essais++; choix = null; etape = "cherche"; ville.retour(); ACTIONS.vue("agenda"); aide = ((x.rates || {})[e.id] || x.rate) + " " + T.encore; document.body.dataset.vue = "site"; barre(); return;
     }
-    const faux = B("F07") ? T.fauxJour : heureDe(e) !== e.heure ? tr("fauxHeure", { faux: heureDe(e), vrai: e.heure }) : "";
+    const faux = B("F07") ? T.fauxJour : heureDe(e) !== e.heure ? tr("fauxHeure", { faux: heure(heureDe(e)), vrai: heure(e.heure) }) : "";
     if (faux && !verifie) return finir(false, faux, 10, B("F07") ? T.causeJour : T.causeHeure);
     finir(true, (faux ? T.verifieAvant + " " : "") + x.ok, gain + (faux ? 30 : 0));
   }
@@ -442,7 +451,7 @@
     const bons = resultats.filter((r) => r.ok).length, site = resultats.filter((r) => r.site);
     etape = "fin"; barre();
     carton("bilan", tr(bons < 2 ? "bilanUn" : "bilan", { n: bons, total: quetes.length }), site.length ? T.bilanSite : bons === quetes.length ? T.bilanBien : T.bilanMoyen, ["refaire", T.refaire],
-      (site.length ? `<ul>${site.map((r) => `<li><b>${r.qui}</b> : ${r.cause}</li>`).join("")}</ul>` : "") + `<em>+${xp} XP</em>` + b("explorer", T.explorer, "m-b"));
+      (site.length ? `<ul>${site.map((r) => `<li><b>${r.qui}</b>${L === "en" ? ":" : " :"} ${r.cause}</li>`).join("")}</ul>` : "") + `<em>+${xp} XP</em>` + b("explorer", T.explorer, "m-b"));
   }
   // Les secrets de la ville : un carnet facultatif, gardé d'une version à l'autre.
   function secret(id) {
@@ -531,6 +540,7 @@
   });
 
   document.body.classList.toggle("auto", auto); document.body.classList.toggle("vignette", vignette);
+  document.querySelectorAll("[data-onglet]").forEach((x) => (x.textContent = x.dataset.onglet === "site" ? T.ongletListe : T.ongletCarte));
   document.querySelectorAll("[data-onglet]").forEach((x) => x.addEventListener("click", () => (document.body.dataset.vue = x.dataset.onglet)));
   panneau(); recommencer(true);
   const v = adresse.get("vue"); if (v) ACTIONS.vue(v);

@@ -1,5 +1,6 @@
 // Le faux média local : la ville, les événements, les commerces et les missions des visiteurs. Tout est inventé.
 // src : la source lue par le robot de collecte (F12) ; doublons : le même concert, vu par trois sources.
+// L'anglais : donnees-en.js, à compléter en même temps que ce fichier (tests/test-media.js le vérifie).
 // Jour 0 = « aujourd'hui », le jeudi 3 juin. jour : l'écart en jours (négatif : déjà passé).
 // base : saisi à la main dès le MVP ; les autres arrivent avec la mise à jour automatique (F12).
 window.VILLE = { fr: {
@@ -16,6 +17,10 @@ window.VILLE = { fr: {
   // Ce que comprend la recherche intelligente (F14) : des envies, et la catégorie qui va avec.
   envies: { "danser musique chanter soir": "musique", "enfant petits neveux famille": "famille", "manger brocante acheter producteur": "marche", "courir bouger sport transpirer": "sport", "calme lire musee pluie peur": "culture" },
   troisLangues: ["Concerts", "Musique vivante", "Arts sonores", "Jeune public", "Tout public", "Parentalité", "Terroir", "Brocantes", "Déballages", "Sport loisir", "Sport santé", "Patrimoine", "Arts visuels", "Divers"],
+  // Les défauts de F21 (les étiquettes réduites à une lettre) et de F16 (les champs en trop, et ce qu'on y lit).
+  initiales: ["G", "F"],
+  champsEnTrop: ["Civilité", "Nom de jeune fille", "Fax", "N° de l'association", "Code APE", "Capacité d'accueil", "Surface en m²", "Type de sol", "Latitude", "Longitude", "Référent sécurité", "Référent buvette", "Budget prévisionnel", "Météo espérée", "Couleur préférée", "Second choix de couleur", "Signature", "Contresignature"],
+  exemple: ["Loto du club", "12 mars"],
   evenements: [
     { id: "vide", titre: "Vide-grenier du faubourg", cat: "marche", jour: -4, heure: "8h00", lieu: "place", prix: 0, org: "le comité du faubourg", base: 1, texte: "Une centaine de stands, et des trésors." },
     { id: "chorale", titre: "Chorale des Deux-Rives", cat: "musique", jour: -3, heure: "18h30", lieu: "tanneurs", prix: 5, org: "la chorale", base: 1, texte: "Trente voix et un accordéon." },
@@ -134,32 +139,7 @@ demandeDe: "Scarlett cherche pour {x}", habitantN: "habitant {n} sur {total}",
     qui: "Orbelle Live est fait par Nora, Sam et Max, trois amis qui habitent Orbelle, pour la mairie. Nos informations viennent des organisateurs. Une erreur ? Écrivez-nous.",
     quiFlou: "Depuis toujours, l'humain est au cœur de notre vision. Dans un monde en mutation, nous croyons à la force du lien, à l'audace des territoires et à l'intelligence collective, au service d'un avenir désirable.",
     orgaAccueil: "Vous êtes chez {org}. Votre événement est par ici :", orgaVoir: "Voir la page →", orgaBienvenue: "Bienvenue !", orgaOfficiel: "Date officielle", orgaAnnule: "ANNULÉ", orgaActu: "En ce moment :", orga404: "Cette page n'existe pas.", orgaRetour: "← Revenir sur Orbelle Live", orgaFermer: "Fermer l'onglet ×",
-    position: "Orbelle Live veut votre position, pour trier les événements du plus proche au plus loin.", positionFloue: "Orbelle Live veut connaître votre position.", accepter: "Accepter", refuser: "Refuser", fauxLorem: "Lorem ipsum dolor sit amet, consectetur."
-  }
-},
-// La version anglaise du site (F23) : les pages du site, pas le mini-jeu. Les noms des lieux ne se traduisent pas.
-en: {
-  jours: ["Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday"],
-  categories: { musique: "Music", famille: "Family", marche: "Markets", sport: "Sport", culture: "Culture" },
-  accrocheMineur: "What to make at Orbelle?", voirSite: "Visit the organiser's website",
-  evenements: {
-    vide: ["Neighbourhood flea market", "A hundred stalls, and a few treasures."], chorale: ["Deux-Rives choir", "Thirty voices and one accordion."], yoga: ["Yoga in the park", "Bring your own mat."],
-    lecture: ["Stories read aloud", "New crime stories, in the dark."], marche: ["Farmers' market", "Cheese, strawberries, honey and sourdough bread."], concert: ["Mariniers concert", "Brass band and songs, with your feet in the water."],
-    course: ["Three Bridges race", "5 or 10 km, your choice."], marionnettes: ["Sunday puppet show", "A wolf, three pigs and an architect."], contes: ["Riverside storytime", "Under the big willow, ages 4 and up."],
-    expo: ["Exhibition: 100 years of barges", "Models, photos and real bargemen's caps."], electro: ["Electro night", "Three DJs under the glass roof."], atelier: ["Kite workshop", "Make it, then fly it."],
-    jazz: ["Jazz at La Halle", "A quartet and some deckchairs."], foot: ["Tournament final", "Orbelle against Pont-Saint-Luc."], brocante: ["Riverside antiques fair", "Two hundred metres of bargains."],
-    visite: ["Pont Vieux tour", "With the key to the tower."], canoe: ["Canoeing for beginners", "You must be able to swim, and happy to get wet."], cine: ["Open-air cinema", "Bring a blanket."], copro: ["Building C co-owners' meeting", "On the agenda: the boiler."]
-  },
-  commerces: ["Tuesday to Sunday, 7am to 7:30pm", "Tuesday to Saturday, 10am to 7pm", "Every day, 8am to 11pm", "Tuesday to Sunday, 8am to 1pm", "Monday to Saturday, 9am to 6pm", "Wednesday to Sunday, 9am to 7pm"],
-  fete: [["Saturday", "7pm", "Open workshops: look around, have a go", "Place du Marché"], ["Saturday", "8:30pm", "The young entrepreneurs' challenge", "La Halle"], ["Saturday", "10pm", "Concert and night market", "Quai des Mariniers"], ["Saturday", "midnight", "Awards, then fireworks", "Pont Vieux"]],
-  t: {
-    accroche: "What's on in Orbelle?", aujourdhui: "Today, Thursday 3 June", agenda: "What's on", commerces: "Shops", fete: "Entrepreneurs' Night", proposer: "Submit an event", apropos: "About us", mentions: "Legal notice", contact: "Contact", favoris: "My favourites",
-    toutes: "All", weekend: "This weekend", toutesDates: "All dates", chercher: "Search for an event", gratuit: "Free", famille: "Family friendly", autour: "Near me", vous: "You are here", proches: "Nearest first", liste: "Upcoming events", rien: "No events found. Try another word, or remove a filter.", touteListe: "Full list", rienLieu: "Nothing planned here.",
-    retour: "← Back to all events", quand: "When", ou: "Where", prix: "Price", verifie: "Checked on 2 June with the organiser", partager: "Share", itineraire: "Directions", ajouter: "Add to my calendar", source: "source: {x}",
-    partage: "Link copied!", surPlace: "It's right here, on the Pont Vieux!", aPied: "{n} min walk from the Pont Vieux.", ajoute: "Added: {quand}.", ouvert: "Open today", ouvertLundi: "Open on Mondays", champs: ["Event name", "Date", "Place", "Your email"], envoyer: "Send", propMerci: "Thank you! Nora will check it, then publish it. You'll hear from us within two days.",
-    lettreTitre: "The Thursday newsletter", lettreTexte: "The weekend programme, every Thursday, by email.", inscrire: "Sign me up", lettreOui: "I agree to receive the newsletter. I can unsubscribe at any time.", lettreCase: "Please tick the box first.", lettreMerci: "Done! Your first newsletter arrives next Thursday.",
-    legal: "Publisher: Orbelle town hall, 1 place du Marché. Publication director: Vera, mayor of Orbelle. Host: Nuage d'ici, 1 rue des Serveurs, Orbelle.", legalContact: "Write to us: bonjour@live.orbelle",
-    qui: "Orbelle Live is made by Nora, Sam and Max, three friends who live in Orbelle, for the town hall. Our information comes from the organisers. Spotted a mistake? Write to us.",
-    position: "Orbelle Live wants your location, to sort events from nearest to farthest.", positionFloue: "Orbelle Live wants to know your location.", accepter: "Allow", refuser: "Refuse"
+    position: "Orbelle Live veut votre position, pour trier les événements du plus proche au plus loin.", positionFloue: "Orbelle Live veut connaître votre position.", accepter: "Accepter", refuser: "Refuser", fauxLorem: "Lorem ipsum dolor sit amet, consectetur.",
+    accrocheMineur: "Quoi est sur à Orbelle ?", voirSite: "Voir le site : {x}", cliquezIci: "Cliquez ici", dateBrute: "date (AAAA-MM-JJ)", compte: "J − 23", compteFaux: "J − (−1)", ongletListe: "Liste", ongletCarte: "Carte"
   }
 } };

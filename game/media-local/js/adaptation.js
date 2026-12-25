@@ -2,6 +2,8 @@
 // Se charge après les fichiers du plateau et avant jeu.js. Aucun fichier de game/plateau/ n'est modifié.
 (function () {
   const NS = "http://www.w3.org/2000/svg", M = window.MEDIA.fr;
+  // La langue du jeu, choisie avec le même bouton que Studio (jeu.js l'écrit sur la page).
+  const langue = () => (document.documentElement.lang === "en" ? "en" : "fr"), tr = (k) => SCENARIO.textes[langue()][k] ?? SCENARIO.textes.fr[k];
   const SITE = "../media-local/site/index.html", BUILD = "../spaceplan-builds/1-mvp/index.html";
   function el(tag, attrs, parent, texte) {
     const e = document.createElementNS(NS, tag);
@@ -27,8 +29,8 @@
 
   // Une partie reprise sans ses versions gardées (les raccourcis d'essai) demande des noms avant que le plateau soit prêt,
   // et l'écran ne s'ouvrait pas. En attendant le plateau, on donne le nom écrit dans le scénario.
-  const nomF = Plateau.nomF, fr = window.SCENARIO.textes.fr;
-  Plateau.nomF = (f) => { try { return nomF(f); } catch (e) { return fr["f." + f.replace(/-.*$/, "")] || f; } };
+  const nomF = Plateau.nomF;
+  Plateau.nomF = (f) => { try { return nomF(f); } catch (e) { return tr("f." + f.replace(/-.*$/, "")) || f; } };
 
   // La soirée finale : Scarlett se promène en ville, en direct, avec le site de l'équipe (site/, réglage auto=1).
   const soiree = Festival.ouvrir, SITE_L = 900, SITE_H = 560;
@@ -49,7 +51,7 @@
     // Une page tout juste rechargée n'a pas le droit de jouer un son avant un clic : le direct attend ce clic.
     if (corps.classList.contains("festival-scene") && navigator.userActivation && !navigator.userActivation.hasBeenActive) {
       const voile = document.createElement("div"), b = document.createElement("button");
-      voile.className = "direct-voile"; b.className = "couche-bouton annonce-appel"; b.textContent = M.lancerDirect;
+      voile.className = "direct-voile"; b.className = "couche-bouton annonce-appel"; b.textContent = window.MEDIA[langue()].lancerDirect;
       b.addEventListener("click", () => { voile.remove(); Festival.rafraichir(); });
       voile.append(b); fond.append(voile); b.focus();
     }
@@ -81,7 +83,7 @@
   // L'intro : la tablette de Vera montre le vrai site, dans sa version finale.
   Festival.jouerTout = function (toile) {
     const f = document.createElement("iframe");
-    f.src = SITE + "?vignette=1&f=F01,F03,F10,F12,F14,F15,F18&regle=FB03,FB05";
+    f.src = SITE + "?vignette=1&f=F01,F03,F10,F12,F14,F15,F18&regle=FB03,FB05&lang=" + langue();
     f.className = "apercu-site"; f.tabIndex = -1; f.title = M.site;
     toile.replaceWith(f);
   };
@@ -104,6 +106,15 @@
   } };
 
   // --- Les petits dessins : une page web miniature, avec ce qui compte en couleur ---------------------------
+  // Les quelques mots écrits dans ces dessins, en anglais.
+  const MOTS_EN = {
+    "S  D": "S  S", "€ ?": "€?", "0 €": "€0", "Mentions légales": "Legal notice", "Mentions légales · Contact": "Legal notice · Contact", "Cliquez ici": "Click here", "Voir ↗": "Visit ↗",
+    "12 juin": "12 June", "3 juin": "3 June", "30 mai": "30 May", "9 juin": "9 June", "4 juin": "4 June", "5 juin": "5 June", "6 juin": "6 June", "Marché": "Market", "14 h ?": "2pm?",
+    "juin, ou mai ?": "June, or May?", "Ce week-end": "This weekend", "ven.": "Fri", "sam.": "Sat", "dim.": "Sun", "sam. 20 h": "Sat, 8pm", "0 clic": "0 clicks", "★ PARTENAIRES ★": "★ PARTNERS ★", "FERMÉ": "CLOSED", "Ouvert": "Open", "à 80 m": "80 m away",
+    "Concert à Orbelle": "Concert in Orbelle", "Concert des Mariniers": "Mariniers concert", "CONCERT MARINIERS": "MARINIERS CONCERT", "Fanfare sur le quai": "Brass band on the quay", "« en soirée »": "“in the evening”", "20 h 00 ?": "8:00pm?", "API mairie": "town API", "IA": "AI", "1 fiche": "1 page",
+    "danser samedi": "dancing Saturday", "Paris, 2019": "Paris, 2019", "0 résultat": "0 results", "Bal de licornes": "Unicorn ball", "sam. 21 h (inventé)": "Sat 9pm (made up)", "samedi, 20 h": "Saturday, 8pm", "Pourquoi partir ?": "Why are you leaving?", "se désinscrire": "unsubscribe",
+    "Vends canapé": "Sofa for sale", "Loto · 14 h": "Bingo · 2pm", "Loto · 20 h": "Bingo · 8pm", "Loto": "Bingo", "✓ Bien reçu, en ligne demain": "✓ Got it, live tomorrow", "sam. 20 h, quai": "Sat 8pm, quay"
+  };
   function mini(dessin, classe, L, H) {
     const s = el("svg", { viewBox: `0 0 ${L} ${H}`, class: classe, "aria-hidden": "true" });
     el("rect", { width: L, height: H, rx: 8, class: "mi-page" }, s);
@@ -111,7 +122,7 @@
     const o = {
       ligne: (x, y, l, c = "mi-gris", h = 6) => el("rect", { x, y, width: l, height: h, rx: h / 2, class: c }, s),
       bloc: (x, y, l, h, c = "mi-carte") => el("rect", { x, y, width: l, height: h, rx: 4, class: c }, s),
-      texte: (x, y, t, c = "mi-texte", taille = 12) => el("text", { x, y, class: c, "font-size": taille, "text-anchor": "middle" }, s, t),
+      texte: (x, y, t, c = "mi-texte", taille = 12) => el("text", { x, y, class: c, "font-size": taille, "text-anchor": "middle" }, s, (langue() === "en" && MOTS_EN[t]) || t),
       trait: (d, c = "mi-trait") => el("path", { d, class: c }, s),
       rond: (x, y, r, c = "mi-vif") => el("circle", { cx: x, cy: y, r, class: c }, s)
     };
@@ -152,7 +163,9 @@
   function plan(o) { o.trait("M0 88q60 6 96-26t104-14", "mi-eau"); o.trait("M40 14v96M0 44h200M150 14v96", "mi-rue"); }
   function epingle(o, x, y) { o.trait(`M${x} ${y}c-9-11-10-14-10-18a10 10 0 0 1 20 0c0 4-1 7-10 18z`, "mi-rouge"); o.rond(x, y - 18, 3.5, "mi-carte"); }
   const FB = Object.fromEntries(SCENARIO.cartes.feedback.map((c) => [c.id, c.type === "surprise" ? "surprise" : c.type === "compliment" ? "compliment" : c.vera ? "commentaires" : c.idee || c.cible]));
-  window.SchemasFeedback = { dessiner: (id) => mini(CIBLES[FB[id]] || CIBLES.F09, "schema-feedback", 200, 110), ids: Object.keys(FB) };
+  // La phrase écrite juste après le dessin a des guillemets français : en anglais, on les change.
+  const guillemets = (x) => { const p = x.nextElementSibling; if (p && langue() === "en") p.textContent = p.textContent.replace("« ", "“").replace(" »", "”"); };
+  window.SchemasFeedback = { dessiner: (id) => { const x = mini(CIBLES[FB[id]] || CIBLES.F09, "schema-feedback", 200, 110); queueMicrotask(() => guillemets(x)); return x; }, ids: Object.keys(FB) };
 
   // Les scènes des fiches de specs : ce que donne une réponse floue, et l'image de fin.
   const SCENES = {
@@ -218,12 +231,12 @@
   // L'intro, écran 4 : le brouillon de Max, dessiné à la main sur l'écran de son ordinateur.
   // Il montre les cinq parties du MVP : l'accueil, la liste, la fiche, le lien et les mentions légales.
   function laptop() {
-    const s = el("svg", { viewBox: "0 0 340 226", class: "laptop", role: "img", "aria-label": T["media.brouillon.alt"] });
+    const s = el("svg", { viewBox: "0 0 340 226", class: "laptop", role: "img", "aria-label": tr("media.brouillon.alt") });
     el("rect", { x: 24, y: 4, width: 292, height: 194, rx: 12, class: "lp-coque" }, s);
     el("rect", { x: 33, y: 13, width: 274, height: 176, rx: 4, class: "lp-ecran" }, s);
     el("path", { d: "M4 200h332l-9 14q-3 6-10 6H23q-7 0-10-6z", class: "lp-clavier" }, s);
     el("path", { d: "M140 200h60q-2 7-9 7h-42q-7 0-9-7z", class: "lp-encoche" }, s);
-    const main = (d, c = "") => el("path", { d, class: "lp-main " + c }, s), mot = (x, y, cle, c = "", taille = 11) => el("text", { x, y, "font-size": taille, class: "lp-mot " + c }, s, T["media.brouillon." + cle]);
+    const main = (d, c = "") => el("path", { d, class: "lp-main " + c }, s), mot = (x, y, cle, c = "", taille = 11) => el("text", { x, y, "font-size": taille, class: "lp-mot " + c }, s, tr("media.brouillon." + cle));
     mot(45, 37, "titre", "lp-bleu", 17); main("M45 43q60-3 126 1t52-1", "lp-bleu");
     ["1", "2", "3"].forEach((k, i) => { const y = 54 + i * 34; main(`M45 ${y}q62-2 125 1q1 13-1 26q-63 2-124 0q-2-13 0-27z`, i === 1 ? "lp-choisi" : ""); mot(52, y + 18, "liste." + k); });
     main("M174 101q9 1 15-9m-8 1l8-2l2 8", "lp-rouge");
@@ -233,7 +246,7 @@
     return s;
   }
   // Le Brief : une idée indispensable au MVP brille tant qu'elle n'est pas au Backlog ; quand les 5 y sont, le jeu le dit.
-  const T = SCENARIO.textes.fr, MUSTS = SCENARIO.regles.musts;
+  const MUSTS = SCENARIO.regles.musts;
   function habiller() {
     // La page Crédits est celle du plateau, commune aux deux scénarios.
     document.querySelectorAll('a[href^="credits.html"]').forEach((x) => x.setAttribute("href", "../plateau/" + x.getAttribute("href")));
@@ -241,11 +254,11 @@
     if (e) { e.classList.add("lp-pose"); e.replaceChildren(laptop()); }
     document.querySelectorAll(".jeu-compacte:not([data-vu])").forEach((l) => {
       l.dataset.vu = "1";
-      if (l.querySelector(".jeu-choix-backlog") && MUSTS.includes(l.querySelector(".jeu-compacte-id")?.textContent)) { l.classList.add("indispensable"); l.title = T["media.indispensable"]; }
+      if (l.querySelector(".jeu-choix-backlog") && MUSTS.includes(l.querySelector(".jeu-compacte-id")?.textContent)) { l.classList.add("indispensable"); l.title = tr("media.indispensable"); }
     });
     const b = document.querySelector(".jeu-section-backlog"), ids = b ? [...b.querySelectorAll(".jeu-compacte-id")].map((x) => x.textContent) : [];
     if (b && MUSTS.every((m) => ids.includes(m)) && ids.length === MUSTS.length && !b.querySelector(".mvp-complet")) {
-      const p = document.createElement("p"); p.className = "mvp-complet"; p.textContent = T["media.mvpComplet"]; b.append(p);
+      const p = document.createElement("p"); p.className = "mvp-complet"; p.textContent = tr("media.mvpComplet"); b.append(p);
     }
   }
   new MutationObserver(habiller).observe(document.documentElement, { childList: true, subtree: true });

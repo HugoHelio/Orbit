@@ -12,7 +12,8 @@
 | Le plateau, cycles 1 à 5 | **Jouable**, à essayer |
 | La Nuit des Entrepreneurs, l'affiche, les diplômes, le débrief | **Faits**, à essayer |
 | Équilibrage | Celui de Studio, vérifié par un test : mêmes efforts, mêmes règles |
-| Anglais, fiche de l'animateur, choix du scénario à l'écran-titre | À faire |
+| Anglais (`js/cartes-media-en.js`, `js/scenario-media-en.js`, `site/donnees-en.js`), choix du scénario à l'accueil du site | Fait |
+| Fiche de l'animateur | À faire |
 
 **Ce qui est vérifié :** un robot a joué chaque cycle, et le cycle 5 jusqu'à la fin, sans erreur. **Ce qui ne l'est pas :** aucune personne n'a encore joué une partie complète.
 
@@ -22,7 +23,7 @@
 |---|---|---|
 | **1. Tes retours** | Tu joues les 5 cycles, comme pour Studio. | Tu as joué une partie entière. |
 | **2. Partie test** | 2 ou 3 personnes qui ne jouent pas aux jeux vidéo. | Elles expliquent le jeu sans aide. |
-| **3. Finitions** | Le choix du scénario à l'écran-titre, la fiche de l'animateur, l'anglais. | Un animateur peut lancer Média local seul. |
+| **3. Finitions** | La fiche de l'animateur. | Un animateur peut lancer Média local seul. |
 | **4. Mise en ligne** | À côté de Studio, sur le même site. | Seulement avec ton accord. |
 
 ## Quand

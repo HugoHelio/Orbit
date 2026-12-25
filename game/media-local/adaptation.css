@@ -41,8 +41,10 @@ img[src$="builds/mvp.png"] { content: url("apercu-mvp.png"); }
 .direct-voile { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 72%, transparent); }
 
 /* Pas encore prêts pour ce scénario : l'anglais et la fiche de l'animateur. */
-#bouton-langue, .intro-reglages .intro-reglage:first-child, .intro-animateur, a[href^="animateur.html"] { display: none !important; }
+.intro-animateur, a[href^="animateur.html"] { display: none !important; }
 .intro-liens .intro-animateur { display: inline-block !important; }
 
 /* Les noms des pages sont plus larges que ceux des vaisseaux : un cran plus petit dans les tuiles. */
 .plateau .tuile-nom { font-size: 10.5px; }
+/* En anglais, l'aperçu du MVP montre le site en anglais. */
+html[lang="en"] img[src$="builds/mvp.png"] { content: url("apercu-mvp-en.png"); }
